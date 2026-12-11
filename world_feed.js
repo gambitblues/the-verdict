@@ -572,7 +572,7 @@ const priorTablet=tabletInner;
 tabletInner=function(){
  if(ui.tabletTab==='messages')return messagesView();
  if(ui.tabletTab==='social'){ui.tabletTab='news';}
- if(ui.tabletTab==='news')return '<h2>📰 기사</h2><p class="muted small">내 사건의 기사와 서버 공통 세계의 공개 기록을 구분해 볼 수 있습니다.</p>'+sharedWorldTabletNews()+newsFeed(60);
+ if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 사건의 기사와 서버 공통 세계의 공개 기록을 구분해 볼 수 있습니다.</p>'+sharedWorldTabletNews()+newsFeed(60);
  return priorTablet();
 };
 const priorHome=home;

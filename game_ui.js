@@ -112,7 +112,7 @@ window.VerdictMedia={outlets:OUTLETS,articles,comments,newsFeed,socialFeed,setNe
 (()=>{
 const esc=x=>h(String(x??''));
 const tabletBase=tabletInner,baseShell=shell,priorClick=clicker;
-const TAB_ICON={news:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>',messages:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',archives:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M7 19h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/></svg>',career:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 20l4.5-2.2 4.5 2.2L15 13.5"/></svg>'};
+const TAB_ICON={news:'<img src="./art/ic-news.jpg" alt="">',messages:'<img src="./art/ic-msg.jpg" alt="">',archives:'<img src="./art/ic-archive.jpg" alt="">',career:'<img src="./art/ic-career.jpg" alt="">'};
 const APP=[['news','📰','기사'],['messages','💬','메시지'],['archives','⚖','판결 기록'],['career','🎖','나의 커리어'],];   // 2026-11-10: memo tab removed (planner)
 function clockData(){
  const d=new Date(),sharedDay=window.VERDICT_CONFIG?.p4SharedWorld===true?Number(window.VerdictSharedWorld?.clock?.game_day):NaN;
@@ -164,7 +164,7 @@ function priority(){
  const left=o=>{const m=Math.max(1,Math.ceil((o.expires-now)/60000));return m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':m+'분'};
  const next=D?new Date(D.nextSlot()).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
  const missed=D?.missedToday()||0;
- return '<section class="panel tv-inbox"><div class="row between"><h3>📨 사건 배당</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
+ return '<section class="panel tv-inbox"><div class="row between"><h3>사건 배당</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
  '<p class="muted small">매시 정각 두 사건 중 하나를 고르세요. 3시간 안에 고르지 않으면 둘 다 다른 재판부로 넘어가요.</p>'+
  (offers.length?offers.slice(0,3).map(o=>'<div class="tv-pair"><div class="tv-pair-head"><b>'+new Date(o.created).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 도착</b><span>⏳ '+left(o)+' 남음</span></div>'+
   (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+esc(x.tag)+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>이 사건 맡기</button></div>').join('')+'</div>').join('')

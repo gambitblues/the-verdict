@@ -593,7 +593,7 @@ function shell(content){
  const nav=[['home','⌂','홈'],['court','⚖','법정'],['people','♟','인맥'],['assets','◈','자산'],['tablet','▦','태블릿']];
  return `<div class="shell"><aside class="sidebar"><div><div class="logo"><span class="logo-mark">⚖</span><div>THE VERDICT<div class="tagline">LIFE OF JUSTICE · LOCAL v0.3</div></div></div></div>
  <div class="sidebar-user">${avatar('self')}<div class="side-profile"><strong>${h(S.name||'신임 판사')}</strong><small>${h(S.post)} · ${age()}세</small></div></div>
- <div><div class="side-label">MY CHAMBERS</div><nav class="nav-stack">${nav.map(([id,i,t])=>`<button class="nav-btn ${ui.tab===id?'active':''}" data-action="tab" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav></div>
+ <div><div class="side-label">MY CHAMBERS</div><nav class="nav-stack">${nav.map(([id,i,t])=>`<button class="nav-btn ${ui.tab===id?'active':''}" data-action="tab" data-tab="${id}"><i>${NAV_ICON[id]||i}</i>${t}</button>`).join('')}</nav></div>
  <div class="side-bottom">⚑ ${h(day())}<br><strong>${age()}세 · WEEK ${S.week+1}</strong> · 심리 여력 ${actionsLeft()}/${actionMax()}<br><span class="xs">이 기기에만 저장 · 싱글플레이</span></div></aside>
  <main class="main"><header class="topbar"><div><div class="eyebrow">THE VERDICT / JUDICIAL LIFE <span class="ver-badge">v${h(window.VERDICT_VERSION||"")}</span></div><div class="xs muted">당신의 판결이 인생이 된다</div></div><div class="top-right"><span class="date-pill">▦ ${h(day())}</span></div></header>${content}</main>
  <nav class="bottom-nav">${nav.map(([id,i,t])=>`<button data-action="tab" data-tab="${id}" class="${ui.tab===id?'active':''}" aria-label="${t}"><span>${NAV_ICON[id]||i}</span>${t}</button>`).join('')}</nav></div>`;
@@ -603,7 +603,7 @@ function section(title,detail=''){return `<div class="section-title"><h2>${h(tit
 function chips(c){return `<span class="chip">${h(c.tag)}</span>`}
 function status(c){const st=S.cases[c.id];return st.verdict?'판결 완료':st.referred?'타 재판부 진행':st.phase?'심리 진행':'신규 배당'}
 /* v11.4: line icons for the tab bar (stroke follows the text colour) */
-const NAV_ICON={home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 4l8.5 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.6H8.8v5.6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>',court:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M7 19h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/></svg>',people:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.6a3 3 0 0 1 0 5.8M17.5 14.7c2 .5 3.2 2 3.5 4.8"/></svg>',tablet:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>'};
+const NAV_ICON={home:'<img src="./art/ic-court.jpg" alt="">',court:'<img src="./art/ic-court.jpg" alt="">',people:'<img src="./art/ic-people.jpg" alt="">',tablet:'<img src="./art/ic-tablet.jpg" alt="">'};
 /* v11.3: a rendered still life per case category (art/cat-<category>.jpg) instead of one emoji */
 const CAT_ART=new Set(['homicide','sexual','violence','financial','property','reputation','civil','family','professional','public']);
 window.verdictCatArt=c=>{const k=c?.contentPack?.category;return CAT_ART.has(k)?`./art/tile-${k}.jpg`:''};
