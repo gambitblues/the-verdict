@@ -26,8 +26,8 @@ try{
   await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
   await page.waitForFunction(()=>(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:10000});await answer();
   const open=async caseKey=>{const id=await page.evaluate(k=>{for(const c of S.generatedCases)S.cases[c.id].referred=true;const cand=CasePackEngine.pool(S).find(x=>x.a.id===k);const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.tab='court';ui.caseId=c.id;save();render();return c.id},caseKey);
-   await page.locator('.t4-tabs').waitFor();await page.locator('.t4-tab[data-tab="day"]').click();await answer();
-   await page.locator('.t4-dock [data-kind="open"]').click();await answer();await page.locator('.t4-tab[data-tab="day"]').click();await answer();return id};
+   await page.locator('.t4-tabs').waitFor();await page.locator('.t4-tab[data-tab="case"]').click();await answer();
+   await page.locator('.t4-dock [data-kind="open"]').click();await answer();await page.locator('.t4-tab[data-tab="case"]').click();await answer();return id};
   // criminal
   const id=await open('v6-homicide-cold-storage');
   const labels=await page.locator('[data-action="t4hearing"]').allTextContents();
@@ -36,7 +36,7 @@ try{
   assert.equal(await page.evaluate(()=>ui.t4tab),'witness',name+': defendant question opens the witness page');
   assert.ok(await page.locator('details.t4-party[open]').count(),name+': the case\'s own party questions are open');
   assert.equal(await page.evaluate(i=>(S.cases[i].hearingEvents||[]).length,id),0,name+': no stock dialogue recorded');
-  await page.locator('.t4-tab[data-tab="day"]').click();await answer();
+  await page.locator('.t4-tab[data-tab="case"]').click();await answer();
   await page.locator('[data-action="t4hearing"][data-id="reflection"]').click();await answer();
   assert.equal(await page.evaluate(i=>S.cases[i].hearingEvents.length,id),1,name+': reflection recorded');
   assert.equal(await page.locator('[data-action="t4hearing"][data-id="reflection"]').count(),0,name+': reflection offered once');

@@ -55,11 +55,11 @@ try{
   await page.screenshot({path:`qa-visuals/responsive-${name}-1-home.png`});
   await page.evaluate(()=>{ui.tab='courtList';render()});await noSideways('list');await page.screenshot({path:`qa-visuals/responsive-${name}-2-list.png`});
   const id=await page.evaluate(()=>{const c=S.generatedCases[0];ui.tab='court';ui.caseId=c.id;render();return c.id});
-  await page.locator('.t4-tab[data-tab="day"]').dispatchEvent('click');await answer();await page.locator('.t4-dock [data-kind="open"]').dispatchEvent('click');await answer();
-  for(const t of ['day','witness','evidence','orders']){await page.locator(`.t4-tab[data-tab="${t}"]`).dispatchEvent('click');await answer();await noSideways(t);
+  await page.locator('.t4-tab[data-tab="case"]').dispatchEvent('click');await answer();await page.locator('.t4-dock [data-kind="open"]').dispatchEvent('click');await answer();
+  for(const t of ['case','witness','evidence','orders']){await page.locator(`.t4-tab[data-tab="${t}"]`).dispatchEvent('click');await answer();await noSideways(t);
    const db=await page.locator('.t4-dock').boundingBox();assert.ok(db&&db.y+db.height<=h+1,`${name}/${t}: trial dock on screen`);
    if(w<=1100){const nb=await page.locator('.bottom-nav').boundingBox();assert.ok(db.y+db.height<=nb.y+1,`${name}/${t}: trial dock above the bottom bar`)}
-   if(t==='day'||t==='witness')await page.screenshot({path:`qa-visuals/responsive-${name}-3-${t}.png`})}
+   if(t==='case'||t==='witness')await page.screenshot({path:`qa-visuals/responsive-${name}-3-${t}.png`})}
   await page.evaluate(i=>{const t=S.cases[i].trial4;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');render()},id);
   await page.locator('.t4-tab[data-tab="verdict"]').dispatchEvent('click');await answer();await page.locator('[data-action="t4sheet"][data-v="open"]').dispatchEvent('click');await page.waitForTimeout(150);
   const sh=await page.locator('.t4-sheet').boundingBox(),nx=await page.locator('.t4-sheet-foot .btn').last().boundingBox();
