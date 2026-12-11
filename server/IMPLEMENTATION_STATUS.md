@@ -19,6 +19,13 @@
 - [x] 합의부 형량·배상액 합의 — 2026-11-08 기획 확정 '3인 의견의 가운데 값'으로 구현(아래)
 - [ ] 합의부 대기 시간(72시간)·최대 심의 3번 — 기획 확인 필요
 
+## 2026-12-12 Terra 발행 게이트 P3-17 (Claude · develop · main 배포 안 함)
+- [x] `terra-pull`: 독립 검토(시트 해시를 가리키는 `verdict-terra-review/v1`) + 고위험(살인·성범죄·전문직) 사람 감사 없이는 배당 풀 후보(`staged`)가 되지 못함. `published`는 시트가 실제로 develop에 있을 때만, 병합 안 되면 대기로 복귀, 빌드 실패 시 즉시 회수. `server/worker/src/terra_publish_gate.cjs`, `tests/terra-pull.test.cjs`
+- [x] DB `042_terra_publish_gate.sql`: 같은 규칙을 DB가 강제(`review_required`·`audit_required`), 초안·해시 불변 트리거, 옛 `terra_mark_draft(…,'published')` 폐쇄. `server/supabase/test/terra-publish-gate.test.js`(PGlite) 통과
+- [x] 검토 데스크 `tests/terra-review.cjs`, Codex 블라인드 검토 실행기 `tests/terra-codex-review.cjs`(판정은 지적에서 스크립트가 계산). 기존 사건 1건으로 실제 Codex 실행 확인
+- [ ] **실서버: 042 실행 → develop 푸시 순서.** 적용 직후 새 초안은 검토를 기다리며 PR이 열리지 않음(`TERRA_REVIEW_MODE=advisory`로 고위험 아닌 분야만 임시 유지 가능)
+- [ ] 검토 실행 자동화·비용 한도, Codex 누락률 측정(`docs/AI_COLLAB_PLAN.md` P0-2·P0-3)
+
 ## 2026-11-08 v10.5.0 (Claude · main 배포 안 함)
 - [x] AI 문장 규칙: 보여 준 문장 교체 금지, 증인 답은 시트 기본 질문만 미리 받기(나이·직업), 첫 기일·최종 변론·판결문 짧은 대기 후 잠금. `tests/ai-wording.mjs`
 - [x] 기사·배석판사 메모 AI 경로 삭제(클라이언트·Worker·테스트)
