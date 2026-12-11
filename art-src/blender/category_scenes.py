@@ -315,14 +315,16 @@ def s_public():
 
 def s_home():
     """Judge's chambers: desk, gavel and block, case files, scales, window light and a bookshelf behind."""
-    plane('floor', 0, 0, 0, 6, 4, wood('fl', '#2a2018', '#3a2c20', rough=0.35))
+    plane('floor', 0, 0, 0, 6, 4, wood('fl', '#1f1812', '#2c2118', rough=0.3))
     plane('wall', 0, 1.6, 1.2, 6, 1.2, mat('w', '#223038', 0.9), rot=(math.pi / 2, 0, 0))
-    box('desktop', -0.9, 0.9, -0.35, 0.35, 0.72, 0.77, wood('dt', '#4a3426', '#5e4531', rough=0.35), bev=0.012)
+    box('desktop', -0.9, 0.9, -0.35, 0.35, 0.72, 0.77, wood('dt', '#3a281c', '#4d3624', rough=0.3), bev=0.012)
     box('dfront', -0.88, 0.88, -0.33, -0.28, 0.2, 0.72, wood_dk, bev=0.01)
     for sx in (-1, 1):
         box('dl', sx * 0.86 - 0.03, sx * 0.86 + 0.03, -0.33, 0.33, 0, 0.72, wood_dk, bev=0.01)
     # shelf with books
-    box('shelf', -1.4, 1.4, 1.35, 1.6, 0.0, 2.2, wood_dk, bev=0.01)
+    box('shelf_back', -1.4, 1.4, 1.56, 1.6, 0.0, 2.2, wood_dk, bev=0.01)
+    for sx in (-1, 1):
+        box('shelf_side', sx * 1.4 - 0.025, sx * 1.4 + 0.025, 1.35, 1.6, 0.0, 2.2, wood_dk, bev=0.01)
     for r in range(4):
         z = 0.35 + r * 0.45
         box('sh', -1.38, 1.38, 1.35, 1.6, z, z + 0.03, wood_dk, bev=0.004)
@@ -352,11 +354,11 @@ def s_home():
     point('lamp', 0.7, 0.15, 1.05, 90, '#ffd7a0', 0.08)
     # window light from the left
     box('win', -2.4, -2.38, -0.3, 1.0, 0.6, 2.0, mat('wn', '#cfe0ea', 0.5, emit='#cfe3f0', emit_strength=5), bev=0)
-    area('winl', -2.1, 0.2, 1.3, 1.4, 1.8, 900, '#c9dcec', look_at=(0, 0, 0.8))
-    area('fill', 0.6, -2.2, 1.8, 2.5, 1.5, 120, '#9db6c8', look_at=(0, 0, 0.8))
+    area('winl', -2.1, 0.2, 1.3, 1.4, 1.8, 420, '#c9dcec', look_at=(0, 0, 0.8))
+    area('fill', 0.6, -2.2, 1.8, 2.5, 1.5, 60, '#9db6c8', look_at=(0, 0, 0.8))
     for i, (x, z) in enumerate(((-1.6, 1.0), (1.7, 1.4), (0.2, 1.9))):
         sphere('bk%d' % i, x, 3.0, z, 0.06, mat('bkk%d' % i, '#ffe1b0', 0.5, emit='#ffd39a', emit_strength=50))
-    camera((0.55, -2.1, 1.25), (0.0, 0.0, 0.85), lens=34, dof_focus=(0.3, 0.0, 0.8), fstop=3.0)
+    camera((0.35, -1.9, 1.2), (0.0, 0.1, 0.95), lens=32, dof_focus=(0.3, 0.0, 0.8), fstop=3.4)
 
 
 def s_gavel():
@@ -367,7 +369,7 @@ def s_gavel():
     cyl('sk', -0.17, -0.06, 0.1, 0.013, 0.26, wood_dk, rot=(0, math.pi / 2, 0.25), verts=24)
     doc(0.22, -0.02, 0.2, 0.15, 0.2, 0.003)
     marker(-0.26, -0.13, 0.3, 1)
-    cam(loc=(0.05, -0.42, 0.28), target=(0.0, 0.0, 0.06), lens=42, focus=(0.0, 0.0, 0.06), f=2.6)
+    cam(loc=(0.05, -0.66, 0.4), target=(0.0, 0.0, 0.05), lens=40, focus=(0.0, 0.0, 0.06), f=3.6)
 
 
 SC = {'homicide': s_homicide, 'sexual': s_sexual, 'violence': s_violence, 'financial': s_financial, 'property': s_property,

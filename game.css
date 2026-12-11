@@ -901,3 +901,37 @@ body.t4-court #toast{bottom:168px}
 .t4-sides b{font-size:12px}
 .t4-brief-note{margin:8px 0 0}
 @media(max-width:480px){.t4-sides{grid-template-columns:1fr}}
+
+/* ======================= v11.3 visual layer =======================
+ * Rendered still lifes (Blender) on case cards, case headers, the home hero and the verdict; a quieter install card; a solid
+ * action bar; more readable type (muted text now passes 4.5:1 on cream); calmer, more even cards.  Presentation only. */
+:root{--muted:#5b6978;--radius:16px;--shadow-sm:0 2px 10px rgba(24,40,62,.06);--shadow-md:0 10px 28px rgba(24,40,62,.10)}
+body{font-size:15px;line-height:1.58}.small{font-size:13px}.xs{font-size:11px}
+.panel,.case-card,.stat-card{border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.case-card{grid-template-columns:72px minmax(0,1fr) auto;gap:14px;padding:12px}
+.case-icon{width:72px;height:72px;border-radius:14px}
+.case-icon.has-art{background-size:cover;background-position:center;font-size:0;box-shadow:inset 0 0 0 1px rgba(24,40,62,.12)}
+.case-info h3{font-size:15px;line-height:1.35}.case-info p{font-size:12.5px}
+@media(max-width:700px){.case-card{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}.case-icon{width:64px;height:64px}}
+/* case page header: the category still life behind the title */
+.court-play-header.has-art{background:linear-gradient(100deg,rgba(14,25,38,.94) 0%,rgba(14,25,38,.78) 52%,rgba(14,25,38,.34) 100%),var(--hero) center/cover no-repeat!important}
+/* home hero */
+.tv-chambers .tv-welcome{background:linear-gradient(0deg,rgba(11,24,33,.2),rgba(11,24,33,.2)),url(./art/home-chambers.jpg) center/cover no-repeat,#101d2b!important}
+.tv-chambers .tv-welcome .chambers-art{display:none}
+/* install card: one slim row until opened */
+.install-card{padding:0;border-radius:14px;overflow:hidden}
+.install-card .install-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;cursor:pointer;font-size:14px}
+.install-card .install-more>summary::-webkit-details-marker{display:none}
+.install-card .install-more>summary span{font-size:12px;color:var(--muted);font-weight:700}
+.install-card .install-more[open]>summary{border-bottom:1px solid #e6dccb}
+.install-card .install-more>*:not(summary){margin-left:14px;margin-right:14px}
+.install-card .row{padding:0 14px 12px;flex-wrap:wrap}
+/* the action bar is solid, and the page leaves room under it so no text is ever hidden or shows through */
+.t4-dock{background:#fffdf8!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -6px 22px rgba(24,40,62,.10),0 8px 24px rgba(27,52,66,.14)}
+.t4-case,.t4{scroll-margin-bottom:96px}
+.t4-verdict-home,.t4-case{padding-bottom:calc(var(--panel-pad,16px) + 72px)}
+/* tabs: a real touch target and a clear active mark */
+.t4-tab,.t4-tabs button{min-height:44px}
+/* the verdict banner */
+.t4-gavel{display:block;width:calc(100% + 2px);margin:-4px -1px 12px;aspect-ratio:8/3;object-fit:cover;border-radius:14px;box-shadow:var(--shadow-sm)}
+.bottom-nav{background:rgba(255,253,248,.985)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:1px solid #e3d9c6;box-shadow:0 -4px 18px rgba(24,40,62,.07)}

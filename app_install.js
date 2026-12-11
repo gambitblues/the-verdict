@@ -25,10 +25,10 @@ function card(){
  else if(deferred)steps=null;
  else steps=['브라우저 메뉴(⋮)를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 고르세요.'];
  const hasSave=!!S?.name;
- return `<section class="install-card"><h3>📱 홈 화면에 앱으로 설치하기</h3>
+ return `<section class="install-card"><details class="install-more"><summary><b>📱 홈 화면에 앱으로 설치하기</b><span>방법 보기</span></summary>
  <p class="small">설치하면 주소창 없이 전체 화면으로 열리고, 아이콘 한 번으로 바로 들어올 수 있어요.</p>
  ${steps?`<ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}
- ${ios&&hasSave?`<p class="note">아이폰에서는 홈 화면 앱과 브라우저의 저장 공간이 따로예요. 지금 하던 게임을 이어가려면 먼저 <b>백업 파일 저장</b>을 누르고, 홈 화면 앱의 시작 화면에서 <b>저장 파일 불러오기</b>로 옮기세요.</p>`:''}
+ ${ios&&hasSave?`<p class="note">아이폰에서는 홈 화면 앱과 브라우저의 저장 공간이 따로예요. 지금 하던 게임을 이어가려면 먼저 <b>백업 파일 저장</b>을 누르고, 홈 화면 앱의 시작 화면에서 <b>저장 파일 불러오기</b>로 옮기세요.</p>`:''}</details>
  <div class="row">${deferred?'<button class="btn primary mini" data-action="installPrompt">앱 설치</button>':''}${ios&&hasSave?'<button class="btn outline mini" data-action="export">백업 파일 저장</button>':''}<button class="btn outline mini" data-action="installHide">닫기</button></div></section>`;
 }
 
