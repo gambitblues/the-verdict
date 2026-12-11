@@ -1711,6 +1711,23 @@ function openingStatements(c,t,cur){
    <div class="t4-row"><button class="btn outline mini" data-action="t4tab" data-tab="evidence">증거 검토</button><button class="btn outline mini" data-action="t4tab" data-tab="witness">증인신문</button></div>
   </section>`;
 }
+/* v11.8: a flight-tracker style route with a moving marker, plus game-style gauges (like Skyscanner / Ace Attorney):
+ * 배당 ── 1회 ── 2회 ── … ── 판결. Pure view of the existing trial state; nothing is changed here. */
+function progressTrack(c,st,t,dark){
+ if(!t||st?.verdict)return '';
+ const n=t.minDays,open=sessionOpen(t)&&!waiting(t),done=Math.min(t.daysDone,n),ready=t.daysDone>=n;
+ const at=Math.min(n+1,done+(open&&!ready?.5:0)),pct=Math.round(at/(n+1)*100);
+ const nodes=['배당',...Array.from({length:n},(_,i)=>`${i+1}회`),'판결'];
+ const dots=nodes.map((l,i)=>{const k=i<=done?'done':'todo',cur=(!ready&&i===done+(open?1:0)&&i>0&&i<=n)||(ready&&i===n+1);
+  return `<li class="${k}${cur?' cur':''}"><i></i><span>${l}</span></li>`}).join('');
+ const dec=t.evidence.filter(e=>e.decision).length,ev=t.evidence.length,q=t.qLeft,qm=t.qpd||QPD;
+ const bar=(label,v,m,cls)=>`<div class="t4-gauge ${cls}"><span>${label}</span><div><b style="width:${m?Math.round(v/m*100):0}%"></b></div><em>${v}/${m}</em></div>`;
+ const last=t.log?.[0]?.text;
+ return `<div class="t4-track${dark?' dark':''}" aria-label="재판 진행 ${done}/${n}회">
+  <div class="t4-route" style="--f:${(at/(n+1)).toFixed(3)}"><u></u><s></s><img class="t4-pin" src="./art/ic-court.jpg" alt=""><ol>${dots}</ol></div>
+  <div class="t4-gauges">${bar('증거 결정',dec,ev,'ev')}${bar('오늘 신문',qm-q,qm,'q')}</div>
+  ${last?`<p class="t4-tick"><i></i>${esc(short(last,46))}</p>`:''}</div>`;
+}
 /* v11.7: the old 기일 tab is folded into the case page: one "next thing to do" card, then the case. */
 function casePlay(c,st,t,cur){
  const wait=waiting(t);
@@ -1722,7 +1739,7 @@ function casePlay(c,st,t,cur){
  const act=(()=>{if(!cur?.acts?.length)return '';const i=Math.min(cur.acts.length-1,Math.floor(t.daysDone*cur.acts.length/Math.max(1,t.minDays)));const a=cur.acts[i];return `<p><small>오늘의 법정 · ${esc(a.title)}</small><br>${esc(tell(c,t,a.text))}</p>`})();
  const logs=t.log.length?t.log.slice(0,6).map(l=>`<p><small>${esc(session(c,l.day))} · ${esc(l.kind)}</small> ${esc(l.text)}</p>`).join(''):'';
  const more=(act||logs)?`<details class="t4-more t4-daymore"><summary>오늘의 법정 · 지난 기록</summary>${act}${logs}</details>`:'';
- return [`${top}${changesBlock(c,t)}${media}`,`${ordersHint(c,t)}${more}`];
+ return [`${progressTrack(c,st,t,false)}${top}${changesBlock(c,t)}${media}`,`${ordersHint(c,t)}${more}`];
 }
 function dayPage(c,st){
  const t=st.trial4,wait=waiting(t),opp=NPC[t.opponent],rec=opp?.vsJudge,cur=curOf(c);
@@ -2145,6 +2162,7 @@ function landing(html){
  const strip=`<p class="t4-strip">${clk?`<span>${esc(clk.gameDate)} · ${esc(clk.weekday)}</span><span>다음 배당 ${esc(clk.next)}</span>`:''}${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
  const n=openCases().length;
  let body=list[0].replace(/<div class="section-title"><h2>진행 중인 사건<\/h2>[\s\S]*?<\/div>(?=<div class="case-list">)/,'');
+ body=body.split('<div class="case-card').map((chunk,i)=>{if(!i)return chunk;const m=chunk.match(/data-action="openCase" data-id="([^"]+)"/);const x=m&&CASES.find(v=>v.id===m[1]),st=x&&S.cases[x.id],t=st?.trial4;return '<div class="case-card'+chunk.replace('<div class="case-side">',progressTrack(x,st,t,true)+'<div class="case-side">')}).join('');
  body=`<section class="t4-board"><div class="t4-board-head"><b>진행 중인 재판</b><span>${n}건</span></div>${body}</section>`;
  return `<div class="t4-landing">${body}${inbox[0]}${strip}</div>`;
 }
