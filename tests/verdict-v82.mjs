@@ -66,9 +66,10 @@ try{
  await page.evaluate(()=>{ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
 
  const guilty=await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);return c.verdicts.find(o=>/유죄|인정/.test(o.label)&&!/무죄/.test(o.label))?.id||c.verdicts[0].id});
- await page.locator(`[data-action="t4verdict"][data-id="${guilty}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();
+ await page.locator(`[data-action="t4verdict"][data-id="${guilty}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();await page.evaluate(()=>{ui.vmore=ui.caseId;render()});
  const steps=await page.locator('.t4-steps li').allInnerTexts();
- assert.equal(steps.length,5,'five steps: 결론 주문 이유 미리보기 선고');
+ assert.equal(steps.length,3,'three steps (v11.1): 결론, 주문·이유, 판결문·선고');
+ assert.ok(await page.locator('.t4-preset').count()>=1,'one-tap sentence presets');
  const types=await page.locator('.t4-sheet-body [data-k="type"]').allInnerTexts();
  assert.ok(types.includes('사형')&&types.includes('무기징역'),'murder offers death and life');assert.ok(!types.includes('징역(집행유예)'),'no suspension above 3 years');
  assert.ok(/집행유예/.test(await page.locator('.t4-sheet-body').innerText()),'says why suspension is not offered');
@@ -76,24 +77,22 @@ try{
  assert.equal(await page.evaluate(()=>ui.t4v.months),m0+6,'prison moves in 6 months');assert.equal((m0+6)%6,0,'on the 6-month grid');
  await shot('verdict-sentence');
  await page.locator('.t4-sheet-body [data-k="type"][data-v="death"]').click();
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결 이유
- await page.locator('.t4-cite').first().click();
+ await page.locator('.t4-cite').first().click();   // reasons are on the same screen as the sentence
  assert.ok(await page.locator('.t4-cite.weak').count()>=1,'the weak testimony is listed and marked');
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 미리보기
+ await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결문·선고
  assert.ok(/사형에 처한다/.test(await page.locator('.t4-judgment').innerText()),'preview shows the judgment with its order');
  await shot('verdict-preview');
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 선고
  assert.equal(await page.locator('.t4-sheet-body').innerText().then(t=>/남길 말/.test(t)),false,'no words-to-the-parties choice');
  await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
  let life=await page.evaluate(id=>{const c=CASES.find(x=>x.id===id),p=NPC[c.who[0]];return {res:p.residence,status:p.legalStatus,career:p.career,text:document.querySelector('.t4')?.innerText||''}},id);
  assert.equal(life.res,'교정시설');assert.match(life.status,/사형/);assert.equal(life.career,'복역 중');
- console.log('  ✓ murder: 5 steps, death/life offered, no suspension, 6-month terms, preview, life after the verdict');
+ console.log('  ✓ murder: 3 steps, death/life offered, no suspension, 6-month terms, preview, life after the verdict');
 
  // ---- C. civil: 100만 원 steps, typed amount, rest of the claim dismissed, money moves
  id=await newCase('v6-civil-shaded-roof');await page.locator('.t4-tabs').waitFor();
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
  const part=await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);return (c.verdicts.find(o=>/일부/.test(o.label))||c.verdicts[0]).id});
- await page.locator(`[data-action="t4verdict"][data-id="${part}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();
+ await page.locator(`[data-action="t4verdict"][data-id="${part}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();await page.evaluate(()=>{ui.vmore=ui.caseId;render()});
  if(await page.locator('[data-k="amount"]').count()){
   const a0=await page.evaluate(()=>ui.t4v.amount);await page.locator('[data-k="amount"][data-v="1"]').click();
   // amounts are in 만 원: one step is 100만 원 (= 100), or 10만 원 for claims under 1,000만 원 (v8.6.5: was 10 by mistake)
@@ -106,10 +105,10 @@ try{
   await shot('verdict-amount');
  }
  const B0=await page.evaluate(id=>{const c=CASES.find(x=>x.id===id);return NPC[c.who[1]].wealth},id);
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();await page.locator('.t4-cite').first().click();
+ await page.locator('.t4-cite').first().click();
  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();
  const doc=await page.locator('.t4-judgment').innerText();assert.match(doc,/지급하라/);assert.match(doc,/나머지 청구를 기각한다/);
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
+ await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
  const B1=await page.evaluate(id=>{const c=CASES.find(x=>x.id===id);return NPC[c.who[1]].wealth},id);
  assert.ok(B1<B0,'the defendant pays: wealth goes down');
  console.log('  ✓ civil: 100만 원 steps, typed amount, rest dismissed, money moves');

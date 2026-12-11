@@ -77,11 +77,11 @@ try{
  await page.locator('[data-k="addon"][data-v="program"]').click();await page.locator('[data-k="addonN"][data-v="program:1"]').click();
  assert.equal(await page.evaluate(()=>ui.t4v.addons.program),60,'hours move by the step');
  await page.evaluate(()=>document.querySelector('.t4-addons')?.scrollIntoView({block:'center'}));await shot('addons');
- await next();await page.locator('.t4-cite').first().click();await next();
+ await page.locator('.t4-cite').first().click();await next();   // v11.1: 주문·이유 are one screen, then 판결문·선고
  const doc=await page.locator('.t4-judgment').innerText();
  assert.match(doc,/60시간의 성폭력 치료프로그램 이수를 명한다/);assert.match(doc,/신상정보 등록대상자가 된다/);
  assert.ok(!/취업제한을 명한다/.test(doc),'an order not chosen is not in the judgment');
- await next();await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
+ await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
  const items=await page.evaluate(()=>S.cases[ui.caseId].trial4.final.items.filter(i=>/^addon:/.test(i.key)).map(i=>i.key+':'+i.points));
  assert.ok(items.includes('addon:job:-2'),'leaving out an order the law expects costs points ('+items+')');
  const life=await page.locator('.t4').first().innerText();assert.match(life,/판결 뒤 당사자들의 삶[\s\S]*해고/,'the case\'s own after-life lines');
@@ -91,10 +91,10 @@ try{
  await newCase('v6-civil-shaded-roof','reason');await toVerdict();await pickOption(/일부/);
  assert.ok(await page.locator('[data-k="remedy"][data-v="lower"]').count(),'the claimed remedy is offered');
  await page.locator('[data-k="remedy"][data-v="lower"]').click();await page.locator('.t4-addons').scrollIntoViewIfNeeded();await shot('remedy');
- await next();await page.locator('.t4-cite').first().click();await next();
+ await page.locator('.t4-cite').first().click();await next();   // v11.1: 주문·이유 are one screen, then 판결문·선고
  const doc2=await page.locator('.t4-judgment').innerText();
  assert.match(doc2,/지급하라\. 피고는 그 건물 옥상의 태양광 구조물 꼭대기를 지금보다 1미터 낮추라\./);assert.match(doc2,/나머지 청구를 기각한다/);
- await next();await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
+ await page.locator('[data-action="t4confirm"]').click();await page.waitForFunction(()=>!!S.cases[ui.caseId].verdict);
  const ritems=await page.evaluate(()=>S.cases[ui.caseId].trial4.final.items.filter(i=>/^remedy:/.test(i.key)).map(i=>i.points));
  assert.deepEqual(ritems,[3],'a remedy the record supports scores');
  assert.deepEqual(await page.evaluate(()=>S.cases[ui.caseId].sentenced.remedies),['lower'],'the remedy is kept with the judgment');
