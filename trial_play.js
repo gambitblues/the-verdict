@@ -655,8 +655,8 @@ function issueOrder(c,t,key){
  const f=o.follow&&(curOf(c)?.followUps||[]).find(x=>x.id===o.follow),now=!!f?.now;
  (t.courtOrders??=[]).push({...o,day:t.day,due:now?t.day:t.day+1,status:'pending',outcome:null,now,delayed:now});
  addLog(t,'주문',`${toWord(c,o.to)}에게 ${ORDER_LABEL[o.type]||'요청'} — ${o.text}`);
- if(now){resolveOrders(c,t);const last=t.changes?.items?.slice(-1)[0];return `📜 ${short(last?.text||'답변을 들었어요',60)}`}
- return `📜 주문 · ${toWord(c,o.to)}: ${short(o.text,40)} (다음 기일에 결과)`;
+ if(now){resolveOrders(c,t);const last=t.changes?.items?.slice(-1)[0];return `${short(last?.text||'답변을 들었어요',60)}`}
+ return `주문 · ${toWord(c,o.to)}: ${short(o.text,40)} (다음 기일에 결과)`;
 }
 function orderSkill(c,t,to){const s=to==='p'?lawyerSkill(c.side?.[0]):to==='d'?lawyerSkill(t.opponent):(lawyerSkill(c.side?.[0])+lawyerSkill(t.opponent))/2;return s}
 const LEGAL_OK='재판장 주문에 따라 제출돼 절차상 문제는 없다.';
@@ -767,14 +767,14 @@ function ordersBlock(c,t){
  const mine=(t.courtOrders||[]).filter(o=>o.day===t.day),dec=isDecision(c);
  const list=availableOrders(c,t),left=Math.min(ORDER_MAX_DAY-mine.length,ORDER_MAX_CASE-(t.courtOrders||[]).length);
  const pend=(t.courtOrders||[]).filter(o=>o.status==='pending'&&o.day<t.day);
- const issued=mine.length?`<ul class="t4-orders-issued">${mine.map(o=>`<li>📜 <b>${esc(toWord(c,o.to))}</b> · ${esc(ORDER_LABEL[o.type])} — ${esc(short(o.text,70))}</li>`).join('')}</ul>`:'';
- if(!canOrder(c,t))return issued?`<section class="t4-orders-panel is-done"><div class="t4-orders-top"><b>📜 재판장 ${dec?'질문':'주문'}</b><small>오늘 낸 주문 · 다음 기일에 결과</small></div>${issued}</section>`:'';
+ const issued=mine.length?`<ul class="t4-orders-issued">${mine.map(o=>`<li><b>${esc(toWord(c,o.to))}</b> · ${esc(ORDER_LABEL[o.type])} — ${esc(short(o.text,70))}</li>`).join('')}</ul>`:'';
+ if(!canOrder(c,t))return issued?`<section class="t4-orders-panel is-done"><div class="t4-orders-top"><b>재판장 ${dec?'질문':'주문'}</b><small>오늘 낸 주문 · 다음 기일에 결과</small></div>${issued}</section>`:'';
  if(dec&&!list.length&&!mine.length)return '';
  const btn=o=>{const is=issuesOf(c).find(x=>x.id===o.issue);return `<button class="t4-q order" data-action="t4" data-kind="order" data-id="${esc(o.key)}"><span class="t4-tag">${esc(toWord(c,o.to))} · ${esc(ORDER_LABEL[o.type])}</span>${esc(o.text)}${is?`<small>쟁점 · ${esc(is.title)}</small>`:''}</button>`};
  const show=list.slice(0,2),more=list.slice(2,8);
  const choices=left>0&&list.length?show.map(btn).join('')+(more.length?`<details class="t4-orders-more"><summary>다른 주문 ${more.length}개 더 보기</summary>${more.map(btn).join('')}</details>`:'')
   :`<p class="muted small">${list.length?'이번 기일에 낼 수 있는 주문을 다 냈어요.':'지금 낼 수 있는 주문이 없어요.'}</p>`;
- return `<section class="t4-orders-panel ${left>0&&list.length?'is-open':''}" id="t4-orders"><div class="t4-orders-top"><b>📜 재판장 ${dec?'질문':'주문'}</b><span class="t4-orders-count">${mine.length}/${ORDER_MAX_DAY}</span></div>
+ return `<section class="t4-orders-panel ${left>0&&list.length?'is-open':''}" id="t4-orders"><div class="t4-orders-top"><b>재판장 ${dec?'질문':'주문'}</b><span class="t4-orders-count">${mine.length}/${ORDER_MAX_DAY}</span></div>
  <p class="t4-orders-why">${dec?'이 자리에서 직접 묻고 바로 답을 들어요.':'판단에 모자란 것을 양측에 시키세요. 결과는 다음 기일을 열 때 와요.'}${pend.length?` · 기다리는 결과 ${pend.length}건`:''}</p>
  ${issued}${choices}</section>`;
 }
@@ -783,14 +783,14 @@ function ordersHint(c,t){
  if(!canOrder(c,t))return '';
  const mine=(t.courtOrders||[]).filter(o=>o.day===t.day).length,n=availableOrders(c,t).length;
  if(!n&&!mine)return '';
- return `<button class="t4-orders-hint ${mine?'':'is-open'}" data-action="t4tab" data-tab="orders"><b>📜 재판장 ${isDecision(c)?'질문':'주문'}</b><span>${mine?`오늘 ${mine}건 냈어요 · ${ORDER_MAX_DAY-mine>0?'더 낼 수 있어요':'다음 기일에 결과'}`:`낼 수 있는 ${isDecision(c)?'질문':'주문'} ${n}개 · 판단에 모자란 것을 시키세요`}</span><i>›</i></button>`;
+ return `<button class="t4-orders-hint ${mine?'':'is-open'}" data-action="t4tab" data-tab="orders"><b>재판장 ${isDecision(c)?'질문':'주문'}</b><span>${mine?`오늘 ${mine}건 냈어요 · ${ORDER_MAX_DAY-mine>0?'더 낼 수 있어요':'다음 기일에 결과'}`:`낼 수 있는 ${isDecision(c)?'질문':'주문'} ${n}개 · 판단에 모자란 것을 시키세요`}</span><i>›</i></button>`;
 }
 function ordersPage(c,t){
  const hist=(t.courtOrders||[]).slice().reverse();
  const ICON={done:'✅',partial:'◐',none:'∅',declined:'—'};
  const list=hist.length?`<ul class="t4-order-hist">${hist.map(o=>`<li><div><b>${esc(session(c,o.day))}</b> · ${esc(toWord(c,o.to))} · ${esc(ORDER_LABEL[o.type]||'요청')}</div><p>${esc(o.text)}</p><small>${o.status==='pending'?(o.delayed?'⏳ 미뤄짐 · 다음 기일에 결과':'⏳ 다음 기일에 결과'):`${ICON[o.outcome]||'•'} ${esc(o.result||'결과 도착')}`}</small></li>`).join('')}</ul>`:'<p class="muted small">아직 낸 주문이 없어요.</p>';
  const live=ordersBlock(c,t);
- return `<section class="panel t4 t4-orders-page"><h3>📜 재판장 ${isDecision(c)?'질문':'주문'}</h3>
+ return `<section class="panel t4 t4-orders-page"><h3>재판장 ${isDecision(c)?'질문':'주문'}</h3>
  ${live||`<p class="notice">${!sessionOpen(t)?`${esc(session(c,t.day))}을 열면 주문을 낼 수 있어요.`:waiting(t)?'다음 기일을 기다리는 중이에요.':'이 기일에는 더 낼 수 있는 주문이 없어요. 판결만 남은 기일에는 주문을 낼 수 없어요.'}</p>`}
  <h4>지금까지 낸 주문</h4>${list}</section>`;
 }
@@ -1500,12 +1500,14 @@ function tick(){
 
 /* ---------- views ---------- */
 const byWord={검찰:'검찰 제출',변호인:'변호인 제출',원고:'원고 제출',피고:'피고 제출'};
+function evKind(e,d){const x=`${e.title||''} ${d?.kind||''}`;
+ return /영상|CCTV|블랙박스|촬영|사진/i.test(x)?'cctv':/문자|메신저|통화|휴대|SNS|카톡|메시지|녹음|포렌식|로그|앱/.test(x)?'phone':/계약|약정|차용|합의|영수|송금|거래|계좌|장부|입금|청구|세금/.test(x)?'contract':/감정|압수|증거물|시료|흉기|현장|물품|보관|DNA|혈액|부검/.test(x)?'box':'docs'}
 function evidenceCard(e,t,locked,c){
  const d=evDetail(c,e),dis=locked?'disabled':'';
  const opt=(v,l)=>`<button class="t4-chip ${e.decision===v?'on':''}" data-action="t4" data-kind="decide" data-id="${esc(e.id)}" data-choice="${v}" ${dis||e.decision===v?'disabled':''}>${l}</button>`;
  const iss=issuesOf(c).find(i=>i.id===d?.issue);
  const docked=!locked&&sessionOpen(t);
- return `<article class="t4-card t4-ev${docked?' t4-ev-docked':''}"><header><b>${esc(e.title)}</b>${e.late||e.filedEvent?'<span class="t4-tag new">새로 제출됨</span>':''}</header>
+ return `<article class="t4-card t4-ev${docked?' t4-ev-docked':''}"><header><img class="t4-evthumb" src="./art/ev-${evKind(e,d)}.jpg" alt="" width="56" height="35" loading="lazy"><b>${esc(e.title)}</b>${e.late||e.filedEvent?'<span class="t4-tag new">새로 제출됨</span>':''}</header>
  ${d&&(!window.VerdictVisuals||!d.excerpt)?`<p class="t4-meta">${esc(d.kind||'')} · ${esc(byWord[d.by]||d.by||'')} · ${esc(tell(c,t,d.when||''))}</p>`:''}
  ${e.scope?`<p class="t4-shows">${esc(e.scope)}</p>`:''}
  ${d?.excerpt?(window.VerdictVisuals?.evidence(e,d,tell(c,t,d.excerpt),tell(c,t,d.when||''))||`<blockquote class="t4-excerpt">${esc(tell(c,t,d.excerpt))}</blockquote>`):''}
@@ -1963,7 +1965,7 @@ function dock(c,st){
 function judgmentView(j){
  if(!j)return '';
  let n=0;const h=t=>`<p><b>${++n}. ${t}</b></p>`;
- return `<div class="t4-judgment"><h4>📜 판결문</h4><p class="t4-order"><b>주문</b> ${esc(j.order)}</p>
+ return `<div class="t4-judgment"><h4>판결문</h4><p class="t4-order"><b>주문</b> ${esc(j.order)}</p>
  ${j.overview?.length?h('사건의 개요')+j.overview.map(x=>`<p class="small">${esc(x)}</p>`).join('')+(j.undisputed?.length?`<p class="small"><b>다툼 없는 사실</b></p><ul class="small">${j.undisputed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''):''}
  ${h('인정 사실')}<ul>${j.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  ${j.excluded.length?`<p><b>판단에서 뺀 자료</b></p><ul>${j.excluded.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}

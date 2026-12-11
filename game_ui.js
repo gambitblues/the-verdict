@@ -112,6 +112,7 @@ window.VerdictMedia={outlets:OUTLETS,articles,comments,newsFeed,socialFeed,setNe
 (()=>{
 const esc=x=>h(String(x??''));
 const tabletBase=tabletInner,baseShell=shell,priorClick=clicker;
+const TAB_ICON={news:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>',messages:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',archives:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M7 19h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/></svg>',career:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 20l4.5-2.2 4.5 2.2L15 13.5"/></svg>'};
 const APP=[['news','📰','기사'],['messages','💬','메시지'],['archives','⚖','판결 기록'],['career','🎖','나의 커리어'],];   // 2026-11-10: memo tab removed (planner)
 function clockData(){
  const d=new Date(),sharedDay=window.VERDICT_CONFIG?.p4SharedWorld===true?Number(window.VerdictSharedWorld?.clock?.game_day):NaN;
@@ -202,16 +203,16 @@ tabletInner=function(){
  if(ui.tabletTab==='notes')ui.tabletTab='news';
   if(ui.tabletTab==='social')ui.tabletTab='news';
  if(ui.tabletTab==='career')return careerChronicle();
- if(ui.tabletTab==='news')return '<h2>📰 법조·사회 뉴스 · 최신순</h2><p class="muted small">가상 언론사 20곳의 사건별 보도. 각 기사는 게임 내 사건에 기반합니다.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
- if(ui.tabletTab==='social')return '<h2>＃ 시민광장 · 여론</h2><p class="muted small">가상 이용자들의 의견입니다. 댓글 수나 여론은 증거가 아닙니다.</p>'+(window.VerdictMedia?.socialFeed(90)||'');
- if(ui.tabletTab==='settings')return '<h2>⚙ 설정 · 기기 이전</h2><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 계정 간 클라우드 동기화는 아직 지원하지 않습니다.</p>';
+ if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2><p class="muted small">가상 언론사 20곳의 사건별 보도. 각 기사는 게임 내 사건에 기반합니다.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
+ if(ui.tabletTab==='social')return '<h2>시민광장 · 여론</h2><p class="muted small">가상 이용자들의 의견입니다. 댓글 수나 여론은 증거가 아닙니다.</p>'+(window.VerdictMedia?.socialFeed(90)||'');
+ if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 계정 간 클라우드 동기화는 아직 지원하지 않습니다.</p>';
  return tabletBase();
 };
 tablet=function(){
  const visible=APP.filter(a=>a[0]!=='save');
  return heading('나의 태블릿','기록과 인물, 뉴스를 확인합니다.')+
  '<div class="tv-tablet-top"><span>THE VERDICT OS</span><span>자동 저장 켜짐</span></div>'+
- '<div class="tv-tablet-apps">'+visible.map(([id,icon,label])=>'<button class="tv-tablet-app'+(ui.tabletTab===id?' selected':'')+'" data-action="tablet" data-sub="'+id+'"><span>'+icon+'</span><b>'+label+'</b></button>').join('')+
+ '<div class="tv-tablet-apps">'+visible.map(([id,icon,label])=>'<button class="tv-tablet-app'+(ui.tabletTab===id?' selected':'')+'" data-action="tablet" data-sub="'+id+'"><span>'+(TAB_ICON[id]||icon)+'</span><b>'+label+'</b></button>').join('')+
  '</div>'+
  '<div class="tv-save-status" id="verdict-save-status">자동 저장 중 · 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</div>'+
  '<section class="panel tv-tablet-body">'+tabletInner()+'</section>'+

@@ -17,7 +17,8 @@ PAL = {
     'homicide': ('#e7e4f3', '#f2c94c'), 'sexual': ('#e3edf9', '#5b8def'), 'violence': ('#f8e5e3', '#e5483f'),
     'financial': ('#e3f2e8', '#f2c94c'), 'property': ('#f6eddf', '#e07a5f'), 'reputation': ('#e2f0f7', '#34aef0'),
     'civil': ('#eceff4', '#c9a14a'), 'family': ('#fbe6ec', '#f08ab0'), 'professional': ('#e1f1ef', '#2a9d8f'),
-    'public': ('#e9eaf3', '#3d5a80'), 'hero': ('#edf0f6', '#2f4a73'), 'gavel': ('#eef0f4', '#2f4a73'), 'icon': ('#223a63', '#d8b25a')}
+    'public': ('#e9eaf3', '#3d5a80'), 'hero': ('#edf0f6', '#2f4a73'), 'gavel': ('#eef0f4', '#2f4a73'), 'icon': ('#223a63', '#d8b25a'),
+    'ev_phone': ('#e6edf9', '#5b8def'), 'ev_docs': ('#f4eee2', '#c9a14a'), 'ev_cctv': ('#e8eaf2', '#e5483f'), 'ev_box': ('#f0ebe3', '#c98a4a'), 'ev_contract': ('#e7f1ea', '#2a9d8f')}
 BG, ACC = PAL[SCENE]
 
 
@@ -232,6 +233,50 @@ def tile(name):
     cam()
 
 
+
+def evidence(name):
+    backdrop()
+    a = ACC
+    if name == 'ev_phone':
+        rbox('ph_b', -0.045, 0.045, -0.02, 0.0, 0.0, 0.17, clay('ph_c', '#2b303a', 0.4), 0.012)
+        rbox('ph_s', -0.039, 0.039, -0.0205, -0.0195, 0.01, 0.16, gloss('ph_scr', '#9db8ea'), 0.006)
+        rbox('bub1', -0.03, 0.015, -0.0225, -0.02, 0.1, 0.125, clay('b1', '#ffffff', 0.4), 0.008)
+        rbox('bub2', -0.015, 0.03, -0.0225, -0.02, 0.06, 0.085, clay('b2', a, 0.4), 0.008)
+        cam(loc=(0.0, -0.55, 0.16), target=(0, 0, 0.085), lens=55, focus=(0, -0.01, 0.085), f=4.0)
+        return
+    if name == 'ev_docs':
+        for i, (dx, rz) in enumerate(((-0.05, 0.12), (0.0, -0.05), (0.05, 0.1))):
+            rbox('pg%d' % i, dx - 0.07, dx + 0.07, -0.1 + i * 0.01, 0.1 + i * 0.01, i * 0.004, i * 0.004 + 0.004, clay('pgm%d' % i, '#fbfaf6', 0.7), 0.002)
+        for i in range(4):
+            rbox('ln%d' % i, -0.03, 0.09, -0.06 + i * 0.03, -0.052 + i * 0.03, 0.013, 0.015, clay('lnm%d' % i, '#b8bfcc', 0.8), 0.001)
+        cyl('seal', 0.08, -0.07, 0.02, 0.022, 0.01, metal_m('sealm', a, 0.3), verts=48)
+        cam(loc=(0.0, -0.42, 0.38), target=(0.0, 0.0, 0.0), lens=55, focus=(0, 0, 0.01), f=4.0)
+        return
+    if name == 'ev_cctv':
+        rbox('cm_b', -0.09, 0.05, -0.04, 0.04, 0.09, 0.14, clay('cmb', '#f5f6f9', 0.45), 0.02)
+        cyl('cm_l', 0.08, 0.0, 0.115, 0.034, 0.05, clay('cml', '#2b303a', 0.35), rot=(0, math.pi / 2, 0), verts=48)
+        sphere('cm_e', 0.106, 0.0, 0.115, 0.016, mat('cme', a, 0.1, 0.0, emit=a, emit_strength=1.6))
+        cyl('cm_m', -0.05, 0.0, 0.05, 0.012, 0.09, clay('cmm', '#c8ccd6', 0.4), verts=32)
+        cyl('cm_f', -0.05, 0.0, 0.004, 0.05, 0.008, clay('cmf', '#c8ccd6', 0.4), verts=48)
+        cam(loc=(0.12, -0.6, 0.22), target=(0.0, 0.0, 0.09), lens=55, focus=(0, 0, 0.1), f=4.0)
+        return
+    if name == 'ev_box':
+        rbox('bx_b', -0.1, 0.1, -0.07, 0.07, 0.0, 0.09, clay('bxm', '#d9b98a', 0.7), 0.006)
+        rbox('bx_l', -0.105, 0.105, -0.075, 0.075, 0.09, 0.1, clay('bxl', '#cfa874', 0.7), 0.006)
+        rbox('bx_t', -0.035, 0.035, -0.0755, -0.0745, 0.0, 0.1, clay('bxt', '#f4efe2', 0.6), 0.001)
+        rbox('tag', -0.03, 0.03, -0.0765, -0.0745, 0.04, 0.075, clay('tag', '#fffdf7', 0.5), 0.004)
+        cyl('seal', 0.0, -0.0775, 0.075, 0.012, 0.004, metal_m('sl', a, 0.3), rot=(math.pi / 2, 0, 0), verts=32)
+        cam(loc=(0.0, -0.62, 0.24), target=(0.0, 0.0, 0.05), lens=55, focus=(0, -0.07, 0.06), f=4.0)
+        return
+    if name == 'ev_contract':
+        rbox('ct_p', -0.08, 0.08, -0.11, 0.11, 0.0, 0.006, clay('ctp', '#fbfaf6', 0.7), 0.003)
+        for i in range(5):
+            rbox('ct_l%d' % i, -0.055, 0.055 - (i % 2) * 0.03, 0.07 - i * 0.026, 0.078 - i * 0.026, 0.007, 0.009, clay('ctl%d' % i, '#b8bfcc', 0.8), 0.001)
+        rbox('ct_s', -0.055, 0.0, -0.085, -0.078, 0.007, 0.009, clay('cts', a, 0.5), 0.001)
+        cyl('pen', 0.1, -0.02, 0.012, 0.007, 0.2, metal_m('pn', '#2b303a', 0.3), rot=(math.pi / 2, 0, 0.5), verts=24)
+        cam(loc=(0.0, -0.38, 0.34), target=(0.0, 0.0, 0.0), lens=55, focus=(0, 0, 0.005), f=4.0)
+        return
+
 def hero():
     backdrop()
     gavel(0.04, -0.02, '#c9a14a', 1.0, 0.0)
@@ -255,6 +300,9 @@ def gavelbanner():
 if SCENE in ('homicide', 'sexual', 'violence', 'financial', 'property', 'reputation', 'civil', 'family', 'professional', 'public'):
     tile(SCENE)
     W, H = 512, 512
+elif SCENE.startswith('ev_'):
+    evidence(SCENE)
+    W, H = 640, 400
 elif SCENE == 'hero':
     hero()
     W, H = 960, 540
