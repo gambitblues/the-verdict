@@ -18,6 +18,7 @@ PAL = {
     'financial': ('#e3f2e8', '#f2c94c'), 'property': ('#f6eddf', '#e07a5f'), 'reputation': ('#e2f0f7', '#34aef0'),
     'civil': ('#eceff4', '#c9a14a'), 'family': ('#fbe6ec', '#f08ab0'), 'professional': ('#e1f1ef', '#2a9d8f'),
     'public': ('#e9eaf3', '#3d5a80'), 'hero': ('#edf0f6', '#2f4a73'), 'gavel': ('#eef0f4', '#2f4a73'), 'icon': ('#223a63', '#d8b25a'),
+    'ic_court': ('#ffd27a', '#c0773a'), 'ic_people': ('#8fe0cf', '#2a9d8f'), 'ic_tablet': ('#9fc2ff', '#3d6fe0'), 'ic_news': ('#ffc3a8', '#e5603f'), 'ic_msg': ('#c9b6ff', '#7a5af0'), 'ic_archive': ('#ffe08a', '#c9a14a'), 'ic_career': ('#ffb3c9', '#e0457b'),
     'ev_phone': ('#e6edf9', '#5b8def'), 'ev_docs': ('#f4eee2', '#c9a14a'), 'ev_cctv': ('#e8eaf2', '#e5483f'), 'ev_box': ('#f0ebe3', '#c98a4a'), 'ev_contract': ('#e7f1ea', '#2a9d8f')}
 BG, ACC = PAL[SCENE]
 
@@ -277,6 +278,44 @@ def evidence(name):
         cam(loc=(0.0, -0.38, 0.34), target=(0.0, 0.0, 0.0), lens=55, focus=(0, 0, 0.005), f=4.0)
         return
 
+
+def gicon(name):
+    backdrop()
+    a = ACC
+    white = clay('ic_w', '#ffffff', 0.35)
+    if name == 'ic_court':
+        gavel(0.0, 0.0, '#c0773a', 0.95, 0.35)
+    elif name == 'ic_people':
+        for dx, col, k in ((-0.045, '#ffffff', 0.9), (0.05, '#2a7f75', 1.0)):
+            sphere('hd', dx, 0, 0.115 * k, 0.04 * k, gloss('hdc%d' % int(dx * 100), col, 0.2))
+            body = sphere('bd', dx, 0, 0.035 * k, 0.058 * k, gloss('bdc%d' % int(dx * 100), col, 0.2), scale=(1, 0.8, 0.8))
+    elif name == 'ic_tablet':
+        rbox('tb_b', -0.085, 0.085, -0.012, 0.012, 0.0, 0.12, clay('tb_c', '#ffffff', 0.35), 0.015)
+        rbox('tb_s', -0.07, 0.07, -0.0135, -0.011, 0.012, 0.108, gloss('tb_s', '#3d6fe0', 0.1), 0.006)
+        for i in range(3):
+            rbox('tb_l%d' % i, -0.05, 0.05 - i * 0.018, -0.0165, -0.0135, 0.075 - i * 0.022, 0.083 - i * 0.022, white, 0.002)
+    elif name == 'ic_news':
+        rbox('nw_p', -0.075, 0.075, -0.012, 0.012, 0.0, 0.13, white, 0.012)
+        rbox('nw_h', -0.058, 0.058, -0.0135, -0.012, 0.088, 0.112, gloss('nw_hc', '#e5603f', 0.2), 0.003)
+        for i in range(3):
+            rbox('nw_l%d' % i, -0.058, 0.058 - (i % 2) * 0.03, -0.0135, -0.012, 0.06 - i * 0.02, 0.066 - i * 0.02, clay('nw_lc%d' % i, '#c8ccd6', 0.7), 0.001)
+    elif name == 'ic_msg':
+        sphere('ms_b', 0, 0, 0.075, 0.075, gloss('ms_c', '#ffffff', 0.2), scale=(1.25, 0.55, 0.85))
+        sphere('ms_t', -0.04, 0, 0.012, 0.025, gloss('ms_tc', '#ffffff', 0.2), scale=(0.9, 0.55, 1.1))
+        for dx in (-0.045, 0.0, 0.045):
+            sphere('ms_d', dx, -0.043, 0.075, 0.012, gloss('ms_dc', '#7a5af0', 0.2))
+    elif name == 'ic_archive':
+        scales(0.0, 0.0, 0.62, '#d9822b')
+    elif name == 'ic_career':
+        cyl('md_d', 0, 0, 0.115, 0.06, 0.016, metal_m('md_g', '#e2b84a', 0.2), rot=(math.pi / 2, 0, 0), verts=64)
+        torus('md_r', 0, 0, 0.115, 0.05, 0.006, metal_m('md_g2', '#fff1b8', 0.2), rot=(math.pi / 2, 0, 0))
+        sphere('md_s', 0, -0.012, 0.115, 0.02, metal_m('md_g3', '#fff1b8', 0.2), scale=(1, 0.3, 1))
+        for sx, c in ((-1, '#ffffff'), (1, '#e0457b')):
+            b = rbox('md_rb%d' % sx, sx * 0.022 - 0.02, sx * 0.022 + 0.02, 0.004, 0.014, 0.0, 0.085, clay('md_rbc%d' % sx, c, 0.4), 0.003)
+            b.rotation_euler = (0, sx * 0.18, 0)
+    d = {'ic_court': 0.46, 'ic_archive': 0.5, 'ic_people': 0.4, 'ic_career': 0.4}.get(name, 0.33)
+    cam(loc=(0.0, -d, 0.2 * d / 0.46 + 0.02), target=(0.0, 0.0, 0.08), lens=55, focus=(0, 0, 0.08), f=5.6)
+
 def hero():
     backdrop()
     gavel(0.04, -0.02, '#c9a14a', 1.0, 0.0)
@@ -300,6 +339,9 @@ def gavelbanner():
 if SCENE in ('homicide', 'sexual', 'violence', 'financial', 'property', 'reputation', 'civil', 'family', 'professional', 'public'):
     tile(SCENE)
     W, H = 512, 512
+elif SCENE.startswith('ic_'):
+    gicon(SCENE)
+    W, H = 384, 384
 elif SCENE.startswith('ev_'):
     evidence(SCENE)
     W, H = 640, 400

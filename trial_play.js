@@ -2114,9 +2114,23 @@ function swipeInit(){
 }
 swipeInit();
 const priorRender=render;
-render=function(){priorRender();preloadSave();document.body.classList.toggle('t4-court',ui.tab==='court');if(ui.tab==='courtList')document.querySelectorAll('.bottom-nav [data-tab="court"],.nav-stack [data-tab="court"]').forEach(b=>b.classList.add('active'));if(ui.tab==='court'&&ui.t4tab&&ui.t4tab!=='case'&&!ui.modal)setTimeout(()=>{if(!ui.modal&&ui.tab==='court'&&!askRequests(false))askNotices(false)},0)};
+if(typeof shell==='function'){const priorShell=shell;shell=function(c){return priorShell(c).replace(/<button[^>]*data-tab="home"[^>]*>[\s\S]*?<\/button>/g,'')}}
+render=function(){if(ui.tab==='home')ui.tab='courtList';priorRender();preloadSave();document.body.classList.toggle('t4-court',ui.tab==='court');if(ui.tab==='courtList')document.querySelectorAll('.bottom-nav [data-tab="court"],.nav-stack [data-tab="court"]').forEach(b=>b.classList.add('active'));if(ui.tab==='court'&&ui.t4tab&&ui.t4tab!=='case'&&!ui.modal)setTimeout(()=>{if(!ui.modal&&ui.tab==='court'&&!askRequests(false))askNotices(false)},0)};
 // Expose the actual native court renderer to P4; shared_world.js has its own local render().
 window.VerdictNativeCourtRender=()=>render();
+
+
+/* v11.6: the court list is the landing page. Running trials come first and glow; clock, calendar and the next assignment shrink to one quiet line. */
+function landing(html){
+ const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),inbox=html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/),list=html.match(/<div class="section-title"><h2>진행 중인 사건<\/h2>[\s\S]*$/);
+ if(!inbox||!list)return html;
+ let clk=null;try{clk=typeof clockData==='function'?clockData():null}catch(e){}
+ const strip=`<p class="t4-strip">${clk?`<span>${esc(clk.gameDate)} · ${esc(clk.weekday)}</span><span>다음 배당 ${esc(clk.next)}</span>`:''}${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
+ const n=openCases().length;
+ let body=list[0].replace('<div class="section-title"><h2>진행 중인 사건</h2><span>모든 판결 완료 사건은 태블릿에서 열람</span></div>',`<div class="t4-live-head"><h1>진행 중인 재판</h1><span>${n}건</span></div>`);
+ body=body.replace('<div class="case-card">','<div class="case-card t4-live">');
+ return `<div class="t4-landing">${body}${inbox[0]}${strip}</div>`;
+}
 
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){
@@ -2135,7 +2149,8 @@ if(typeof courtList==='function'){
    .replace(/가상 시간이 진행되면/,'시간이 흐르면');
   if(window.VERDICT_CONFIG?.p4SharedWorld===true&&window.VerdictSharedWorld?.courtListEntry)
    html=html+window.VerdictSharedWorld.courtListEntry();
-  return html.replace(/data-id="([^"]+)"([\s\S]*?)심리 \d\/3/g,(m,id,mid)=>{const c=CASES.find(x=>x.id===id),st=S.cases[id],t=st?.trial4,g=c&&stage(c,st);return `data-id="${id}"${mid}<span class="t4-st ${g?.k||''}">${esc(g?.text||'재판 전')}</span>${t?` · 기일 ${t.daysDone}/${t.minDays}`:''}`});
+  html=html.replace(/data-id="([^"]+)"([\s\S]*?)심리 \d\/3/g,(m,id,mid)=>{const c=CASES.find(x=>x.id===id),st=S.cases[id],t=st?.trial4,g=c&&stage(c,st);return `data-id="${id}"${mid}<span class="t4-st ${g?.k||''}">${esc(g?.text||'재판 전')}</span>${t?` · 기일 ${t.daysDone}/${t.minDays}`:''}`});
+  return landing(html);
  };
 }
 
