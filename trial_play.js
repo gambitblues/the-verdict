@@ -1456,7 +1456,7 @@ function after(c,st,t,opt,dir,res,extra={}){
  if(curE?.endings){const ek=endingKey(c,dir);t.final.ending=tell(c,t,curE.endings[ek]||'');if(t.final.ending)news(`${shortName(c)}, 그 후`,t.final.ending,'법조일보')}
  st.trialReview={skill:res.score,review:ev.review,proof:t.final.proof.P,doubt:t.final.proof.D,publicOpinion:{...t.media}};
  save();render();
- modal('선고 완료',`<p><b>${esc(plainLabel(opt))}</b></p>
+ modal('선고 완료',`<img class="t4-gavel" src="./art/banner-gavel.jpg" alt="" loading="lazy"><p><b>${esc(plainLabel(opt))}</b></p>
   ${extra.judgment?`<p class="t4-order"><b>주문</b> ${esc(extra.judgment.order)}</p>`:''}
   <p class="muted small">개별 사건의 채점 결과는 공개되지 않습니다. 정기 법관 평가에서 누적된 판결 기록을 종합합니다.</p>
   ${deskOut?`<h4>📋 판결 요약</h4><div class="t4-summary">${deskOut.summary.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
@@ -1913,7 +1913,7 @@ function briefCard(c,t){
  const roleA=crim?'검사':'원고',roleB=crim?'피고인':'피고';
  const rows=[];let claimA='',claimB='';
  if(b){
-  [['누가','who'],['언제','when'],['어디서','where'],['무엇을','what'],['어떻게','how'],['왜','why']].forEach(([k,f])=>{if(b[f])rows.push([k,fill(b[f])])});
+  [['누가','who'],['언제','when'],['어디서','where'],['무엇을','what'],['어떻게','how'],['왜','why'],['핵심 단서','key']].forEach(([k,f])=>{if(b[f])rows.push([k,fill(b[f])])});
   claimA=fill(b.claimA);claimB=fill(b.claimB);
  }else{
   const who0=crim?`피고인 ${pers(who[0])}`:`원고 ${pers(who[0])}`,who1=cur?.victimless?'':(crim?`${cur?.bRole||'피해자'} ${pers(who[1])}`:`피고 ${pers(who[1])}`);
@@ -2025,6 +2025,7 @@ court=function(){
  const overviewHtml=overview?overview.innerHTML:'';
  const argsHtml=grab('.court-screen-arguments'),evidHtml=grab('.court-screen-evidence'),histHtml=grab('.court-screen-history');
  const header=tpl.content.querySelector('.court-play-header');
+ if(header){const art=window.verdictCatArt?.(c);if(art){header.classList.add('has-art');header.style.setProperty('--hero',`url(${art})`)}}
  const t=st.verdict?st.trial4:ensure(c,st);
  if(lastCaseId!==c.id){lastCaseId=c.id;ui.t4ev=null;ui.t4w=null;ui.t4tab=st.verdict?'result':(t.daysDone===0&&!t.log.length?'case':'day')}
  const tabs=t?tabsFor(c,st):[['case','사건'],['log','기록']];

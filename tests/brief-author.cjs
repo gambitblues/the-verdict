@@ -2,7 +2,8 @@
  *   node tests/brief-author.cjs <sheet-id ...> [--apply] [--model <m>]        e.g. beta-family-003
  *   node tests/brief-author.cjs --all [--apply] [--limit N] [--concurrency 3]   every sheet that has no brief yet
  *   (--redo replaces a brief that already exists)
- *   node tests/brief-author.cjs --apply-saved <sheet-id ...>   insert the previews already saved under pending/
+ *   node tests/brief-author.cjs --print-input <sheet-id>      the public input (to write a brief by hand)
+ *   node tests/brief-author.cjs --apply-saved <sheet-id ...> [--redo]   insert the previews already saved under pending/
  * Without --apply the result is only printed and kept under pending/brief-<id>.json (git-ignored).
  *
  * The model sees PUBLIC information only: the card, the people, the places, the undisputed facts, the accuser's allegation
@@ -18,19 +19,24 @@ const DIR=path.join(__dirname,'..','world-sheets','cases'),PEND=path.join(__dirn
 const SCHEMA={type:'object',additionalProperties:false,required:KEYS,properties:Object.fromEntries(KEYS.map(k=>[k,{type:'string'}]))};
 const RULES=`# 사건 한눈에 보기 작성 기준
 
-법정 시뮬레이션의 재판장(플레이어)이 이 사건 화면에서 **가장 먼저, 30초 안에** 읽을 8줄을 쓴다. 입력은 공개된 사건 정보다.
+법정 시뮬레이션의 재판장(플레이어)이 이 사건 화면에서 **가장 먼저, 30초 안에** 읽을 9줄을 쓴다. 입력은 공개된 사건 정보다.
 
 칸: ${KEYS.map(k=>`${k}(${LABEL[k]}) 최대 ${BUDGET[k]}자`).join(' / ')}
 
 규칙
-1. **육하원칙에 맞게 구체적으로:** 누가(두 당사자: 이름 토큰·나이·직업), 언제(날짜·시각), 어디서(구체적 장소), 무엇을(일어난 일을 돌려 말하지 말고 한 문장으로 직접), 어떻게(수단·방법), 왜(동기).
-2. **직설적으로 쓴다(게임의 긴장감을 위해):** 법률 용어로 흐리거나 완곡하게 돌려 말하지 않는다. 누가 누구에게 무엇을 했고 결과가 어땠는지가 한 번에 읽혀야 한다. 일상어로 분명하게: "치어 숨지게 했다", "목을 졸라 숨지게 했다", "주먹으로 때려 다치게 했다", "돈을 가로챘다", "몰래 촬영했다", "강제로 성관계를 했다"처럼 행위와 결과를 그대로 쓴다. 단, 상처의 모양이나 신체 훼손, 성행위의 세부 과정, 감각적·자극적 수식은 쓰지 않는다(행위와 결과까지만).
-3. **어떻게·왜는 원고(검사)의 주장이다.** 사실로 단정하지 말고 "~했다는 것", "~라고 본다"처럼 주장임이 드러나게 쓴다. what은 소장·공소장에 적힌 사건의 내용이다.
-4. claimA는 원고(형사는 검사)가 무엇을 증명하겠다는지, claimB는 피고(피고인)가 무엇을 다투는지를 **각각 한 문장**으로. 둘이 같은 말을 되풀이하지 않는다.
-5. 입력에 없는 사실을 지어내지 않는다. 어느 쪽이 진실인지 암시하지 않는다(중립).
-6. 이름은 입력의 카드 문장과 같은 표기를 쓴다: 토큰 {A} {B} 와 조사 붙임 {A|은} {A|이} {A|을} {A|과}. 성별을 단정하는 말(그, 그녀, 아내, 남편 등)은 쓰지 않는다.
-7. 고등학생이 이해하는 쉬운 말. 말줄임표(…, ...)·괄호 설명·줄바꿈 금지. 숫자는 쓰되 게이지·점수는 쓰지 않는다.
-8. 같은 문형을 되풀이하지 않는다("~했다고 한다"를 여러 줄에 쓰지 않는다).`;
+1. **육하원칙에 맞게 구체적으로:** 누가(두 당사자: 이름 토큰·나이·직업), 언제(날짜·시각), 어디서(구체적 장소), 무엇을(일어난 일), 어떻게(수단·방법), 왜(동기).
+2. **한 단어로 뭉뚱그리지 않는다.** "성폭행을 당했다", "피해를 입었다", "사기를 당했다", "폭행했다"처럼 결과만 말하는 말은 금지다. **어디서, 누구의 어느 신체 부위나 무엇을, 어떤 방법·도구로, 무엇을 했는지**를 공소장·소장에 적힌 수준으로 구체적으로 쓴다.
+   - 나쁜 예: "{A|이} {B|을} 성폭행했다" / 좋은 예: "{A|이} 출근 시간 지하철 안에서 {B}의 가슴을 옷 위로 손으로 움켜쥐었다", "{A|이} 병원에서 수면마취를 한 {B|을} 회복실에서 강간했다"
+   - 나쁜 예: "{A|이} {B|을} 때렸다" / 좋은 예: "{A|이} 주먹으로 {B}의 얼굴을 두 차례 때려 코뼈가 부러졌다"
+   - 나쁜 예: "{A|이} 돈을 가로챘다" / 좋은 예: "{A|이} 투자 수익을 보장한다며 {B}에게서 3천만 원을 받아 개인 계좌로 옮겼다"
+3. **직설적으로 쓴다(게임의 긴장감을 위해).** 법률 용어로 흐리거나 완곡하게 돌리지 않는다. 일상어로 행위와 결과를 그대로 쓴다. 단, 성행위의 과정·자세·감각 묘사, 상처의 생생한 모습, 피해자의 신체 특징이나 감정 장면, 감각적·자극적 수식은 쓰지 않는다. 기록 수준의 사실(행위·부위·장소·방법·결과)까지만 쓴다. 아동·청소년이 관련된 사건도 같은 수준(기록의 사실)으로만 쓴다.
+4. **key(핵심 단서)는 사건을 가르는 객관적 사실 하나**를 쓴다. 입력의 undisputed(다툼 없는 사실·시간표)에서 고른다. 예: "피해자 몸에서 정액반응은 검출되지 않았다", "CCTV는 문제의 순간에 허리 아래가 가려진다", "블랙박스 시계가 실제보다 4초 빠르다", "계약서의 서명 날짜가 입금 이후다". 어느 쪽에 유리한지는 판단하지 않고 사실만 쓴다. 입력에 없는 사실은 쓰지 않는다. undisputed에 마땅한 사실이 없으면 사건을 가르는 쟁점을 한 문장으로 쓴다.
+5. **어떻게·왜는 원고(검사)의 주장이다.** 사실로 단정하지 말고 "검사는 ~라고 본다", "~했다는 것"처럼 주장임이 드러나게 쓴다. what은 소장·공소장에 적힌 사건의 내용이다.
+6. claimA는 원고(형사는 검사)가 무엇을 증명하겠다는지, claimB는 피고(피고인)가 무엇을 다투는지를 **각각 한 문장**으로. 둘이 같은 말을 되풀이하지 않는다.
+7. 입력에 없는 사실을 지어내지 않는다. 어느 쪽이 진실인지 암시하지 않는다(중립).
+8. 이름은 입력의 카드 문장과 같은 표기를 쓴다: 토큰 {A} {B} 와 조사 붙임 {A|은} {A|이} {A|을} {A|과}. 성별을 단정하는 말(그, 그녀, 아내, 남편 등)은 쓰지 않는다. "깎아내리다", "찾아내다"처럼 글자가 겹쳐도 성별 단어가 들어 있는 동사는 피한다.
+9. 고등학생이 이해하는 쉬운 말. 말줄임표(…, ...)·괄호 설명·줄바꿈 금지. 숫자는 쓰되 게이지·점수는 쓰지 않는다.
+10. 같은 문형을 되풀이하지 않는다. 특히 "검사는 ~라고 본다"를 모든 줄에 쓰지 말고 how·why에서만 쓴다.`;
 
 const publicInput=s=>({card:{kind:s.card.kind,category:s.card.category,title:s.card.title,summary:s.card.summary,charge:s.card.charge?{name:s.card.charge.name,law:s.card.charge.law}:undefined,
   claim:s.card.claim?{amount:s.card.claim.amount,what:s.card.claim.what}:undefined,decision:s.card.decision?.what},
@@ -79,13 +85,17 @@ module.exports={author,insertBrief,publicInput,RULES,SCHEMA};
 
 if(require.main===module)(async()=>{
  const a=process.argv.slice(2),flag=n=>a.includes(n)?a[a.indexOf(n)+1]:undefined,apply=a.includes('--apply'),model=flag('--model');
+ if(a.includes('--print-input')){   // the public input for one sheet (for a human or another model to write the brief by hand)
+  for(const id of a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x)))console.log(JSON.stringify(publicInput(JSON.parse(fs.readFileSync(path.join(DIR,id+'.json'),'utf8'))),null,1));
+  return;
+ }
  if(a.includes('--apply-saved')){   // apply the previews already under pending/ without asking the model again
-  for(const id of a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x))){insertBrief(id,JSON.parse(fs.readFileSync(path.join(PEND,'brief-'+id+'.json'),'utf8')));console.log('적용: '+id)}
+  for(const id of a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x))){try{insertBrief(id,JSON.parse(fs.readFileSync(path.join(PEND,'brief-'+id+'.json'),'utf8')),{redo:a.includes('--redo')});console.log('적용: '+id)}catch(e){console.log('✗ '+id+'  '+e.message);process.exitCode=1}}
   return;
  }
  let ids=a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x)&&x!==flag('--model')&&x!==flag('--limit')&&x!==flag('--concurrency'));
  if(a.includes('--all')){
-  ids=fs.readdirSync(DIR).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).filter(id=>{const s=JSON.parse(fs.readFileSync(path.join(DIR,id+'.json'),'utf8'));return !s.card?.brief&&['review','ready'].includes(s.status)});
+  ids=fs.readdirSync(DIR).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).filter(id=>{const s=JSON.parse(fs.readFileSync(path.join(DIR,id+'.json'),'utf8'));return (a.includes('--redo')||!s.card?.brief)&&['review','ready'].includes(s.status)});
   if(flag('--limit'))ids=ids.slice(0,Number(flag('--limit')));
  }
  if(!ids.length)return console.log('사용법: node tests/brief-author.cjs <sheet-id ...> | --all [--limit N] [--apply] [--concurrency 3]');

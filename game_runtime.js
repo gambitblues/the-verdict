@@ -602,7 +602,10 @@ function heading(title,sub=''){return `<div><h1 class="page-title">${h(title)}</
 function section(title,detail=''){return `<div class="section-title"><h2>${h(title)}</h2>${detail?`<span>${h(detail)}</span>`:''}</div>`}
 function chips(c){return `<span class="chip">${h(c.tag)}</span>`}
 function status(c){const st=S.cases[c.id];return st.verdict?'판결 완료':st.referred?'타 재판부 진행':st.phase?'심리 진행':'신규 배당'}
-function caseCard(c){const s=S.cases[c.id];return `<div class="case-card"><div class="case-icon">${c.icon}</div><div class="case-info"><div class="eyebrow">${h(c.tag)} · ${h(c.id)}</div><h3>${h(c.name)}</h3><p>${h(c.sub)}</p><div class="case-meta"><span class="chip ${c.importance>3?'red':'gold'}">중요도 ${c.importance}</span><span class="chip">${h(status(c))}</span></div></div><div class="case-side"><button class="btn mini ${s.verdict?'outline':'primary'}" data-action="openCase" data-id="${c.id}">${s.verdict?'기록':'재판 진행'} →</button><small>${s.verdict?day(s.closedWeek):'심리 '+s.phase+'/3'}</small></div></div>`}
+/* v11.3: a rendered still life per case category (art/cat-<category>.jpg) instead of one emoji */
+const CAT_ART=new Set(['homicide','sexual','violence','financial','property','reputation','civil','family','professional','public']);
+window.verdictCatArt=c=>{const k=c?.contentPack?.category;return CAT_ART.has(k)?`./art/cat-${k}.jpg`:''};
+function caseCard(c){const s=S.cases[c.id],art=window.verdictCatArt(c);return `<div class="case-card"><div class="case-icon${art?' has-art':''}"${art?` style="background-image:url(${art})"`:''}>${art?'':c.icon}</div><div class="case-info"><div class="eyebrow">${h(c.tag)} · ${h(c.id)}</div><h3>${h(c.name)}</h3><p>${h(c.sub)}</p><div class="case-meta"><span class="chip ${c.importance>3?'red':'gold'}">중요도 ${c.importance}</span><span class="chip">${h(status(c))}</span></div></div><div class="case-side"><button class="btn mini ${s.verdict?'outline':'primary'}" data-action="openCase" data-id="${c.id}">${s.verdict?'기록':'재판 진행'} →</button><small>${s.verdict?day(s.closedWeek):'심리 '+s.phase+'/3'}</small></div></div>`}
 function officeScene(){
  const display=officeItems(),home=mainResidence(),car=mainCar(),partner=S.romance.person?NPC[S.romance.person]:null;
  return `<div class="office-scene" aria-label="구매한 집기와 착용 아이템이 표시되는 내 사무실">
