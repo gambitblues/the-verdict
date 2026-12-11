@@ -7,6 +7,7 @@
  *  - clock times run forward; the three worlds are told apart by at least one record for every pair
  *  - player-facing card text has no gender-assuming words unless the story fixes the sexes */
 const fs=require('fs'),path=require('path');
+const {briefErrors}=require('./brief-lib.cjs');
 const DIR=path.join(__dirname,'../world-sheets/cases');
 const files=process.argv.slice(2).length?process.argv.slice(2):fs.existsSync(DIR)?fs.readdirSync(DIR).filter(f=>f.endsWith('.json')).map(f=>path.join(DIR,f)):[];
 const TRUTHS=['did','didnt','reason'],KINDS=['criminal','civil','decision'];
@@ -30,6 +31,7 @@ for(const file of files){
   if(!Array.isArray(s.source.usedFacts)||!s.source.usedFacts.length)err('source.usedFacts: 판례에서 가져온 사실 목록');}
  // card
  const c=s.card||{};need(c,['kind','category','title','summary','accused','complainant'],'card');
+ if(c.brief!==undefined)for(const m of briefErrors(c.brief))err('card.brief: '+m);   // optional: the 6W case brief shown first in the case tab
  if(c.kind&&!KINDS.includes(c.kind))err('card.kind는 criminal · civil · decision');
  if(c.category&&!CATS.includes(c.category))err('card.category는 '+CATS.join(' · '));
  if(c.kind==='criminal'){need(c.charge,['name','law','min','max'],'card.charge');if(c.charge&&!(c.charge.max>=c.charge.min))err('card.charge 형량 범위가 거꾸로')}

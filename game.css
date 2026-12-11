@@ -887,3 +887,17 @@ body.t4-court #toast{bottom:168px}
 .verdict-brand-scene:before{display:none}
 .verdict-brand-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(10,14,20,.72))}
 .verdict-brand-scene .scene-flag,.verdict-brand-scene .scene-seal,.verdict-brand-scene .scene-judge,.verdict-brand-scene .scene-bench{display:none}
+
+/* v11.2 case brief: the six questions and each side's claim first, the long records behind a fold */
+.t4-brief{background:#fffdf8;border:1px solid #e4dccb;border-radius:14px;padding:12px 14px;margin:8px 0 12px}
+.t4-brief h4{margin:0 0 8px;font-size:14px}
+.t4-6w{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0}
+.t4-6w dt{font-weight:800;font-size:12px;color:#8a6a2a;white-space:nowrap;padding-top:1px}
+.t4-6w dd{margin:0;font-size:14px;line-height:1.5}
+.t4-charge{margin:10px 0 0;font-size:13px}.t4-charge small{color:#728092}
+.t4-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.t4-sides>div{border-radius:10px;padding:9px 10px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:3px}
+.t4-sides .a{background:#eef3f8;border:1px solid #d3deea}.t4-sides .d{background:#f8efe9;border:1px solid #ecd9cb}
+.t4-sides b{font-size:12px}
+.t4-brief-note{margin:8px 0 0}
+@media(max-width:480px){.t4-sides{grid-template-columns:1fr}}

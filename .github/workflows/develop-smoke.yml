@@ -58,6 +58,7 @@ jobs:
           node tests/terra-refill-execute.test.cjs
           node tests/terra-pull.test.cjs
           node tests/terra-codex-review.test.cjs
+          node tests/brief-lib.test.cjs
           node tests/case-afterlife.test.cjs
           node tests/advanced-production-ledger.test.cjs
           node tests/advanced-story-beats-99.test.cjs

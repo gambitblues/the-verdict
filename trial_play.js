@@ -885,7 +885,7 @@ function partyCard(c,t,locked){
 /* direct number entry in the verdict window (fine, amount): applied when the field is left or Enter is pressed */
 document.addEventListener('change',e=>{const el=e.target.closest?.('[data-t4input]');if(!el)return;const x=current();if(x)tweak(x.c,el.dataset.t4input,el.value)});
 document.addEventListener('keydown',e=>{const el=e.target.closest?.('[data-t4input]');if(el&&e.key==='Enter'){e.preventDefault();el.blur()}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details.t4-party'))ui.partyOpen=d.open?d.dataset.case:null;else if(d?.matches?.('details.t4-more[data-case]'))ui.vmore=d.open?d.dataset.case:null},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details.t4-party'))ui.partyOpen=d.open?d.dataset.case:null;else if(d?.matches?.('details.t4-more[data-case]'))ui.vmore=d.open?d.dataset.case:null;else if(d?.matches?.('details.t4-detail[data-detail]'))ui.caseDetail=d.open?d.dataset.detail:null},true);
 /* ---------- actions ---------- */
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
@@ -1898,6 +1898,36 @@ function verdictPage(c,st){
  </section></div>`;
  return overview+sheet;
 }
+/* v11.2: the case brief ("한눈에 보기") — the six questions of the case and what each side says, one short line each, so
+ * the judge gets the point before any long text. Authored in the sheet (card.brief, tests/brief-lib.cjs); for a case
+ * that has none yet only what the game really knows is shown — nothing is invented. How and why are the accuser's
+ * allegation, so the card says they are not established facts. The long records sit behind "자세한 기록". */
+const clipAt=(txt,n)=>{const t=String(txt||'').replace(/\s+/g,' ').trim();if([...t].length<=n)return t;
+ const cut=[...t].slice(0,n).join(''),end=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('다 '),cut.lastIndexOf(', '));return (end>n*0.5?cut.slice(0,end+1):cut.replace(/\s+\S*$/,'')).trim()+'…'};
+const briefOf=c=>curOf(c)?.brief||window.VerdictMatchPlay?.sheetOf?.(c)?.card?.brief||null;
+function briefCard(c,t){
+ const cur=curOf(c),crim=isCriminal(c),who=c.who||[];
+ const b=briefOf(c);
+ const fill=x=>tell(c,t,x);
+ const pers=id=>{const p=NPC[id];if(!p)return '';const age=ageOf(p),job=String(p.career||'').trim();return `${p.name}${age||job?` (${[age?age+'세':'',job].filter(Boolean).join(', ')})`:''}`};
+ const roleA=crim?'검사':'원고',roleB=crim?'피고인':'피고';
+ const rows=[];let claimA='',claimB='';
+ if(b){
+  [['누가','who'],['언제','when'],['어디서','where'],['무엇을','what'],['어떻게','how'],['왜','why']].forEach(([k,f])=>{if(b[f])rows.push([k,fill(b[f])])});
+  claimA=fill(b.claimA);claimB=fill(b.claimB);
+ }else{
+  const who0=crim?`피고인 ${pers(who[0])}`:`원고 ${pers(who[0])}`,who1=cur?.victimless?'':(crim?`${cur?.bRole||'피해자'} ${pers(who[1])}`:`피고 ${pers(who[1])}`);
+  rows.push(['누가',[who0,who1].filter(Boolean).join(' · ')]);
+  if(cur?.logline)rows.push(['무엇을',fill(cur.logline)]);
+  claimA=cur?.claims?.[0]?clipAt(fill(cur.claims[0]),110):'';claimB=cur?.claims?.[1]?clipAt(fill(cur.claims[1]),110):'';
+ }
+ const ch=crim&&chargeOf(c),cl=!crim&&claimOf(c);
+ const charge=ch?`<p class="t4-charge"><b>혐의</b> ${esc(ch.name)} <small>(${esc(ch.law)})</small></p>`:cl?`<p class="t4-charge"><b>청구</b> ${esc(won(cl.amount))} <small>(${esc(cl.what||'')})</small></p>`:'';
+ const sides=claimA||claimB?`<div class="t4-sides"><div class="a"><b>${roleA} 주장</b><span>${esc(claimA)}</span></div><div class="d"><b>${roleB} 주장</b><span>${esc(claimB)}</span></div></div>`:'';
+ if(!rows.length&&!sides)return '';
+ const note=b&&(b.how||b.why)?`<p class="muted small t4-brief-note">'어떻게'와 '왜'는 ${crim?'공소장':'소장'}에 적힌 주장이며, 법정에서 밝혀질 때까지 사실로 정해진 것이 아닙니다.</p>`:'';
+ return `<div class="t4-brief"><h4>한눈에 보기</h4><dl class="t4-6w">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${charge}${sides}${note}</div>`;
+}
 function dock(c,st){
  const t=st.trial4;if(st.verdict)return '';
  const wait=waiting(t),pending=t.cards.filter(pend).length,moreDays=!isDecision(c)&&t.daysDone<t.minDays+EXTRA_DAYS;
@@ -2016,12 +2046,15 @@ court=function(){
   ?`<div class="t4-news-thread"><p><b>이전에 뉴스에서 봤던 사건입니다.</b> 당시 보도와 지금 법정에서 인정할 사실은 다를 수 있습니다.</p>
   <details class="t4-more"><summary>이전 기사 ${priorNews.length}건 보기</summary>${priorNews.map(n=>`<p class="small"><b>${esc(n.title)}</b> · ${esc(day(n.week))}<span class="t4-article-line">${esc(n.body)}</span></p>`).join('')}</details></div>`
   :'';
- const casePage=`<section class="panel t4 t4-case"><h3>무슨 사건인가?</h3>${c.appeal?`<div class="t4-appeal"><b>⚖ 항소심</b><p>1심: 같은 법원 ${esc(c.appeal.judgeName||'다른')} 판사 · "${esc(c.appeal.first?.label||'판결')}"${c.appeal.first?.sentence?` (${esc(c.appeal.first.sentence)})`:''} · 항소한 쪽: ${c.appeal.by==='d'?'피고인':'검찰'}</p><small>1심 기록과 같은 사건을 이 재판부가 다시 판단해요.</small></div>`:''}${!completed().length&&!st.verdict&&!(t?.daysDone)?HELP:''}${cur?`<p class="t4-logline">${esc(tell(c,t,cur.logline))}</p>${t?issueMemo(c,t):''}${window.VerdictCareerLife?.echo?.(c)||''}<p>${esc(tell(c,t,cur.summary))}</p>`:(overviewHtml||`<p>${esc(c.sub||'')}</p>`)}${newsLink}
+ const casePage=`<section class="panel t4 t4-case"><h3>무슨 사건인가?</h3>${c.appeal?`<div class="t4-appeal"><b>⚖ 항소심</b><p>1심: 같은 법원 ${esc(c.appeal.judgeName||'다른')} 판사 · "${esc(c.appeal.first?.label||'판결')}"${c.appeal.first?.sentence?` (${esc(c.appeal.first.sentence)})`:''} · 항소한 쪽: ${c.appeal.by==='d'?'피고인':'검찰'}</p><small>1심 기록과 같은 사건을 이 재판부가 다시 판단해요.</small></div>`:''}${briefCard(c,t)}${!completed().length&&!st.verdict&&!(t?.daysDone)?HELP:''}${cur?`${briefOf(c)?'':`<p class="t4-logline">${esc(tell(c,t,cur.logline))}</p>`}${t?issueMemo(c,t):''}${window.VerdictCareerLife?.echo?.(c)||''}${briefOf(c)?'':`<p>${esc(tell(c,t,cur.summary))}</p>`}`:(overviewHtml||`<p>${esc(c.sub||'')}</p>`)}${newsLink}
   ${c.lifeConnection?.npcId===c.who?.[0]&&c.lifeConnection.detail?`<p class="t4-life-thread"><b>다시 만난 인물</b> · ${esc(NPC[c.who[0]]?.name||'원고')} — ${esc(c.lifeConnection.detail)}. 현재 청구의 성립 여부는 별도로 판단합니다.</p>`:''}
   ${c.repeatDefendant?.personId===c.who?.[0]&&c.repeatDefendant.priorCaseId?`<p class="t4-life-thread"><b>다시 법정에 선 피고인</b> · ${esc(NPC[c.who[0]]?.name||'피고인')}은 과거 ${esc(c.repeatDefendant.priorCaseName||c.repeatDefendant.priorCaseId)} 사건에서 유죄 판결을 받았습니다. 이번은 별개의 공소사실이며, 이전 판결만으로 유죄를 판단할 수 없습니다.</p>`:''}
+  <details class="t4-more t4-detail" ${ui.caseDetail===c.id?'open':''} data-detail="${esc(c.id)}"><summary>자세한 기록 — 사건 전체 설명 · 사람들 · 다툼 없는 사실 · 전체 주장</summary>
+  ${cur&&briefOf(c)?`<p>${esc(tell(c,t,cur.summary))}</p>`:''}
   <dl class="t4-facts">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${(()=>{const F=window.VerdictMatchPlay?.factsOf?.(c);if(!F||!(F.timeline.length+F.facts.length))return '';const al=F.alleged?`<h4>${crimRole?'공소사실 — 검사가 주장하는 범행':isDecision(c)?'신청 이유 — 신청인이 주장하는 사정':'청구 원인 — 원고가 주장하는 사실'}</h4><p class="muted small">${crimRole?'검사가 법정에서 증명하겠다는 내용입니다. 아직 사실로 정해진 것은 아니에요.':'원고 쪽 주장입니다. 아직 사실로 정해진 것은 아니에요.'}</p><blockquote class="t4-excerpt">${esc(tell(c,t,F.alleged))}</blockquote>`:'';return al+`<h4>다툼 없는 사실</h4><p class="muted small">양쪽 모두 인정하는 사실입니다. 다툼은 이 사실들 사이에서 벌어집니다.</p><ul class="small mp-facts">${F.timeline.map(e=>`<li><b>${esc(e.at)}</b> ${esc(tell(c,t,e.what))}</li>`).join('')}${F.facts.map(x=>`<li>${esc(tell(c,t,x))}</li>`).join('')}</ul>`})()}
   ${cur?claims+people:(argsHtml?`<details class="t4-more"><summary>검사·변호인 주장 자세히 보기</summary><div>${argsHtml}</div></details>`:'')}
+  </details>
   ${!st.verdict&&t?(waiting(t)?`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`:!sessionOpen(t)?`<button class="btn primary full mt" data-action="t4" data-kind="open">▶ ${esc(session(c,t.day))} 열기</button>${!t.daysDone?`<button class="btn outline full mt" data-action="t4" data-kind="handoff">다른 재판부로 넘기기 <small>(하루 1건)</small></button>`:''}`:`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`):''}</section>`;
  const logPage=`<section class="panel t4"><h3>📋 재판 기록 요약</h3>${window.VerdictV6?.officerName?.()?`<p class="muted small">기록 정리 · 참여관 ${esc(window.VerdictV6.officerName())}</p>`:''}${t?recordSummary(c,t):'<p class="muted">아직 기록이 없습니다.</p>'}
   ${t?.log?.length?`<details class="t4-more"><summary>전체 기록 ${t.log.length}건</summary>${t.log.map(l=>`<p class="small"><b>${esc(session(c,l.day))} · ${esc(l.kind)}</b> ${esc(l.text)}</p>`).join('')}</details>`:''}</section>`;

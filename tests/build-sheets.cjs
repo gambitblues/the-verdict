@@ -48,7 +48,7 @@ for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort()){
  if(!['review','ready'].includes(s.status))continue;
  const g=tokenize(s);delete g.source;delete g.traps;delete g.screen;delete g.open;
  /* a written case keeps its own text in the game; only its undisputed facts come from the sheet */
- sheets[g.id]=curatedIds.has(g.id)?{format:g.format,id:g.id,status:g.status,written:true,card:{kind:g.card.kind,title:g.card.title},common:g.common,alleged:g.worlds?.did?.act}:g;
+ sheets[g.id]=curatedIds.has(g.id)?{format:g.format,id:g.id,status:g.status,written:true,card:{kind:g.card.kind,title:g.card.title,...(g.card.brief?{brief:g.card.brief}:{})},common:g.common,alleged:g.worlds?.did?.act}:g;
  /* (2026-11-08) a linked case (a witness's own trial) never joins the open pool: it is assigned only through a colleague */
  if(!curatedIds.has(g.id))(g.linked?linked[g.id]=archetype(g):pack.archetypes.push(archetype(g)));
 }
