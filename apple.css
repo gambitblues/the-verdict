@@ -292,3 +292,27 @@ details>summary *{text-decoration:none!important;background-image:none!important
 .btn.primary:active,.case-card.t4-live .btn:active{transform:scale(.96)}
 .btn,.t4-chip,.t4-tabs button{transition:transform .15s cubic-bezier(.34,1.8,.5,1),background .15s}
 @media (prefers-reduced-motion:reduce){.bottom-nav button.active span img{animation:none}}
+
+/* ===== v11.6 글씨 줄바꿈·겹침 정리 ===== */
+body,.main,.panel,.t4-card,.case-card,.t4-sheet,.modal{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,h4{word-break:keep-all;text-wrap:balance}
+p,li,.t4-excerpt,.small{text-wrap:pretty}
+.case-info h3,.court-play-header h1,.court-play-header h2{overflow-wrap:break-word}
+.t4-tabs button,.bottom-nav button,.tv-tablet-app b,.btn,.t4-chip,.chip{white-space:nowrap}
+.btn,.t4-chip{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.t4-6w dd,.t4-6w dt{min-width:0}
+input,textarea,select{max-width:100%}
+
+/* 사건 앞 그림은 정보가 아니라서 뺀다 */
+.court-play-header::after{display:none!important}
+.court-play-header h2,.court-play-header .court-case-kicker,.court-play-header>*{padding-right:0!important;max-width:none!important}
+.case-icon,.case-icon.has-art{display:none!important}
+.case-card.t4-live{grid-template-columns:1fr!important;grid-template-areas:"info" "side"!important}
+.case-card{grid-template-columns:1fr!important}
+/* 줄바꿈 점검에서 나온 곳 */
+.date-pill,.top-right *{white-space:nowrap}
+.t4-chip,.btn.mini{white-space:nowrap;flex:none}
+.pm-row span,.pm-cases button,.pm-tabs button{white-space:normal;overflow:visible;text-overflow:clip}
+.pm-row{grid-template-columns:auto minmax(0,1fr) 54px 22px}
+.t4-pager,.t4-pager .t4-chip{min-width:64px}
+.t4-evthumb{display:none!important}
