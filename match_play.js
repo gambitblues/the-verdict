@@ -127,7 +127,7 @@ function toCurated(s){
   {id:'p1',issue:'i1',q:'그날 무슨 일이 있었는지 직접 말해 주세요.',a:{did:'… '+said(kn('didnt'))[0],didnt:said(kn('didnt')).join(' '),reason:said(kn('reason')||kn('didnt')).join(' ')},side:{did:'d',didnt:'d',reason:'m'}},
   {id:'p2',issue:'i2',q:'지금 와서 덧붙이고 싶은 말이 있습니까?',a:{did:'… 그 부분은 변호인과 상의한 뒤 말씀드리겠습니다.',didnt:'제가 한 일은 방금 말씀드린 것이 전부입니다.',reason:said(kn('reason')||'').slice(-1)[0]||'더 드릴 말씀은 없습니다.'},side:{did:'p',didnt:'d',reason:'m'}}]}:null;
  const tl=(s.common.timeline||[]).slice(0,4);
- const cur={id:s.id,fromSheet:true,logline:s.card.title,summary:s.card.summary,
+ const cur={id:s.id,fromSheet:true,logline:s.card.title,summary:s.card.summary,...(s.card.brief?{brief:s.card.brief}:{}),
   people:{A:person(s,'A')?.state||person(s,'A')?.job||'',B:person(s,'B')?.state||person(s,'B')?.job||''},
   claims:[plainLegal(s.worlds.did.legal)+'.',plainLegal(s.worlds.didnt.legal)+'.'],
   acts:tl.map((e,i)=>({title:['발단','전개','위기','절정'][i],text:e.what})),
