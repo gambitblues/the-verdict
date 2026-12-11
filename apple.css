@@ -243,3 +243,14 @@ details>summary *{text-decoration:none!important;background-image:none!important
 .sidebar .nav-btn{background:transparent!important;color:var(--a-ink2)!important;border:0!important;border-radius:12px!important;font-weight:600}
 .sidebar .nav-btn.active{background:var(--a-accent-soft)!important;color:var(--a-accent)!important}
 .sidebar .side-bottom{color:var(--a-muted)!important;border-top:1px solid #eceef4!important}
+
+/* 판결문 종이·재판연구원 상자·요약표: 크림/초록 → 흰색/연한 파랑 */
+.t4-sheet .t4-judgment,.t4-sheet .t4-paper,.t4-sheet [class*=judgment]{background:#fff!important;border:1px solid #e2e5ee!important;border-radius:var(--a-r2)!important;box-shadow:none!important;color:var(--a-ink)!important}
+.t4-sheet .t4-order{background:var(--a-accent-soft)!important;border-radius:var(--a-r1)!important}
+.t4-sheet .t4-clerk,.t4-sheet [class*=clerk],.t4-sheet [class*=review]{background:#f1f5ff!important;border:0!important;border-radius:var(--a-r2)!important;color:var(--a-ink)!important}
+.t4-sheet .t4-recap,.t4-sheet [class*=recap],.t4-sheet [class*=final]{background:#f7f8fb!important;border:1px solid #e2e5ee!important;border-radius:var(--a-r2)!important}
+.t4-sheet dt,.t4-sheet .k{color:var(--a-muted)!important}
+.t4-sheet .btn.primary.full{background:var(--a-accent)!important;color:#fff!important;border-radius:16px!important}
+.t4-sheet .btn.primary.full:disabled{background:#b9c8e6!important}
+.t4-sheet .btn.outline{background:#eef1f8!important;color:var(--a-accent)!important;border:0!important}
+.t4-sheet-head,.t4-steps{border-color:#eceef4!important}
