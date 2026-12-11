@@ -1,0 +1,153 @@
+/* THE VERDICT v11.4 — Apple-style visual system. Loaded after every other stylesheet, presentation only.
+ * One calm neutral surface, white cards with soft shadow instead of borders, one accent colour, large rounded shapes,
+ * system type, an iOS-like segmented control and tab bar. The old gold/cream tokens are redefined here, so older rules
+ * that still use them follow. Remove the <link> in index.html to get the previous look back. */
+:root{
+ --a-bg:#f3f4f7;--a-card:#fff;--a-ink:#1c1c1e;--a-ink2:#3a3a3c;--a-muted:#636366;--a-line:rgba(60,60,67,.12);
+ --a-accent:#0b5bd3;--a-accent-soft:#e8f0fd;--a-gold:#b07d21;--a-danger:#c93b30;--a-ok:#1f8a4c;
+ --a-r1:12px;--a-r2:18px;--a-r3:26px;
+ --a-sh1:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(20,30,50,.06);--a-sh2:0 12px 44px rgba(20,30,50,.16);
+ --a-font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+ --ink:#1c1c1e;--ink2:#2c2c2e;--cream:#f3f4f7;--paper:#fff;--line:rgba(60,60,67,.12);--muted:#636366;--gold:#b07d21;--radius:18px;
+}
+html,body,.shell,.main{background:var(--a-bg)!important;color:var(--a-ink);font-family:var(--a-font);-webkit-font-smoothing:antialiased}
+body{font-size:16px;line-height:1.55;letter-spacing:-.01em}
+h1,h2,h3,h4{letter-spacing:-.022em;color:var(--a-ink)}
+h3{font-size:19px;font-weight:700}h4{font-size:15px;font-weight:700}
+.small{font-size:14px}.muted{color:var(--a-muted)}
+
+/* surfaces */
+.panel,.case-card,.stat-card,.t4,.t4-card,.modal{background:var(--a-card)!important;border:0!important;border-radius:var(--a-r2)!important;box-shadow:var(--a-sh1)!important}
+.panel.t4,.t4.panel{padding:18px!important}
+.t4-subhead{margin:18px 0 8px}
+.t4 h3{font-size:20px}
+
+/* buttons: filled accent, tinted secondary, calm text-only */
+.btn,.t4-chip{border-radius:999px;font-weight:600;letter-spacing:-.01em;min-height:44px;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+.btn:active,.t4-chip:active{transform:scale(.97)}
+.btn.primary,.btn.gold{background:var(--a-accent)!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(11,91,211,.28)}
+.btn.outline,.btn:not(.primary):not(.gold){background:var(--a-accent-soft)!important;color:var(--a-accent)!important;border:0!important}
+.btn.mini{min-height:36px;font-size:13px;padding:8px 14px}
+.btn:disabled{opacity:.4;box-shadow:none}
+.t4-chip{background:#ececf1!important;color:var(--a-ink2)!important;border:0!important;font-size:14px}
+.t4-chip.on{background:var(--a-accent)!important;color:#fff!important}
+
+/* the six trial tabs as one iOS segmented control */
+.t4-tabs{display:flex!important;gap:2px!important;padding:3px!important;margin:14px 0 14px!important;background:#e4e5ea!important;border-radius:14px!important;overflow-x:auto;scrollbar-width:none;border:0!important;box-shadow:none!important}
+.t4-tabs::-webkit-scrollbar{display:none}
+.t4-tab{flex:1 0 auto;min-width:56px;position:relative;border:0!important;background:transparent!important;color:#48484a!important;border-radius:11px!important;padding:9px 12px!important;font-size:15px!important;font-weight:600!important;min-height:40px;box-shadow:none!important}
+.t4-tab.on{background:#fff!important;color:var(--a-ink)!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
+.t4-tab i,.t4-tab em,.t4-tab small,.t4-tab b{position:absolute;top:-3px;right:0;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;font-style:normal;padding:0 5px}
+
+/* case header: a light card with the category tile, not a dark banner */
+.court-play-header,.court-play-header.has-art{background:var(--a-card)!important;color:var(--a-ink)!important;border:0!important;border-radius:var(--a-r3)!important;box-shadow:var(--a-sh1)!important;padding:16px 92px 14px 18px!important;min-height:96px;position:relative;overflow:hidden}
+.court-play-header::after{content:"";position:absolute;right:14px;top:14px;width:68px;height:68px;border-radius:18px;background:var(--hero,none) center/cover no-repeat,#e9ecf2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.court-play-header .court-case-kicker{color:var(--a-muted)!important;font-size:12px;letter-spacing:.04em}
+.court-play-header .court-case-kicker span{opacity:.5}
+.court-play-header h2{color:var(--a-ink)!important;font-size:20px!important;line-height:1.3;margin:2px 0 8px!important;font-weight:700}
+.court-play-title{display:block!important}
+.court-play-title .btn{position:absolute;right:14px;bottom:12px;min-height:30px;font-size:12px;padding:5px 12px}
+.court-play-status{display:flex;gap:6px;flex-wrap:wrap}
+.court-play-status span{background:#ececf1!important;color:var(--a-ink2)!important;border:0!important;border-radius:999px;font-size:12px;padding:4px 10px;font-weight:600}
+
+/* courtroom scene: softer corners; collapsed by default (see court_visuals.js) */
+.cv-court{border-radius:var(--a-r2)!important;box-shadow:var(--a-sh1)}
+
+/* action bar and tab bar: solid, hairline, no gold */
+.t4-dock{background:rgba(255,255,255,.96)!important;border:0!important;border-radius:22px!important;box-shadow:var(--a-sh2)!important;padding:10px 12px!important}
+.t4-dock>span{color:var(--a-muted)}
+.bottom-nav{background:rgba(255,255,255,.94)!important;border-top:1px solid var(--a-line)!important;box-shadow:none!important;-webkit-backdrop-filter:saturate(180%) blur(14px)!important;backdrop-filter:saturate(180%) blur(14px)!important}
+.bottom-nav button{color:#8e8e93!important;font-size:11px!important;font-weight:600;gap:3px;background:none!important}
+.bottom-nav button.active{color:var(--a-accent)!important}
+.bottom-nav button span{display:grid;place-items:center;height:26px;font-size:0!important}
+.bottom-nav button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button.active svg{stroke-width:2}
+
+/* cards and lists */
+.case-card{padding:14px!important;gap:14px!important}
+.case-card h3{font-size:17px}
+.chip{border-radius:999px;background:#ececf1;color:var(--a-ink2)}
+.chip.red{background:#fde9e7;color:#b3261e}.chip.gold{background:#fdf1d8;color:#8a5a00}.chip.green{background:#e3f5ea;color:#17703c}
+.case-icon.has-art{border-radius:18px;box-shadow:none}
+
+/* the case brief card */
+.t4-brief{background:#fff!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 12px}
+.t4-brief h4{font-size:13px;color:var(--a-muted);text-transform:none;letter-spacing:0;margin:0 0 10px}
+.t4-6w{gap:9px 14px!important}
+.t4-6w dt{color:var(--a-muted)!important;font-size:13px!important;font-weight:600!important;padding-top:2px}
+.t4-6w dd{font-size:16px!important;line-height:1.5}
+.t4-charge{background:#f3f4f7;border-radius:var(--a-r1);padding:10px 12px;font-size:15px}
+.t4-sides>div{border:0!important;border-radius:var(--a-r1)!important}
+.t4-sides .a{background:var(--a-accent-soft)!important}.t4-sides .d{background:#fbeeea!important}
+.t4-brief-note{color:var(--a-muted)}
+
+/* folds: one calm row, an iOS disclosure arrow */
+details.t4-more>summary,details.t4-memo>summary,details.t4-help>summary,details.t4-log>summary,details.t4-detail>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;background:#f3f4f7;border-radius:var(--a-r1);font-weight:600;font-size:15px;color:var(--a-ink);cursor:pointer;min-height:46px}
+details>summary::-webkit-details-marker{display:none}
+details.t4-more>summary::after,details.t4-memo>summary::after,details.t4-help>summary::after,details.t4-log>summary::after,details.t4-detail>summary::after{content:"";width:8px;height:8px;border-right:2px solid #aeaeb2;border-bottom:2px solid #aeaeb2;transform:rotate(45deg);transition:transform .2s;margin-right:4px;flex:0 0 auto}
+details[open]>summary::after{transform:rotate(-135deg)}
+details.t4-more[open]>summary,details.t4-detail[open]>summary,details.t4-memo[open]>summary{margin-bottom:10px}
+
+/* the install card and sheets */
+.install-card{background:var(--a-card)!important;border:0!important;box-shadow:var(--a-sh1)!important;border-radius:var(--a-r2)!important}
+.t4-sheet{border-radius:var(--a-r3) var(--a-r3) 0 0!important}
+.t4-steps li.on span{background:var(--a-accent)!important}
+.t4-gavel{border-radius:var(--a-r2)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* home: a light hero with the studio render on the right, calm clock cards */
+.tv-chambers .tv-welcome{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.94) 36%,rgba(255,255,255,0) 72%),url(./art/hero-studio.jpg) right center/cover no-repeat,#f4f6fa!important;color:var(--a-ink)!important;border:0!important;border-radius:var(--a-r3)!important;box-shadow:var(--a-sh1)!important;min-height:230px!important}
+.tv-chambers .tv-welcome:after{display:none!important}
+.tv-chambers .tv-welcome h2{color:var(--a-ink)!important;text-shadow:none!important;font-size:clamp(22px,6vw,30px)!important;font-weight:700;max-width:260px}
+.tv-chambers .tv-welcome p,.tv-chambers .tv-welcome small{color:var(--a-muted)!important;text-shadow:none!important}
+.tv-welcome .ver-badge{background:var(--a-accent-soft)!important;color:var(--a-accent)!important}
+.tv-welcome .eyebrow,.tv-chambers .tv-welcome [class*=kicker]{color:var(--a-muted)!important}
+.tv-clock>div,.tv-home .tv-card,.tv-assign,.tv-home>section:not(.tv-welcome){background:var(--a-card)!important;border:0!important;border-radius:var(--a-r2)!important;box-shadow:var(--a-sh1)!important}
+.tv-clock>div::before,.tv-clock>div::after{display:none}
+.tv-clock strong{color:var(--a-ink)}
+
+/* v11.4 simplified pages: one primary card, the rest folded */
+.t4-next{background:linear-gradient(180deg,#f7f9fe,#eef3fc);border-radius:var(--a-r2);padding:16px;margin:10px 0 12px;display:flex;flex-direction:column;gap:8px}
+.t4-next small{color:var(--a-accent);font-weight:700;font-size:13px}
+.t4-next b{font-size:18px;line-height:1.35;color:var(--a-ink)}
+.t4-next span{color:var(--a-muted);font-size:14px}
+.t4-next .btn{margin-top:4px}
+.t4-dots2{display:flex;gap:6px;list-style:none;margin:6px 0 0;padding:0;justify-content:center}
+.t4-dots2 li{width:8px;height:8px;border-radius:50%;background:#c9d3e6}
+.t4-dots2 li.done{background:var(--a-ok)}.t4-dots2 li.on{background:var(--a-accent);width:22px;border-radius:4px}
+.t4-act{background:transparent!important;border:0!important;padding:0!important;margin:2px 0 4px}
+.t4-act small{color:var(--a-muted)}.t4-act p{margin:2px 0 0;font-size:16px;line-height:1.55}
+details.t4-more,.t4-memo,.t4-help{margin:8px 0}
+.t4-more>*:not(summary){margin-top:10px}
+.t4-who,.t4-src{margin-top:12px}
+.t4-choose{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.t4-choose>span{width:100%;font-size:14px;color:var(--a-muted);font-weight:600}
+.t4-choose .t4-chip{flex:1 1 0;justify-content:center;min-height:46px;font-size:15px}
+.t4-q{border:0!important;background:#f3f4f7!important;border-radius:var(--a-r1)!important;padding:13px 14px!important;font-size:15px;line-height:1.45;text-align:left}
+.t4-q.order small{color:var(--a-muted)}
+.t4-orders-panel{border:0!important;background:transparent!important;padding:0!important}
+.t4-verdict-home .t4-sheet-open{margin:8px 0 14px;min-height:52px;font-size:17px}
+.t4-ev-docked .t4-choose{display:none}
+.t4-dock-ev{justify-content:space-between!important}
+.t4-dock-ev>span{margin-right:4px;white-space:nowrap}
+.t4-dock-ev .t4-chip{flex:1 1 0;min-height:46px;justify-content:center;font-size:15px;padding:8px 6px}
+.t4-dock-ev .t4-chip.on{background:var(--a-accent)!important;color:#fff!important}
+.cv-court.is-collapsed{background:var(--a-card)!important;box-shadow:var(--a-sh1)!important}
+.cv-court.is-collapsed .cv-court-bar,.cv-court.is-collapsed .cv-court-bar *{color:var(--a-ink2)!important}
+.cv-court.is-collapsed .cv-court-bar i{background:var(--a-accent)!important}
+.cv-court .cv-court-bar{background:transparent!important;color:var(--a-ink2)!important;padding:12px 14px!important}
+.cv-court.is-collapsed .cv-court-bar *{color:var(--a-ink2)!important}
+.cv-court-bar button{background:var(--a-accent-soft)!important;color:var(--a-accent)!important;border-radius:999px!important;border:0!important}
+details>summary{background-image:none!important;text-decoration:none!important}
+details>summary *{text-decoration:none!important;background-image:none!important;border-bottom:0!important}
+.cv-court{border:0!important}
+/* tighter brief and a calmer orders page */
+.t4-6w dd{font-size:15px!important;line-height:1.45!important}.t4-6w dt{font-size:12px!important}.t4-6w{gap:7px 12px!important}
+.t4-sides>div{font-size:14px!important}
+.t4-orders-page .t4-orders-panel,.t4-orders-panel.is-open,.t4-orders-panel.is-done{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+.t4-orders-page .t4-orders-top b{display:none}
+.t4-orders-top{justify-content:flex-end}
+.t4-orders-count{background:#ececf1!important;color:var(--a-ink2)!important}
+.t4-orders-hint{background:var(--a-accent-soft)!important;border:0!important;border-radius:var(--a-r2)!important;color:var(--a-ink)!important}
+.t4-orders-hint b{color:var(--a-ink)}
