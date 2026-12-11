@@ -257,7 +257,7 @@ def world(color='#1a2430', strength=0.25):
     bpy.context.scene.world = w
 
 
-def render(out, w, h, samples, preview=False):
+def render(out, w, h, samples, preview=False, view='AgX'):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     cy = sc.cycles
@@ -286,7 +286,7 @@ def render(out, w, h, samples, preview=False):
     sc.render.resolution_y = h
     sc.render.resolution_percentage = 100
     try:
-        sc.view_settings.view_transform = 'AgX'
+        sc.view_settings.view_transform = view
         sc.view_settings.exposure = 0.0
     except Exception:
         pass

@@ -17,7 +17,7 @@ function person(id,label){
 }
 function scene(c,t,tab,status){
  if(!t)return '';
- const folded=collapsed??!['case','day'].includes(tab);
+ const folded=collapsed??true;   // v11.4: folded by default so a page fits one screen (the toggle opens it)
  const witnesses=t.witnesses||[],wi=Math.min(witnesses.length-1,Math.max(0,ui.t4w||0)),w=witnesses[wi];
  const live=tab==='witness'&&!!w,left=/criminal/.test(c.kind||'')?'검사':'원고 측';
  return `<section class="cv-court ${folded?'is-collapsed':''}" aria-label="법정 전경"><div class="cv-court-bar"><span><i></i> ${esc(status)}</span><button type="button" data-cv-toggle aria-expanded="${!folded}" aria-controls="cv-court-stage">법정 ${folded?'펼치기':'접기'} <span aria-hidden="true">${folded?'＋':'−'}</span></button></div><div id="cv-court-stage" class="cv-stage" ${folded?'hidden':''}>
