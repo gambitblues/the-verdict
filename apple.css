@@ -366,3 +366,30 @@ input,textarea,select{max-width:100%}
 @keyframes vping{0%{box-shadow:0 0 0 0 rgba(255,200,87,.55)}100%{box-shadow:0 0 0 9px rgba(255,200,87,0)}}
 @keyframes vblink{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.t4-route s,.t4-pin,.t4-gauge b,.t4-route li.cur i,.t4-tick i{animation:none}}
+
+/* ===== v11.9 시작·로그인: 인쇄물 같은 표지 (종이 · 먹 · 인주색 도장 하나) ===== */
+#verdict-entry{background:#f2eee6 linear-gradient(#15171c0a 1px,transparent 1px) 0 0/100% 34px!important;color:#15171c;align-items:stretch!important}
+#verdict-entry::before,#verdict-entry::after{display:none!important}
+#verdict-entry .entry-card{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#15171c!important;text-align:left!important;width:min(460px,100%)!important;max-height:none!important;margin:auto;padding:26px 26px calc(22px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column}
+#verdict-entry .entry-card::before{display:none!important}
+#verdict-entry .entry-mark,#verdict-entry .verdict-brand-scene{display:none!important}
+#verdict-entry .entry-title{font-family:ui-monospace,'SF Mono',Menlo,monospace!important;font-size:12.5px!important;letter-spacing:.3em!important;font-weight:700!important;color:#15171c!important;text-shadow:none!important;margin:0 0 4px!important;padding-bottom:10px;border-bottom:2px solid #15171c;text-align:left!important}
+#verdict-entry .entry-seal{position:absolute;right:30px;top:62px;width:112px;height:112px;border-radius:50%;border:4px solid #d6402b;color:#d6402b;display:grid;place-items:center;font-size:34px;font-weight:900;letter-spacing:-.02em;transform:rotate(-13deg);box-shadow:inset 0 0 0 4px #f2eee6,inset 0 0 0 6px #d6402b;mix-blend-mode:multiply;opacity:.93;animation:vstamp .55s cubic-bezier(.2,1.4,.4,1) .35s both}
+#verdict-entry .entry-sub{font-size:clamp(44px,13.5vw,58px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:-.045em;color:#15171c!important;margin:54px 0 30px!important;text-align:left!important}
+#verdict-entry .entry-sub em{font-style:normal;color:#d6402b}
+#verdict-entry .entry-steps{list-style:none;margin:0 0 26px;padding:0;border-top:1.5px solid #15171c}
+#verdict-entry .entry-steps li{display:flex;align-items:baseline;gap:14px;padding:13px 2px;border-bottom:1px solid #15171c26;font-size:17px;font-weight:600}
+#verdict-entry .entry-steps b{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:#d6402b;letter-spacing:.08em}
+#verdict-entry .entry-ver{color:#6b6860!important;font-size:12px!important;margin:0 0 12px!important;text-align:left!important;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+#verdict-entry .entry-btn{background:transparent!important;color:#15171c!important;border:1.5px solid #15171c!important;border-radius:14px!important;min-height:58px!important;font-size:17px!important;font-weight:800!important;box-shadow:none!important;margin-top:10px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#verdict-entry .entry-btn.primary,#verdict-entry .entry-switch .entry-btn.primary{background:#15171c!important;color:#f2eee6!important;animation:none}
+#verdict-entry .entry-btn:active{transform:translateY(2px)}
+#verdict-entry .entry-switch .entry-btn:not(.primary){color:#15171c!important;background:transparent!important}
+#verdict-entry .entry-info,#verdict-entry .vl-out{color:#6b6860!important;font-size:12.5px!important;margin-top:16px;text-align:left!important}
+#verdict-entry .vl-input{background:#fffdf8!important;border:1.5px solid #15171c!important;color:#15171c!important;border-radius:12px!important}
+#verdict-entry .vl-label{color:#15171c!important;text-align:left;font-weight:700}
+#verdict-entry .vl-link{color:#d6402b!important}
+#verdict-entry .vl-msg{color:#d6402b!important}
+@keyframes vstamp{0%{transform:rotate(-30deg) scale(2.4);opacity:0}70%{transform:rotate(-11deg) scale(.94);opacity:1}100%{transform:rotate(-13deg) scale(1);opacity:.93}}
+@media (prefers-reduced-motion:reduce){#verdict-entry .entry-seal{animation:none}}
+@media (max-height:700px){#verdict-entry .entry-sub{margin:36px 0 20px!important;font-size:40px!important}}

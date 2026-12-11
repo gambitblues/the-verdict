@@ -19,6 +19,7 @@ PAL = {
     'civil': ('#eceff4', '#c9a14a'), 'family': ('#fbe6ec', '#f08ab0'), 'professional': ('#e1f1ef', '#2a9d8f'),
     'public': ('#e9eaf3', '#3d5a80'), 'hero': ('#edf0f6', '#2f4a73'), 'gavel': ('#eef0f4', '#2f4a73'), 'icon': ('#223a63', '#d8b25a'),
     'ic_court': ('#ffd27a', '#c0773a'), 'ic_people': ('#8fe0cf', '#2a9d8f'), 'ic_tablet': ('#9fc2ff', '#3d6fe0'), 'ic_news': ('#ffc3a8', '#e5603f'), 'ic_msg': ('#c9b6ff', '#7a5af0'), 'ic_archive': ('#ffe08a', '#c9a14a'), 'ic_career': ('#ffb3c9', '#e0457b'),
+    'login': ('#2a2470', '#ffc857'),
     'ev_phone': ('#e6edf9', '#5b8def'), 'ev_docs': ('#f4eee2', '#c9a14a'), 'ev_cctv': ('#e8eaf2', '#e5483f'), 'ev_box': ('#f0ebe3', '#c98a4a'), 'ev_contract': ('#e7f1ea', '#2a9d8f')}
 BG, ACC = PAL[SCENE]
 
@@ -316,6 +317,16 @@ def gicon(name):
     d = {'ic_court': 0.46, 'ic_archive': 0.5, 'ic_people': 0.4, 'ic_career': 0.4}.get(name, 0.33)
     cam(loc=(0.0, -d, 0.2 * d / 0.46 + 0.02), target=(0.0, 0.0, 0.08), lens=55, focus=(0, 0, 0.08), f=5.6)
 
+def loginhero():
+    backdrop('#ffffff')
+    bpy.data.objects['floor'].hide_render = True   # no floor: the page behind supplies the glow, CSS adds the soft shadow
+    scales(-0.2, 0.12, 1.05, '#e9c25a')
+    gavel(0.06, -0.04, '#ffc857', 1.1, -0.25)
+    magnifier(0.27, 0.05, 1.0, '#ffc857')
+    marker3d(-0.14, -0.1, 0.35, 1)
+    cam(loc=(0.0, -1.3, 0.5), target=(0.02, 0.0, 0.12), lens=50, focus=(0.0, 0.0, 0.12), f=6.0)
+
+
 def hero():
     backdrop()
     gavel(0.04, -0.02, '#c9a14a', 1.0, 0.0)
@@ -345,6 +356,10 @@ elif SCENE.startswith('ic_'):
 elif SCENE.startswith('ev_'):
     evidence(SCENE)
     W, H = 640, 400
+elif SCENE == 'login':
+    loginhero()
+    W, H = 900, 780
+    bpy.context.scene.render.film_transparent = True
 elif SCENE == 'hero':
     hero()
     W, H = 960, 540
@@ -358,5 +373,7 @@ else:
 # crisp, clean look: standard view transform, no grain
 render_args = (W, H, 96) if not PREVIEW else (W // 2, H // 2, 32)
 render(OUT, *render_args, view='Standard')
-if not PREVIEW:
+if SCENE == 'login':
+    pass
+elif not PREVIEW:
     post(OUT, OUT.rsplit('.', 1)[0] + '.jpg', vignette=0.0, bloom=0.05, grain=0.0, quality=90)
