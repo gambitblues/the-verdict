@@ -111,7 +111,7 @@ for(const file of files){
  if(c.kind==='criminal'&&(c.category==='sexual'||/추행|강간|성폭력|성희롱|촬영|허위영상|성매매|성착취/.test(c.charge?.name||''))&&P.get(c.accused)?.sex!=='남')err('성범죄 사건은 피고인이 남성: people의 피고인에 "sex": "남"');
  // player-facing words
  const fixedSex=[c.accused,c.complainant].some(k=>P.get(k)?.sex);
- for(const [k,v] of [['card.title',c.title],['card.summary',c.summary]])if(GENDERED.test(v||'')&&!fixedSex)err(`${k}: 성별을 단정하는 말 "${(v.match(GENDERED)||[])[0]}" (성별이 정해진 사건이면 people에 sex를 적기)`);
+ for(const [k,v] of [['card.title',c.title],['card.summary',c.summary],...Object.entries(c.brief||{}).map(([f,x])=>['card.brief.'+f,x])])if(GENDERED.test(v||'')&&!fixedSex)err(`${k}: 성별을 단정하는 말 "${(v.match(GENDERED)||[])[0]}" (성별이 정해진 사건이면 people에 sex를 적기)`);
  for(const t of TRUTHS){const w=s.worlds?.[t]||{};if(s.status!=='draft')for(const v of [...Object.values(w.records||{}),...Object.values(w.saw||{})])for(const sent of String(v).split(/(?<=[.다음])\s+/))if(sent.length>=14){const k=sent.replace(/\{[^}]+\}|[0-9]/g,'');if(!STOCK.has(k))STOCK.set(k,new Set());STOCK.get(k).add(s.id)}}
  const name=path.basename(file);
  if(E.length){failed++;console.log(`✗ ${name}\n  - `+E.join('\n  - '))}else console.log(`✓ ${name} · ${s.status} · 자료 ${R.size} · 증인 ${witnesses.length}`);

@@ -1,6 +1,7 @@
 /* Writes the case brief (card.brief: the six questions + each side's claim) for world sheets with Codex.
  *   node tests/brief-author.cjs <sheet-id ...> [--apply] [--model <m>]        e.g. beta-family-003
  *   node tests/brief-author.cjs --all [--apply] [--limit N] [--concurrency 3]   every sheet that has no brief yet
+ *   (--redo replaces a brief that already exists)
  *   node tests/brief-author.cjs --apply-saved <sheet-id ...>   insert the previews already saved under pending/
  * Without --apply the result is only printed and kept under pending/brief-<id>.json (git-ignored).
  *
@@ -23,7 +24,7 @@ const RULES=`# 사건 한눈에 보기 작성 기준
 
 규칙
 1. **육하원칙에 맞게 구체적으로:** 누가(두 당사자: 이름 토큰·나이·직업), 언제(날짜·시각), 어디서(구체적 장소), 무엇을(일어난 일을 돌려 말하지 말고 한 문장으로 직접), 어떻게(수단·방법), 왜(동기).
-2. **솔직하고 직접적으로, 수위는 사실 전달 수준으로:** 완곡어법으로 흐리지 않되, 신체·폭력·성적 장면은 법률 용어 수준으로만 쓰고 자극적 묘사는 쓰지 않는다.
+2. **직설적으로 쓴다(게임의 긴장감을 위해):** 법률 용어로 흐리거나 완곡하게 돌려 말하지 않는다. 누가 누구에게 무엇을 했고 결과가 어땠는지가 한 번에 읽혀야 한다. 일상어로 분명하게: "치어 숨지게 했다", "목을 졸라 숨지게 했다", "주먹으로 때려 다치게 했다", "돈을 가로챘다", "몰래 촬영했다", "강제로 성관계를 했다"처럼 행위와 결과를 그대로 쓴다. 단, 상처의 모양이나 신체 훼손, 성행위의 세부 과정, 감각적·자극적 수식은 쓰지 않는다(행위와 결과까지만).
 3. **어떻게·왜는 원고(검사)의 주장이다.** 사실로 단정하지 말고 "~했다는 것", "~라고 본다"처럼 주장임이 드러나게 쓴다. what은 소장·공소장에 적힌 사건의 내용이다.
 4. claimA는 원고(형사는 검사)가 무엇을 증명하겠다는지, claimB는 피고(피고인)가 무엇을 다투는지를 **각각 한 문장**으로. 둘이 같은 말을 되풀이하지 않는다.
 5. 입력에 없는 사실을 지어내지 않는다. 어느 쪽이 진실인지 암시하지 않는다(중립).
@@ -48,7 +49,7 @@ function runCodex(dir,prompt,model){
 }
 const parse=o=>{const m=String(o).match(/\{[\s\S]*\}\s*$/);if(!m)throw Error('JSON 없음');return JSON.parse(m[0])};
 
-async function author(id,{model,apply=false}={}){
+async function author(id,{model,apply=false,redo=false}={}){
  const file=path.join(DIR,id+'.json');if(!fs.existsSync(file))throw Error('시트가 없습니다: '+id);
  const raw=fs.readFileSync(file,'utf8'),s=JSON.parse(raw);
  const dir=path.join(PEND,'brief-'+id);fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
@@ -58,14 +59,15 @@ async function author(id,{model,apply=false}={}){
  if(errs.length){brief=parse(await runCodex(dir,base+'\n\n방금 결과의 문제: '+errs.join(' / ')+'\n이 문제를 모두 고쳐 다시 쓰세요. 상한을 넘기지 마세요.',model));errs=briefErrors(brief)}
  fs.writeFileSync(path.join(PEND,'brief-'+id+'.json'),JSON.stringify(brief,null,1)+'\n');
  if(errs.length)return {id,ok:false,brief,errs};
- if(apply)insertBrief(id,brief);
+ if(apply)insertBrief(id,brief,{redo});
  return {id,ok:true,brief};
 }
 /* one line after card.summary; the rest of the file is untouched (checked: the sheet is identical without the brief) */
-function insertBrief(id,brief){
- const file=path.join(DIR,id+'.json'),raw=fs.readFileSync(file,'utf8'),s=JSON.parse(raw);
+function insertBrief(id,brief,{redo=false}={}){
+ const file=path.join(DIR,id+'.json');let raw=fs.readFileSync(file,'utf8');const s=JSON.parse(raw);
+ if(redo&&s.card.brief){raw=raw.replace(/\n {2}"brief": .*,(?=\n)/,'');const t=JSON.parse(raw);if(t.card.brief)throw Error('기존 brief 줄을 지우지 못했습니다.');delete s.card.brief}
  const errs=briefErrors(brief);if(errs.length)throw Error('brief가 규칙에 맞지 않습니다: '+errs.join(' | '));
- if(s.card.brief)throw Error('이미 brief가 있습니다: '+id);
+ if(s.card.brief)throw Error('이미 brief가 있습니다: '+id+' (--redo로 바꿀 수 있습니다)');
  const re=/(\n {2}"summary": .*,\n)/,i=raw.indexOf('"card"');
  const at=raw.slice(i).search(re);if(i<0||at<0)throw Error('card.summary 줄을 찾지 못했습니다.');
  const m=raw.slice(i).match(re),pos=i+at+m[0].length;
@@ -78,10 +80,10 @@ module.exports={author,insertBrief,publicInput,RULES,SCHEMA};
 if(require.main===module)(async()=>{
  const a=process.argv.slice(2),flag=n=>a.includes(n)?a[a.indexOf(n)+1]:undefined,apply=a.includes('--apply'),model=flag('--model');
  if(a.includes('--apply-saved')){   // apply the previews already under pending/ without asking the model again
-  for(const id of a.filter(x=>/^[a-z0-9-]+$/.test(x)&&x!=='--apply-saved')){insertBrief(id,JSON.parse(fs.readFileSync(path.join(PEND,'brief-'+id+'.json'),'utf8')));console.log('적용: '+id)}
+  for(const id of a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x))){insertBrief(id,JSON.parse(fs.readFileSync(path.join(PEND,'brief-'+id+'.json'),'utf8')));console.log('적용: '+id)}
   return;
  }
- let ids=a.filter(x=>/^[a-z0-9-]+$/.test(x)&&!['--apply','--all'].includes(x)&&x!==flag('--model')&&x!==flag('--limit')&&x!==flag('--concurrency'));
+ let ids=a.filter(x=>/^[a-z0-9][a-z0-9-]*$/.test(x)&&x!==flag('--model')&&x!==flag('--limit')&&x!==flag('--concurrency'));
  if(a.includes('--all')){
   ids=fs.readdirSync(DIR).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).filter(id=>{const s=JSON.parse(fs.readFileSync(path.join(DIR,id+'.json'),'utf8'));return !s.card?.brief&&['review','ready'].includes(s.status)});
   if(flag('--limit'))ids=ids.slice(0,Number(flag('--limit')));
@@ -89,7 +91,7 @@ if(require.main===module)(async()=>{
  if(!ids.length)return console.log('사용법: node tests/brief-author.cjs <sheet-id ...> | --all [--limit N] [--apply] [--concurrency 3]');
  const conc=Math.max(1,Math.min(5,Number(flag('--concurrency'))||2)),results=[];let next=0;
  await Promise.all(Array.from({length:conc},async()=>{while(next<ids.length){const id=ids[next++];
-  try{const r=await author(id,{model,apply});results.push(r);console.log(`${r.ok?'✓':'✗'} ${id}${r.ok?'':'  '+r.errs.join(' | ')}`)}catch(e){results.push({id,ok:false,errs:[e.message]});console.log(`✗ ${id}  ${e.message}`)}}}));
+  try{const r=await author(id,{model,apply,redo:a.includes('--redo')});results.push(r);console.log(`${r.ok?'✓':'✗'} ${id}${r.ok?'':'  '+r.errs.join(' | ')}`)}catch(e){results.push({id,ok:false,errs:[e.message]});console.log(`✗ ${id}  ${e.message}`)}}}));
  console.log(`\n완료: 성공 ${results.filter(r=>r.ok).length} · 실패 ${results.filter(r=>!r.ok).length}${apply?'':'  (--apply 없이: pending/brief-<id>.json에만 저장)'}`);
  for(const r of results.filter(r=>r.ok).slice(0,3))console.log('\n'+r.id+'\n'+KEYS.map(k=>`  ${LABEL[k]}: ${r.brief[k]}`).join('\n'));
 })().catch(e=>{console.error('brief-author 실패:',e.message);process.exit(1)});
