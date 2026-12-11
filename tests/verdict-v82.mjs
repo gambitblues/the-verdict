@@ -32,7 +32,7 @@ try{
  let id=await newCase('v6-homicide-cold-storage');
  await page.locator('.t4-tabs').waitFor();
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.cards=[{id:'b1',type:'objection',dressed:true,skillSet:true,valid:false,otype:'relevance',w:0,live:true,at:1}];save();render()});
- await page.locator('.t4-tab[data-tab="day"]').click();await U.openSession();
+ await page.locator('.t4-tab[data-tab="case"]').click();await U.openSession();
  assert.equal(await page.locator('#modal-root [data-kind="card"]').count(),0,'a live objection does not come up before the session');
  await page.evaluate(()=>{ui.t4tab='witness';ui.t4w=0;render()});
  const q0=await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return t.qLeft});
@@ -115,13 +115,13 @@ try{
 
  // ---- D. '판결' on the dock opens the verdict window
  id=await newCase('v6-violence-rescue-push');await page.locator('.t4-tabs').waitFor();
- await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;t.day=t.minDays+1;t.nextAt=Date.now()+60000;ui.t4tab='day';ui.vsheet=null;render()});
+ await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;t.day=t.minDays+1;t.nextAt=Date.now()+60000;ui.t4tab='case';ui.vsheet=null;render()});
  const vb=page.locator('.t4-dock [data-tab="verdict"][data-sheet]');assert.ok(await vb.count(),'dock offers 판결');await vb.first().click();
  assert.ok(await page.locator('.t4-sheet').count(),'판결 opens the verdict window directly');
  console.log('  ✓ 판결 button opens the window');
  // ---- E. ending a session asks first; 계속 진행하기 keeps the session open (v8.2.1)
  id=await newCase('v6-violence-final-bout');await page.locator('.t4-tabs').waitFor();
- await page.evaluate(()=>{ui.t4tab='day';ui.vsheet=null;render()});await U.openSession();
+ await page.evaluate(()=>{ui.t4tab='case';ui.vsheet=null;render()});await U.openSession();
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.cards=[];save();render()});   // no delay requests in the way of the end button
  const day0=await page.evaluate(()=>S.cases[ui.caseId].trial4.daysDone);
  await page.locator('.t4-dock [data-action="t4end"]').click();await modalUp();

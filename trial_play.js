@@ -2144,8 +2144,8 @@ function landing(html){
  let clk=null;try{clk=typeof clockData==='function'?clockData():null}catch(e){}
  const strip=`<p class="t4-strip">${clk?`<span>${esc(clk.gameDate)} · ${esc(clk.weekday)}</span><span>다음 배당 ${esc(clk.next)}</span>`:''}${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
  const n=openCases().length;
- let body=list[0].replace('<div class="section-title"><h2>진행 중인 사건</h2><span>모든 판결 완료 사건은 태블릿에서 열람</span></div>',`<div class="t4-live-head"><h1>진행 중인 재판</h1><span>${n}건</span></div>`);
- body=body.replace('<div class="case-card">','<div class="case-card t4-live">');
+ let body=list[0].replace(/<div class="section-title"><h2>진행 중인 사건<\/h2>[\s\S]*?<\/div>(?=<div class="case-list">)/,'');
+ body=`<section class="t4-board"><div class="t4-board-head"><b>진행 중인 재판</b><span>${n}건</span></div>${body}</section>`;
  return `<div class="t4-landing">${body}${inbox[0]}${strip}</div>`;
 }
 

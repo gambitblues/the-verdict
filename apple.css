@@ -257,18 +257,6 @@ details>summary *{text-decoration:none!important;background-image:none!important
 
 /* ===== v11.6 법정 = 시작 화면 ===== */
 .t4-landing{display:grid;gap:14px}
-.t4-live-head{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 0}
-.t4-live-head h1{font-size:26px;letter-spacing:-.02em;margin:0;color:var(--a-ink)}
-.t4-live-head span{font-size:13px;font-weight:700;color:var(--a-accent);background:var(--a-accent-soft);padding:4px 10px;border-radius:999px}
-.t4-landing .case-list{display:grid;gap:12px}
-.case-card.t4-live{position:relative;display:grid!important;grid-template-columns:96px 1fr!important;grid-template-areas:"ic info" "side side";gap:12px 14px!important;padding:16px!important;background:linear-gradient(160deg,#fff 0%,#eef4ff 100%)!important;border:2px solid var(--a-accent)!important;border-radius:var(--a-r3)!important;box-shadow:0 14px 36px rgba(11,91,211,.22)!important}
-.case-card.t4-live::before{content:'진행 중';position:absolute;top:-11px;left:18px;background:var(--a-accent);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 11px;border-radius:999px}
-.case-card.t4-live .case-icon{grid-area:ic;width:96px!important;height:96px!important;border-radius:20px!important;background-size:cover!important}
-.case-card.t4-live .case-info{grid-area:info;min-width:0}
-.case-card.t4-live .case-info h3{font-size:18px;line-height:1.3;margin:2px 0 4px}
-.case-card.t4-live .case-side{grid-area:side;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px;border-top:1px solid rgba(11,91,211,.15);padding-top:12px}
-.case-card.t4-live .case-side .btn{min-height:50px;padding:0 22px;font-size:16px;border-radius:14px;box-shadow:0 8px 18px rgba(11,91,211,.32)}
-.case-card.t4-live .case-side small{font-size:13px;color:var(--a-ink2)}
 .t4-landing .t4-st.verdict{color:var(--a-ok);font-weight:800}
 .t4-landing .tv-inbox{box-shadow:none!important;background:#fff;padding:14px 16px!important}
 .t4-landing .tv-inbox h3{font-size:16px}
@@ -323,3 +311,25 @@ input,textarea,select{max-width:100%}
 .t4-memo.flat h4{margin:0 0 6px;font-size:15px}
 .t4-memo.flat ol{margin:0;padding-left:20px}
 .t4-case .t4-daymore{margin-top:12px}
+
+/* ===== v11.7 법정 = 역 전광판: 크고 또렷한 한 줄 한 사건 ===== */
+.t4-board{background:#0f1520;border-radius:var(--a-r3);padding:16px 14px 14px;color:#fff;box-shadow:0 16px 40px rgba(10,16,30,.35)}
+.t4-board-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
+.t4-board-head b{font-size:13px;letter-spacing:.18em;color:#8fa0b8;font-weight:800}
+.t4-board-head span{font-size:14px;font-weight:800;color:#0f1520;background:#ffc857;padding:3px 11px;border-radius:999px}
+.t4-board .case-list{display:grid;gap:12px}
+.t4-board .case-card{display:flex!important;flex-direction:column;gap:14px;background:#18202e!important;border:0!important;border-radius:20px!important;padding:18px 16px!important;box-shadow:none!important;color:#fff}
+.t4-board .case-info{min-width:0}
+.t4-board .case-info .eyebrow{color:#8fa0b8!important;font-size:12px;letter-spacing:.06em}
+.t4-board .case-info h3{color:#fff!important;font-size:24px;line-height:1.28;font-weight:800;letter-spacing:-.02em;margin:6px 0 6px}
+.t4-board .case-info p{color:#b8c4d6!important;font-size:15px;margin:0 0 8px}
+.t4-board .case-meta .chip{background:transparent!important;border:1.5px solid #ffc857!important;color:#ffc857!important;font-weight:700}
+.t4-board .case-meta .chip.red{border-color:#ff7a6b!important;color:#ff9a8d!important}
+.t4-board .case-side{display:flex!important;flex-direction:column-reverse;gap:12px;align-items:stretch!important}
+.t4-board .case-side small{font-size:20px;font-weight:800;color:#d5deec;line-height:1.3}
+.t4-board .t4-st{color:#ffc857;font-size:22px;font-weight:800}
+.t4-board .t4-st.verdict{color:#3ddc84!important}
+.t4-board .case-side .btn{min-height:56px;font-size:19px;font-weight:800;background:#ffc857!important;color:#1a1a1a!important;border-radius:16px;box-shadow:none;width:100%}
+.t4-landing .tv-inbox{margin-top:0}
+.t4-excerpt,blockquote.t4-excerpt{background:#f3f6fd!important;border-left:3px solid var(--a-accent)!important;border-radius:0 var(--a-r1) var(--a-r1) 0;color:var(--a-ink)}
+.t4-bottom-nav-order{display:none}
