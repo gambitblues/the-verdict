@@ -316,3 +316,10 @@ input,textarea,select{max-width:100%}
 .pm-row{grid-template-columns:auto minmax(0,1fr) 54px 22px}
 .t4-pager,.t4-pager .t4-chip{min-width:64px}
 .t4-evthumb{display:none!important}
+
+/* v11.7: 사건 탭 = 다음 할 일 + 사건 */
+.t4-case>.t4-next{margin-bottom:14px}
+.t4-memo.flat{background:#f3f4f7;border-radius:var(--a-r1);padding:12px 14px;margin:6px 0 14px}
+.t4-memo.flat h4{margin:0 0 6px;font-size:15px}
+.t4-memo.flat ol{margin:0;padding-left:20px}
+.t4-case .t4-daymore{margin-top:12px}

@@ -890,7 +890,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
  const {c,st}=x,t=ensure(c,st);
- if(kind==='open'){if(waiting(t)||sessionOpen(t))return;openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='day';render();window.scrollTo({top:0,behavior:'instant'});
+ if(kind==='open'){if(waiting(t)||sessionOpen(t))return;openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
   if(!askRequests(true))askNotices(false);return}
  if(kind==='handoff')return handoff(c,st);
  if(kind==='cond'){const e=t.evidence.find(v=>v.id===id);if(!e||e.decision!=='conditional'||!choice)return;condSet(c,t,e,String(choice));save();render();return}
@@ -1082,7 +1082,7 @@ function endDay(){
   if(t.lateDue&&!t.lateDone){addLate(c,t);t.lateDue=false}
  }else{t.cards=[];t.qLeft=0}
  st.hearingHistory??=[];st.hearingHistory.push({kind:'resumed',week:S.week,v4:true});
- ui.t4tab='day';
+ ui.t4tab='case';
  save();
  const can=t.daysDone>=t.minDays;
  modal(`${session(c,t.daysDone)} 종료`,
@@ -1601,13 +1601,14 @@ function faceList(c,t,locked){
 }
 /* v11: 핵심 쟁점 메모 — the issues in one glance, each in one of four plain states, from what is in the record only:
  * no hidden truth, no direction (which side), nothing a disputed testimony settles. Folded, on the case page. */
-function issueMemo(c,t){
+function issueMemo(c,t,flat){
  const F=window.VerdictMatchPlay?.factsOf?.(c),rows=[],av=canOrder(c,t)?availableOrders(c,t):[];
  const fact=F?.facts?.[0]||F?.timeline?.[0]?.what;if(fact)rows.push(['ok','기록으로 확인되는 사실',tell(c,t,fact)]);
  for(const is of issuesOf(c).slice(0,3)){const s=issueStatus(c,t,is),more=s.undecided||s.unasked||av.some(o=>o.issue===is.id);
   rows.push(s.lean==='clash'?['clash','진술·증거가 엇갈림',is.title]:s.lean==='open'?(more?['need','추가 자료가 필요함',is.title]:['open','아직 확인되지 않음',is.title]):more?['need','추가 자료가 필요함',is.title]:['ok','기록에 근거가 있음',is.title])}
  if(!rows.length)return '';
  const nIss=rows.filter(r=>r[0]!=='ok'||r[1]!=='기록으로 확인되는 사실').length,nClash=rows.filter(r=>r[0]==='clash').length,nNeed=rows.filter(r=>r[0]==='need').length;
+ if(flat)return `<div class="t4-memo flat"><h4>핵심 쟁점 ${issuesOf(c).slice(0,3).length}개${nClash?` · 엇갈림 ${nClash}`:''}${nNeed?` · 자료 필요 ${nNeed}`:''}</h4><ol>${rows.map(([k,label,text])=>`<li class="${k}"><b>${esc(text)}</b><span>${label}</span></li>`).join('')}</ol></div>`;
  return `<details class="t4-memo"><summary>📌 핵심 쟁점 ${issuesOf(c).slice(0,3).length}개${nClash?` · 엇갈림 ${nClash}`:''}${nNeed?` · 자료 필요 ${nNeed}`:''}</summary><ol>${rows.map(([k,label,text])=>`<li class="${k}"><b>${esc(text)}</b><span>${label}</span></li>`).join('')}</ol><small class="muted">법정에 나온 기록만으로 정리했어요. 어느 쪽이 맞는지는 판결에서 정해요.</small></details>`;
 }
 function issueView(c,t,brief){
@@ -1634,7 +1635,7 @@ function tabsFor(c,st){
  const pending=waiting(t)?0:t.cards.filter(pend).length,undecided=t.evidence.filter(e=>!e.decision).length,ready=t.daysDone>=t.minDays;
  const orderable=!waiting(t)&&canOrder(c,t)&&!(t.courtOrders||[]).some(o=>o.day===t.day)&&availableOrders(c,t).length>0;
  const newW=t.witnesses.filter(isNewW).length,newE=t.evidence.filter(isNewEv).length;
- return [['case','사건'],['day','기일',pending],['evidence','증거',newE?'🆕':undecided],['witness','증인',newW?'🆕':0],['orders','주문',orderable?'📜':(t.courtOrders||[]).filter(o=>o.status==='pending').length],['verdict','판결',ready?'!':0]];
+ return [['case','사건',pending],['evidence','증거',newE?'🆕':undecided],['witness','증인',newW?'🆕':0],['orders','주문',orderable?'📜':(t.courtOrders||[]).filter(o=>o.status==='pending').length],['verdict','판결',ready?'!':0]];
 }
 /* New material first: evidence that arrived during the trial and is not yet decided, witnesses called by an order and
  * not yet questioned. ui.t4ev / ui.t4w keep the item's own index, so the rest of the screen is unaffected. */
@@ -1709,6 +1710,19 @@ function openingStatements(c,t,cur){
    ${card(sideWord(c,'p'),ai?.openingA||left,'p')}${card(sideWord(c,'d'),ai?.openingB||right,'d')}
    <div class="t4-row"><button class="btn outline mini" data-action="t4tab" data-tab="evidence">증거 검토</button><button class="btn outline mini" data-action="t4tab" data-tab="witness">증인신문</button></div>
   </section>`;
+}
+/* v11.7: the old 기일 tab is folded into the case page: one "next thing to do" card, then the case. */
+function casePlay(c,st,t,cur){
+ const wait=waiting(t);
+ let top;
+ if(wait){const can=t.daysDone>=t.minDays,when=`${session(c,t.day)}(${dlabel(Math.max(t.nextDate||0,today()))})을 ${clock(t.nextAt)}부터 열 수 있어요.`;
+  top=`<div class="t4-next"><small>${esc(session(c,t.daysDone))} 끝 · ${t.daysDone}/${t.minDays}</small><b>${can?'지금 판결할 수 있어요':'다음 기일을 기다리는 중'}</b>${can?`<button class="btn primary full" data-action="t4tab" data-tab="verdict" data-sheet="1">판결하러 가기</button><span>${esc(when)}</span>`:`<span>${esc(when)}</span>`}</div>`}
+ else top=nextStep(c,t);
+ const media=t.cards.filter(v=>v.type==='media').map(x=>cardBlock(x,t,c)).join('');
+ const act=(()=>{if(!cur?.acts?.length)return '';const i=Math.min(cur.acts.length-1,Math.floor(t.daysDone*cur.acts.length/Math.max(1,t.minDays)));const a=cur.acts[i];return `<p><small>오늘의 법정 · ${esc(a.title)}</small><br>${esc(tell(c,t,a.text))}</p>`})();
+ const logs=t.log.length?t.log.slice(0,6).map(l=>`<p><small>${esc(session(c,l.day))} · ${esc(l.kind)}</small> ${esc(l.text)}</p>`).join(''):'';
+ const more=(act||logs)?`<details class="t4-more t4-daymore"><summary>오늘의 법정 · 지난 기록</summary>${act}${logs}</details>`:'';
+ return [`${top}${changesBlock(c,t)}${media}`,`${ordersHint(c,t)}${more}`];
 }
 function dayPage(c,st){
  const t=st.trial4,wait=waiting(t),opp=NPC[t.opponent],rec=opp?.vsJudge,cur=curOf(c);
@@ -2050,7 +2064,7 @@ court=function(){
  const header=tpl.content.querySelector('.court-play-header');
  if(header){const art=window.verdictCatArt?.(c);if(art){header.classList.add('has-art');header.style.setProperty('--hero',`url(${art})`)}}
  const t=st.verdict?st.trial4:ensure(c,st);
- if(lastCaseId!==c.id){lastCaseId=c.id;ui.t4ev=null;ui.t4w=null;ui.t4tab=st.verdict?'result':(t.daysDone===0&&!t.log.length?'case':'day')}
+ if(lastCaseId!==c.id){lastCaseId=c.id;ui.t4ev=null;ui.t4w=null;ui.t4tab=st.verdict?'result':'case'}
  const tabs=t?tabsFor(c,st):[['case','사건'],['log','기록']];
  if(!tabs.some(v=>v[0]===ui.t4tab))ui.t4tab=tabs[0][0];
  const status=header?.querySelector('.court-play-status');
@@ -2070,16 +2084,19 @@ court=function(){
   ?`<div class="t4-news-thread"><p><b>이전에 뉴스에서 봤던 사건입니다.</b> 당시 보도와 지금 법정에서 인정할 사실은 다를 수 있습니다.</p>
   <details class="t4-more"><summary>이전 기사 ${priorNews.length}건 보기</summary>${priorNews.map(n=>`<p class="small"><b>${esc(n.title)}</b> · ${esc(day(n.week))}<span class="t4-article-line">${esc(n.body)}</span></p>`).join('')}</details></div>`
   :'';
- const casePage=`<section class="panel t4 t4-case"><h3>무슨 사건인가?</h3>${c.appeal?`<div class="t4-appeal"><b>⚖ 항소심</b><p>1심: 같은 법원 ${esc(c.appeal.judgeName||'다른')} 판사 · "${esc(c.appeal.first?.label||'판결')}"${c.appeal.first?.sentence?` (${esc(c.appeal.first.sentence)})`:''} · 항소한 쪽: ${c.appeal.by==='d'?'피고인':'검찰'}</p><small>1심 기록과 같은 사건을 이 재판부가 다시 판단해요.</small></div>`:''}${briefCard(c,t)}${!completed().length&&!st.verdict&&!(t?.daysDone)?HELP:''}${cur?`${briefOf(c)?'':`<p class="t4-logline">${esc(tell(c,t,cur.logline))}</p>`}${t?issueMemo(c,t):''}${window.VerdictCareerLife?.echo?.(c)||''}${briefOf(c)?'':`<p>${esc(tell(c,t,cur.summary))}</p>`}`:(overviewHtml||`<p>${esc(c.sub||'')}</p>`)}${newsLink}
+ const play=!st.verdict&&t?casePlay(c,st,t,cur):['',''];
+ const casePage=`<section class="panel t4 t4-case">${!st.verdict&&t?play[0]:''}<h3>무슨 사건인가?</h3>${c.appeal?`<div class="t4-appeal"><b>⚖ 항소심</b><p>1심: 같은 법원 ${esc(c.appeal.judgeName||'다른')} 판사 · "${esc(c.appeal.first?.label||'판결')}"${c.appeal.first?.sentence?` (${esc(c.appeal.first.sentence)})`:''} · 항소한 쪽: ${c.appeal.by==='d'?'피고인':'검찰'}</p><small>1심 기록과 같은 사건을 이 재판부가 다시 판단해요.</small></div>`:''}${briefCard(c,t)}${cur?`${briefOf(c)?'':`<p class="t4-logline">${esc(tell(c,t,cur.logline))}</p>`}${window.VerdictCareerLife?.echo?.(c)||''}${briefOf(c)?'':`<p>${esc(tell(c,t,cur.summary))}</p>`}`:(overviewHtml||`<p>${esc(c.sub||'')}</p>`)}${newsLink}
   ${c.lifeConnection?.npcId===c.who?.[0]&&c.lifeConnection.detail?`<p class="t4-life-thread"><b>다시 만난 인물</b> · ${esc(NPC[c.who[0]]?.name||'원고')} — ${esc(c.lifeConnection.detail)}. 현재 청구의 성립 여부는 별도로 판단합니다.</p>`:''}
   ${c.repeatDefendant?.personId===c.who?.[0]&&c.repeatDefendant.priorCaseId?`<p class="t4-life-thread"><b>다시 법정에 선 피고인</b> · ${esc(NPC[c.who[0]]?.name||'피고인')}은 과거 ${esc(c.repeatDefendant.priorCaseName||c.repeatDefendant.priorCaseId)} 사건에서 유죄 판결을 받았습니다. 이번은 별개의 공소사실이며, 이전 판결만으로 유죄를 판단할 수 없습니다.</p>`:''}
-  <details class="t4-more t4-detail" ${ui.caseDetail===c.id?'open':''} data-detail="${esc(c.id)}"><summary>자세한 기록 — 사건 전체 설명 · 사람들 · 다툼 없는 사실 · 전체 주장</summary>
+  <details class="t4-more t4-detail" ${ui.caseDetail===c.id?'open':''} data-detail="${esc(c.id)}"><summary>자세한 기록 — 핵심 쟁점 · 사건 설명 · 사람들 · 주장</summary>
+  ${cur&&t?issueMemo(c,t,true):''}
   ${cur&&briefOf(c)?`<p>${esc(tell(c,t,cur.summary))}</p>`:''}
   <dl class="t4-facts">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${(()=>{const F=window.VerdictMatchPlay?.factsOf?.(c);if(!F||!(F.timeline.length+F.facts.length))return '';const al=F.alleged?`<h4>${crimRole?'공소사실 — 검사가 주장하는 범행':isDecision(c)?'신청 이유 — 신청인이 주장하는 사정':'청구 원인 — 원고가 주장하는 사실'}</h4><p class="muted small">${crimRole?'검사가 법정에서 증명하겠다는 내용입니다. 아직 사실로 정해진 것은 아니에요.':'원고 쪽 주장입니다. 아직 사실로 정해진 것은 아니에요.'}</p><blockquote class="t4-excerpt">${esc(tell(c,t,F.alleged))}</blockquote>`:'';return al+`<h4>다툼 없는 사실</h4><p class="muted small">양쪽 모두 인정하는 사실입니다. 다툼은 이 사실들 사이에서 벌어집니다.</p><ul class="small mp-facts">${F.timeline.map(e=>`<li><b>${esc(e.at)}</b> ${esc(tell(c,t,e.what))}</li>`).join('')}${F.facts.map(x=>`<li>${esc(tell(c,t,x))}</li>`).join('')}</ul>`})()}
   ${cur?claims+people:(argsHtml?`<details class="t4-more"><summary>검사·변호인 주장 자세히 보기</summary><div>${argsHtml}</div></details>`:'')}
   </details>
-  ${!st.verdict&&t?(waiting(t)?`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`:!sessionOpen(t)?`<button class="btn primary full mt" data-action="t4" data-kind="open">▶ ${esc(session(c,t.day))} 열기</button>${!t.daysDone?`<button class="btn outline full mt" data-action="t4" data-kind="handoff">다른 재판부로 넘기기 <small>(하루 1건)</small></button>`:''}`:`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`):''}</section>`;
+  ${play[1]}
+  ${!st.verdict&&t&&!waiting(t)&&!sessionOpen(t)&&!t.daysDone?`<button class="btn outline full mt" data-action="t4" data-kind="handoff">다른 재판부로 넘기기 <small>(하루 1건)</small></button>`:''}</section>`;
  const logPage=`<section class="panel t4"><h3>📋 재판 기록 요약</h3>${window.VerdictV6?.officerName?.()?`<p class="muted small">기록 정리 · 참여관 ${esc(window.VerdictV6.officerName())}</p>`:''}${t?recordSummary(c,t):'<p class="muted">아직 기록이 없습니다.</p>'}
   ${t?.log?.length?`<details class="t4-more"><summary>전체 기록 ${t.log.length}건</summary>${t.log.map(l=>`<p class="small"><b>${esc(session(c,l.day))} · ${esc(l.kind)}</b> ${esc(l.text)}</p>`).join('')}</details>`:''}</section>`;
  let page='';
@@ -2093,7 +2110,7 @@ court=function(){
  else if(ui.t4tab==='witness')page=`<section class="panel t4"><div class="t4-head"><h3>증인</h3><span class="t4-tag">오늘 남은 신문 ${t.qLeft}/${t.qpd||QPD}</span></div>${faceList(c,t,wait||!sessionOpen(t))}${pager('witness',t.witnesses,w=>witnessCard(w,t,wait,c),'증인')}${partyCard(c,t,wait||!sessionOpen(t))}</section>`;
   if(ui.t4tab==='witness')setTimeout(()=>{try{aiPrefetch(c,t,ui.t4w??0)}catch{}},0);
  else if(ui.t4tab==='verdict')page=verdictPage(c,st);
- if(ui.t4tab==='day'&&t&&!st.verdict){
+ if(ui.t4tab==='case'&&t&&!st.verdict){
   const evApi=window.VerdictHearingEvents;
   const opts=(evApi?.available(c,st,sessionOpen(t)&&!wait)||[]).filter(o=>o.id!=='defendant_question'||partyOf(c,t));
   const records=(st.hearingEvents||[]).map(v=>'<div class="t4-order-hist"><p><b>'+esc(v.id==='defendant_question'?'피고인 질문':v.id==='reflection'?'반성문':'합의·피해 회복')+'</b></p><p>'+esc(v.text)+'</p></div>').join('');
