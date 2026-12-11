@@ -1913,7 +1913,7 @@ function briefCard(c,t){
  const roleA=crim?'검사':'원고',roleB=crim?'피고인':'피고';
  const rows=[];let claimA='',claimB='';
  if(b){
-  [['누가','who'],['언제','when'],['어디서','where'],['무엇을','what'],['어떻게','how'],['왜','why']].forEach(([k,f])=>{if(b[f])rows.push([k,fill(b[f])])});
+  [['누가','who'],['언제','when'],['어디서','where'],['무엇을','what'],['어떻게','how'],['왜','why'],['핵심 단서','key']].forEach(([k,f])=>{if(b[f])rows.push([k,fill(b[f])])});
   claimA=fill(b.claimA);claimB=fill(b.claimB);
  }else{
   const who0=crim?`피고인 ${pers(who[0])}`:`원고 ${pers(who[0])}`,who1=cur?.victimless?'':(crim?`${cur?.bRole||'피해자'} ${pers(who[1])}`:`피고 ${pers(who[1])}`);
