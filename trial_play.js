@@ -885,7 +885,7 @@ function partyCard(c,t,locked){
 /* direct number entry in the verdict window (fine, amount): applied when the field is left or Enter is pressed */
 document.addEventListener('change',e=>{const el=e.target.closest?.('[data-t4input]');if(!el)return;const x=current();if(x)tweak(x.c,el.dataset.t4input,el.value)});
 document.addEventListener('keydown',e=>{const el=e.target.closest?.('[data-t4input]');if(el&&e.key==='Enter'){e.preventDefault();el.blur()}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details.t4-party'))ui.partyOpen=d.open?d.dataset.case:null},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details.t4-party'))ui.partyOpen=d.open?d.dataset.case:null;else if(d?.matches?.('details.t4-more[data-case]'))ui.vmore=d.open?d.dataset.case:null},true);
 /* ---------- actions ---------- */
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
@@ -1170,12 +1170,52 @@ function tweak(c,k,val){
  else if(k==='setFine'&&crim){const n=Number(String(val).replace(/[^0-9]/g,''));if(n)v.fine=clampFine(n)}
  else if(k==='amount'&&sp?.mode==='civil'){const u=amountUnit(sp);v.amount=Math.max(0,Math.min(sp.cl.amount,Math.round(((v.amount||0)+Number(val)*u)/u)*u))}
  else if(k==='setAmount'&&sp?.mode==='civil'){const n=Number(String(val).replace(/[^0-9]/g,''));if(!Number.isNaN(n))v.amount=Math.max(0,Math.min(sp.cl.amount,n))}
+ else if(k==='preset'){const p=presetOf(sp,v,val);if(p)Object.assign(v,p)}
  else if(k==='factor'){v.factors=v.factors.includes(val)?v.factors.filter(f=>f!==val):[...v.factors,val];if(crim&&v.months){const L2=legalMonths(sp,v);v.months=Math.max(L2.min,v.months)}}
  else if(k==='addon'){const a=addonsOf(c).find(x=>x.id===val);if(a&&a.ok!==false&&!a.fixed){v.addons??={};if(v.addons[val]!=null)delete v.addons[val];else v.addons[val]=a.range?.[0]??1}}
  else if(k==='addonN'){const [id,d]=String(val).split(':'),a=addonsOf(c).find(x=>x.id===id);if(a?.range&&v.addons?.[id]!=null){const st=a.step||1;v.addons[id]=Math.max(a.range[0],Math.min(a.range[1],v.addons[id]+Number(d)*st))}}
  else if(k==='remedy'){v.remedies??=[];v.remedies=v.remedies.includes(val)?v.remedies.filter(x=>x!==val):[...v.remedies,val]}
  else if(k==='cite'){v.cites=v.cites.includes(val)?v.cites.filter(f=>f!==val):[...v.cites,val]}
  render();
+}
+/* v11.1: one-tap sentences. 가볍게·보통·무겁게 are the low / middle / high of the reference range (the same range the
+ * detailed controls show), 집행유예 is the lightest suspended term the law allows. They only fill the same fields the
+ * detailed controls edit, so nothing downstream (scoring, legal checks, saved verdict) changes. */
+const PRESET_LABEL={low:'가볍게',mid:'보통',high:'무겁게',susp:'집행유예',all:'청구 전부'};
+/* a point of the step grid that stays inside the reference range (so a preset is never "outside the range"); when no grid
+ * point fits inside, the nearest one */
+function gridIn(lo,hi,step,k){
+ const a=Math.ceil(lo/step)*step,b=Math.floor(hi/step)*step,mid=(lo+hi)/2;
+ if(a<=b)return k==='low'?a:k==='high'?b:Math.max(a,Math.min(b,Math.round(mid/step)*step));
+ return Math.round((k==='low'?lo:k==='high'?hi:mid)/step)*step;
+}
+function presetOf(sp,v,k){
+ if(!sp)return null;
+ if(sp.mode==='civil'){if(sp.full)return null;const u=amountUnit(sp),a=k==='all'?sp.cl.amount:gridIn(sp.ref.lo,sp.ref.hi,u,k);
+  return {amount:Math.max(0,Math.min(sp.cl.amount,a))}}
+ const fm=sp.pen.fineMax||sp.ch.fine,unit=fineUnit(fm),cf=n=>Math.max(unit,Math.min(fm||n,n));
+ if(sp.ref.kind==='fine'){if(k==='susp'||k==='all')return null;return {type:'fine',fine:cf(gridIn(sp.ref.lo,sp.ref.hi,unit,k))}}
+ if(k==='all')return null;
+ const L=legalMonths(sp,v),lo=sp.ref.lo,hi=sp.ref.hi,fit=n=>Math.max(L.min,Math.min(L.max,n));
+ /* a suspended term counts as half its length against the reference range, so the suspended preset is the term whose half lands in it */
+ if(k==='susp'){if(L.min>36)return null;return {type:'suspend',months:Math.min(36,fit(gridIn(lo*2,hi*2,6,'low'))),susp:v.susp||2}}
+ return {type:'prison',months:fit(gridIn(lo,hi,6,k))};
+}
+function presetBlock(c,sp,v,sent){
+ if(!sp||(sp.mode==='civil'&&sp.full))return '';
+ const keys=sp.mode==='civil'?['low','mid','high','all']:['low','mid','high','susp'],crim=sp.mode==='crim',seen=new Set(),btns=[];
+ for(const k of keys){const p=presetOf(sp,v,k);if(!p)continue;
+  const sub=crim?(p.type==='fine'?won(p.fine):p.type==='suspend'?`징역 ${ym(p.months)}, 집행유예 ${p.susp}년`:`징역 ${ym(p.months)}`):won(p.amount);
+  if(seen.has(sub))continue;seen.add(sub);
+  const on=Object.entries(p).every(([a,b])=>v[a]===b);
+  btns.push({k,sub,on})}
+ /* when the range is so narrow that the three levels collapse into one, call it 보통 */
+ const lone=btns.filter(b=>['low','mid','high'].includes(b.k)).length===1;
+ const nameOf=k=>lone&&['low','mid','high'].includes(k)?(sp.mode==='civil'?'중간':'보통'):sp.mode==='civil'?({low:'낮게',mid:'중간',high:'높게',all:'청구 전부'})[k]:PRESET_LABEL[k];
+ const html=btns.map(b=>`<button class="t4-preset ${b.on?'on':''}" data-action="t4v" data-k="preset" data-v="${b.k}"><b>${nameOf(b.k)}</b><small>${esc(b.sub)}</small></button>`);
+ return `<p class="t4-ask-head">${crim?'선고할 형':'인정할 금액'} <small class="muted">한 번에 고르고, 필요하면 아래에서 세부 조정</small></p>
+  <div class="t4-presets">${html.join('')}</div>
+  <p class="t4-now">지금 선택 · <b>${esc(sent?.text||'')}</b></p>`;
 }
 /* Material the player may cite: evidence they used, and testimony that stayed in the record.
  * Two separate questions for testimony (v8.2):
@@ -1320,9 +1360,10 @@ function finish(c,st,t,opt,dir,res,judgment,sentText){
 /* an exhibit in the judgment: what it is, where it came from, then what it records (or what the court took from it) */
 const isNoun=w=>{const ch=String(w||'').trim().slice(-1).charCodeAt(0)-0xAC00;return ch>=0&&ch<11172};
 const cop=w=>w+(isNoun(w)&&(String(w).trim().slice(-1).charCodeAt(0)-0xAC00)%28?'이다':'다');
+const howOf=i=>i.how?` 확보 경위 — ${String(i.how).trim()}${/[.。]$/.test(String(i.how).trim())?'':'.'}`:'';
 function evLine(i){const txt=String(i.text||'').replace(/[.。]$/,'');
- if(i.from&&(i.says||i.part))return `${i.label}${P(String(i.label).replace(/\s*\([^)]*\)\s*$/,''),'은').slice(String(i.label).replace(/\s*\([^)]*\)\s*$/,'').length)} ${cop(i.from)}. ${i.part?`재판부는 이 가운데 "${txt}" 부분만 증거로 썼다`:'여기에는 '+txt}.`;
- return `${i.label}에 따르면 ${txt}${i.from?`(${i.from})`:''}.`}
+ if(i.from&&(i.says||i.part))return `${i.label}${P(String(i.label).replace(/\s*\([^)]*\)\s*$/,''),'은').slice(String(i.label).replace(/\s*\([^)]*\)\s*$/,'').length)} ${cop(i.from)}. ${i.part?`재판부는 이 가운데 "${txt}" 부분만 증거로 썼다`:'여기에는 '+txt}.${howOf(i)}`;
+ return `${i.label}에 따르면 ${txt}${i.from?`(${i.from})`:''}.${howOf(i)}`}
 function writeJudgment(c,t,opt,dir,cites,sp,sent,fs){
  const crim=isCriminal(c),side=T.sideOf(dir),who=crim?'피고인':'피고',accuser=crim?'검사':'원고';
  const line=i=>i.kind==='writ'?`재판장의 석명 요구에 ${P(i.who,'이')} 낸 설명은 ${qt(i.anchor,'과')} 맞지 않았다.`:i.kind==='evidence'?evLine(i):i.weak?(i.text?`${P(i.name,'은')} "${i.text}"라고 말했다. 다만 이 말에는 이의가 있어 다른 자료와 함께 보았다.`:`${i.label}이 기록에 남아 있다.`):`${P(i.name,'은')} "${i.text}"라고 진술했다.`;
@@ -1348,16 +1389,32 @@ function writeJudgment(c,t,opt,dir,cites,sp,sent,fs){
   else txt=side>0?'이 쟁점을 직접 다룬 자료는 법정에 나오지 않았으나, 다른 쟁점의 판단에 비추어 결론에 영향이 없다.':`${accuser}이(가) 이 점을 증명하지 못했다. ${tell(c,t,is.open)}`;
   return {title:is.title,text:txt};
  });
- let conclusion;
+ let conclusion,sentencing=[];
  if(sp?.mode==='crim'&&sent){
   const ref=sp.ref.kind==='fine'?`벌금 ${won(sp.ref.lo)}~${won(sp.ref.hi)}`:`징역 ${ym(sp.ref.lo)}~${ym(sp.ref.hi)}`;
   const that=x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는';const mit=fs.filter(f=>f[2]<0).map(f=>that(f[1])),agg=fs.filter(f=>f[2]>0).map(f=>that(f[1]));
-  conclusion=`검사는 ${demandText(c)}을 구형했다. 법정형은 ${sp.ch.name}(${sp.ch.law}) ${lawText(sp)}이고, 구형을 기준으로 한 참고 범위는 ${ref}이다. ${mit.length?`유리한 사정으로 ${mit.join(', ')} 점을, `:''}${agg.length?`불리한 사정으로 ${agg.join(', ')} 점을 고려해 `:'이 사정들을 종합해 '}${sent.text}을 선고한다.`;
+  sentencing=[`${sp.ch.name}(${sp.ch.law})의 법정형은 ${lawText(sp)}이다.`,
+   `${accuser}는 ${demandText(c)}을 구형했고, 구형을 기준으로 본 참고 범위는 ${ref}이다.`,
+   mit.length?`유리한 사정으로 ${mit.join(', ')} 점을 고려했다.`:'',
+   agg.length?`불리한 사정으로 ${agg.join(', ')} 점을 고려했다.`:'',
+   !mit.length&&!agg.length?'양형에서 따로 고려한 유리하거나 불리한 사정은 고르지 않았다.':''].filter(Boolean);
+  conclusion=`이상의 사정을 종합해 ${sent.text}을 선고한다.`;
  }else if(sp?.mode==='civil'&&sent){
   const ps=fs.map(f=>f[1]);
-  conclusion=`원고는 ${won(sp.cl.amount)}(${sp.cl.what})을 청구했다. ${sp.full?'재판부는 청구를 모두 받아들인다.':`입증된 손해의 범위는 대략 ${won(sp.ref.lo)}~${won(sp.ref.hi)}로 보이며, ${ps.length?ps.map(x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는').join(', ')+' 점을 고려해 ':''}${sent.text}을 인정한다.`}`;
+  sentencing=[`원고는 ${won(sp.cl.amount)}(${sp.cl.what})을 청구했다.`,
+   ...(sp.full?[]:[`입증된 손해의 범위는 대략 ${won(sp.ref.lo)}~${won(sp.ref.hi)}으로 보인다.`,
+    ps.length?`${ps.map(x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는').join(', ')} 점을 고려했다.`:''])].filter(Boolean);
+  conclusion=sp.full?'재판부는 청구를 모두 받아들인다.':`이상의 사정을 종합해 ${sent.text}을 인정한다.`;
  }else conclusion=side<=0?`${accuser}의 주장은 합리적인 의심 없이 증명되지 않았다. 그러므로 주문과 같이 판결한다.`:'그러므로 주문과 같이 판결한다.';
- return {order,facts,excluded,issues,conclusion};
+ /* v11.1: the part of the judgment that tells the story — who the parties are, what each side claimed, what nobody disputes —
+  * and what the court did not rely on, so the judgment reads like one a judge wrote and not only a list of exhibits */
+ const cur=curOf(c),F=window.VerdictMatchPlay?.factsOf?.(c);
+ const claimLine=(x,who)=>{const q=tell(c,t,x);return /^(검찰|검사|변호인|원고|피고|신청인|피신청인)/.test(q)?q:`${who} 주장 — ${q}`};
+ const overview=[cur?.summary?tell(c,t,cur.summary):'',...(cur?.claims||[]).slice(0,2).map((x,k)=>claimLine(x,k?defense:accuser))].filter(Boolean);
+ const undisputed=F?[...(F.timeline||[]).map(e=>`${e.at} ${tell(c,t,e.what)}`),...(F.facts||[]).map(x=>tell(c,t,x))]:[];
+ const unused=pool.filter(i=>!i.illegal&&!cites.some(x=>x.key===i.key)).slice(0,4).map(i=>i.label);
+ const notice=crim&&!c.appeal?'이 판결에 불복하는 사람은 선고일부터 7일 안에 항소할 수 있다.':'';
+ return {order,facts,excluded,issues,conclusion,overview,undisputed,sentencing,unused,notice};
 }
 
 function after(c,st,t,opt,dir,res,extra={}){
@@ -1768,6 +1825,7 @@ function verdictPage(c,st){
  claimNotes(c);const optBtns=c.verdicts.map(o=>`<button class="choice ${v.opt===o.id?'on':''}" data-action="t4verdict" data-id="${esc(o.id)}" ${canVerdict?'':'disabled'}><span class="choice-index">${v.opt===o.id?'✔':'⚖'}</span><span><strong>${esc(plainLabel(o))}</strong><small>${esc(plainNote(o))}</small></span></button>`).join('');
  /* the sentence or amount: only what the law allows for this case (v8.2) */
  let sentence='';
+ const sent=opt&&sentenceOf(c,sp,v);
  if(sp?.mode==='crim'){
   const ch=sp.ch,pen=sp.pen,L=legalMonths(sp,v),fineMax=pen.fineMax||ch.fine,unit=fineUnit(fineMax);
   const types=[['prison','징역(실형)'],...(L.min<=36?[['suspend','징역(집행유예)']]:[]),...(ch.fine&&pen.both!=='must'?[['fine','벌금']]:[]),...(pen.life?[['life','무기징역']]:[]),...(pen.death?[['death','사형']]:[])];
@@ -1779,6 +1837,8 @@ function verdictPage(c,st){
   const jail=v.type==='prison'||v.type==='suspend';
   sentence=`<p class="small">${esc(ch.name)} · ${esc(ch.law)} · 법정형 ${lawText(sp)}</p>
   <p class="small">검사 구형 <b>${esc(demandText(c))}</b> · 참고 범위 <b>${ref}</b><br><span class="muted">참고 범위는 구형을 기준으로 단순 계산한 값이에요. 법정형 안에서 자유롭게 정할 수 있어요.${L.reduced?' 감경 사유를 고르면 법정형 하한의 절반까지 내릴 수 있어요.':''}</span></p>
+  ${presetBlock(c,sp,v,sent)}
+  <details class="t4-more" data-case="${esc(c.id)}" ${ui.vmore===c.id?'open':''}><summary>세부 조정 · 형의 종류, 기간, 벌금</summary>
   <p class="t4-ask-head">어떤 형을 선고할까요</p><div class="t4-seg wrap t4-types">${types.map(([k,l])=>`<button class="t4-chip ${v.type===k?'on':''}" data-action="t4v" data-k="type" data-v="${k}">${l}</button>`).join('')}</div>
   ${cant.length?`<p class="muted small">고를 수 없는 형 · ${cant.map(esc).join(' / ')}</p>`:''}
   ${jail?`<div class="t4-step"><span>징역</span><button class="t4-chip" data-action="t4v" data-k="months" data-v="-12">−1년</button><button class="t4-chip" data-action="t4v" data-k="months" data-v="-6">−6개월</button><b>${ym(v.months||12)}</b><button class="t4-chip" data-action="t4v" data-k="months" data-v="6">+6개월</button><button class="t4-chip" data-action="t4v" data-k="months" data-v="12">+1년</button></div>
@@ -1787,12 +1847,13 @@ function verdictPage(c,st){
   ${v.type==='death'?`<p class="notice small">사형은 법정형에 사형이 있는 죄에서만 고를 수 있어요. 가장 무거운 형이라 판결 이유가 특히 단단해야 해요.</p>`:''}
   ${(jail||v.type==='life')&&pen.both==='may'?`<button class="t4-chip ${v.withFine?'on':''}" data-action="t4v" data-k="withFine" data-v="1">${v.withFine?'☑':'☐'} 벌금도 함께 선고</button>`:''}
   ${v.type==='fine'||((jail||v.type==='life')&&pen.both&&v.withFine)?fineCtl:''}
+  </details>
   <p class="t4-ask-head">양형 사유</p><div class="t4-seg wrap t4-factors">${CRIM_FACTORS.filter(([k])=>!(curOf(c)?.victimless&&(k==='repair'||k==='vuln'))).map(([k,l,d])=>`<button class="t4-chip ${v.factors.includes(k)?'on':''} ${d<0?'mit':'agg'}" data-action="t4v" data-k="factor" data-v="${k}">${d<0?'↓':'↑'} ${l}</button>`).join('')}</div>${addonBlock(c,v)}`;
  }else if(sp?.mode==='civil'){
   sentence=`<p class="small">원고 청구 <b>${won(sp.cl.amount)}</b> · ${esc(sp.cl.what)}${sp.full?'':`<br>입증된 손해의 참고 범위 <b>${won(sp.ref.lo)}~${won(sp.ref.hi)}</b>`}</p>
-  ${sp.full?`<p class="small">전부 인용: <b>${won(sp.cl.amount)}</b> 지급</p>`:`<div class="t4-step"><span>배상액</span>${(u=>{const big=u*10,lb=n=>won(n).replace(/ 원$/,'');return `<button class="t4-chip" data-action="t4v" data-k="amount" data-v="-10">−${lb(big)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="-1">−${lb(u)}</button><b>${won(v.amount||0)}</b><button class="t4-chip" data-action="t4v" data-k="amount" data-v="1">+${lb(u)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="10">+${lb(big)}</button>`})(amountUnit(sp))}</div>
+  ${sp.full?`<p class="small">전부 인용: <b>${won(sp.cl.amount)}</b> 지급</p>`:`${presetBlock(c,sp,v,sent)}<details class="t4-more" data-case="${esc(c.id)}" ${ui.vmore===c.id?'open':''}><summary>세부 조정 · 금액 직접 입력</summary><div class="t4-step"><span>배상액</span>${(u=>{const big=u*10,lb=n=>won(n).replace(/ 원$/,'');return `<button class="t4-chip" data-action="t4v" data-k="amount" data-v="-10">−${lb(big)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="-1">−${lb(u)}</button><b>${won(v.amount||0)}</b><button class="t4-chip" data-action="t4v" data-k="amount" data-v="1">+${lb(u)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="10">+${lb(big)}</button>`})(amountUnit(sp))}</div>
    <label class="t4-direct">직접 입력 <input type="text" inputmode="numeric" data-t4input="setAmount" value="${v.amount||0}"> 만 원 <small class="muted">(청구한 ${won(sp.cl.amount)}까지)</small></label>
-   <p class="muted small">${(v.amount||0)<sp.cl.amount?'일부만 인정하면 판결문에 "원고의 나머지 청구를 기각한다"가 붙어요.':'청구 금액 전부를 인정해요.'}</p>`}
+   <p class="muted small">${(v.amount||0)<sp.cl.amount?'일부만 인정하면 판결문에 "원고의 나머지 청구를 기각한다"가 붙어요.':'청구 금액 전부를 인정해요.'}</p></details>`}
   <p class="t4-ask-head">판단 사유</p><div class="t4-seg wrap t4-factors">${CIVIL_FACTORS.map(([k,l,d])=>`<button class="t4-chip ${v.factors.includes(k)?'on':''} ${d<0?'mit':'agg'}" data-action="t4v" data-k="factor" data-v="${k}">${d<0?'↓':'↑'} ${l}</button>`).join('')}</div>${remedyBlock(c,v)}`;
  }
  const items=citables(c,t);
@@ -1812,30 +1873,28 @@ function verdictPage(c,st){
  ${closing}${canVerdict?clerkCard(c,t):''}<h4>재판 현황</h4>${issueView(c,t)}
  <button class="btn primary full mt t4-sheet-open" data-action="t4sheet" data-v="open" ${canVerdict?'':'disabled'}>⚖ 판결하기</button></section>`;
  if(!ui.vsheet||ui.vsheet!==c.id||!canVerdict)return overview;
- /* the verdict window (v8.2): 결론 → 주문 → 판결 이유 → 판결문 미리보기 → 선고 */
- const steps=[['opt','결론'],...(sp?[['sent','주문']]:[]),['why','판결 이유'],['doc','미리보기'],['ok','선고']];
+ /* the verdict window (v11.1): 결론 → 주문·이유 (한 화면) → 판결문 확인·선고. It was five screens (결론, 주문, 판결 이유,
+  * 미리보기, 선고); the sentence now starts from one-tap presets and the reasons sit under it, so a verdict is three taps of 다음. */
+ const steps=[['opt','결론'],['work',sp?'주문·이유':'판결 이유'],['ok','판결문·선고']];
  let at=Math.min(ui.vstep||0,steps.length-1);if(!opt)at=0;ui.vstep=at;
- const done={opt:!!opt,sent:!!opt,why:v.cites.length>0,doc:v.cites.length>0,ok:false};
+ const done={opt:!!opt,why:v.cites.length>0};
  const key=steps[at][0];
- const sent=opt&&sentenceOf(c,sp,v);
  const allF=[...CRIM_FACTORS,...CIVIL_FACTORS],facts=v.factors.map(k=>allF.find(f=>f[0]===k)?.[1]).filter(Boolean);
  const chosen=items.filter(i=>v.cites.includes(i.key));
- const problems=opt?legalProblems(c,v,sp):[],advice=opt&&(key==='doc'||key==='ok')?draftAdvice(c,t,v,opt,dir,chosen):[];
- const draft=key==='doc'||key==='ok'?(()=>{const fs=(v.factors||[]).map(f=>(sp?.mode==='civil'?CIVIL_FACTORS:CRIM_FACTORS).find(x=>x[0]===f)).filter(Boolean);return writeJudgment(c,t,opt,dir,chosen,sp,sent,fs)})():null;
+ const problems=opt?legalProblems(c,v,sp):[],advice=opt&&key==='ok'?draftAdvice(c,t,v,opt,dir,chosen):[];
+ const draft=key==='ok'?(()=>{const fs=(v.factors||[]).map(f=>(sp?.mode==='civil'?CIVIL_FACTORS:CRIM_FACTORS).find(x=>x[0]===f)).filter(Boolean);return writeJudgment(c,t,opt,dir,chosen,sp,sent,fs)})():null;
  const body=key==='opt'?`<p class="t4-sheet-lead">이 사건의 결론을 고르세요.</p>${optBtns}`
-  :key==='sent'?`<p class="t4-sheet-lead">${crim?'어떤 형을 얼마나 선고할지 정하세요.':'얼마를 지급하라고 할지 정하세요.'}</p>${sentence}`
-  :key==='why'?`<p class="t4-sheet-lead">판결문에 근거로 적을 증거와 증언을 고르세요. 개수 제한은 없지만, 결론과 반대쪽 자료나 확인하지 못한 자료를 많이 고르면 판결이 약해져요. 쓰기로 정한 증거와 법정에서 들은 증언만 고를 수 있어요. 이의를 받아들여 뺀 말은 목록에 없어요.</p>${citeList}`
-  :key==='doc'?`<p class="t4-sheet-lead">선고하기 전에 판결문을 읽어 보세요. 고치려면 앞 단계로 돌아가면 돼요.</p>${reviewBox(problems,advice)}${judgmentView(draft)}`
-  :`<div class="t4-sheet-sum"><p><span>결론</span><b>${esc(plainLabel(opt))}</b></p><p><span>주문</span><b>${esc(draft?.order||'')}</b></p>${facts.length?`<p><span>${crim?'양형 사유':'판단 사유'}</span><b>${esc(facts.join(' · '))}</b></p>`:''}<p><span>판결 이유</span><b>${chosen.length?esc(chosen.map(i=>i.label).join(' · ')):'아직 고르지 않음'}</b></p></div>
-   ${problems.length||advice.length?reviewBox(problems,advice):''}
+  :key==='work'?`${sp?`<p class="t4-sheet-lead">${crim?'어떤 형을 선고할지 정하세요.':'얼마를 인정할지 정하세요.'}</p>${sentence}<h4 class="t4-sub">판결 이유</h4>`:''}<p class="t4-sheet-lead">판결문에 근거로 적을 증거와 증언을 고르세요. 개수 제한은 없지만, 결론과 반대쪽 자료나 확인하지 못한 자료를 많이 고르면 판결이 약해져요. 쓰기로 정한 증거와 법정에서 들은 증언만 고를 수 있어요. 이의를 받아들여 뺀 말은 목록에 없어요.</p>${citeList}`
+  :`<p class="t4-sheet-lead">선고하기 전에 판결문을 읽어 보세요. 고치려면 앞 단계로 돌아가면 돼요.</p>${reviewBox(problems,advice)}${judgmentView(draft)}
+   <div class="t4-sheet-sum"><p><span>결론</span><b>${esc(plainLabel(opt))}</b></p><p><span>주문</span><b>${esc(draft?.order||'')}</b></p>${facts.length?`<p><span>${crim?'양형 사유':'판단 사유'}</span><b>${esc(facts.join(' · '))}</b></p>`:''}<p><span>판결 이유</span><b>${chosen.length?esc(chosen.map(i=>i.label).join(' · ')):'아직 고르지 않음'}</b></p></div>
    <p class="muted small">선고하면 되돌릴 수 없어요. ${isCriminal(c)&&!c.appeal?'형사 사건은 진 쪽이 한 번 항소할 수 있고, 항소심은 다른 재판부가 맡아요.':c.appeal?'항소심 판결은 그대로 확정돼요.':'이 판결은 그대로 확정돼 당사자들의 삶에 남아요.'}</p>
    <button class="btn primary full mt" data-action="t4confirm" ${v.cites.length&&!problems.length?'':'disabled'}>⚖ 선고하기</button>`;
- const nextOk=key==='opt'?done.opt:key==='why'?done.why:true,reach=i=>i<=at||(done.opt&&(!['doc','ok'].includes(steps[i][0])||done.why));
+ const nextOk=key==='opt'?done.opt:key==='work'?done.why:true,reach=i=>i<=at||(done.opt&&(steps[i][0]!=='ok'||done.why));
  const sheet=`<div class="t4-sheet-veil" role="presentation"><section class="t4-sheet t4 t4-verdict" role="dialog" aria-modal="true" aria-label="판결 작성">
   <header class="t4-sheet-head"><div><small>판결 작성</small><b>${esc(shortName(c))}</b></div><button class="t4-sheet-x" data-action="t4sheet" data-v="close" aria-label="닫기">×</button></header>
   <ol class="t4-steps">${steps.map(([k,l],i)=>`<li class="${i===at?'on':''} ${i<at?'done':''}"><button data-action="t4sheet" data-v="${i}" ${reach(i)?'':'disabled'}><span>${i<at?'✓':i+1}</span>${l}</button></li>`).join('')}</ol>
   <div class="t4-sheet-body">${body}</div>
-  <footer class="t4-sheet-foot">${at>0?`<button class="btn outline" data-action="t4sheet" data-v="${at-1}">← 이전</button>`:'<span></span>'}${key!=='ok'?`<button class="btn primary" data-action="t4sheet" data-v="${at+1}" ${nextOk?'':'disabled'}>다음 →</button>`:''}</footer>
+  <footer class="t4-sheet-foot">${at>0?`<button class="btn outline" data-action="t4sheet" data-v="${at-1}">← 이전</button>`:'<span></span>'}${key!=='ok'?`<button class="btn primary" data-action="t4sheet" data-v="${at+1}" ${nextOk?'':'disabled'}>${key==='work'?'판결문 보기 →':'다음 →'}</button>`:''}</footer>
  </section></div>`;
  return overview+sheet;
 }
@@ -1852,12 +1911,17 @@ function dock(c,st){
 }
 function judgmentView(j){
  if(!j)return '';
+ let n=0;const h=t=>`<p><b>${++n}. ${t}</b></p>`;
  return `<div class="t4-judgment"><h4>📜 판결문</h4><p class="t4-order"><b>주문</b> ${esc(j.order)}</p>
- <p><b>1. 인정 사실</b></p><ul>${j.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+ ${j.overview?.length?h('사건의 개요')+j.overview.map(x=>`<p class="small">${esc(x)}</p>`).join('')+(j.undisputed?.length?`<p class="small"><b>다툼 없는 사실</b></p><ul class="small">${j.undisputed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''):''}
+ ${h('인정 사실')}<ul>${j.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
  ${j.excluded.length?`<p><b>판단에서 뺀 자료</b></p><ul>${j.excluded.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
- <p><b>2. 쟁점별 판단</b></p>${j.issues.map(i=>`<p class="small"><b>${esc(i.title)}</b> — ${esc(i.text)}</p>`).join('')}
- <p><b>3. 결론${j.conclusion.includes('선고')||j.conclusion.includes('인정한다')?'과 양형':''}</b></p><p class="small">${esc(j.conclusion)}</p></div>`;
+ ${j.unused?.length?`<p class="small muted">재판부가 판결 이유로 삼지 않은 자료: ${j.unused.map(esc).join(', ')}.</p>`:''}
+ ${h('쟁점별 판단')}${j.issues.map(i=>`<p class="small"><b>${esc(i.title)}</b> — ${esc(i.text)}</p>`).join('')}
+ ${h('결론'+(j.sentencing?.length||j.conclusion.includes('선고')||j.conclusion.includes('인정한다')?'과 양형':''))}${j.sentencing?.length?`<ul class="small">${j.sentencing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="small">${esc(j.conclusion)}</p>
+ ${j.notice?`<p class="small muted">${esc(j.notice)}</p>`:''}</div>`;
 }
+
 /* v8.2: what the judgment did to the people (from npc_life_justice.applySentenced) */
 /* v8.3: a case can say in its own words what the judgment did to each party (after.A/B.yes|no|part) */
 function afterLines(c,st){

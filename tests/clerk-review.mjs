@@ -68,25 +68,22 @@ try{
   return {guilty}});
  await page.evaluate(()=>{ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
  await page.locator(`[data-action="t4verdict"][data-id="${info.guilty}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결 이유
  const keys=await page.evaluate(()=>[...document.querySelectorAll('.t4-cite')].map(b=>b.dataset.v));
  const side=await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId),t=S.cases[ui.caseId].trial4;return VerdictTrialPlay.citables(c,t).map(i=>[i.key,i.side])});
  const con=side.filter(([,s])=>s==='d').map(([k])=>k);
  if(con.length){
   for(const k of con)await page.locator(`.t4-cite[data-v="${k}"]`).click();
-  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 미리보기
+  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결문·선고 (v11.1: 미리보기와 선고가 한 화면)
   await page.locator('.t4-review').waitFor();
   assert.match(await page.locator('.t4-review').innerText(),/뒷받침하는 자료가 없어요/);
   await shot('review-advice');
-  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 선고
   assert.equal(await page.locator('[data-action="t4confirm"]').isDisabled(),false,'advice only: the judge may still sentence');
-  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').first().click();await page.locator('.t4-sheet-foot [data-action="t4sheet"]').first().click();
+  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').first().click();   // ← back to 주문·이유
   for(const k of con)await page.locator(`.t4-cite[data-v="${k}"]`).click();
  }
  const pro=side.filter(([,s])=>s==='p').map(([k])=>k).slice(0,2);assert.ok(pro.length||keys.length);
  for(const k of (pro.length?pro:keys.slice(0,1)))await page.locator(`.t4-cite[data-v="${k}"]`).click();
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();
- await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 선고
+ await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결문·선고
  // a stale/edited state outside the law: 징역 above the statutory maximum → blocked
  const cap=await page.evaluate(()=>{const v=ui.t4v;v.type='prison';v.months=99*12;render();return v.months});
  assert.equal(cap,1188);
