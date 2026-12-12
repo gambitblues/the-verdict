@@ -390,7 +390,11 @@ input,textarea,select{max-width:100%}
 #verdict-entry::before,#verdict-entry::after{display:none!important}
 #verdict-entry .entry-card{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#15171c!important;text-align:left!important;width:min(460px,100%)!important;max-height:none!important;margin:0 auto;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;overflow:visible!important}
 #verdict-entry .entry-card::before{display:none!important}
-#verdict-entry .entry-mark,#verdict-entry .verdict-brand-scene,#verdict-entry .entry-steps,#verdict-entry .entry-chips{display:none!important}
+#verdict-entry .entry-mark,#verdict-entry .entry-steps,#verdict-entry .entry-chips{display:none!important}
+/* v12: hand-inked desk illustration under the title (same art as the share image) */
+#verdict-entry .verdict-brand-scene{display:block!important;flex:0 0 auto;height:min(30dvh,250px)!important;margin:22px -6px 18px!important;border-radius:0!important;background:url(./art/entry-art.jpg) left center/contain no-repeat!important;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 46% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 46% 50%,#000 62%,transparent 100%);mix-blend-mode:darken}
+@media (max-height:700px){#verdict-entry .verdict-brand-scene{height:min(22dvh,160px)!important;margin:14px -6px 10px!important}}
+@media (max-height:560px){#verdict-entry .verdict-brand-scene{display:none!important}}
 #verdict-entry .entry-title{font-family:ui-monospace,'SF Mono',Menlo,monospace!important;font-size:11.5px!important;letter-spacing:.28em!important;font-weight:700!important;color:#15171c!important;text-shadow:none!important;margin:0 0 4px!important;padding-bottom:10px;border-bottom:2px solid #15171c;text-align:left!important}
 #verdict-entry .entry-hero{margin:min(11dvh,92px) 0 0;font-weight:900;font-size:clamp(56px,18.5vw,86px);line-height:.88;letter-spacing:-.055em;color:#15171c}
 #verdict-entry .entry-hero span{display:block}
