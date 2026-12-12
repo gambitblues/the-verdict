@@ -14,7 +14,7 @@ const DAY_WAIT=10*MIN;            // real minutes between trial days
 const DELAY_EXTRA=20*MIN;         // extra wait when a delay request is accepted
 const REVIEW_AFTER=9*HOUR;        // 3 game days (3h real = 1 game day)
 const REVEAL_MIN_DAYS=7,REVEAL_MAX_DAYS=30;
-const QPD=4,EXTRA_DAYS=0;   // v11.9: short trials: civil 2 sessions, criminal 3, motions 1, no optional extra sessions
+const QPD=6,EXTRA_DAYS=0;   // v11.9: short trials: civil 2 sessions, criminal 3, motions 1, no optional extra sessions
 const wantDays=c=>isDecision(c)?1:isCriminal(c)?3:2;          // questions per trial day; extra sessions allowed after the minimum
 
 const esc=x=>h(String(x??''));
@@ -239,7 +239,7 @@ function ensure(c,st){
  rolled.witnesses.forEach((w,i)=>{w.story=witnesses[i]?.story||'';if(strict)behaviour(c,i,w,seed)});
  const opponent=opponentOf(c),style=styleOf(opponent);
  const heat=/살인|치사/.test(c.tag)?20:/연예|celebrity/.test(c.tag+(c.contentPack?.category||''))?25:/성/.test(c.tag)?10:0;
- const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:isCriminal(c)?QPD:6,qpd:isCriminal(c)?QPD:6,cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
+ const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:isCriminal(c)?QPD:8,qpd:isCriminal(c)?QPD:8,cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
   delayAccepted:false,twistUsed:false,log:[],media:T.pressStart(c.importance,{criminal:isCriminal(c),heatBonus:heat}),startedAt:now()};
  /* Freeze only what this judge has already experienced before this case starts. */
  const M=window.VerdictCourtMemory;
@@ -266,6 +266,7 @@ function syncFlaws(c,t){
 function upgrade(c,t){
  syncFlaws(c,t);
  t.minDays=Math.min(t.minDays||99,wantDays(c));   // trials saved before v11.9 had up to 4 sessions
+ {const wq=isCriminal(c)?QPD:8;if((t.qpd||0)<wq){t.qLeft=(t.qLeft||0)+wq-(t.qpd||0);t.qpd=wq}}   // …and the same total of questions in fewer sessions
  if(t.v>=5){t.dates??={};t.nextDate??=today();return t}
  t.v=5;t.heard??=[];t.notices??=[];t.qLeft=QPD;t.qpd=QPD;delete t.energy;t.dates??={};t.nextDate??=today();
  if(curOf(c))t.evidence.forEach(e=>{e.revealed=2});
@@ -454,8 +455,10 @@ function filingPool(c,t){
  return pool;
 }
 function dressCards(c,t,cards){
- const rolled=(cards||[]).filter(card=>!card.choice&&(card.type==='objection'||card.type==='delay'));
+ let rolled=(cards||[]).filter(card=>!card.choice&&(card.type==='objection'||card.type==='delay'));
  const retained=(cards||[]).filter(card=>card.type!=='objection'&&card.type!=='delay');
+ /* v11.12: with 2-3 sessions the dice may never roll a filing day, so the case's late exhibit is guaranteed by the 2nd session */
+ if(!rolled.length&&!retained.some(card=>card.type==='filing')&&curOf(c)?.late&&!t.lateDone&&!t.lateDue&&!t.evidence?.some(e=>e.late)&&t.day>=Math.min(2,t.minDays)&&!isDecision(c))rolled=[{id:'d'+t.day+'-late',type:'delay',choice:null}];
  if(!rolled.length||retained.some(card=>card.type==='filing'))return retained;
  const pool=filingPool(c,t);if(!pool.length)return retained;
  const before=(t.filingHistory||[]).slice(-1)[0];
@@ -1928,26 +1931,29 @@ function verdictPage(c,st){
  if(!ui.vsheet||ui.vsheet!==c.id||!canVerdict)return overview;
  /* the verdict window (v11.1): 결론 → 주문·이유 (한 화면) → 판결문 확인·선고. It was five screens (결론, 주문, 판결 이유,
   * 미리보기, 선고); the sentence now starts from one-tap presets and the reasons sit under it, so a verdict is three taps of 다음. */
- const steps=[['opt','결론'],['work',sp?'주문·이유':'판결 이유'],['ok','판결문·선고']];
+ const steps=sp?[['opt','결론'],['sent',sp.mode==='crim'?'형량':'배상액'],['fact','사유'],['why','근거'],['ok','선고']]:[['opt','결론'],['why','근거'],['ok','선고']];   // v11.12: one choice per screen, Skyscanner-style
  let at=Math.min(ui.vstep||0,steps.length-1);if(!opt)at=0;ui.vstep=at;
  const done={opt:!!opt,why:v.cites.length>0};
  const key=steps[at][0];
+ const cutAt=String(sentence||'').search(/<p class="t4-ask-head">(양형|판단) 사유<\/p>/),sentPart=cutAt>0?sentence.slice(0,cutAt):(sentence||''),factPart=cutAt>0?sentence.slice(cutAt):'';
  const allF=[...CRIM_FACTORS,...CIVIL_FACTORS],facts=v.factors.map(k=>allF.find(f=>f[0]===k)?.[1]).filter(Boolean);
  const chosen=items.filter(i=>v.cites.includes(i.key));
  const problems=opt?legalProblems(c,v,sp):[],advice=opt&&key==='ok'?draftAdvice(c,t,v,opt,dir,chosen):[];
  const draft=key==='ok'?(()=>{const fs=(v.factors||[]).map(f=>(sp?.mode==='civil'?CIVIL_FACTORS:CRIM_FACTORS).find(x=>x[0]===f)).filter(Boolean);return writeJudgment(c,t,opt,dir,chosen,sp,sent,fs)})():null;
  const body=key==='opt'?`<p class="t4-sheet-lead">이 사건의 결론을 고르세요.</p>${optBtns}`
-  :key==='work'?`${sp?`<p class="t4-sheet-lead">${crim?'어떤 형을 선고할지 정하세요.':'얼마를 인정할지 정하세요.'}</p>${sentence}<h4 class="t4-sub">판결 이유</h4>`:''}<p class="t4-sheet-lead">판결문에 근거로 적을 자료를 고르세요.</p><p class="muted small">반대쪽 자료나 확인하지 못한 자료를 많이 고르면 판결이 약해져요. 이의를 받아들여 뺀 말은 목록에 없어요.</p>${citeList}`
+  :key==='sent'?`<p class="t4-sheet-lead">${crim?'어떤 형을 선고할지 정하세요.':'얼마를 인정할지 정하세요.'}</p>${sentPart}`
+  :key==='fact'?`<p class="t4-sheet-lead">${crim?'양형에서 고려할 사정을 고르세요.':'판단에 반영할 사정을 고르세요.'}</p><p class="muted small">하나도 고르지 않아도 돼요.</p>${factPart}`
+  :key==='why'?`<p class="t4-sheet-lead">판결문에 근거로 적을 자료를 고르세요.</p><p class="muted small">반대쪽 자료나 확인하지 못한 자료를 많이 고르면 판결이 약해져요. 이의를 받아들여 뺀 말은 목록에 없어요.</p>${citeList}`
   :`<p class="t4-sheet-lead">선고하기 전에 판결문을 읽어 보세요. 고치려면 앞 단계로 돌아가면 돼요.</p>${reviewBox(problems,advice)}${judgmentView(draft)}
    <div class="t4-sheet-sum"><p><span>결론</span><b>${esc(plainLabel(opt))}</b></p><p><span>주문</span><b>${esc(draft?.order||'')}</b></p>${facts.length?`<p><span>${crim?'양형 사유':'판단 사유'}</span><b>${esc(facts.join(' · '))}</b></p>`:''}<p><span>판결 이유</span><b>${chosen.length?esc(chosen.map(i=>i.label).join(' · ')):'아직 고르지 않음'}</b></p></div>
    <p class="muted small">선고하면 되돌릴 수 없어요. ${isCriminal(c)&&!c.appeal?'형사 사건은 진 쪽이 한 번 항소할 수 있고, 항소심은 다른 재판부가 맡아요.':c.appeal?'항소심 판결은 그대로 확정돼요.':'이 판결은 그대로 확정돼 당사자들의 삶에 남아요.'}</p>
    <button class="btn primary full mt" data-action="t4confirm" ${v.cites.length&&!problems.length?'':'disabled'}>⚖ 선고하기</button>`;
- const nextOk=key==='opt'?done.opt:key==='work'?done.why:true,reach=i=>i<=at||(done.opt&&(steps[i][0]!=='ok'||done.why));
+ const nextOk=key==='opt'?done.opt:key==='why'?done.why:true,reach=i=>i<=at||(done.opt&&(steps[i][0]!=='ok'||done.why));
  const sheet=`<div class="t4-sheet-veil" role="presentation"><section class="t4-sheet t4 t4-verdict" role="dialog" aria-modal="true" aria-label="판결 작성">
   <header class="t4-sheet-head"><div><small>판결 작성</small><b>${esc(shortName(c))}</b></div><button class="t4-sheet-x" data-action="t4sheet" data-v="close" aria-label="닫기">×</button></header>
   <ol class="t4-steps">${steps.map(([k,l],i)=>`<li class="${i===at?'on':''} ${i<at?'done':''}"><button data-action="t4sheet" data-v="${i}" ${reach(i)?'':'disabled'}><span>${i<at?'✓':i+1}</span>${l}</button></li>`).join('')}</ol>
   <div class="t4-sheet-body">${body}</div>
-  <footer class="t4-sheet-foot">${at>0?`<button class="btn outline" data-action="t4sheet" data-v="${at-1}">← 이전</button>`:'<span></span>'}${key!=='ok'?`<button class="btn primary" data-action="t4sheet" data-v="${at+1}" ${nextOk?'':'disabled'}>${key==='work'?'판결문 보기 →':'다음 →'}</button>`:''}</footer>
+  <footer class="t4-sheet-foot">${at>0?`<button class="btn outline" data-action="t4sheet" data-v="${at-1}">← 이전</button>`:'<span></span>'}${key!=='ok'?`<button class="btn primary" data-action="t4sheet" data-v="${at+1}" ${nextOk?'':'disabled'}>${key==='why'?'판결문 보기 →':'다음 →'}</button>`:''}</footer>
  </section></div>`;
  return overview+sheet;
 }
@@ -2241,7 +2247,7 @@ clicker=function(e){
   if(v==='open'){ui.vsheet=x.c.id;ui.vstep=vstate(x.c).opt?(ui.vstep||0):0}else if(v==='close')ui.vsheet=null;else ui.vstep=Number(v)||0;
   render();document.querySelector('.t4-sheet-body')?.scrollTo?.(0,0);return}
  if(a==='t4verdict'){e.preventDefault();const cx=current();if(!cx)return;const first=!vstate(cx.c).opt;askVerdict(el.dataset.id);if(first&&ui.vsheet){ui.vstep=1;render()}return}
- if(a==='t4v'){e.preventDefault();const x=current();if(x)tweak(x.c,el.dataset.k,el.dataset.v);return}
+ if(a==='t4v'){e.preventDefault();const x=current();if(x)tweak(x.c,el.dataset.k,el.dataset.v);if(x&&el.dataset.k==='preset'&&ui.vsheet&&!el.dataset.stay){ui.vstep=(ui.vstep||0)+1;render();document.querySelector('.t4-sheet-body')?.scrollTo?.(0,0)}return}
  if(a==='t4confirm'){e.preventDefault();confirmVerdict();if(S.cases[ui.caseId]?.verdict)ui.vsheet=null;return}
  if(a==='verdict'||a==='courtStep'||a==='livePostpone'){e.preventDefault();return}
  return priorClick(e);
