@@ -1456,7 +1456,7 @@ function after(c,st,t,opt,dir,res,extra={}){
  if(curE?.endings){const ek=endingKey(c,dir);t.final.ending=tell(c,t,curE.endings[ek]||'');if(t.final.ending)news(`${shortName(c)}, 그 후`,t.final.ending,'법조일보')}
  st.trialReview={skill:res.score,review:ev.review,proof:t.final.proof.P,doubt:t.final.proof.D,publicOpinion:{...t.media}};
  save();render();
- modal('선고 완료',`<img class="t4-gavel" src="./art/banner-gavel.jpg" alt="" loading="lazy"><p><b>${esc(plainLabel(opt))}</b></p>
+ modal('선고 완료',`<img class="t4-gavel" width="600" height="225" src="./art/banner-gavel.jpg" alt="" loading="lazy"><p><b>${esc(plainLabel(opt))}</b></p>
   ${extra.judgment?`<p class="t4-order"><b>주문</b> ${esc(extra.judgment.order)}</p>`:''}
   <p class="muted small">개별 사건의 채점 결과는 공개되지 않습니다. 정기 법관 평가에서 누적된 판결 기록을 종합합니다.</p>
   ${deskOut?`<h4>📋 판결 요약</h4><div class="t4-summary">${deskOut.summary.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
@@ -1722,9 +1722,9 @@ function progressTrack(c,st,t,dark){
   return `<li class="${k}${cur?' cur':''}"><i></i><span>${l}</span></li>`}).join('');
  const dec=t.evidence.filter(e=>e.decision).length,ev=t.evidence.length,q=t.qLeft,qm=t.qpd||QPD;
  const bar=(label,v,m,cls)=>`<div class="t4-gauge ${cls}"><span>${label}</span><div><b style="width:${m?Math.round(v/m*100):0}%"></b></div><em>${v}/${m}</em></div>`;
- const last=t.log?.[0]?.text;
+ const last=String(t.log?.[0]?.text||'').replace(/\s*·\s*\d+월\s*\d+일\([월화수목금토일]\)/,'');
  return `<div class="t4-track${dark?' dark':''}" aria-label="재판 진행 ${done}/${n}회">
-  <div class="t4-route" style="--f:${(at/(n+1)).toFixed(3)}"><u></u><s></s><img class="t4-pin" src="./art/ic-court.jpg" alt=""><ol>${dots}</ol></div>
+  <div class="t4-route" style="--f:${(at/(n+1)).toFixed(3)}"><u></u><s></s><img class="t4-pin" width="28" height="28" src="./art/ic-court.jpg" alt=""><ol>${dots}</ol></div>
   <div class="t4-gauges">${bar('증거 결정',dec,ev,'ev')}${bar('오늘 신문',qm-q,qm,'q')}</div>
   ${last?`<p class="t4-tick"><i></i>${esc(short(last,46))}</p>`:''}</div>`;
 }
@@ -2149,24 +2149,41 @@ function swipeInit(){
 swipeInit();
 const priorRender=render;
 if(typeof shell==='function'){const priorShell=shell;shell=function(c){return priorShell(c).replace(/<button[^>]*data-tab="home"[^>]*>[\s\S]*?<\/button>/g,'')}}
-render=function(){if(ui.tab==='home')ui.tab='courtList';priorRender();preloadSave();document.body.classList.toggle('t4-court',ui.tab==='court');if(ui.tab==='courtList')document.querySelectorAll('.bottom-nav [data-tab="court"],.nav-stack [data-tab="court"]').forEach(b=>b.classList.add('active'));if(ui.tab==='court'&&ui.t4tab&&ui.t4tab!=='case'&&!ui.modal)setTimeout(()=>{if(!ui.modal&&ui.tab==='court'&&!askRequests(false))askNotices(false)},0)};
+render=function(){if(ui.tab==='home')ui.tab='courtList';priorRender();hideTechInfo();preloadSave();document.body.classList.toggle('t4-court',ui.tab==='court');if(ui.tab==='courtList')document.querySelectorAll('.bottom-nav [data-tab="court"],.nav-stack [data-tab="court"]').forEach(b=>b.classList.add('active'));if(ui.tab==='court'&&ui.t4tab&&ui.t4tab!=='case'&&!ui.modal)setTimeout(()=>{if(!ui.modal&&ui.tab==='court'&&!askRequests(false))askNotices(false)},0)};
 // Expose the actual native court renderer to P4; shared_world.js has its own local render().
 window.VerdictNativeCourtRender=()=>render();
 
 
-/* v11.6: the court list is the landing page. Running trials come first and glow; clock, calendar and the next assignment shrink to one quiet line. */
-function landing(html){
- const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),inbox=html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/),list=html.match(/<div class="section-title"><h2>진행 중인 사건<\/h2>[\s\S]*$/);
- if(!inbox||!list)return html;
- let clk=null;try{clk=typeof clockData==='function'?clockData():null}catch(e){}
- const strip=`<p class="t4-strip">${clk?`<span>${esc(clk.gameDate)} · ${esc(clk.weekday)}</span><span>다음 배당 ${esc(clk.next)}</span>`:''}${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
- const n=openCases().length;
- let body=list[0].replace(/<div class="section-title"><h2>진행 중인 사건<\/h2>[\s\S]*?<\/div>(?=<div class="case-list">)/,'');
- body=body.split('<div class="case-card').map((chunk,i)=>{if(!i)return chunk;const m=chunk.match(/data-action="openCase" data-id="([^"]+)"/);const x=m&&CASES.find(v=>v.id===m[1]),st=x&&S.cases[x.id],t=st?.trial4;return '<div class="case-card'+chunk.replace('<div class="case-side">',progressTrack(x,st,t,true)+'<div class="case-side">')}).join('');
- body=`<section class="t4-board"><div class="t4-board-head"><b>진행 중인 재판</b><span>${n}건</span></div>${body}</section>`;
- return `<div class="t4-landing">${body}${inbox[0]}${strip}</div>`;
+/* Case numbers (proc-2027-000012), incident dates in titles and similar bookkeeping are not for players. */
+function hideTechInfo(){
+ const root=document.querySelector('main');if(!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),hits=[];
+ for(let n=w.nextNode();n;n=w.nextNode()){if(/proc-\d{4}-\d+|사건번호|\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/.test(n.nodeValue))hits.push(n)}
+ for(const n of hits){n.nodeValue=n.nodeValue.replace(/\s*·?\s*사건번호\s*proc-[\w-]+\s*·?/g,' ').replace(/\s*·?\s*proc-\d{4}-\d+/g,'').replace(/^사건 ?$/,'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'')}
 }
-
+/* v11.9: the court list is the landing page, laid out like a departure board: one fixed-column row per case
+ * ([기일 n/m] [사건명 · 분야] [상태 ›]) with a slim route under it. No case numbers, dates or versions: nothing a player has to read. */
+const plainName=n=>String(n||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'');
+function boardRow(c,st){
+ const t=st.trial4,g=stage(c,st),n=t?t.minDays:0,done=t?Math.min(t.daysDone,n):0,open=t&&sessionOpen(t)&&!waiting(t),ready=t&&t.daysDone>=n;
+ const at=t?Math.min(n+1,done+(open&&!ready?.5:0)):0,cur=t?(ready?n+1:done+(open?1:0)):0;
+ const dots=t?Array.from({length:n+2},(_,k)=>`<i class="${k<=done?'d':''}${k===cur&&k>0?' c':''}"></i>`).join(''):'';
+ const kind=(c.kind==='criminal'?'형사':'민사·가사')+(c.tag?` · ${String(c.tag).replace(/^(형사|민사|가사)\s*[·:]\s*/,'')}`:'');
+ return `<button type="button" class="t4-brow ${g.k}" data-action="openCase" data-id="${esc(c.id)}">
+  <span class="t4-bn" aria-label="기일 ${done}/${n}"><b>${t?done:'-'}</b><small>/${t?n:'-'}</small></span>
+  <span class="t4-bt"><strong>${esc(plainName(c.name))}</strong><small>${esc(kind)}</small></span>
+  <span class="t4-bs">${esc(g.short||g.text)}<em aria-hidden="true">›</em></span>
+  ${t?`<span class="t4-lite" style="--f:${(at/(n+1)).toFixed(3)}" aria-hidden="true">${dots}</span>`:''}</button>`;
+}
+function landing(html){
+ const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),inbox=html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
+ if(!inbox)return html;
+ const open=openCases().filter(c=>S.cases[c.id]&&!S.cases[c.id].verdict);
+ const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
+ const board=`<section class="t4-board" aria-label="진행 중인 재판"><div class="t4-board-head"><b>진행 중인 재판</b><span>${open.length}건</span></div><div class="t4-bcols" aria-hidden="true"><span>기일</span><span>사건</span><span>상태</span></div>${rows||'<p class="t4-bempty">진행 중인 재판이 없어요. 아래에서 새 사건을 고르세요.</p>'}</section>`;
+ const strip=`<p class="t4-strip">${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
+ return `<div class="t4-landing">${board}${inbox[0]}${strip}</div>`;
+}
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){
  const priorList=courtList;

@@ -112,7 +112,7 @@ window.VerdictMedia={outlets:OUTLETS,articles,comments,newsFeed,socialFeed,setNe
 (()=>{
 const esc=x=>h(String(x??''));
 const tabletBase=tabletInner,baseShell=shell,priorClick=clicker;
-const TAB_ICON={news:'<img src="./art/ic-news.jpg" alt="">',messages:'<img src="./art/ic-msg.jpg" alt="">',archives:'<img src="./art/ic-archive.jpg" alt="">',career:'<img src="./art/ic-career.jpg" alt="">'};
+const TAB_ICON={news:'<img width="46" height="46" src="./art/ic-news.jpg" alt="">',messages:'<img width="46" height="46" src="./art/ic-msg.jpg" alt="">',archives:'<img width="46" height="46" src="./art/ic-archive.jpg" alt="">',career:'<img width="46" height="46" src="./art/ic-career.jpg" alt="">'};
 const APP=[['news','📰','기사'],['messages','💬','메시지'],['archives','⚖','판결 기록'],['career','🎖','나의 커리어'],];   // 2026-11-10: memo tab removed (planner)
 function clockData(){
  const d=new Date(),sharedDay=window.VERDICT_CONFIG?.p4SharedWorld===true?Number(window.VerdictSharedWorld?.clock?.game_day):NaN;

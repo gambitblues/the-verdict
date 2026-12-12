@@ -312,28 +312,46 @@ input,textarea,select{max-width:100%}
 .t4-memo.flat ol{margin:0;padding-left:20px}
 .t4-case .t4-daymore{margin-top:12px}
 
-/* ===== v11.7 법정 = 역 전광판: 크고 또렷한 한 줄 한 사건 ===== */
-.t4-board{background:#0f1520;border-radius:var(--a-r3);padding:16px 14px 14px;color:#fff;box-shadow:0 16px 40px rgba(10,16,30,.35)}
-.t4-board-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
+/* ===== v11.9 법정 = 역 전광판: 고정 열 표 ===== */
+.t4-board{background:#0f1520;border-radius:var(--a-r3);padding:14px 12px 10px;color:#fff;box-shadow:0 16px 40px rgba(10,16,30,.3)}
+.t4-board-head{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}
 .t4-board-head b{font-size:13px;letter-spacing:.18em;color:#8fa0b8;font-weight:800}
-.t4-board-head span{font-size:14px;font-weight:800;color:#0f1520;background:#ffc857;padding:3px 11px;border-radius:999px}
-.t4-board .case-list{display:grid;gap:12px}
-.t4-board .case-card{display:flex!important;flex-direction:column;gap:14px;background:#18202e!important;border:0!important;border-radius:20px!important;padding:18px 16px!important;box-shadow:none!important;color:#fff}
-.t4-board .case-info{min-width:0}
-.t4-board .case-info .eyebrow{color:#8fa0b8!important;font-size:12px;letter-spacing:.06em}
-.t4-board .case-info h3{color:#fff!important;font-size:24px;line-height:1.28;font-weight:800;letter-spacing:-.02em;margin:6px 0 6px}
-.t4-board .case-info p{color:#b8c4d6!important;font-size:15px;margin:0 0 8px}
-.t4-board .case-meta .chip{background:transparent!important;border:1.5px solid #ffc857!important;color:#ffc857!important;font-weight:700}
-.t4-board .case-meta .chip.red{border-color:#ff7a6b!important;color:#ff9a8d!important}
-.t4-board .case-side{display:flex!important;flex-direction:column-reverse;gap:12px;align-items:stretch!important}
-.t4-board .case-side small{font-size:20px;font-weight:800;color:#d5deec;line-height:1.3}
-.t4-board .t4-st{color:#ffc857;font-size:22px;font-weight:800}
-.t4-board .t4-st.verdict{color:#3ddc84!important}
-.t4-board .case-side .btn{min-height:56px;font-size:19px;font-weight:800;background:#ffc857!important;color:#1a1a1a!important;border-radius:16px;box-shadow:none;width:100%}
-.t4-landing .tv-inbox{margin-top:0}
-.t4-excerpt,blockquote.t4-excerpt{background:#f3f6fd!important;border-left:3px solid var(--a-accent)!important;border-radius:0 var(--a-r1) var(--a-r1) 0;color:var(--a-ink)}
-.t4-bottom-nav-order{display:none}
-
+.t4-board-head span{font-size:13px;font-weight:800;color:#0f1520;background:#ffc857;padding:2px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.t4-bcols,.t4-brow{display:grid;grid-template-columns:56px minmax(0,1fr) 92px;column-gap:10px;align-items:center}
+.t4-bcols{padding:0 10px 6px;font-size:11px;letter-spacing:.12em;color:#6f7f97;font-weight:700;border-bottom:1px solid #2c3649}
+.t4-bcols span:last-child{text-align:right}
+.t4-brow{width:100%;text-align:left;font:inherit;color:#fff;background:transparent;border:0;border-bottom:1px solid #1f2a3d;padding:14px 10px 12px;min-height:76px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;grid-template-areas:"n t s" "l l l";row-gap:10px;transition:background-color .15s}
+.t4-brow:last-of-type{border-bottom:0}
+.t4-brow:hover,.t4-brow:focus-visible{background:#18202e;outline:none}
+.t4-brow:focus-visible{box-shadow:inset 0 0 0 2px #ffc857}
+.t4-brow:active{background:#1d2738}
+.t4-bn{grid-area:n;display:flex;align-items:baseline;gap:1px;font-variant-numeric:tabular-nums;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+.t4-bn b{font-size:30px;font-weight:800;color:#ffc857;line-height:1}
+.t4-bn small{font-size:14px;color:#6f7f97;font-weight:700}
+.t4-bt{grid-area:t;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t4-bt strong{font-size:17px;line-height:1.3;font-weight:800;letter-spacing:-.02em;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t4-bt small{font-size:12.5px;color:#8fa0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t4-bs{grid-area:s;justify-self:end;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:800;color:#ffc857;text-align:right;line-height:1.25}
+.t4-bs em{font-style:normal;font-size:20px;color:#6f7f97;margin-left:2px}
+.t4-brow.verdict .t4-bs{color:#3ddc84}
+.t4-brow.req .t4-bs{color:#ff9a8d}
+.t4-brow.wait .t4-bs,.t4-brow.done .t4-bs{color:#8fa0b8}
+.t4-lite{grid-area:l;position:relative;display:flex;justify-content:space-between;align-items:center;height:12px;margin:0 2px 0 66px}
+.t4-lite::before,.t4-lite::after{content:'';position:absolute;left:5px;top:50%;height:3px;margin-top:-1.5px;border-radius:3px}
+.t4-lite::before{right:5px;background:#2c3649}
+.t4-lite::after{width:calc((100% - 10px) * var(--f));background:#ffc857}
+.t4-lite i{position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:#2c3649;box-sizing:border-box}
+.t4-lite i.d{background:#ffc857}
+.t4-lite i.c{background:#0f1520;border:2.5px solid #ffc857;animation:vping 1.6s ease-out infinite}
+.t4-bempty{margin:14px 6px;color:#8fa0b8;font-size:14px}
+.t4-landing{display:grid;gap:14px}
+.t4-landing .tv-inbox{box-shadow:none!important;background:#fff;padding:14px 16px!important}
+.t4-strip{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:2px 0 0;font-size:12.5px;color:var(--a-muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.t4-lite i.c{animation:none}}
+@media (hover:none){.t4-brow:hover{background:transparent}}
+/* 플레이어에게 필요 없는 정보 숨김 */
+.topbar .ver-badge,.topbar .xs.muted,.court-play-status{display:none!important}
+.topbar .eyebrow{letter-spacing:.14em}
 /* ===== v11.8 진행 트랙: 항공편 추적처럼 움직이는 경로 + 게이지 ===== */
 .t4-track{margin:2px 0 14px;--ink:var(--a-ink);--mut:var(--a-muted);--line:#d8dde8;--fill:var(--a-accent);--chip:#f3f4f7}
 .t4-track.dark{--ink:#fff;--mut:#8fa0b8;--line:#2c3649;--fill:#ffc857;--chip:#222c3d;margin:4px 0 4px}
@@ -393,3 +411,27 @@ input,textarea,select{max-width:100%}
 @keyframes vstamp{0%{transform:rotate(-30deg) scale(2.4);opacity:0}70%{transform:rotate(-11deg) scale(.94);opacity:1}100%{transform:rotate(-13deg) scale(1);opacity:.93}}
 @media (prefers-reduced-motion:reduce){#verdict-entry .entry-seal{animation:none}}
 @media (max-height:700px){#verdict-entry .entry-sub{margin:36px 0 20px!important;font-size:40px!important}}
+
+/* 사건 배당: 열을 맞춘 조용한 목록 */
+.tv-inbox .row.between{align-items:baseline}
+.tv-inbox>p.muted.small{font-size:13px;margin:4px 0 12px}
+.tv-pair{background:#f3f4f7!important;border:0!important;border-radius:var(--a-r2)!important;padding:10px 12px!important;margin-top:10px}
+.tv-pair-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--a-muted)!important;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid #e1e4ec}
+.tv-pair-head b{color:var(--a-ink)!important;font-size:13px}
+.tv-offer{display:grid!important;grid-template-columns:minmax(0,1fr) 96px;column-gap:12px;align-items:center;padding:12px 0;border-top:0!important}
+.tv-offer+.tv-offer{border-top:1px solid #e1e4ec!important}
+.tv-offer b{font-size:15.5px;color:var(--a-ink)!important}
+.tv-offer small{display:block;color:var(--a-muted)!important;margin:2px 0 4px}
+.tv-offer p.small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--a-ink2)}
+.tv-offer .btn{min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap;justify-self:stretch}
+
+/* ===== 웹 인터페이스 가이드라인 점검 반영 ===== */
+button,[role=button],a,summary,.btn,.t4-chip,.t4-brow{touch-action:manipulation}
+:where(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--a-accent);outline-offset:2px;border-radius:inherit}
+#verdict-entry :where(button,input):focus-visible{outline-color:#d6402b}
+.t4-brow:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #ffc857}
+.modal,.t4-sheet,.t4-sheet-body,.modal-veil{overscroll-behavior:contain}
+.t4-sheet-body{-webkit-overflow-scrolling:touch}
+.bottom-nav,.t4-dock{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+img{max-width:100%}
+.t4-brow,.t4-bn,.t4-lite,.t4-gauge em,.pm-row small,.date-pill,.t4-tag,.t4-sumline b{font-variant-numeric:tabular-nums}
