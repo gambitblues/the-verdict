@@ -530,3 +530,8 @@ main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!importan
 .t4-card .t4-excerpt,.t4-detail .t4-excerpt,.t4-more .t4-excerpt,blockquote.t4-excerpt{background:#f3f6fd!important;border-left:3px solid var(--a-accent)!important;border-radius:0 var(--a-r1) var(--a-r1) 0}
 .t4-closing{background:#f7f8fb!important;border:1px solid #e6e9f0!important}
 .tv-reporter{background:#f3f4f7!important;border:0!important;border-radius:var(--a-r1)!important;color:var(--a-ink)!important}
+
+/* v12.1: hand-inked NPC portraits (people_art.js) */
+.pa-photo{overflow:hidden;background:#f2eee6!important}
+.pa-photo .pa-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.avatar.pa-photo{border-radius:50%}
