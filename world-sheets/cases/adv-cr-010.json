@@ -12,7 +12,7 @@
  },
  "people": [
   { "key": "A", "name": "{A}", "role": "피고인", "age": 44, "job": "택배 배송 기사 (1톤 화물차)", "edu": "고졸", "family": "기혼, 자녀 2",
-    "state": "그날 배송 210건, 휴식 없이 11시간 운행.", "traits": { "composure": "보통", "honesty": "보통", "legalStance": "부인" } },
+    "state": "그날 배송 210건, 07:10부터 11시간 넘게 운행.", "traits": { "composure": "보통", "honesty": "보통", "legalStance": "부인" } },
   { "key": "B", "name": "{B}", "role": "피해자", "age": 71, "job": "은퇴", "family": "배우자",
     "state": "버스를 타려고 횡단보도를 건너던 중.", "traits": {} },
   { "key": "W1", "name": "{W1}", "role": "목격자 (반대편 차량 운전자)", "age": 37, "job": "회사원", "stake": "없음",
