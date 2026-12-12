@@ -496,3 +496,33 @@ img{max-width:100%}
 .pm-changes .t4-nrow i{font-variant-numeric:tabular-nums}
 #verdict-entry .entry-title{letter-spacing:.12em!important}
 #verdict-entry .entry-sub{letter-spacing:.04em}
+
+/* 사건 배당: 열을 맞춘 조용한 목록 */
+.tv-inbox .row.between{align-items:baseline}
+.tv-inbox>p.muted.small{font-size:13px;margin:4px 0 12px}
+.tv-pair{background:#f3f4f7!important;border:0!important;border-radius:var(--a-r2)!important;padding:10px 12px!important;margin-top:10px}
+.tv-pair-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--a-muted)!important;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid #e1e4ec}
+.tv-pair-head b{color:var(--a-ink)!important;font-size:13px}
+.tv-offer{display:grid!important;grid-template-columns:minmax(0,1fr) 96px;column-gap:12px;align-items:center;padding:12px 0;border-top:0!important}
+.tv-offer+.tv-offer{border-top:1px solid #e1e4ec!important}
+.tv-offer b{font-size:15.5px;color:var(--a-ink)!important}
+.tv-offer small{display:block;color:var(--a-muted)!important;margin:2px 0 4px}
+.tv-offer p.small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--a-ink2)}
+.tv-offer .btn{min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap;justify-self:stretch}
+
+/* ===== v11.17 태블릿 하위 앱(문자·판결 기록·커리어) 통일 ===== */
+.wf-contacts{gap:8px}
+.wf-contact{background:#fff!important;border:0!important;border-radius:var(--a-r2)!important;box-shadow:var(--a-sh1);padding:12px 14px!important;min-height:64px}
+.wf-contact b{color:var(--a-ink)!important;font-size:16px}
+.wf-contact span,.wf-contact small{color:var(--a-ink2)!important}
+.wf-unread{background:var(--a-danger)!important;color:#fff!important}
+.wf-convo,.wf-convo-head{background:#fff!important;border:0!important;border-radius:var(--a-r2)!important}
+.wf-msg,.wf-bubble{border-radius:18px!important}
+.tv-tablet-body h2{font-size:22px;margin:4px 0 6px;color:var(--a-ink)}
+.tv-tablet-body>p.muted,.tv-tablet-body p.muted.small{color:var(--a-muted)!important}
+.tv-tablet-body .panel,.tv-tablet-body details{border:0!important}
+main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!important;letter-spacing:-.01em}
+.tv-career-review,.tv-career-summary,.cl-profile,[class*="tv-career"]>section{background:#fff!important;border:0!important;box-shadow:var(--a-sh1)!important;border-radius:var(--a-r3)!important}
+.t4-card .t4-excerpt,.t4-detail .t4-excerpt,.t4-more .t4-excerpt,blockquote.t4-excerpt{background:#f3f6fd!important;border-left:3px solid var(--a-accent)!important;border-radius:0 var(--a-r1) var(--a-r1) 0}
+.t4-closing{background:#f7f8fb!important;border:1px solid #e6e9f0!important}
+.tv-reporter{background:#f3f4f7!important;border:0!important;border-radius:var(--a-r1)!important;color:var(--a-ink)!important}

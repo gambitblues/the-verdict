@@ -2183,6 +2183,7 @@ function whatsNew(){
  return {news,msgs,rel,tablet:news+msgs,people:rel.length};
 }
 function decorate(){
+ document.querySelectorAll('.tv-tablet-body h2,.tv-tablet-body h3,.pm h2,.tv-ranking h2').forEach(h=>{const t=h.firstChild;if(t&&t.nodeType===3){const n=t.nodeValue.replace(/^[^\p{L}\p{N}]+/u,'');if(n!==t.nodeValue)t.nodeValue=n}});   // titles without emoji
  const w=whatsNew(),dot=(sel,n)=>{if(!n)return;document.querySelectorAll(sel).forEach(el=>{if(el.querySelector('.nav-dot'))return;const i=document.createElement('i');i.className='nav-dot';i.textContent=n>9?'9+':String(n);i.setAttribute('aria-label',`새 소식 ${n}건`);el.appendChild(i)})};
  dot('.bottom-nav [data-tab="tablet"] span, .nav-stack [data-tab="tablet"] i',w.tablet);
  dot('.bottom-nav [data-tab="people"] span, .nav-stack [data-tab="people"] i',w.people);
