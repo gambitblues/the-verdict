@@ -603,7 +603,7 @@ function section(title,detail=''){return `<div class="section-title"><h2>${h(tit
 function chips(c){return `<span class="chip">${h(c.tag)}</span>`}
 function status(c){const st=S.cases[c.id];return st.verdict?'판결 완료':st.referred?'타 재판부 진행':st.phase?'심리 진행':'신규 배당'}
 /* v11.4: line icons for the tab bar (stroke follows the text colour) */
-const NAV_ICON={home:'<img src="./art/ic-court.jpg" alt="">',court:'<img src="./art/ic-court.jpg" alt="">',people:'<img src="./art/ic-people.jpg" alt="">',tablet:'<img src="./art/ic-tablet.jpg" alt="">'};
+const NAV_ICON={home:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',court:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',people:'<img width="34" height="34" src="./art/ic-people.jpg" alt="">',tablet:'<img width="34" height="34" src="./art/ic-tablet.jpg" alt="">'};
 /* v11.3: a rendered still life per case category (art/cat-<category>.jpg) instead of one emoji */
 const CAT_ART=new Set(['homicide','sexual','violence','financial','property','reputation','civil','family','professional','public']);
 window.verdictCatArt=c=>{const k=c?.contentPack?.category;return CAT_ART.has(k)?`./art/tile-${k}.jpg`:''};
