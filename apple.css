@@ -385,45 +385,46 @@ input,textarea,select{max-width:100%}
 @keyframes vblink{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.t4-route s,.t4-pin,.t4-gauge b,.t4-route li.cur i,.t4-tick i{animation:none}}
 
-/* ===== v11.9 시작·로그인: 인쇄물 같은 표지 (종이 · 먹 · 인주색 도장 하나) ===== */
-#verdict-entry{background:#f2eee6 linear-gradient(#15171c0a 1px,transparent 1px) 0 0/100% 34px!important;color:#15171c;align-items:stretch!important}
+/* ===== v11.15 시작·로그인: 큰 워드마크 + 엄지 영역 버튼 (종이 · 먹 · 인주색 도장 하나) ===== */
+#verdict-entry{background:#f2eee6 linear-gradient(#15171c0a 1px,transparent 1px) 0 0/100% 34px!important;color:#15171c;display:block!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0!important}
 #verdict-entry::before,#verdict-entry::after{display:none!important}
-#verdict-entry .entry-card{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#15171c!important;text-align:left!important;width:min(460px,100%)!important;max-height:none!important;margin:auto;padding:26px 26px calc(22px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column}
+#verdict-entry .entry-card{position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#15171c!important;text-align:left!important;width:min(460px,100%)!important;max-height:none!important;margin:0 auto;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;overflow:visible!important}
 #verdict-entry .entry-card::before{display:none!important}
-#verdict-entry .entry-mark,#verdict-entry .verdict-brand-scene{display:none!important}
-#verdict-entry .entry-title{font-family:ui-monospace,'SF Mono',Menlo,monospace!important;font-size:12.5px!important;letter-spacing:.3em!important;font-weight:700!important;color:#15171c!important;text-shadow:none!important;margin:0 0 4px!important;padding-bottom:10px;border-bottom:2px solid #15171c;text-align:left!important}
-#verdict-entry .entry-seal{position:absolute;right:30px;top:62px;width:112px;height:112px;border-radius:50%;border:4px solid #d6402b;color:#d6402b;display:grid;place-items:center;font-size:34px;font-weight:900;letter-spacing:-.02em;transform:rotate(-13deg);box-shadow:inset 0 0 0 4px #f2eee6,inset 0 0 0 6px #d6402b;mix-blend-mode:multiply;opacity:.93;animation:vstamp .55s cubic-bezier(.2,1.4,.4,1) .35s both}
-#verdict-entry .entry-sub{font-size:clamp(44px,13.5vw,58px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:-.045em;color:#15171c!important;margin:54px 0 30px!important;text-align:left!important}
-#verdict-entry .entry-sub em{font-style:normal;color:#d6402b}
-#verdict-entry .entry-steps{list-style:none;margin:0 0 26px;padding:0;border-top:1.5px solid #15171c}
-#verdict-entry .entry-steps li{display:flex;align-items:baseline;gap:14px;padding:13px 2px;border-bottom:1px solid #15171c26;font-size:17px;font-weight:600}
-#verdict-entry .entry-steps b{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:#d6402b;letter-spacing:.08em}
-#verdict-entry .entry-ver{color:#6b6860!important;font-size:12px!important;margin:0 0 12px!important;text-align:left!important;font-family:ui-monospace,'SF Mono',Menlo,monospace}
-#verdict-entry .entry-btn{background:transparent!important;color:#15171c!important;border:1.5px solid #15171c!important;border-radius:14px!important;min-height:58px!important;font-size:17px!important;font-weight:800!important;box-shadow:none!important;margin-top:10px;-webkit-backdrop-filter:none;backdrop-filter:none}
-#verdict-entry .entry-btn.primary,#verdict-entry .entry-switch .entry-btn.primary{background:#15171c!important;color:#f2eee6!important;animation:none}
+#verdict-entry .entry-mark,#verdict-entry .verdict-brand-scene,#verdict-entry .entry-steps,#verdict-entry .entry-chips{display:none!important}
+#verdict-entry .entry-title{font-family:ui-monospace,'SF Mono',Menlo,monospace!important;font-size:11.5px!important;letter-spacing:.28em!important;font-weight:700!important;color:#15171c!important;text-shadow:none!important;margin:0 0 4px!important;padding-bottom:10px;border-bottom:2px solid #15171c;text-align:left!important}
+#verdict-entry .entry-hero{margin:min(11dvh,92px) 0 0;font-weight:900;font-size:clamp(56px,18.5vw,86px);line-height:.88;letter-spacing:-.055em;color:#15171c}
+#verdict-entry .entry-hero span{display:block}
+#verdict-entry .entry-hero i{font-style:normal;color:#d6402b}
+#verdict-entry .entry-seal{position:absolute;right:26px;top:calc(60px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:4px solid #d6402b;color:#d6402b;display:grid;place-items:center;font-size:28px;font-weight:900;letter-spacing:-.02em;transform:rotate(-13deg);box-shadow:inset 0 0 0 4px #f2eee6,inset 0 0 0 6px #d6402b;mix-blend-mode:multiply;opacity:.93;animation:vstamp .55s cubic-bezier(.2,1.4,.4,1) .35s both}
+#verdict-entry .entry-sub{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px!important;letter-spacing:.14em;font-weight:600!important;line-height:1.5!important;color:#6b6860!important;margin:18px 0 0!important;text-align:left!important}
+/* 로그인·비밀번호 카드는 같은 부품을 쓰되 본문 크기로 */
+#verdict-entry .entry-card:not(:has(.entry-hero)) .entry-sub{font-family:inherit;font-size:20px!important;letter-spacing:-.02em;font-weight:800!important;color:#15171c!important;margin:34px 0 18px!important}
+#verdict-entry .entry-ver{color:#6b6860!important;font-size:11.5px!important;margin:0 0 14px!important;text-align:left!important;font-family:ui-monospace,'SF Mono',Menlo,monospace;order:9}
+#verdict-entry .entry-btn{background:transparent!important;color:#15171c!important;border:1.5px solid #15171c!important;border-radius:16px!important;min-height:60px!important;font-size:17px!important;font-weight:800!important;box-shadow:none!important;margin-top:10px;-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:manipulation}
+#verdict-entry .entry-btn.primary,#verdict-entry .entry-switch .entry-btn.primary{background:#15171c!important;color:#f2eee6!important;border:0!important;animation:none}
+#verdict-entry #profile-continue{margin-top:auto!important}
+#verdict-entry #profile-reset{background:transparent!important;border:0!important;color:#6b6860!important;font-size:15px!important;font-weight:700!important;min-height:48px!important;text-decoration:underline;text-underline-offset:4px}
 #verdict-entry .entry-btn:active{transform:translateY(2px)}
 #verdict-entry .entry-switch .entry-btn:not(.primary){color:#15171c!important;background:transparent!important}
-#verdict-entry .entry-info,#verdict-entry .vl-out{color:#6b6860!important;font-size:12.5px!important;margin-top:16px;text-align:left!important}
+#verdict-entry .entry-info,#verdict-entry .vl-out{color:#6b6860!important;font-size:12px!important;margin-top:8px;text-align:center!important}
 #verdict-entry .vl-input{background:#fffdf8!important;border:1.5px solid #15171c!important;color:#15171c!important;border-radius:12px!important}
 #verdict-entry .vl-label{color:#15171c!important;text-align:left;font-weight:700}
 #verdict-entry .vl-link{color:#d6402b!important}
 #verdict-entry .vl-msg{color:#d6402b!important}
+/* 새로하기 확인: 화면 아래에 붙는 시트(스크롤 없이 바로 선택) */
+#verdict-entry:has(.entry-reset-dialog)::after{display:block!important;content:'';position:fixed;inset:0;background:rgba(21,23,28,.5);z-index:30;animation:vfade .2s both}
+#verdict-entry .entry-reset-dialog{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:520px;margin:0 auto;background:#f2eee6;color:#15171c;border-radius:26px 26px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -24px 60px rgba(0,0,0,.28);animation:vsheet .28s cubic-bezier(.2,.9,.3,1) both}
+#verdict-entry .entry-reset-dialog p{margin:0 0 6px;color:#15171c}
+#verdict-entry .entry-reset-dialog p:first-child{font-size:20px;line-height:1.3}
+#verdict-entry .entry-reset-dialog p+p{font-size:14px;color:#6b6860}
+#verdict-entry .entry-reset-dialog .entry-btn{width:100%;margin-top:12px;min-height:58px!important;text-decoration:none!important;color:#15171c!important;border:1.5px solid #15171c!important;font-size:17px!important}
+#verdict-entry .entry-reset-dialog .entry-btn.danger{background:#d6402b!important;border-color:#d6402b!important;color:#fff!important}
+#verdict-entry .entry-reset-error{color:#d6402b;font-size:13px;margin-top:10px}
 @keyframes vstamp{0%{transform:rotate(-30deg) scale(2.4);opacity:0}70%{transform:rotate(-11deg) scale(.94);opacity:1}100%{transform:rotate(-13deg) scale(1);opacity:.93}}
-@media (prefers-reduced-motion:reduce){#verdict-entry .entry-seal{animation:none}}
-@media (max-height:700px){#verdict-entry .entry-sub{margin:36px 0 20px!important;font-size:40px!important}}
-
-/* 사건 배당: 열을 맞춘 조용한 목록 */
-.tv-inbox .row.between{align-items:baseline}
-.tv-inbox>p.muted.small{font-size:13px;margin:4px 0 12px}
-.tv-pair{background:#f3f4f7!important;border:0!important;border-radius:var(--a-r2)!important;padding:10px 12px!important;margin-top:10px}
-.tv-pair-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--a-muted)!important;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid #e1e4ec}
-.tv-pair-head b{color:var(--a-ink)!important;font-size:13px}
-.tv-offer{display:grid!important;grid-template-columns:minmax(0,1fr) 96px;column-gap:12px;align-items:center;padding:12px 0;border-top:0!important}
-.tv-offer+.tv-offer{border-top:1px solid #e1e4ec!important}
-.tv-offer b{font-size:15.5px;color:var(--a-ink)!important}
-.tv-offer small{display:block;color:var(--a-muted)!important;margin:2px 0 4px}
-.tv-offer p.small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--a-ink2)}
-.tv-offer .btn{min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap;justify-self:stretch}
+@keyframes vsheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes vfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#verdict-entry .entry-seal,#verdict-entry .entry-reset-dialog,#verdict-entry:has(.entry-reset-dialog)::after{animation:none}}
+@media (max-height:640px){#verdict-entry .entry-hero{margin-top:18px;font-size:clamp(48px,15vw,64px)}}
 
 /* ===== 웹 인터페이스 가이드라인 점검 반영 ===== */
 button,[role=button],a,summary,.btn,.t4-chip,.t4-brow{touch-action:manipulation}
@@ -493,3 +494,5 @@ img{max-width:100%}
 .t4-nrow i.up{color:#1f7a45!important;background:#e6f6ec!important}
 .t4-nrow i.down{color:#b3261e!important;background:#fdeceb!important}
 .pm-changes .t4-nrow i{font-variant-numeric:tabular-nums}
+#verdict-entry .entry-title{letter-spacing:.12em!important}
+#verdict-entry .entry-sub{letter-spacing:.04em}
