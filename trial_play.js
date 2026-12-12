@@ -2158,13 +2158,52 @@ const priorRender=render;
 if(typeof shell==='function'){const priorShell=shell;shell=function(c){return priorShell(c).replace(/<button[^>]*data-tab="home"[^>]*>[\s\S]*?<\/button>/g,'')}}
 render=function(){if(ui.tab==='home')ui.tab='courtList';
  const sb=document.querySelector('.t4-sheet-body'),keep=sb&&ui.vsheet?{top:sb.scrollTop,step:ui.vstep,id:ui.vsheet}:null;   // a re-render must not throw the open verdict sheet back to the top
- priorRender();hideTechInfo();
+ patchPeople();priorRender();hideTechInfo();decorate();
  if(keep&&ui.vsheet===keep.id&&ui.vstep===keep.step){const nb=document.querySelector('.t4-sheet-body');if(nb)nb.scrollTop=keep.top}
  preloadSave();document.body.classList.toggle('t4-court',ui.tab==='court');if(ui.tab==='courtList')document.querySelectorAll('.bottom-nav [data-tab="court"],.nav-stack [data-tab="court"]').forEach(b=>b.classList.add('active'));if(ui.tab==='court'&&ui.t4tab&&ui.t4tab!=='case'&&!ui.modal)setTimeout(()=>{if(!ui.modal&&ui.tab==='court'&&!askRequests(false))askNotices(false)},0)};
 // Expose the actual native court renderer to P4; shared_world.js has its own local render().
 window.VerdictNativeCourtRender=()=>render();
 
 
+/* v11.13: give the tablet and the people tab a reason to be opened. Everything below only READS game state (news, texts, trust)
+ * and keeps three tiny "last seen" marks on the save (newsSeen, relSeen). New things show as a red count on the tab and as a
+ * "새 소식" card on the court list; each line opens the right place. */
+const trustNow=id=>S.relations?.[id]??30;
+function newsUnseen(){const n=(S.news||[]).length;if(S.newsSeen==null)S.newsSeen=n;return Math.max(0,Math.min(n-S.newsSeen,9))}
+function msgUnread(){try{return (window.VerdictWorld?.contacts?.()||[]).reduce((a,x)=>a+(x.unread>0?1:0),0)}catch{return 0}}
+function relChanges(){
+ const snap=S.relSeen||(S.relSeen=Object.fromEntries(Object.keys(S.relations||{}).map(id=>[id,trustNow(id)])));
+ const out=[];
+ for(const id of Object.keys(S.relations||{})){if(!NPC[id]||NPC[id].alive===false)continue;const was=snap[id];if(was==null){snap[id]=trustNow(id);continue}const d=Math.round(trustNow(id)-was);if(Math.abs(d)>=1)out.push({id,name:NPC[id].name,d})}
+ return out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+}
+function markRelSeen(){S.relSeen=Object.fromEntries(Object.keys(S.relations||{}).map(id=>[id,trustNow(id)]))}
+function whatsNew(){
+ const news=newsUnseen(),msgs=msgUnread(),rel=ui.tab==='people'?(ui.pmChanges||[]):relChanges();
+ return {news,msgs,rel,tablet:news+msgs,people:rel.length};
+}
+function decorate(){
+ const w=whatsNew(),dot=(sel,n)=>{if(!n)return;document.querySelectorAll(sel).forEach(el=>{if(el.querySelector('.nav-dot'))return;const i=document.createElement('i');i.className='nav-dot';i.textContent=n>9?'9+':String(n);i.setAttribute('aria-label',`새 소식 ${n}건`);el.appendChild(i)})};
+ dot('.bottom-nav [data-tab="tablet"] span, .nav-stack [data-tab="tablet"] i',w.tablet);
+ dot('.bottom-nav [data-tab="people"] span, .nav-stack [data-tab="people"] i',w.people);
+ dot('.tv-tablet-app[data-sub="news"] span',w.news);
+ dot('.tv-tablet-app[data-sub="messages"] span',w.msgs);
+ /* seeing it clears it (after the badge above was drawn for this visit) */
+ if(ui.tab==='tablet'&&ui.tabletTab==='news'&&S.newsSeen!==(S.news||[]).length){S.newsSeen=(S.news||[]).length;try{save()}catch{}}
+ if(ui.tab==='people'){if(!ui.pmChanges)ui.pmChanges=relChanges();if(ui.pmChanges.length){markRelSeen();try{save()}catch{}}}else ui.pmChanges=null;
+}
+function patchPeople(){if(typeof people!=='function'||people.__v13)return;const priorPeople=people;people=function(){
+ if(!ui.pmChanges)ui.pmChanges=relChanges();
+ const ch=ui.pmChanges,top=`<section class="panel pm-changes" aria-label="최근 변화"><div class="t4-news-head"><b>최근 변화</b>${ch.length?`<span>${ch.length}명</span>`:''}</div>${ch.length?ch.slice(0,5).map(r=>`<button type="button" class="t4-nrow" data-action="npc" data-id="${esc(r.id)}"><i class="${r.d>0?'up':'down'}">${r.d>0?'▲':'▼'} ${Math.abs(r.d)}</i><span>${esc(r.name)}${r.d>0?'과(와) 가까워졌어요':'의 신뢰가 떨어졌어요'}</span><em aria-hidden="true">›</em></button>`).join(''):'<p class="muted small">아직 달라진 관계가 없어요. 판결을 내리면 사람들의 신뢰가 달라져요.</p>'}</section>`;
+ return top+priorPeople()};people.__v13=true}
+function newsCard(){
+ const w=whatsNew(),rows=[];
+ for(const n of (S.news||[]).slice(0,Math.min(w.news,2)))rows.push(['기사',n.title||'새 기사','tablet','news']);
+ if(w.msgs)rows.push(['메시지',`읽지 않은 대화 ${w.msgs}건`,'tablet','messages']);
+ for(const r of w.rel.slice(0,2))rows.push(['인맥',`${r.name} · 신뢰 ${r.d>0?'▲':'▼'}${Math.abs(r.d)}`,'people','']);
+ if(!rows.length)return '';
+ return `<section class="t4-news" aria-label="새 소식"><div class="t4-news-head"><b>새 소식</b><span>${w.tablet+w.rel.length}건</span></div>${rows.map(([k,t,tab,sub])=>`<button type="button" class="t4-nrow" data-action="${sub?'tablet':'tab'}" data-tab="${tab}" ${sub?`data-sub="${sub}"`:''}><i>${k}</i><span>${esc(String(t).length>40?String(t).slice(0,39)+'…':String(t))}</span><em aria-hidden="true">›</em></button>`).join('')}</section>`;
+}
 /* Case numbers (proc-2027-000012), incident dates in titles and similar bookkeeping are not for players. */
 function hideTechInfo(){
  const root=document.querySelector('main');if(!root)return;
@@ -2193,7 +2232,7 @@ function landing(html){
  const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
  const board=`<section class="t4-board" aria-label="진행 중인 재판"><div class="t4-board-head"><b>진행 중인 재판</b><span>${open.length}건</span></div><div class="t4-bcols" aria-hidden="true"><span>기일</span><span>사건</span><span>상태</span></div>${rows||'<p class="t4-bempty">진행 중인 재판이 없어요. 아래에서 새 사건을 고르세요.</p>'}</section>`;
  const strip=`<p class="t4-strip">${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
- return `<div class="t4-landing">${board}${inbox[0]}${strip}</div>`;
+ return `<div class="t4-landing">${board}${newsCard()}${inbox[0]}${strip}</div>`;
 }
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){
