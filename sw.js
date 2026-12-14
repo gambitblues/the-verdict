@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v12.4.0'; // v12.4.0: life decisions
+const CACHE='the-verdict-v12.5.0'; // v12.5.0: milestone popup and locked choices
 const PORTRAITS=[];
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');

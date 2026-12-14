@@ -11,8 +11,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.VERDICT_LIFE_DECISIONS=api;})(typeof window!=='undefined'?window:null,function(){
 'use strict';
 const SLOTS=Object.freeze([5,10,15,20,25,30,35,40]);
-const M=(id,slot,who,title,text,a,b,auto='a')=>({id,kind:'milestone',slot,stage:[slot,slot+4],who,title,text,choices:[Object.assign({id:'a'},a),Object.assign({id:'b'},b)],auto});
-const D=(id,stage,who,title,text,a,b,auto='a',when)=>({id,kind:'daily',stage,who,title,text,choices:[Object.assign({id:'a'},a),Object.assign({id:'b'},b)],auto,when:when||{},weight:1});
+const M=(id,slot,who,title,text,a,b,auto='a',c)=>({id,kind:'milestone',slot,stage:[slot,slot+4],who,title,text,choices:[Object.assign({id:'a'},a),Object.assign({id:'b'},b)].concat(c?[Object.assign({id:'c'},c)]:[]),auto});
+const D=(id,stage,who,title,text,a,b,auto='a',when,c)=>({id,kind:'daily',stage,who,title,text,choices:[Object.assign({id:'a'},a),Object.assign({id:'b'},b)].concat(c?[Object.assign({id:'c'},c)]:[]),auto,when:when||{},weight:1});
 const CARDS=Object.freeze([
  /* ---- 중대 결정 (마디) ---- */
  M('m05-firm',5,'hyun','동기의 연락','판사가 된 지 5년이 지났어요. {who|이} 동기 몇 명이 큰 로펌으로 옮긴다며 상담이라도 받아 보라고 연락했어요.',
@@ -20,19 +20,19 @@ const CARDS=Object.freeze([
   {label:'상담만 받아 본다',hint:'돈이 조금 생기지만 법원 안의 시선이 걱정돼요.',fx:{cash:300,trait:{integ:-3}}}),
  M('m05-study',5,'senior','해외 연수 추천','{who|이} 1년짜리 해외 연수에 나를 추천하겠다고 했어요.',
   {label:'연수를 다녀온다',hint:'실력이 크게 늘지만 비용이 들어요.',fx:{trait:{prof:5},cash:-300}},
-  {label:'지금 사건에 집중한다',hint:'일은 안정되지만 선배가 서운해해요.',fx:{trait:{prof:2},rel:{senior:-3}}},'b'),
+  {label:'지금 사건에 집중한다',hint:'일은 안정되지만 선배가 서운해해요.',fx:{trait:{prof:2},rel:{senior:-3}}},'b',{label:'긴 연수에 대학원 과정까지',hint:'실력이 크게 늘지만 큰돈이 들고 동기와 멀어져요.',needs:{cash:1600},fx:{trait:{prof:8},cash:-1200,rel:{hyun:-2}}}),
  M('m10-interview',10,'reporter','10년 차 인터뷰','법조 기자 {who|이} 10년 차 판사 인터뷰를 청했어요.',
   {label:'인터뷰에 응한다',hint:'이름이 알려지지만 말 한마디가 부담이에요.',fx:{trait:{pub:5,integ:-2}}},
   {label:'정중히 사양한다',hint:'조용히 일할 수 있지만 세상의 관심은 줄어요.',fx:{trait:{integ:3,pub:-2}}},'b'),
  M('m10-home',10,'jiyu','더 넓은 집','전세 만기가 다가와요. {who|이} 근처에 더 넓은 집이 났다고 알려 줬어요.',
   {label:'더 넓은 집으로 옮긴다',hint:'집중이 잘돼요. 대신 돈이 꽤 들어요.',fx:{trait:{prof:2},cash:-400}},
-  {label:'지금 집에 그대로 산다',hint:'돈은 아끼지만 불편함이 조금 남아요.',fx:{cash:150,trait:{prof:-1}}},'b'),
+  {label:'지금 집에 그대로 산다',hint:'돈은 아끼지만 불편함이 조금 남아요.',fx:{cash:150,trait:{prof:-1}}},'b',{label:'작은 집을 사서 옮긴다',hint:'오래 살 집이 생기고 마음이 놓여요. 큰돈이 묶이고, 집값은 한 해쯤 뒤에 달라져요.',needs:{cash:2500},fx:{cash:-1500,trait:{prof:3}},later:{afterDays:365,outcomes:[{p:0.5,text:'집값이 올라서 생각보다 이득이 생겼어요.',fx:{cash:800}},{p:0.5,text:'집값은 그대로예요. 대신 마음은 편해요.',fx:{}}]}}),
  M('m15-senior',15,'senior','선배의 정년','{who|이} 정년을 앞두고 후배인 나에게 연구회 일을 맡아 달라고 부탁했어요.',
   {label:'기꺼이 돕는다',hint:'선배의 믿음을 얻지만 내 일이 조금 밀려요.',fx:{rel:{senior:6},trait:{prof:-2}}},
   {label:'내 일에 집중한다',hint:'일은 앞서가지만 선배가 섭섭해해요.',fx:{trait:{prof:3},rel:{senior:-4}}}),
  M('m15-rest',15,'hyun','오랜 피로','오래 달려와서 몸이 무거워요. {who|이} 한 달쯤 쉬자고 권했어요.',
   {label:'한 달 쉰다',hint:'동기와 시간을 보내지만 비용이 들어요.',fx:{rel:{hyun:3},cash:-250}},
-  {label:'계속 일한다',hint:'일은 이어지지만 동기와 멀어져요.',fx:{trait:{prof:3},rel:{hyun:-2}}},'b'),
+  {label:'계속 일한다',hint:'일은 이어지지만 동기와 멀어져요.',fx:{trait:{prof:3},rel:{hyun:-2}}},'b',{label:'동기와 긴 여행을 간다',hint:'둘의 사이가 깊어지지만 큰돈이 들고 일이 밀려요.',needs:{cash:900},fx:{rel:{hyun:6},cash:-700,trait:{prof:-1}}}),
  M('m20-junior',20,'jun','후배의 조언','검사로 일하는 {who|이} 판사 쪽으로 옮기는 게 좋을지 조언을 구했어요.',
   {label:'솔직하게 조언해 준다',hint:'가까워지지만 소문이 조금 날 수 있어요.',fx:{rel:{jun:5},trait:{pub:-1}}},
   {label:'거리를 두고 답한다',hint:'원칙은 지키지만 사이가 서먹해져요.',fx:{trait:{integ:2},rel:{jun:-4}}}),
@@ -47,13 +47,13 @@ const CARDS=Object.freeze([
   {label:'일로만 평가받겠다',hint:'떳떳하지만 기회가 조금 줄어요.',fx:{trait:{integ:3,prof:-1}}},'b'),
  M('m30-book',30,'jiyu','책 출간 제안','{who|이} 판사 생활을 담은 책을 내 보자고 권했어요.',
   {label:'책을 낸다',hint:'이름과 수입이 늘지만 사건 준비가 줄어요.',fx:{trait:{pub:6,prof:-2},cash:200}},
-  {label:'지금은 미룬다',hint:'일에 집중하지만 알려질 기회를 놓쳐요.',fx:{trait:{prof:2,pub:-2}}},'b'),
+  {label:'지금은 미룬다',hint:'일에 집중하지만 알려질 기회를 놓쳐요.',fx:{trait:{prof:2,pub:-2}}},'b',{label:'출판 기념 강연회까지 연다',hint:'이름이 크게 알려지지만 돈이 들고 사건 준비가 줄어요.',needs:{cash:1000},fx:{trait:{pub:9,prof:-3},cash:-600}}),
  M('m30-nephew',30,null,'조카의 학비','가까운 친척이 조카의 학비를 도와줄 수 있냐고 어렵게 물어 왔어요.',
   {label:'돕는다',hint:'마음은 편해지지만 돈이 많이 나가요.',fx:{cash:-600,trait:{integ:2}}},
-  {label:'정중히 거절한다',hint:'돈은 지키지만 마음이 무거워요.',fx:{trait:{prof:1,integ:-2}}}),
+  {label:'정중히 거절한다',hint:'돈은 지키지만 마음이 무거워요.',fx:{trait:{prof:1,integ:-2}}},'a',{label:'학비를 전부 대 준다',hint:'친척이 크게 고마워하고 마음이 떳떳해요. 큰돈이 나가요.',needs:{cash:1500},fx:{cash:-1200,trait:{integ:4}}}),
  M('m35-after',35,'hyun','퇴임 뒤의 일','{who|이} 퇴임하면 어디서 무엇을 할 거냐고 물었어요. 어느 로펌에서 연락도 와 있어요.',
   {label:'미리 선을 긋는다',hint:'떳떳하지만 돈은 포기해요.',fx:{trait:{integ:4},cash:-200}},
-  {label:'가능성을 열어 둔다',hint:'수입은 생기지만 원칙이 흔들려요.',fx:{cash:300,trait:{integ:-4}}}),
+  {label:'가능성을 열어 둔다',hint:'수입은 생기지만 원칙이 흔들려요.',fx:{cash:300,trait:{integ:-4}}},'a',{label:'법률 연구소 준비를 미리 한다',hint:'퇴임 뒤에도 설 자리가 생기고 떳떳해요. 큰돈이 들어요.',needs:{cash:2000},fx:{trait:{prof:4,integ:3},cash:-1500}}),
  M('m35-review',35,'senior','후배 평가서','{who|이} 후배 판사의 평가서를 써 달라고 부탁했어요.',
   {label:'엄격하게 쓴다',hint:'신망은 높아지지만 후배들 사이에 말이 나와요.',fx:{trait:{prof:3,pub:-2}}},
   {label:'너그럽게 쓴다',hint:'인심은 얻지만 판단이 가볍다는 말이 나올 수 있어요.',fx:{trait:{pub:3,prof:-2}}},'b'),
@@ -89,7 +89,7 @@ const CARDS=Object.freeze([
  D('d-course',[5,40],null,'여윳돈 쓰기','여윳돈이 조금 생겼어요. 법학 강의를 들을지, 적금에 넣을지 고민돼요.',
   {label:'강의를 듣는다',hint:'실력이 늘지만 돈이 나가요.',fx:{trait:{prof:3},cash:-200}},
   {label:'적금에 넣는다',hint:'당장은 돈이 줄지만 몇 달 뒤 조금 더 돌아와요. 대신 공부할 시간은 줄어요.',fx:{cash:-300,trait:{prof:-1}},
-   later:{afterDays:240,outcomes:[{p:1,text:'적금 만기가 돼서 돈이 조금 더 들어왔어요.',fx:{cash:350}}]}},'a',{cashMin:300})
+   later:{afterDays:240,outcomes:[{p:1,text:'적금 만기가 돼서 돈이 조금 더 들어왔어요.',fx:{cash:350}}]}},'a',{cashMin:300},{label:'해외 단기 연수를 간다',hint:'실력이 크게 늘지만 큰돈이 들고 시간이 많이 걸려요.',needs:{cash:1200},fx:{trait:{prof:6},cash:-1000,rel:{senior:-1}}})
 ]);
 return Object.freeze({SLOTS,CARDS});
 });
