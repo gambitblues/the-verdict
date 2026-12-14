@@ -2192,19 +2192,21 @@ function relChanges(){
  return out.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
 }
 function markRelSeen(){S.relSeen=Object.fromEntries(Object.keys(S.relations||{}).map(id=>[id,trustNow(id)]))}
+function artUnseen(){try{return window.VerdictMedia?.unseenArticles?.()||0}catch{return 0}}
 function whatsNew(){
- const news=newsUnseen(),msgs=msgUnread(),rel=ui.tab==='people'?(ui.pmChanges||[]):relChanges();
- return {news,msgs,rel,tablet:news+msgs,people:rel.length};
+ const news=newsUnseen(),arts=artUnseen(),msgs=msgUnread(),rel=ui.tab==='people'?(ui.pmChanges||[]):relChanges();
+ return {news,arts,msgs,rel,tablet:news+arts+msgs,people:rel.length};
 }
 function decorate(){
  document.querySelectorAll('.tv-tablet-body h2,.tv-tablet-body h3,.pm h2,.tv-ranking h2').forEach(h=>{const t=h.firstChild;if(t&&t.nodeType===3){const n=t.nodeValue.replace(/^[^\p{L}\p{N}]+/u,'');if(n!==t.nodeValue)t.nodeValue=n}});   // titles without emoji
  const w=whatsNew(),dot=(sel,n)=>{if(!n)return;document.querySelectorAll(sel).forEach(el=>{if(el.querySelector('.nav-dot'))return;const i=document.createElement('i');i.className='nav-dot';i.textContent=n>9?'9+':String(n);i.setAttribute('aria-label',`새 소식 ${n}건`);el.appendChild(i)})};
  dot('.bottom-nav [data-tab="tablet"] span, .nav-stack [data-tab="tablet"] i',w.tablet);
  dot('.bottom-nav [data-tab="people"] span, .nav-stack [data-tab="people"] i',w.people);
- dot('.tv-tablet-app[data-sub="news"] span',w.news);
+ dot('.tv-tablet-app[data-sub="news"] span',w.news+w.arts);
  dot('.tv-tablet-app[data-sub="messages"] span',w.msgs);
  /* seeing it clears it (after the badge above was drawn for this visit) */
  if(ui.tab==='tablet'&&ui.tabletTab==='news'&&S.newsSeen!==(S.news||[]).length){S.newsSeen=(S.news||[]).length;try{save()}catch{}}
+ if(ui.tab==='tablet'&&ui.tabletTab==='news'&&w.arts){window.VerdictMedia?.markArticlesSeen?.();try{save()}catch{}}
  if(ui.tab==='people'){if(!ui.pmChanges)ui.pmChanges=relChanges();if(ui.pmChanges.length){markRelSeen();try{save()}catch{}}}else ui.pmChanges=null;
 }
 function patchPeople(){if(typeof people!=='function'||people.__v13)return;const priorPeople=people;people=function(){
@@ -2214,6 +2216,7 @@ function patchPeople(){if(typeof people!=='function'||people.__v13)return;const 
 function newsCard(){
  const w=whatsNew(),rows=[];
  for(const n of (S.news||[]).slice(0,Math.min(w.news,2)))rows.push(['기사',n.title||'새 기사','tablet','news']);
+ if(w.arts)rows.push(['기사',`새 기사 ${w.arts}건이 올라왔어요`,'tablet','news']);
  if(w.msgs)rows.push(['메시지',`읽지 않은 대화 ${w.msgs}건`,'tablet','messages']);
  for(const r of w.rel.slice(0,2))rows.push(['인맥',`${r.name} · 신뢰 ${r.d>0?'▲':'▼'}${Math.abs(r.d)}`,'people','']);
  if(!rows.length)return '';

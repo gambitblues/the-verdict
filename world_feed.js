@@ -210,23 +210,55 @@ function writeArticle(c,t,r){
  * handed to another bench, or never took. Newest activity first. */
 /* My bench: cases assigned to me and not handed on. Before the first hearing they already draw forecast articles. */
 function mine(c){const st=S.cases[c.id];return !!st&&!st.referred&&!!TP.curOf(c)&&(!!st.verdict||c.week<=S.week)}
-function articles(){
+/* v12.2: articles are written ahead of time but PUBLISHED over time, so the paper fills up as you play.
+ * Each article gets a stable publish moment = a base moment plus a lag. The base is when the case first drew press
+ * (forecasts) or when the verdict was given (evaluations); the lag is a per-reporter jitter, so the first reporter is
+ * out almost at once and the other side follows later. Nothing is stored except the base moment and the last forecast
+ * read, so old saves just work. Until an evaluation is due, the forecast that was already read stays on the page. */
+const NMIN=60000,NHOUR=3600000,NREVIEW=9*NHOUR;          // NREVIEW mirrors REVIEW_AFTER in trial_play.js
+const LAG={before:[[0,0],[15,60]],after:[[2,10],[40,110]]};   // minutes after the base moment: [first reporter, second]
+function lagMs(c,r,phase,idx){const [lo,hi]=LAG[phase][idx];return (lo+Math.floor(hash(c.id+r.name+'lag')%1000/1000*(hi-lo+1)))*NMIN}
+function baseMoment(st,t,phase){
+ if(phase==='after'){const f=t?.final;return f?(f.at||((f.reviewAt||Date.now())-NREVIEW)):Date.now()}
+ if(st.pressAt==null)st.pressAt=t?.startedAt||Date.now();
+ return st.pressAt;
+}
+function articleSet(){
  const cs=CASES.filter(c=>(c.generated||c.contentPack)&&mine(c))
   .sort((a,b)=>(!!S.cases[a.id].verdict-!!S.cases[b.id].verdict)||((S.cases[b.id].trial4?.daysDone||0)-(S.cases[a.id].trial4?.daysDone||0)))
   .slice(0,14);
- const out=[];
+ const out=[],pending=[];
  for(const c of cs){
   const st=S.cases[c.id],t=st?.trial4,crim=c.kind==='criminal';
   for(const iv of t?.final?.interviews||[])out.push({caseId:c.id,outlet:iv.outlet,title:iv.title,body:iv.body,day:st?.closedWeek||c.week,index:'iv'+out.length,phase:'after',tone:iv.tone==='논란'?'blame':'praise',frame:'인터뷰 · ',lean:''});
   if(!TP.curOf(c))continue;
   const [rp,rd]=reporterPair(c);
   for(const [r,lean,idx] of [[rp,'p',0],[rd,'d',1]]){const a=writeArticle(c,t,r);
-   out.push({caseId:c.id,outlet:r.outlet,title:a.title,body:a.body,base:{title:a.title,body:a.body},day:st?.closedWeek||c.week,index:idx,phase:a.phase,tone:a.tone||null,frame:(a.phase==='after'?(a.tone==='praise'?'판결 호평 · ':a.tone==='blame'?'판결 비판 · ':'판결 평가 · '):'재판 전망 · ')+(lean==='p'?(crim?'검찰 측 시각':'원고 측 시각'):(crim?'변호인 측 시각':'피고 측 시각')),reporter:r,lean})}
+   const at=baseMoment(st,t,a.phase)+lagMs(c,r,a.phase,idx),due=at<=Date.now();
+   if(!due){
+    // an evaluation that is not out yet: keep showing the forecast that was already read (if any); otherwise nothing
+    const seen=a.phase==='after'?st.pressRead?.[idx]:null;
+    if(seen)out.push({...seen,reporter:r,lean,index:idx,caseId:c.id,day:st?.closedWeek||c.week});
+    pending.push({caseId:c.id,at,phase:a.phase});
+    continue;
+   }
+   if(a.phase==='before'){(st.pressRead??={})[idx]={outlet:r.outlet,title:a.title,body:a.body,base:{title:a.title,body:a.body},phase:'before',tone:null,frame:'재판 전망 · '+(lean==='p'?(crim?'검찰 측 시각':'원고 측 시각'):(crim?'변호인 측 시각':'피고 측 시각')),at}}
+   out.push({at,caseId:c.id,outlet:r.outlet,title:a.title,body:a.body,base:{title:a.title,body:a.body},day:st?.closedWeek||c.week,index:idx,phase:a.phase,tone:a.tone||null,frame:(a.phase==='after'?(a.tone==='praise'?'판결 호평 · ':a.tone==='blame'?'판결 비판 · ':'판결 평가 · '):'재판 전망 · ')+(lean==='p'?(crim?'검찰 측 시각':'원고 측 시각'):(crim?'변호인 측 시각':'피고 측 시각')),reporter:r,lean})}
  }
  // (2026-11-08) court news: a colleague judge's verdict, a separately indicted witness's own trial (colleague_court.js)
  out.push(...(window.VerdictColleagues?.articles?.()||[]));
- return out;
+ return {out,pending:pending.sort((a,b)=>a.at-b.at)};
 }
+const articles=()=>articleSet().out;
+/* Released articles the player has not seen yet (the tablet news icon shows this as a count). Cached for a few seconds
+ * because the tab bar asks on every render. Seeing the news tab marks them read. */
+let unseenMemo={t:0,n:0};
+function unseenArticles(){
+ if(S.artSeenAt==null){S.artSeenAt=Date.now();return 0}
+ const t=Date.now();if(t-unseenMemo.t<4000)return unseenMemo.n;
+ const n=articles().filter(a=>a.at&&a.at>S.artSeenAt).length;unseenMemo={t,n};return Math.min(n,9);
+}
+function markArticlesSeen(){S.artSeenAt=Date.now();unseenMemo={t:0,n:0}}
 /* ---------- news with comments and case-specific opinion ---------- */
 /* The card copy is editorially summarized from actual case facts, never a CSS-clipped article. */
 function compactCaseName(c){
@@ -276,15 +308,21 @@ function byline(reporter){
  const face=window.VerdictPeopleArt?.compact(id,NPC[id]||reporter)||'';
  return `<button class="tv-reporter" data-action="reporter" data-i="${index}">${face} ${esc(reporter.name)} 기자</button>`;
 }
+function soonLine(pending){
+ if(!pending.length)return '';
+ const mins=Math.max(1,Math.ceil((pending[0].at-Date.now())/NMIN));
+ return `<p class="wf-soon" role="status"><b>⏳ 기사 ${pending.length}건을 쓰는 중</b> · 가장 빠른 기사는 약 ${mins>=60?Math.round(mins/60)+'시간':mins+'분'} 뒤에 올라와요</p>`;
+}
 function newsFeed(limit=60){
- const list=articles().slice().sort((a,b)=>(Number(b.day)||0)-(Number(a.day)||0)||(Number(b.index)||0)-(Number(a.index)||0)).slice(0,limit);
+ const {out,pending}=articleSet(),seenAt=S.artSeenAt;
+ const list=out.slice().sort((a,b)=>(Number(b.day)||0)-(Number(a.day)||0)||(Number(b.at)||0)-(Number(a.at)||0)||(Number(b.index)||0)-(Number(a.index)||0)).slice(0,limit);
  const pages=Math.max(1,Math.ceil(list.length/NEWS_PAGE_SIZE));
  newsPage=Math.max(0,Math.min(newsPage,pages-1));
- if(!list.length)return '<p class="muted">내가 맡은 사건이 생기면 재판 전 전망 기사부터 실려요.</p>';
+ if(!list.length)return soonLine(pending)||'<p class="muted">내가 맡은 사건이 생기면 재판 전 전망 기사부터 실려요.</p>';
  const page=list.slice(newsPage*NEWS_PAGE_SIZE,(newsPage+1)*NEWS_PAGE_SIZE);
- return '<div class="tv-news-list">'+page.map(a=>{
+ return soonLine(pending)+'<div class="tv-news-list">'+page.map(a=>{
   const id=a.caseId+':art'+a.index,n=6+hash(id)%11,c=CASES.find(x=>x.id===a.caseId);
-  return `<article class="tv-media-card wf-news-compact"><div class="tv-media-head"><b>${esc(a.outlet)}</b><span class="lean ${a.lean||''}">${esc(a.frame)}</span></div>
+  return `<article class="tv-media-card wf-news-compact"><div class="tv-media-head"><b>${esc(a.outlet)}</b>${a.at&&seenAt!=null&&a.at>seenAt?'<i class="wf-new">NEW</i>':''}<span class="lean ${a.lean||''}">${esc(a.frame)}</span></div>
    ${c?(()=>{const copy=articlePreview(a,c);return `<strong class="tv-news-title">${esc(copy.headline)}</strong><p class="tv-news-summary">${esc(copy.summary)}</p><details class="wf-article-full"><summary>기사 전문 보기</summary><p>${esc(a.body)}</p></details>`})():`<strong class="tv-news-title">${esc(a.title)}</strong><p class="tv-news-summary">${esc(a.body)}</p>`}
    ${c?opinionLine(c):''}
    ${byline(a.reporter)}
@@ -540,7 +578,7 @@ articleStyle.textContent=`
 document.head.appendChild(articleStyle);
 
 /* ---------- hooks ---------- */
-if(window.VerdictMedia){window.VerdictMedia.articles=articles;window.VerdictMedia.newsFeed=newsFeed;window.VerdictMedia.setNewsPage=setNewsPage;window.VerdictMedia.socialFeed=()=>opinionFeed();window.VerdictMedia.previewArticle=a=>{const c=CASES.find(x=>x.id===a.caseId);return c?articlePreview(a,c):{headline:a.title,summary:a.body}}}
+if(window.VerdictMedia){window.VerdictMedia.articles=articles;window.VerdictMedia.unseenArticles=unseenArticles;window.VerdictMedia.markArticlesSeen=markArticlesSeen;window.VerdictMedia.pendingArticles=()=>articleSet().pending;window.VerdictMedia.newsFeed=newsFeed;window.VerdictMedia.setNewsPage=setNewsPage;window.VerdictMedia.socialFeed=()=>opinionFeed();window.VerdictMedia.previewArticle=a=>{const c=CASES.find(x=>x.id===a.caseId);return c?articlePreview(a,c):{headline:a.title,summary:a.body}}}
 /* Read-only P4 bridge: the native news tablet receives the same canonical
  * public chronology as the shared courtroom. Local personal articles are kept
  * separate and personal relations/saves never become shared world authority.
