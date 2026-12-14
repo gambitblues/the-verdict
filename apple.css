@@ -596,3 +596,17 @@ main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!importan
 .wf-convo .wf-bubble.me{align-self:flex-end;margin:0!important}
 .wf-convo .wf-choices{gap:8px;margin-top:6px}
 .wf-convo .wf-choices .btn{width:100%;min-height:44px;padding:10px 14px;line-height:1.45;white-space:normal;text-align:left;overflow-wrap:anywhere}
+
+/* v12.3 — 임관 배경 카드: 새 커리어 시작 때 세 장 중 한 장 */
+.start-cards{margin:14px 0 4px}
+.start-cards .onboard-choice-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.start-cards .onboard-choice-head strong{font-size:13px;font-weight:800}
+.start-cards .onboard-choice-head small{font-size:12px;color:var(--a-muted)}
+.start-card-list{display:grid;gap:8px}
+.start-card{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;min-height:44px;padding:11px 13px;border-radius:14px;border:1.5px solid var(--a-line);background:var(--a-card);color:var(--a-ink);font:inherit;cursor:pointer;box-shadow:var(--a-shadow,0 1px 2px rgba(0,0,0,.05))}
+.start-card small{font-size:11px;font-weight:700;color:var(--a-muted)}
+.start-card b{font-size:15px;line-height:1.35;word-break:keep-all}
+.start-card span{font-size:13px;line-height:1.5;color:var(--a-ink2);word-break:keep-all;overflow-wrap:anywhere}
+.start-card em{font-style:normal;font-size:12px;color:var(--a-muted);line-height:1.5}
+.start-card.selected{border-color:var(--a-accent,#0b5bd3);box-shadow:0 0 0 2px rgba(11,91,211,.18)}
+.start-card:focus-visible{outline:2px solid var(--a-accent,#0b5bd3);outline-offset:2px}

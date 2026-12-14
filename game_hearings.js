@@ -291,7 +291,7 @@ clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
 const sty=document.createElement('style');sty.textContent='.realtime-docket{border:1px solid #c09f6f;background:#f8f6f0}.docket-entry{background:white;border:1px solid #ded8cb;border-radius:10px;margin:8px 0;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.docket-entry small{display:block;color:#667786;margin-top:4px}';document.head.appendChild(sty);
 function awaken(){if(!S.name)return;sync();render();}
 const previousStart=clicker;
-clicker=function(e){previousStart(e);if(e.target.closest('[data-action="start"]')){initClock();sync();render();}};
+clicker=function(e){const starting=!!e.target.closest('[data-action="start"]');const card=starting?window.VerdictTraits?.confirm?.(S):null;previousStart(e);if(starting){if(card)toast('임관 배경: '+card.title);initClock();sync();render();}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',awaken);else awaken();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awaken()});
 window.addEventListener('focus',awaken);
@@ -510,7 +510,7 @@ function controls(group,label){
 }
 function drawEditor(editing){
  const body='<div class="judge-creator"><div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b><small>프로필·법정·홈에 동일하게 반영</small></div></div>'+
- '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+
+ '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictTraits?.cardsHtml?.(S)||''))+
  controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
  modal(editing?'판사 프로필 변경':'나의 판사 만들기',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'법관 커리어 시작하기')+'</button>');
 }
@@ -530,6 +530,13 @@ clicker=function(e){
   const view=document.querySelector('.judge-preview-image');if(view)view.outerHTML=portrait(avatarState(),'judge-preview-image');
   document.querySelectorAll('.judge-option[data-key="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.value===v)));
   save();return;
+ }
+ if(el.dataset.action==='startCardPick'){
+  if(window.VerdictTraits?.pick(S,el.dataset.id)){
+   document.querySelectorAll('.start-card').forEach(x=>{const on=x.dataset.id===el.dataset.id;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+   save();
+  }
+  return;
  }
  if(el.dataset.action==='judgeEdit'){drawEditor(true);return}
  if(el.dataset.action==='judgeSaveEdit'){const inp=document.querySelector('#playerName');if(inp)S.name=inp.value.trim().slice(0,16)||S.name;save();ui.modal=null;render();toast('프로필 변경 저장');return}
