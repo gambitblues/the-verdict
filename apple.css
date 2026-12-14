@@ -610,3 +610,15 @@ main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!importan
 .start-card em{font-style:normal;font-size:12px;color:var(--a-muted);line-height:1.5}
 .start-card.selected{border-color:var(--a-accent,#0b5bd3);box-shadow:0 0 0 2px rgba(11,91,211,.18)}
 .start-card:focus-visible{outline:2px solid var(--a-accent,#0b5bd3);outline-offset:2px}
+
+/* v12.4 — 삶의 결정 카드(홈)와 결정 창 */
+.life-card{margin-top:2px}
+.life-row{grid-template-columns:58px minmax(0,1fr) 16px}
+.life-row>span:first-child{font-size:12px;font-weight:800;color:var(--a-accent,#0b5bd3)}
+.life-row strong{display:block;font-size:15px;line-height:1.35;word-break:keep-all}
+.life-row small{display:block;font-size:12px;color:var(--a-muted);margin-top:2px}
+.life-choice{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;text-align:left}
+.life-choice small{grid-column:2;font-size:12.5px;line-height:1.5;color:var(--a-muted);word-break:keep-all;overflow-wrap:anywhere}
+.life-choice strong{word-break:keep-all}
+.life-actions{display:grid;gap:8px;width:100%}
+.life-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;padding:10px 14px}
