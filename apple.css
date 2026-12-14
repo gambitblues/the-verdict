@@ -622,3 +622,8 @@ main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!importan
 .life-choice strong{word-break:keep-all}
 .life-actions{display:grid;gap:8px;width:100%}
 .life-actions .btn{white-space:normal;height:auto;min-height:44px;line-height:1.35;padding:10px 14px}
+
+/* v12.5 — 돈이 모자라 잠긴 선택지(점선 칸) */
+.life-locked{border-style:dashed!important;background:transparent!important;color:var(--a-muted);cursor:default;opacity:.85}
+.life-locked .choice-index{background:transparent;color:var(--a-muted)}
+.life-locked em{grid-column:2;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--a-muted);margin-top:2px}

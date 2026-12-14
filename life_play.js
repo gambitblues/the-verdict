@@ -34,18 +34,34 @@ function card(){
  try{sync()}catch(e){console.warn('life sync',e);return ''}
  const list=Life.pendingOf(S);
  if(!list.length)return S.life&&S.life.auto?`<section class="t4-news life-card" aria-label="삶의 결정"><div class="t4-news-head"><b>삶의 결정</b></div><button type="button" class="t4-nrow life-row" data-action="lifeAutoOff"><span>자동</span><span><strong>알아서 맡기는 중이에요</strong><small>누르면 앞으로는 직접 정해요</small></span><em aria-hidden="true">›</em></button></section>`:'';
+ if(list.some(x=>x.card.kind==='milestone'&&!x.shown))setTimeout(maybePopup,0);
  const p=list[0],c=p.card,tag=c.kind==='milestone'?`중대 결정 · ${c.slot}년 차`:'삶의 결정';
  return `<section class="t4-news life-card" aria-label="삶의 결정"><div class="t4-news-head"><b>삶의 결정</b><span>${list.length}건</span></div>`+
   `<button type="button" class="t4-nrow life-row" data-action="lifeOpen"><span>${esc(c.kind==='milestone'?'중대':'결정')}</span><span><strong>${esc(c.title)}</strong><small>${esc(tag)} · 천천히 정해도 돼요</small></span><em aria-hidden="true">›</em></button></section>`;
 }
-function open(){
+const won=n=>Number(n).toLocaleString('ko-KR');
+function choiceHtml(c,ch,i){
+ if(Life.isLocked(S,ch)){          // 돈이 모자라면 점선 칸으로 보이기만 한다
+  return `<div class="choice life-choice life-locked" aria-disabled="true"><span class="choice-index" aria-hidden="true">–</span><strong>${esc(ch.label)}</strong><small>${esc(ch.hint)}</small><em>여윳돈이 ${esc(won(ch.needs.cash))}만 원쯤 있으면 고를 수 있어요.</em></div>`;
+ }
+ return `<button class="choice life-choice" data-action="lifeChoose" data-id="${esc(c.id)}" data-c="${esc(ch.id)}"><span class="choice-index">${i+1}</span><strong>${esc(ch.label)}</strong><small>${esc(ch.hint)}</small></button>`;
+}
+function open(id){
  if(ui.modal)return;                       // 다른 창이 열려 있으면 덮어쓰지 않는다
  const list=Life.pendingOf(S);if(!list.length)return;
- const p=list[0],c=p.card;
+ const p=(id&&list.find(x=>x.id===id))||list[0],c=p.card;
+ if(c.kind==='milestone'&&Life.markShown(S,p.id)){try{save()}catch{}}   // 어떻게 열었든 중대 결정은 한 번 보여 준 것으로 센다
  const tag=c.kind==='milestone'?`중대 결정 · ${c.slot}년 차`:'삶의 결정';
- const choices=c.choices.map((ch,i)=>`<button class="choice life-choice" data-action="lifeChoose" data-id="${esc(c.id)}" data-c="${esc(ch.id)}"><span class="choice-index">${i+1}</span><strong>${esc(ch.label)}</strong><small>${esc(ch.hint)}</small></button>`).join('');
+ const choices=c.choices.map((ch,i)=>choiceHtml(c,ch,i)).join('');
  const body=`<p class="muted small">${esc(tag)}</p><p>${esc(Life.fill(c.text,c.who,npc()))}</p><div class="mt">${choices}</div>`;
  modal(c.title,body,`<div class="life-actions"><button class="btn primary full" data-action="dismiss">잠깐 내려 두기</button><button class="btn outline full" data-action="lifeAuto">이제부터 결정을 자동으로 맡기기</button></div>`);
+}
+// 중대 결정은 홈을 그린 직후 한 번 창으로 알린다(다른 창이 열려 있으면 기다렸다가, 닫은 뒤 홈을 다시 그릴 때 뜬다)
+function maybePopup(){
+ if(ui.modal||!S.name||S.ended)return;
+ if(ui.tab!=='courtList'&&ui.tab!=='home')return;       // 홈이 아닌 화면으로 옮겨 갔으면 다음에 홈을 그릴 때 띄운다
+ const p=Life.pendingOf(S).find(x=>x.card.kind==='milestone'&&!x.shown);if(!p)return;
+ open(p.id);
 }
 // 앱의 clicker 연결 시점과 무관하게 직접 클릭을 받는다(다른 처리는 모르는 data-action을 무시한다)
 document.addEventListener('click',e=>{

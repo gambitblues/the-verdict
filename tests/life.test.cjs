@@ -4,16 +4,20 @@ const Life=require('../life.js');
 const {CARDS,SLOTS}=Life;
 const NPCS={hyun:{name:'김현우'},senior:{name:'윤태성'},jiyu:{name:'오지유'},soo:{name:'정수연'},jun:{name:'나준호'},reporter:{name:'한민지'}};
 const base=(over)=>Object.assign({name:'테스트',rng:7,week:0,cash:1250,salary:340,professional:50,publicity:12,integrity:50,journal:[],msgs:[],relations:{hyun:66,senior:48,jiyu:39,seon:32,soo:39,jun:35,reporter:25}},over||{});
-const force=(S,id,day)=>{Life.normalize(S,day);S.life.pending.push({id,since:day,due:day+14});};   // 테스트용: 카드가 발생한 것으로 만든다
+const force=(S,id,day)=>{Life.normalize(S,day);S.life.pending.push({id,since:day,due:day+14,shown:false});};   // 테스트용: 카드가 발생한 것으로 만든다
 
 // 1) 카드 규칙
 assert.equal(CARDS.length,24);
+assert.equal(CARDS.filter(c=>c.choices.some(x=>x.needs)).length,7,'seven cards open an extra choice with money');
 assert.equal(new Set(CARDS.map(c=>c.id)).size,24,'ids unique');
 for(const n of SLOTS)assert.equal(CARDS.filter(c=>c.kind==='milestone'&&c.slot===n).length,2,'two cards for slot '+n);
 assert.equal(CARDS.filter(c=>c.kind==='daily').length,8);
 const cap=Life.MONTHS_CAP*340;
 for(const c of CARDS){
- assert.equal(c.choices.length,2,c.id+' has two choices');
+ assert.ok(c.choices.length===2||c.choices.length===3,c.id+' has two or three choices');
+ assert.ok(c.choices.every((x,i)=>x.id==='abc'[i]),c.id+' choice ids in order');
+ for(const x of c.choices)if(x.needs)assert.ok(x.id==='c'&&x.needs.cash>=500&&x.needs.cash<=3000,c.id+' only the third choice is locked by money');
+ assert.ok(!c.choices.find(x=>x.id===c.auto).needs,c.id+' the automatic choice is never a locked one');
  assert.ok(c.title.length<=14&&c.text.length<=110,c.id+' text length');
  assert.ok(c.who===null||NPCS[c.who],c.id+' who known');
  assert.ok(c.choices.some(x=>x.id===c.auto),c.id+' auto exists');
@@ -27,9 +31,9 @@ for(const c of CARDS){
   assert.ok(Math.abs(ch.fx.cash||0)<=cap,c.id+' money within six months of pay');
   if(ch.later){assert.ok(Math.abs(ch.later.outcomes.reduce((n,o)=>n+o.p,0)-1)<1e-9,c.id+' later probabilities sum to 1');for(const o of ch.later.outcomes)assert.ok(Math.abs(o.fx.cash||0)<=cap)}
  }
- const [a,b]=c.choices.map(Life.expectedVector);
+ const vs=c.choices.map(Life.expectedVector);
  const dom=(x,y)=>x.every((n,i)=>n>=y[i])&&x.some((n,i)=>n>y[i]);
- assert.ok(!dom(a,b)&&!dom(b,a),c.id+' neither choice dominates the other');
+ for(let i=0;i<vs.length;i++)for(let j=0;j<vs.length;j++)if(i!==j)assert.ok(!dom(vs[i],vs[j]),c.id+' choice '+c.choices[i].id+' must not dominate '+c.choices[j].id);
 }
 
 // 2) 조사
@@ -148,4 +152,25 @@ const poor=base({cash:100});Life.normalize(poor,0);
 const need={'d-shop':300,'d-course':300,'d-car':250};let offered=0;
 for(let d=7;d<=40*365;d+=7){const t=Life.tick(poor,d);for(const id of t.created)if(need[id]){offered++;assert.ok(poor.cash>=need[id],id+' offered with only '+poor.cash)}}
 console.log('  spending cards offered to a poor judge:',offered);
+// 12) 돈으로 열리는 선택지와 중대 결정 팝업 표시
+const rich=base({cash:3000}),poorJ=base({cash:500});
+const studyC=Life.byId('m05-study').choices[2];
+assert.equal(Life.isLocked(poorJ,studyC),true);assert.equal(Life.isLocked(rich,studyC),false);
+force(poorJ,'m05-study',1826);assert.equal(Life.choose(poorJ,'m05-study','c',1826),null,'a locked choice cannot be chosen');
+assert.equal(poorJ.cash,500);assert.equal(poorJ.life.pending.length,1,'the decision is still waiting');
+force(rich,'m05-study',1826);const okc=Life.choose(rich,'m05-study','c',1826);assert.ok(okc);assert.equal(rich.cash,3000-1200);
+// 자동으로 정할 때는 잠기지 않은 선택지만 고른다(카드가 정한 선택지가 잠겨 있어도)
+const fake={id:'x',auto:'c',choices:[{id:'a',fx:{}},{id:'b',fx:{}},{id:'c',needs:{cash:9999},fx:{}}]};
+assert.equal(Life.autoChoice(base({cash:10}),fake).id,'a');
+assert.equal(Life.autoChoice(base({cash:10}),{id:'y',auto:'a',choices:[{id:'a',needs:{cash:9999},fx:{}}]}),null,'all locked gives no automatic choice');
+const stuck=base();Life.normalize(stuck,0);stuck.life.pending.push({id:'d-car',since:0,due:5,shown:false});Life.skip(stuck,'d-car');assert.equal(stuck.life.pending.length,0);assert.equal(stuck.life.done['d-car'],'-');assert.equal(Life.autoChoice(base({cash:99999}),fake).id,'c');
+// 집 마련: 나중 결과가 있고 돈 상한 안쪽
+const house=Life.byId('m10-home').choices[2];assert.ok(house.later&&Math.abs(house.fx.cash)<=cap);
+// 팝업 표시: 한 번만, 저장·정리를 거쳐도 유지
+const sh=base();force(sh,'m05-firm',1826);
+assert.equal(Life.pendingOf(sh)[0].shown,false);assert.equal(Life.markShown(sh,'m05-firm'),true);assert.equal(Life.markShown(sh,'m05-firm'),false,'shown only once');
+const restored=JSON.parse(JSON.stringify(sh));Life.normalize(restored,2000);assert.equal(Life.pendingOf(restored)[0].shown,true,'shown survives a save and reload');
+const fresh=base({life:{pending:[{id:'m05-firm',since:5,due:12,shown:'yes'}]}});Life.normalize(fresh,10);assert.equal(fresh.life.pending[0].shown,false,'broken shown value is reset');
+// 가난해서 잠긴 선택지가 있어도 40년 시뮬레이션은 끝까지 간다
+for(const cash of [100,600,5000]){const sp=base({cash,name:'가난'+cash});Life.normalize(sp,0);for(let d=7;d<=40*365+400;d+=7){Life.tick(sp,d);assert.ok(sp.cash>=-5000)}}
 console.log('life.test OK — '+CARDS.length+' cards');

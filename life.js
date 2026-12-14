@@ -35,7 +35,7 @@ function normalize(S,day){
  if(!L.done||typeof L.done!=='object'||Array.isArray(L.done))L.done={};
  if(!L.slots||typeof L.slots!=='object'||Array.isArray(L.slots))L.slots={};
  const seenP=new Set(),here=Math.floor(fin(day,L.lastDay));
- L.pending=(Array.isArray(L.pending)?L.pending:[]).filter(p=>p&&typeof p.id==='string'&&byId(p.id)&&!L.done[p.id]&&!seenP.has(p.id)&&seenP.add(p.id)).map(p=>{const since=fin(p.since,here);return {id:p.id,since,due:fin(p.due,since+waitOf(p.id))}});
+ L.pending=(Array.isArray(L.pending)?L.pending:[]).filter(p=>p&&typeof p.id==='string'&&byId(p.id)&&!L.done[p.id]&&!seenP.has(p.id)&&seenP.add(p.id)).map(p=>{const since=fin(p.since,here);return {id:p.id,since,due:fin(p.due,since+waitOf(p.id)),shown:p.shown===true}});
  // 예약은 "그 카드를 실제로 확정했고, 그 선택에 나중 결과가 있는 것"만, 카드마다 하나만 남긴다
  const seenS=new Set();
  L.scheduled=(Array.isArray(L.scheduled)?L.scheduled:[]).filter(s=>{
@@ -49,6 +49,15 @@ function normalize(S,day){
 }
 
 /* ---------- 효과 적용: 돈은 월급 6개월분 이내, 현금은 기존 하한 아래로 내리지 않는다 ---------- */
+// 돈이 있어야 열리는 선택지: 모자라면 잠겨서 고를 수 없다(보이기만 한다)
+const isLocked=(S,choice)=>!!(choice&&choice.needs&&choice.needs.cash!=null&&fin(S&&S.cash,0)<choice.needs.cash);
+// 알아서 정할 때: 카드가 정해 둔 선택지, 잠겨 있으면 잠기지 않은 첫 선택지
+function autoChoice(S,card){
+ const pick=card.choices.find(c=>c.id===(card.auto||'a'));
+ return pick&&!isLocked(S,pick)?pick:card.choices.find(c=>!isLocked(S,c))||null;   // 전부 잠겼으면 null
+}
+// 고를 수 있는 선택지가 하나도 없으면 결정 없이 넘긴다(기다리는 결정이 영원히 남아 다음 결정을 막지 않게)
+function skip(S,id){const L=normalize(S);L.done[id]='-';L.pending=L.pending.filter(p=>p.id!==id)}
 function applyFx(S,fx){
  const out={trimmed:false};if(!fx)return out;
  if(fx.cash){
@@ -74,7 +83,7 @@ const journal=(S,title,body)=>{if(Array.isArray(S.journal))S.journal.unshift({we
 function choose(S,id,choiceId,day,opts){
  const L=normalize(S,day),card=byId(id);
  if(!card||L.done[id]||!L.pending.some(p=>p.id===id))return null;   // 실제로 발생한 결정만 확정할 수 있다
- const choice=card.choices.find(c=>c.id===choiceId);if(!choice)return null;
+ const choice=card.choices.find(c=>c.id===choiceId);if(!choice||isLocked(S,choice))return null;   // 잠긴 선택지는 고를 수 없다
  const r=applyFx(S,choice.fx);
  L.done[id]=choice.id;
  L.pending=L.pending.filter(p=>p.id!==id);
@@ -118,7 +127,7 @@ function tick(S,day){
  }
  // 2) 기한이 지난 결정은 먼저 자동으로 정한다(새 결정을 만들기 전에)
  for(const p of L.pending.slice()){
-  if(day>=p.due){const card=byId(p.id),res=card&&choose(S,p.id,card.auto||'a',day,{auto:true});if(res)out.resolved.push(p.id)}
+  if(day>=p.due){const card=byId(p.id),pick=card&&autoChoice(S,card);if(card&&!pick){skip(S,p.id);continue}const res=card&&choose(S,p.id,pick.id,day,{auto:true});if(res)out.resolved.push(p.id)}
  }
  // 3) 새 결정 (한 번에 하나, 기다리는 결정이 있으면 새로 만들지 않는다)
  if(!L.pending.length){
@@ -130,24 +139,26 @@ function tick(S,day){
    if(!pool.length){L.slots[n]='none';continue}
    made=pool[hashOf(L.seed+':slot:'+n)%pool.length];L.slots[n]=made.id;break;
   }
-  if(made){L.pending.push({id:made.id,since:day,due:day+MILESTONE_WAIT});L.lastDay=day;out.created.push(made.id)}
+  if(made){L.pending.push({id:made.id,since:day,due:day+MILESTONE_WAIT,shown:false});L.lastDay=day;out.created.push(made.id)}
   else if(day-L.lastDay>=DAILY_GAP){
    const pool=CARDS.filter(c=>c.kind==='daily'&&eligible(S,c,L,yrs));
    if(pool.length){
     const tw=pool.reduce((n,c)=>n+(c.weight||1),0);let r=unit(L.seed+':daily:'+day)*tw,pick=pool[pool.length-1];
     for(const c of pool){r-=(c.weight||1);if(r<0){pick=c;break}}
-    L.pending.push({id:pick.id,since:day,due:day+DAILY_WAIT});L.lastDay=day;out.created.push(pick.id);
+    L.pending.push({id:pick.id,since:day,due:day+DAILY_WAIT,shown:false});L.lastDay=day;out.created.push(pick.id);
    }
   }
  }
  // 4) 알아서 맡기기를 켰으면 기다리는 결정을 바로 정한다
  if(L.auto)for(const p of L.pending.slice()){
-  const card=byId(p.id),res=card&&choose(S,p.id,card.auto||'a',day,{auto:true});if(res)out.resolved.push(p.id);
+  const card=byId(p.id),pick=card&&autoChoice(S,card);if(card&&!pick){skip(S,p.id);continue}const res=card&&choose(S,p.id,pick.id,day,{auto:true});if(res)out.resolved.push(p.id);
  }
  out.changed=before!==JSON.stringify(S.life);
  return out;
 }
 const pendingOf=S=>(S&&S.life&&Array.isArray(S.life.pending)?S.life.pending:[]).map(p=>({...p,card:byId(p.id)})).filter(p=>p.card);
+// 결정 창을 한 번 띄웠다고 표시한다(중대 결정 팝업은 한 번만)
+function markShown(S,id){const L=normalize(S);const p=L.pending.find(x=>x.id===id);if(!p||p.shown)return false;p.shown=true;return true}
 function setAuto(S,on,day){normalize(S,day).auto=!!on;return S.life.auto}
 // 검사용: 선택지가 바꾸는 항목을 숫자 칸으로 펼친다(돈은 100만 원 단위)
 const DIMS=['cash','prof','pub','integ','hyun','senior','jiyu','soo','jun','reporter'];
@@ -162,5 +173,5 @@ function expectedVector(choice){
  for(const o of (choice.later&&choice.later.outcomes)||[]){const f=flat(o.fx);for(let i=0;i<v.length;i++)v[i]+=o.p*f[i]}
  return v;
 }
-return Object.freeze({CARDS,SLOTS,DAILY_GAP,MILESTONE_WAIT,DAILY_WAIT,CASH_FLOOR,MONTHS_CAP,hashOf,unit,josa,fill,byId,careerYears,normalize,applyFx,choose,tick,pendingOf,setAuto,vectorOf,expectedVector,DIMS});
+return Object.freeze({CARDS,SLOTS,DAILY_GAP,MILESTONE_WAIT,DAILY_WAIT,CASH_FLOOR,MONTHS_CAP,hashOf,unit,josa,fill,byId,careerYears,normalize,applyFx,choose,tick,pendingOf,setAuto,isLocked,autoChoice,skip,markShown,vectorOf,expectedVector,DIMS});
 });
