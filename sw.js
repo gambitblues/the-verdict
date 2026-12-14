@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v12.1.1'; // v12.1.1: 116 portraits (judges, lawyers, police, doctors, children), unique faces per case
+const CACHE='the-verdict-v12.2.0'; // v12.2.0: articles are published over time
 const PORTRAITS=[];
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');
