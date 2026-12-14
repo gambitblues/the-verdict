@@ -50,7 +50,7 @@ try{
  assert.ok(casePage.includes('다툼 없는 사실'),'case page shows the undisputed facts');assert.ok(!RAW.test(casePage),'case page has no raw tokens');await shot('case');
  const min=await page.evaluate(i=>S.cases[i].trial4.minDays,id);
  for(let d=0;d<min;d++){
-  await tab('day');const open=page.locator('.t4-dock [data-kind="open"]');if(await open.count())await open.click();await answer();
+  await tab('day');const open=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await open.count())await open.click();await answer();
   await tab('evidence');if(d===0)await shot('evidence');
   const ex=await page.locator('.t4-excerpt, .ev-doc, .t4-page').first().innerText();assert.ok(!RAW.test(ex),'evidence text resolved for the truth');
   const use=page.locator('.t4 [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();if(await use.count())await use.click();await answer();

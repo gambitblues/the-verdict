@@ -63,7 +63,7 @@ try{
   await tab('day');
   // a session opens only when the judge opens it; requests come after that
   assert.equal(await page.locator('#modal-root [data-kind="card"]').count(),0,'requests must wait until the session opens');
-  const openBtn=page.locator('.t4-dock [data-kind="open"]');if(await openBtn.count())await openBtn.click();
+  const openBtn=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await openBtn.count())await openBtn.click();
   await answer();
   assert.ok(await page.locator('.t4-todo li').count()>=3,'today checklist missing');
   await tab('evidence');

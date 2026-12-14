@@ -430,8 +430,8 @@ else if(isNew())firstFour().catch(err=>console.warn(err));
   const ready=(st.hearingHistory||[]).filter(x=>x.kind==='resumed').length;
   const status=st.verdict?'선고 완료':st.liveHearing&&!st.liveHearing.done&&Date.now()<st.liveHearing.until?'다음 기일 대기':st.phase>=3?'선고 검토':'심리 '+Math.min(3,st.phase+1)+'/3';
   const header=element('header','court-play-header',
-   '<div class="court-case-kicker">THE VERDICT <span>·</span> '+esc(c.kind==='criminal'?'형사 재판':'민사·가사 재판')+'</div>'+
-   '<div class="court-play-title"><h2>'+esc(String(c.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,''))+'</h2><button class="btn outline mini" data-action="tab" data-tab="courtList">사건 목록</button></div>'+
+   '<div class="court-header-row"><div class="court-case-kicker">THE VERDICT <span>·</span> '+esc(c.kind==='criminal'?'형사 재판':'민사·가사 재판')+'</div><button class="btn outline mini" data-action="tab" data-tab="courtList">사건 목록</button></div>'+
+   '<div class="court-play-title"><h2>'+esc(String(c.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,''))+'</h2></div>'+
    '');
   const page=element('div','court-play');
   page.appendChild(header);

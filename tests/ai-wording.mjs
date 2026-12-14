@@ -49,7 +49,7 @@ try{
  /* 3. first-hearing statements: a quick AI answer is shown from the start (a short wait, no swap) */
  delay.opening=700;
  await open('adv-cr-020');await U.tab('day');
- await page.locator('.t4-dock [data-kind="open"]').first().click();
+ await page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]').first().click();
  await page.waitForFunction(()=>S.cases[ui.caseId].trial4.dates?.[S.cases[ui.caseId].trial4.day]!=null);
  const firstView=await page.evaluate(()=>document.querySelector('.t4-opening')?.innerText||'');
  assert.ok(/정리하고 있어요/.test(firstView)||/\(AI\)/.test(firstView),'never the engine words first: '+firstView.slice(0,80));

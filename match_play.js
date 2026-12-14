@@ -372,7 +372,7 @@ function onOpen(c,t){
 function tabs(c,st,t){
  const m=t.match,newRec=Object.values(m.records).filter(r=>r.status==='in'&&r.day===m.day&&m.day>1).length;
  if(st.verdict)return [['result','선고 이후'],['case','사건'],['log','기록']];
- return [['case','사건'],['day','공판',I.sessionOpen(t)&&!I.waiting(t)&&m.actions>0?m.actions:0],['evidence','자료',newRec?'🆕':0],['log','기록'],['verdict','판결',t.daysDone>=t.minDays?'!':0]];
+ return [['case','사건'],['day','공판',I.sessionOpen(t)&&!I.waiting(t)&&m.actions>0?m.actions:0],['evidence','자료',newRec],['log','기록'],['verdict','판결',t.daysDone>=t.minDays?'!':0]];
 }
 function page(c,st,t,tab){
  const s=sheetFor(c,t);if(!s)return null;

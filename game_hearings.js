@@ -451,6 +451,7 @@ const css=document.createElement('style');css.textContent=`
 (()=>{
 const oldAvatar=avatar,oldHome=home,oldSetup=setup,oldClick=clicker,oldShell=shell;
 const choices={
+ ink:[['0','신임'],['1','중견'],['2','원로'],['vector','직접 꾸미기']],
  gender:[['masculine','남성형'],['feminine','여성형'],['neutral','중성형']],
  face:[['oval','계란형'],['round','둥근형'],['square','각진형']],
  skin:[['fair','밝음'],['medium','중간'],['deep','어두움']],
@@ -462,10 +463,13 @@ const skinMap={fair:'#f1c9a9',medium:'#d6a07c',deep:'#9d644d'};
 const darkMap={fair:'#ca9279',medium:'#ad7054',deep:'#7e4b39'};
 const hairMap={part:'#302b30',crop:'#28292d',bob:'#3f2d2d',ponytail:'#332b31',wave:'#453338',slick:'#242b31'};
 function avatarState(){
- if(!S.judgeAvatar){S.judgeAvatar={gender:S.style===4?'feminine':'masculine',face:'oval',skin:'medium',hair:['crop','part','slick','wave','bob'][Math.max(0,Math.min(4,S.style||0))],glasses:false,outfit:'robe'};}
+ if(!S.judgeAvatar){S.judgeAvatar={ink:'0',gender:S.style===4?'feminine':'masculine',face:'oval',skin:'medium',hair:['crop','part','slick','wave','bob'][Math.max(0,Math.min(4,S.style||0))],glasses:false,outfit:'robe'};}
+ S.judgeAvatar.ink??='vector'; // keep customized portraits in existing careers
  return S.judgeAvatar;
 }
 function portrait(settings,klass){
+ const art=window.VerdictPeopleArt,file=art?.judgeSrc(settings);
+ if(file)return '<span class="judge-id-portrait pa-photo '+klass+'" role="img" aria-label="판사 초상화">'+art.image(file,'self')+'</span>';
  const g=settings||avatarState(),color=skinMap[g.skin]||skinMap.medium,shade=darkMap[g.skin]||darkMap.medium,hair=hairMap[g.hair]||hairMap.part;
  const shapes={round:'M42 60 Q42 27 81 26 Q120 27 120 61 Q120 115 82 119 Q42 113 42 60Z',oval:'M42 60 Q43 18 81 21 Q120 21 120 60 Q119 119 81 125 Q41 119 42 60Z',square:'M43 53 Q45 23 81 24 Q116 24 118 51 L118 103 Q106 122 81 123 Q54 120 44 104Z'};
  const silhouette=shapes[g.face]||shapes.oval;
@@ -502,12 +506,12 @@ function replaceJudgePhoto(html){
 home=function(){return replaceJudgePhoto(oldHome());};
 shell=function(content){let html=oldShell(content);return html.replace('class="sidebar-user">','class="sidebar-user"><button class="judge-edit" data-action="judgeEdit" title="판사 얼굴 수정">프로필 수정</button>')};
 function controls(group,label){
- return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+(String(avatarState()[group])===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
+ return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].filter(p=>group!=='gender'||p[0]!=='neutral'||avatarState().ink==='vector').map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+((group==='glasses'?(avatarState().glasses?'yes':'no'):avatarState()[group])===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
 }
 function drawEditor(editing){
  const body='<div class="judge-creator"><div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b><small>프로필·법정·홈에 동일하게 반영</small></div></div>'+
  '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+
- controls('gender','외모 유형')+controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장')+'</div>';
+ controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
  modal(editing?'판사 프로필 변경':'나의 판사 만들기',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'법관 커리어 시작하기')+'</button>');
 }
 setup=function(){drawEditor(false)};
@@ -516,6 +520,13 @@ clicker=function(e){
  if(el.dataset.action==='judgeOption'){
   const k=el.dataset.key,v=el.dataset.value;if(!(k in choices)||!choices[k].some(x=>x[0]===v))return;
   avatarState()[k]=k==='glasses'?v==='yes':v;
+  if(k==='ink'){
+   if(v!=='vector'&&avatarState().gender==='neutral')avatarState().gender='masculine';
+   const name=document.querySelector('#playerName').value;
+   drawEditor(!!document.querySelector('[data-action="judgeSaveEdit"]'));
+   document.querySelector('#playerName').value=name;
+   save();return;
+  }
   const view=document.querySelector('.judge-preview-image');if(view)view.outerHTML=portrait(avatarState(),'judge-preview-image');
   document.querySelectorAll('.judge-option[data-key="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.value===v)));
   save();return;

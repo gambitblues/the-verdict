@@ -13,7 +13,7 @@ const SECTORS=[
 ];
 const NPC={
  self:{name:'나',role:'판사',hair:2,skin:0,suit:0},
- hyun:{name:'김현우',role:'법원 동기',hair:2,skin:0,suit:0,personality:'차분하고 신중함',origin:'지방 중소도시 출신',bond:'같은 기수로 연수를 받음'},
+ hyun:{name:'김현우',gender:'남',role:'법원 동기',hair:2,skin:0,suit:0,personality:'차분하고 신중함',origin:'지방 중소도시 출신',bond:'같은 기수로 연수를 받음'},
  senior:{name:'윤태성',role:'선배 판사',hair:1,skin:1,suit:2,personality:'원칙주의, 낮은 표현성',origin:'법조인 집안 출신',bond:'첫 배당 재판부 선배'},
  jiyu:{name:'오지유',role:'원고 측 변호사',hair:4,skin:0,suit:3,personality:'꼼꼼하고 직설적',origin:'대학 시절 장학금으로 공부',bond:'초임 시절 첫 민사사건에서 만남'},
  seon:{name:'백선우',role:'피고 측 변호사',hair:3,skin:1,suit:1,personality:'예리하고 절차를 중시함',origin:'교사 가정 출신',bond:'여러 민사 재판에서 만남'},
@@ -591,7 +591,7 @@ function avatar(id='self',customStyle=null){
 }
 function shell(content){
  const nav=[['home','⌂','홈'],['court','⚖','법정'],['tablet','▦','태블릿'],['assets','◈','자산'],['people','♟','인맥']];
- return `<div class="shell"><aside class="sidebar"><div><div class="logo"><span class="logo-mark">⚖</span><div>THE VERDICT<div class="tagline">LIFE OF JUSTICE · LOCAL v0.3</div></div></div></div>
+ return `<div class="shell"><aside class="sidebar"><div><div class="logo"><span class="logo-mark">⚖</span><div>THE VERDICT<div class="tagline">LIFE OF JUSTICE · v${h(window.VERDICT_VERSION)}</div></div></div></div>
  <div class="sidebar-user">${avatar('self')}<div class="side-profile"><strong>${h(S.name||'신임 판사')}</strong><small>${h(S.post)} · ${age()}세</small></div></div>
  <div><div class="side-label">MY CHAMBERS</div><nav class="nav-stack">${nav.map(([id,i,t])=>`<button class="nav-btn ${ui.tab===id?'active':''}" data-action="tab" data-tab="${id}"><i>${NAV_ICON[id]||i}</i>${t}</button>`).join('')}</nav></div>
  <div class="side-bottom">⚑ ${h(day())}<br><strong>${age()}세 · WEEK ${S.week+1}</strong> · 심리 여력 ${actionsLeft()}/${actionMax()}<br><span class="xs">이 기기에만 저장 · 싱글플레이</span></div></aside>
@@ -1027,7 +1027,7 @@ if(document.readyState==='complete')init();else document.addEventListener('DOMCo
  };
  const roleTag=(id,c)=>c.side?.[0]===id?(c.kind==='criminal'?'검사':'원고 대리인'):c.side?.[1]===id?'피고 측 변호인':c.who?.[0]===id?(c.kind==='criminal'?'피고인':'원고'):c.who?.[1]===id?(c.kind==='criminal'?'피해자·관계인':'피고'):'증인·관계인';
  function photo(id){
-  if(window.VerdictVisuals){const p=NPC[id]||{};return VerdictVisuals.portrait(id,p,p.bornYear?Math.max(8,year()-p.bornYear):35)}
+  if(window.VerdictVisuals){const p=NPC[id]||{};return VerdictVisuals.portrait(id,p,window.VerdictPeopleArt?.ageOf(p)??(p.bornYear?year()-p.bornYear:p.age??45))}
   const p=NPC[id]||NPC.self,seed=hash(id+'-portrait-1'),male=p.gender?/남/.test(p.gender):![4,5].includes(p.hair),yr=p.bornYear||1986,ageN=Math.max(8,Math.min(95,year()-yr));
   const shades=['#edd0b7','#dcb394','#bb8768','#edbb98','#c99678'];const skin=shades[(seed>>>2)%shades.length];
   const hair=['#252c32','#3c2d2b','#4c3b35','#302927','#6b4c3e','#85817a'][Math.min(5,Math.floor(ageN/70)+(seed%5))];
@@ -1085,7 +1085,7 @@ function npcModal(id){const x=NPC[id];if(!x)return;FamilyEngine.ensure(S,NPC,id,
  conclude=function(id){const st=S.cases[ui.caseId];if(busy(st)){toast('다음 기일 이전에는 선고할 수 없습니다.');return;}BASE.conclude(id)};
  clicker=function(e){const el=e.target.closest('[data-action]');if(!el)return;switch(el.dataset.action){case'postpone':scheduleCase(Number(el.dataset.weeks));break;case'skipHearing':{const st=S.cases[el.dataset.id],num=st?.nextHearingWeek-S.week;if(num>0)fastForward(Math.min(52,num));break;}case'saveHub':ui.tabletTab='backup';changeTab('tablet');break;case'snsHub':ui.tabletTab='social';changeTab('tablet');break;default:BASE.clicker(e);}}
  // Global functions in the original classic script are reassigned before init() installs listeners.
- shell=function(content){const html=BASE.shell(content);return html.replace('LIFE OF JUSTICE · LOCAL v0.3','LIFE OF JUSTICE · BETA 1.1').replace('<div class="side-label">MY CHAMBERS</div>','<div class="side-label">JUDICIAL DESK</div>').replace(/\['assets','◈','자산'\]/g,'').replace('<header class="topbar">',`<header class="topbar"><div class="quick-top"><button class="btn outline mini" data-action="saveHub">💾 저장·새 게임</button><button class="btn outline mini" data-action="snsHub">＃ SNS</button></div>`).replace(/<button class="nav-btn [^"]*" data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'').replace(/<button data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'');};
+ shell=function(content){const html=BASE.shell(content);return html.replace('<div class="side-label">MY CHAMBERS</div>','<div class="side-label">JUDICIAL DESK</div>').replace(/\['assets','◈','자산'\]/g,'').replace('<header class="topbar">',`<header class="topbar"><div class="quick-top"><button class="btn outline mini" data-action="saveHub">💾 저장·새 게임</button><button class="btn outline mini" data-action="snsHub">＃ SNS</button></div>`).replace(/<button class="nav-btn [^"]*" data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'').replace(/<button data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'');};
 })();
 
 ;/* source: beta_patch_v12.js */

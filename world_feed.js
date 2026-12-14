@@ -269,6 +269,13 @@ function opinionLine(c){
 const NEWS_PAGE_SIZE=10;
 let newsPage=0;
 function setNewsPage(page){if(Number.isSafeInteger(page))newsPage=Math.max(0,page)}
+function byline(reporter){
+ if(!reporter)return '';
+ const index=REPORTERS.indexOf(reporter),id='reporter_'+index;
+ // Rendering a byline must not create a contact or consume game RNG.
+ const face=window.VerdictPeopleArt?.compact(id,NPC[id]||reporter)||'';
+ return `<button class="tv-reporter" data-action="reporter" data-i="${index}">${face} ${esc(reporter.name)} 기자</button>`;
+}
 function newsFeed(limit=60){
  const list=articles().slice().sort((a,b)=>(Number(b.day)||0)-(Number(a.day)||0)||(Number(b.index)||0)-(Number(a.index)||0)).slice(0,limit);
  const pages=Math.max(1,Math.ceil(list.length/NEWS_PAGE_SIZE));
@@ -280,7 +287,7 @@ function newsFeed(limit=60){
   return `<article class="tv-media-card wf-news-compact"><div class="tv-media-head"><b>${esc(a.outlet)}</b><span class="lean ${a.lean||''}">${esc(a.frame)}</span></div>
    ${c?(()=>{const copy=articlePreview(a,c);return `<strong class="tv-news-title">${esc(copy.headline)}</strong><p class="tv-news-summary">${esc(copy.summary)}</p><details class="wf-article-full"><summary>기사 전문 보기</summary><p>${esc(a.body)}</p></details>`})():`<strong class="tv-news-title">${esc(a.title)}</strong><p class="tv-news-summary">${esc(a.body)}</p>`}
    ${c?opinionLine(c):''}
-   ${a.reporter?`<button class="tv-reporter" data-action="reporter" data-i="${REPORTERS.indexOf(a.reporter)}">✍ ${esc(a.reporter.name)} 기자</button>`:''}
+   ${byline(a.reporter)}
    ${c?`<button class="wf-link" data-action="wfopen" data-id="${esc(id)}">💬 ${open.has(id)?'댓글 접기':`댓글 ${n}개`}</button>`:''}
    ${open.has(id)&&c?`<div class="wf-thread">${threadView(thread(c,'art'+a.index,n))}</div>`:''}</article>`;
  }).join('')+'</div>'+

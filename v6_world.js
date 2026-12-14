@@ -97,7 +97,7 @@ function benchAdvice(c,t,e){
  const line1=pool[h%pool.length].replace(/\{T\|([^}]+)\}/g,(m,p)=>P(e.title,p)).replace(/\{T\}/g,e.title);
  const line2=ADVICE2[(h>>>5)%ADVICE2.length](e);
  const role=a.kind==='assoc'?'배석판사':'재판연구원';
- return `<div class="t4-bench">🧑‍⚖️ <b>${role} <button class="t4-who" data-action="npc" data-id="${esc(a.id)}">${esc(NPC[a.id]?.name)}</button></b> "${esc(line1)}${line2?'. '+esc(line2):''}"<small>참고 의견이에요. 틀릴 때도 있어요.</small></div>`;
+ return `<div class="t4-bench">${avatar(a.id)} <b>${role} <button class="t4-who" data-action="npc" data-id="${esc(a.id)}">${esc(NPC[a.id]?.name)}</button></b> "${esc(line1)}${line2?'. '+esc(line2):''}"<small>참고 의견이에요. 틀릴 때도 있어요.</small></div>`;
 }
 function officerName(){const b=bench();return b?NPC[b.officer.id]?.name:''}
 /* after each verdict: the advisor learns; after a few years they move on */
