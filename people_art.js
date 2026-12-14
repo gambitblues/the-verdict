@@ -48,7 +48,19 @@ function judgeSrc(g){
  if(!g||!['0','1','2'].includes(g.ink))return '';
  return path('j-'+(g.gender==='feminine'?'f':'m')+g.ink);
 }
+/* The 20 reporters are not NPCs until their card is opened, but they appear in the 인맥 list, as bylines and in messages.
+ * They are cast once, together, in id order, so a reporter has one face everywhere and no two share one while faces last. */
+let reporterCast=null;
+function reporterFace(id){
+ const list=window.VerdictWorld?.reporters?.()||[];
+ if(!reporterCast||reporterCast.n!==list.length){
+  const cast={};list.forEach((r,i)=>{cast['reporter_'+i]={name:r.name,gender:r.g,role:(r.outlet||'')+' 기자',age:32}});
+  reporterCast={n:list.length,map:allocate(cast)};
+ }
+ return reporterCast.map.get(id)||'';
+}
 function src(id,p={},age=ageOf(p)){
+ if(/^reporter_\d+$/.test(id))return reporterFace(id);
  if(id==='self')return typeof S==='undefined'?'':judgeSrc(S.judgeAvatar);
  if(typeof ui!=='undefined'&&ui.caseId&&typeof CASES!=='undefined'){
   const c=CASES.find(x=>x.id===ui.caseId),t=S.cases[c?.id]?.trial4,b=S.bench;
@@ -85,6 +97,7 @@ window.VerdictVisuals.portrait=function(id,p={},age=ageOf(p)){
  return file?'<span class="id-portrait cv-portrait pa-photo" role="img" aria-label="'+esc(p.name||'인물')+' 초상화">'+image(file,id)+'</span>':vector(id,p,age);
 };
 window.avatar=function(id,style){
+ if(/^reporter_\d+$/.test(String(id))){const f=src(id);if(f)return compact(id,NPC[id]||{})}
  return id===undefined||id==='self'||!NPC[id]?oldAvatar(id,style):compact(id,NPC[id]);
 };
 window.VerdictPeopleArt={src,female,ageOf,allocate,judgeSrc,image,compact,fallback};
