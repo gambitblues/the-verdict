@@ -80,7 +80,9 @@ function socialTick(){
  if((s.month[m]||0)>=MONTH_MAX)return 0;
  if(hashOf(S.name+':soc:'+Math.floor(d/7))%100>=40)return 0;   // about one week in three; never a flood
  const list=candidates();if(!list.length)return 0;
- const x=list[hashOf(S.name+':socpick:'+d)%list.length];
+ const T=window.VerdictTraits,senders=[...new Set(list.map(c=>c.from))],hs=hashOf(S.name+':socpick:'+d);
+ const who=T?.weightedIndex?senders[Math.max(0,T.weightedIndex(senders,(hs%10000)/10000,f=>T.textWeight(S,f)))]:null;
+ const pool=who?list.filter(c=>c.from===who):list,x=pool[hashOf(S.name+':socline:'+d)%pool.length];
  if(!window.VerdictWorld.addSocial(x))return 0;
  s.used[x.key]=d;s.last[x.from]=d;s.month[m]=(s.month[m]||0)+1;
  for(const k of Object.keys(s.month))if(Number(k)<m-12)delete s.month[k];

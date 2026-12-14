@@ -176,7 +176,7 @@ const ASK={
 function onSessionOpen(c,t,force){
  if(!c||c.importance<3||!TP()?.curOf?.(c))return;
  const pr=P();if(pr.seen[c.id]&&!force)return;pr.seen[c.id]=true;
- if(!force&&T().unit('pressure:'+c.id+':'+(S.rng||1))>=0.22)return;
+ if(!force&&T().unit('pressure:'+c.id+':'+(S.rng||1))>=(window.VerdictTraits?.adjust?VerdictTraits.adjust(S,0.22):0.22))return;
  const kind=(typeof force==='string'?force:null)||['exjudge','classmate','local'][T().hash('pk:'+c.id)%3],from=senderFor(kind);if(!from)return;
  const crim=c.kind==='criminal',side=T().unit('ps:'+c.id)<0.7?'d':'p';
  const sideWord=side==='d'?(crim?'피고인':'피고'):(crim?'피해자':'원고');
@@ -186,8 +186,8 @@ function onSessionOpen(c,t,force){
 function onReply(th,choice,c){
  if(th.kind!=='pressure')return;const pr=P(),e=pr.log.find(x=>x.caseId===th.caseId&&!x.answer);if(!e)return;e.answer=choice;e.answerDay=today();
  const p=NPC[th.from],mod=(id,v)=>{S.relations[id]=Math.max(0,Math.min(100,(S.relations[id]??30)+v))};
- if(choice==='refuse'){mod(th.from,-6);S.professional=Math.min(100,(S.professional||50)+1);remember(th.from,'청탁',`${short(c)} 사건 부탁을 재판장이 정중히 거절함`,c?.id)}
- else if(choice==='report'){mod(th.from,-22);S.professional=Math.min(100,(S.professional||50)+2);S.publicity=Math.min(100,(S.publicity||0)+2);
+ if(choice==='refuse'){window.VerdictTraits?.addIntegrity(S,3);mod(th.from,-6);S.professional=Math.min(100,(S.professional||50)+1);remember(th.from,'청탁',`${short(c)} 사건 부탁을 재판장이 정중히 거절함`,c?.id)}
+ else if(choice==='report'){window.VerdictTraits?.addIntegrity(S,5);mod(th.from,-22);S.professional=Math.min(100,(S.professional||50)+2);S.publicity=Math.min(100,(S.publicity||0)+2);
   if(p?.legalCareer){p.legalStatus='징계 절차 중';news(`변호사 ${p.name}, 재판 청탁 의혹으로 징계 회부`,`${short(c)} 사건 재판장에게 사적으로 연락해 선처를 부탁한 의혹이다. 재판장이 법원 감사 담당에 보고했다.`,'법조일보')}
   else news(`법원, ${short(c)} 사건 청탁 시도에 경고`,`재판장이 받은 사적 연락을 법원이 확인하고 연락한 사람에게 경고 서한을 보냈다.`,'법조일보');
   remember(th.from,'청탁',`${short(c)} 사건 부탁이 재판장의 보고로 공개됨`,c?.id);p.grudge=(p.grudge||0)+1}
@@ -201,7 +201,7 @@ function pressureTick(){
   const side=T().sideOf(t.final.dir),favoured=(e.side==='p'&&side>0)||(e.side==='d'&&side<0);
   const odds=Math.min(0.75,(favoured?0.45:0.2)+0.1*(pr.ignored.length-1));
   e.surfaced=T().unit('surface:'+e.caseId)<odds;if(!e.surfaced)continue;
-  const c=CASES.find(x=>x.id===e.caseId);S.professional=Math.max(0,(S.professional||50)-(favoured?8:4));S.publicity=Math.min(100,(S.publicity||0)+6);
+  window.VerdictTraits?.addIntegrity(S,-8);const c=CASES.find(x=>x.id===e.caseId);S.professional=Math.max(0,(S.professional||50)-(favoured?8:4));S.publicity=Math.min(100,(S.publicity||0)+6);
   news(`[단독] ${short(c||{name:'한 사건'})} 재판장, 청탁 문자 받고도 보고 안 해`,favoured?`재판 도중 ${NPC[e.from]?.name||'한 인사'}의 부탁 문자를 받았지만 보고하지 않았고, 판결은 부탁한 쪽에 유리하게 나왔다. 법원은 경위를 확인하겠다고 밝혔다.`:`재판 도중 사적인 부탁 문자를 받고도 보고하지 않았다. 판결은 부탁과 반대 방향이었지만 절차를 지키지 않았다는 지적이 나온다.`,'탐사저널K');
   message('senior','기사 봤다. 그런 문자는 받으면 바로 보고하는 거야. 판결이 맞았어도 절차가 무너지면 같이 무너진다.');
  }
