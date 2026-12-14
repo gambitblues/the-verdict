@@ -66,7 +66,7 @@ try{
   const min=await page.evaluate(id=>S.cases[id].trial4.minDays,inProgress);
   for(let d=0;d<min+1;d++){
    if(await page.evaluate(id=>S.cases[id].trial4.daysDone>=S.cases[id].trial4.minDays,inProgress))break;
-   await tab('day');const ob=page.locator('.t4-dock [data-kind="open"]');if(await ob.count())await ob.click();await answer();
+   await tab('day');const ob=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await ob.count())await ob.click();await answer();
    const end=page.locator('.t4-dock [data-action="t4end"]');if(await end.count()){await end.click();await page.locator('#modal-root [data-action="t4end"][data-ok]').click();await answer()}
    await page.evaluate(id=>{S.cases[id].trial4.nextAt=0;render()},inProgress);
   }

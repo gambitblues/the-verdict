@@ -1,52 +1,91 @@
-/* v12.1 — hand-inked portraits for every NPC face.
- * 54 illustrations in ./art/people: {m|f}{band}-{0..8}.webp, band 1 = up to 35, 2 = 36-55, 3 = 56+.
- * Presentation only: the picture is chosen from the NPC id, gender and age, so the same person
- * always gets the same face. Nothing is saved. Children (under 17) and the player's own judge
- * keep the vector drawings. Loaded after game_hearings.js (which owns the judge avatar). */
+/* Presentation only. A cast is allocated in stable ID order, never render order.
+ * No game RNG, NPC mutations or saved portrait assignments. */
 (()=>{
 'use strict';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0};
-const FEMALE_END=/[희연윤지수나미아은영경숙정혜현]$/;
-function female(id,p){
- const g=String(p?.gender||'').toLowerCase();
- if(/여|female|woman/.test(g))return true;
- if(/남|male|man/.test(g))return false;
- if(p?.name&&FEMALE_END.test(String(p.name).trim()))return true;
- return hash('g:'+id)%2===1;
+const seed=(id,p)=>p.avatarSeedId||id;
+function female(id,p={}){
+ if(id==='hyun')return false; // older saves may carry inferred gender
+ const g=String(p.gender||p.g||'').toLowerCase();
+ if(/여|female|woman|^f$/.test(g))return true;
+ if(/남|male|man|^m$/.test(g))return false;
+ if(/[희연윤지수나미아은영경숙정혜현]$/.test(String(p.name||'').trim()))return true;
+ return hash('g:'+seed(id,p))%2===1;
 }
-function src(id,p,age){
- const a=Number(age);
- if(Number.isFinite(a)&&a<17)return '';
- const band=!Number.isFinite(a)?2:a<=35?1:a<=55?2:3;
- return './art/people/'+(female(id,p)?'f':'m')+band+'-'+(hash('face:'+id)%9)+'.webp';
+function ageOf(p={}){
+ if(p.bornYear&&typeof year==='function')return Math.max(0,year()-p.bornYear);
+ return p.age!=null&&Number.isFinite(+p.age)?+p.age:45;
 }
-const ageOf=p=>{
- if(p?.bornYear&&typeof year==='function')return year()-p.bornYear;
- return Number(p?.age)||45;
+const CIVILIAN_COUNTS={f1:9,f2:9,f3:18,m1:18,m2:18,m3:18};
+function choices(id,p={},age=ageOf(p)){
+ const sex=female(id,p)?'f':'m',band=age<=35?1:age<=55?2:3;
+ const n=hash('face:'+seed(id,p));
+ const pool=(prefix,size,start=n)=>Array.from({length:size},(_,i)=>prefix+((start+i)%size));
+ if(age<17)return pool('c-'+sex,3);
+ const bucket=sex+band, civilian=pool(bucket+'-',CIVILIAN_COUNTS[bucket]);
+ const role=[id,p.role,p.caseWitnessRole,p.career,p.job,p.specialty].join(' ');
+ let primary=[];
+ if(/judge|chiefJustice|\bsenior\b|tribunal|associate|researcher|\b(assoc|clerk|hyun)\b|판사|법관|헌법재판소|재판연구원|법원 동기/i.test(role))primary=pool('j-'+sex,3,band-1);
+ else if(/reporter|journalist|\bpress\b|기자|언론인|논설위원/i.test(role))primary=pool('l-'+sex,5); // press shares formal portraits
+ else if(/prosecutor|lawyer|counsel|attorney|firmHead|\b(jiyu|seon|soo|jun)\b|검사(?:$|\s|장)|변호사|변호인/i.test(role))primary=pool('l-'+sex,5);
+ else if(/police|detective|investigator|officer|경찰|형사(?:$|\s)|수사관|참여관/i.test(role))primary=[sex==='f'?'s-3':'s-2'];
+ else if(/doctor|medical|forensic|coroner|professor|의사|의료|의학|법의|검시|과학|약사/i.test(role))primary=[sex==='f'?'s-1':'s-0'];
+ return primary.concat(civilian);
+}
+const path=key=>'./art/people/'+key+'.webp';
+function allocate(cast,reserved=[]){
+ const used=new Set(reserved),result=new Map();
+ for(const id of Object.keys(cast).sort()){
+  const file=choices(id,cast[id]).map(path).find(s=>!used.has(s));
+  // An exhausted pool falls back to a distinct seeded vector.
+  result.set(id,file||'');
+  if(file)used.add(file);
+ }
+ return result;
+}
+function judgeSrc(g){
+ if(!g||!['0','1','2'].includes(g.ink))return '';
+ return path('j-'+(g.gender==='feminine'?'f':'m')+g.ink);
+}
+function src(id,p={},age=ageOf(p)){
+ if(id==='self')return typeof S==='undefined'?'':judgeSrc(S.judgeAvatar);
+ if(typeof ui!=='undefined'&&ui.caseId&&typeof CASES!=='undefined'){
+  const c=CASES.find(x=>x.id===ui.caseId),t=S.cases[c?.id]?.trial4,b=S.bench;
+  const ids=[...(c?.who||[]),...(c?.side||[]),t?.opponent,...(t?.witnesses||[]).map(w=>w.id),b?.assoc?.id,b?.clerk?.id,b?.officer?.id];
+  if(ids.includes(id)){
+   const cast=Object.fromEntries(ids.filter(x=>x&&NPC[x]&&x!=='self').map(x=>[x,NPC[x]]));
+   if(cast[id])return allocate(cast,[judgeSrc(S.judgeAvatar)]).get(id);
+  }
+ }
+ return path(choices(id,p,age)[0]);
+}
+const vector=window.VerdictVisuals.portrait,oldAvatar=window.avatar;
+function image(file,id){
+ return '<img class="pa-img" src="'+file+'" data-person="'+esc(id)+'" alt="" loading="lazy" decoding="async" width="240" height="240" onerror="VerdictPeopleArt.fallback(this)">';
+}
+function fallback(img){
+ img.onerror=null;
+ const id=img.dataset.person,p=NPC[id]||{};
+ if(id==='self'){
+  const box=img.parentElement;
+  box.outerHTML=window.VerdictJudgePortrait.picture({...S.judgeAvatar,ink:'vector'},box.className.replace('pa-photo',''));
+  return;
+ }
+ img.parentElement.outerHTML=vector(id,{...p,gender:female(id,p)?'여':'남'},ageOf(p))
+  .replace('id-portrait cv-portrait',img.parentElement.className.replace('pa-photo','pa-vector'));
+}
+function compact(id,p){
+ const file=src(id,p);
+ return file?'<span class="avatar avatar-v2 pa-photo" aria-hidden="true">'+image(file,id)+'</span>':oldAvatar(id);
+}
+window.VerdictVisuals.portrait=function(id,p={},age=ageOf(p)){
+ if(id==='self')return oldAvatar(id);
+ const file=src(id,p,age);
+ return file?'<span class="id-portrait cv-portrait pa-photo" role="img" aria-label="'+esc(p.name||'인물')+' 초상화">'+image(file,id)+'</span>':vector(id,p,age);
 };
-const img=(s,label)=>'<img class="pa-img" src="'+s+'" alt="'+esc(label)+'" loading="lazy" decoding="async" width="240" height="240">';
-
-// Courtroom seats, witness cards, party cards, NPC records (VerdictVisuals.portrait).
-const V=window.VerdictVisuals;
-if(V&&typeof V.portrait==='function'){
- const vector=V.portrait;
- V.portrait=function(id,p={},age=35){
-  const s=src(id,p,age);
-  if(!s)return vector.apply(this,arguments);
-  return '<span class="id-portrait cv-portrait pa-photo" role="img" aria-label="'+esc(p.name||'인물')+' 초상화">'+img(s,'')+'</span>';
- };
-}
-
-// Message contacts, compact witness modal, family cards (global avatar()).
-if(typeof window.avatar==='function'){
- const vector=window.avatar;
- window.avatar=function(id,style){
-  if(id===undefined||id==='self'||typeof NPC==='undefined'||!NPC[id])return vector.apply(this,arguments);
-  const p=NPC[id],s=src(id,p,ageOf(p));
-  if(!s)return vector.apply(this,arguments);
-  return '<span class="avatar avatar-v2 pa-photo" aria-hidden="true">'+img(s,'')+'</span>';
- };
-}
-window.VerdictPeopleArt={src,female};
+window.avatar=function(id,style){
+ return id===undefined||id==='self'||!NPC[id]?oldAvatar(id,style):compact(id,NPC[id]);
+};
+window.VerdictPeopleArt={src,female,ageOf,allocate,judgeSrc,image,compact,fallback};
 })();

@@ -13,7 +13,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const base=process.cwd();
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const browser=await chromium.launch({headless:true});
@@ -26,7 +26,7 @@ try{
  await page.locator('#playerName').fill('그래픽 검수');
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>S.legalWorld?.firstFour===true);
- await page.locator('.tv-case').first().click();
+ await page.locator('.t4-brow').first().click();
  await page.locator('.cv-court').waitFor();
  await mkdir('qa-visuals',{recursive:true});
  await page.screenshot({path:'qa-visuals/court-390.png',fullPage:false});

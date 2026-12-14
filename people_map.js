@@ -67,7 +67,7 @@ function radial(g){
 function groupList(key,label,color,items){
  if(!items.length)return '';
  return `<details class="pm-group"${key==='case'?'':' open'}><summary><i style="background:${color}"></i>${esc(label)} <span>${items.length}명</span></summary>
- ${items.map(p=>`<button class="pm-row" ${p.act}><b>${esc(p.name)}</b><span>${esc(p.role)}${p.caseName?` · ${esc(p.caseName)}`:''}</span><em><span style="width:${p.trust}%;background:${lineColor(p.trust)}"></span></em><small>${p.trust}</small></button>`).join('')}</details>`;
+ ${items.map(p=>`<button class="pm-row" ${p.act}>${avatar(p.id)}<b>${esc(p.name)}</b><span>${esc(p.role)}${p.caseName?` · ${esc(p.caseName)}`:''}</span><em><span style="width:${p.trust}%;background:${lineColor(p.trust)}"></span></em><small>${p.trust}</small></button>`).join('')}</details>`;
 }
 
 /* ---------- 사건별 인물관계도 ---------- */

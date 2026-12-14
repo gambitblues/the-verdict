@@ -1,5 +1,20 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v12.1.0'; // v12.1.0: hand-inked NPC portraits (people_art.js)
+const CACHE='the-verdict-v12.1.1'; // v12.1.1: 116 portraits (judges, lawyers, police, doctors, children), unique faces per case
+const PORTRAITS=[];
+function addFaces(prefix,count){
+ for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');
+}
+for(const [bucket,count] of Object.entries({f1:9,f2:9,f3:18,m1:18,m2:18,m3:18}))addFaces(bucket+'-',count);
+for(const sex of ['m','f']){
+ for(const [role,count] of Object.entries({j:3,l:5,c:3}))addFaces(role+'-'+sex,count);
+}
+addFaces('s-',4);
+// A missing image must never abort installation of the offline game shell.
+async function cacheFaces(cache){
+ for(let i=0;i<PORTRAITS.length;i+=8){
+  await Promise.allSettled(PORTRAITS.slice(i,i+8).map(url=>cache.add(new Request(url,{cache:'reload'}))));
+ }
+}
 const FILES=['./','./index.html','./game.css','./apple.css','./manifest.webmanifest','./icon.svg','./icon-192.png','./art/courtroom.jpg','./art/evidence-docs.jpg','./art/tile-homicide.jpg','./art/tile-sexual.jpg','./art/tile-violence.jpg','./art/tile-financial.jpg','./art/tile-property.jpg','./art/tile-reputation.jpg','./art/tile-civil.jpg','./art/tile-family.jpg','./art/tile-professional.jpg','./art/tile-public.jpg','./art/hero-studio.jpg','./art/entry-art.jpg','./art/ic-court.jpg','./art/ic-people.jpg','./art/ic-tablet.jpg','./art/ic-news.jpg','./art/ic-msg.jpg','./art/ic-archive.jpg','./art/ic-career.jpg','./art/ev-phone.jpg','./art/ev-docs.jpg','./art/ev-cctv.jpg','./art/ev-box.jpg','./art/ev-contract.jpg','./art/banner-gavel.jpg','./icon-512.png','./apple-touch-icon.png',
  './names.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js',
  './config.js','./auth_gate.js','./ai_bridge.js','./shared_world.js','./colleague_court.js','./career_life.js','./npc_court_memory.js','./save_store.js','./avatar_system.js','./viewport_fix.js','./court_visuals.js','./court_visuals.css','./career_balance.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./chambers_art.js','./chambers_art.css','./p4_native_court.css','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./match_engine.js','./world_sheets_index.js','./match_play.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./app_install.js',
@@ -8,9 +23,19 @@ const FILES=['./','./index.html','./game.css','./apple.css','./manifest.webmanif
 /* v8.2.3: each case's courtroom detail is fetched when needed (case-data/); the worker still keeps all of it for
  * offline play, listed in case-data/manifest.json and fetched after the app shell. */
 const caseData=c=>fetch('./case-data/manifest.json',{cache:'reload'}).then(r=>r.json()).then(m=>c.addAll(m.files.map(f=>'./case-data/'+f))).catch(()=>{});
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>caseData(c))).then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.all([caseData(c),cacheFaces(c)]))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
+ if(/\/art\/people\/[^/]+\.webp$/.test(new URL(event.request.url).pathname)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE),hit=await cache.match(event.request);
+   if(hit)return hit;
+   const res=await fetch(event.request);
+   if(res.ok)await cache.put(event.request,res.clone()).catch(()=>{});
+   return res;
+  })());
+  return;
+ }
  event.respondWith(fetch(event.request).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(event.request,copy))}return res}).catch(()=>caches.match(event.request)));
 });

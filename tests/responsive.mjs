@@ -20,7 +20,7 @@ assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:852}),{gap:48,kb:false},'hidd
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:520,editing:true}),{gap:0,kb:true},'keyboard: no lift, bar hides');
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:600}),{gap:0,kb:false},'a large gap without typing is not a browser bar');
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:700,scale:2}),{gap:0,kb:false},'pinch zoom does not move the bar');
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
@@ -50,12 +50,24 @@ try{
    assert.ok(navShown,`${name}: bottom bar shown`);
    const nb=await page.locator('.bottom-nav').boundingBox();assert.ok(nb.y+nb.height<=h+1&&nb.y>h-140,`${name}: bottom bar inside the screen (${Math.round(nb.y)}+${Math.round(nb.height)} / ${h})`);
    for(const b of await page.locator('.bottom-nav button').all()){const bb=await b.boundingBox();assert.ok(bb.height>=44,`${name}: bar button ${Math.round(bb.height)}px tall`)}
-   for(const tab of ['people','tablet','court','home']){await page.locator(`.bottom-nav [data-tab="${tab}"]`).click();await answer();assert.ok(await page.evaluate(t=>ui.tab===t||(t==='court'&&ui.tab==='courtList'),tab),`${name}: bar button ${tab} works`)}
-  }else assert.ok(!navShown,`${name}: desktop has no bottom bar`);
+   const tabs=await page.locator('.bottom-nav [data-tab]').evaluateAll(nodes=>nodes.map(el=>el.dataset.tab));
+   for(const key of ['people','tablet','court'])assert.ok(tabs.includes(key),name+' missing '+key);
+   for(const tab of tabs){await page.locator(`.bottom-nav [data-tab="${tab}"]`).click();await answer();assert.ok(await page.evaluate(t=>ui.tab===t||(t==='court'&&ui.tab==='courtList'),tab),`${name}: bar button ${tab} works`)}
+  }else{
+   assert.ok(!navShown,name+': desktop has no bottom bar');
+   // A fresh career may have no unread items. Exercise the real message badge.
+   await page.evaluate(()=>{message('hyun','새 소식');render()});
+   const badges=await page.locator('.sidebar .nav-btn .nav-dot:visible').evaluateAll(nodes=>nodes.map(el=>{
+    const box=el.getBoundingClientRect(),icon=el.closest('.nav-btn').querySelector('img').getBoundingClientRect();
+    return {height:el.offsetHeight,font:parseFloat(getComputedStyle(el).fontSize),clear:box.left>=icon.right};
+   }));
+   assert.ok(badges.length,name+': expected unread badge');
+   for(const b of badges)assert.ok(b.height>0&&b.height<=24&&b.font>0&&b.clear,name+': readable sidebar badge clear of icon '+JSON.stringify(b));
+  }
   await page.screenshot({path:`qa-visuals/responsive-${name}-1-home.png`});
   await page.evaluate(()=>{ui.tab='courtList';render()});await noSideways('list');await page.screenshot({path:`qa-visuals/responsive-${name}-2-list.png`});
   const id=await page.evaluate(()=>{const c=S.generatedCases[0];ui.tab='court';ui.caseId=c.id;render();return c.id});
-  await page.locator('.t4-tab[data-tab="case"]').dispatchEvent('click');await answer();await page.locator('.t4-dock [data-kind="open"]').dispatchEvent('click');await answer();
+  await page.locator('.t4-tab[data-tab="case"]').dispatchEvent('click');await answer();await page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]').dispatchEvent('click');await answer();
   for(const t of ['case','witness','evidence','orders']){await page.locator(`.t4-tab[data-tab="${t}"]`).dispatchEvent('click');await answer();await noSideways(t);
    const db=await page.locator('.t4-dock').boundingBox();assert.ok(db&&db.y+db.height<=h+1,`${name}/${t}: trial dock on screen`);
    if(w<=1100){const nb=await page.locator('.bottom-nav').boundingBox();assert.ok(db.y+db.height<=nb.y+1,`${name}/${t}: trial dock above the bottom bar`)}
@@ -66,6 +78,9 @@ try{
   assert.ok(sh.y>=0&&nx.y+nx.height<=h+1,`${name}: verdict window and its button fit`);
   await page.screenshot({path:`qa-visuals/responsive-${name}-4-verdict.png`});
   await page.locator('[data-action="t4sheet"][data-v="close"]').dispatchEvent('click');
+  // Exercise a full evidence page so the dock is sticky even on short verdicts.
+  await page.locator('.t4-tab[data-tab="evidence"]').dispatchEvent('click');await answer();
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   // Android home-screen launch: a 48px hidden strip lifts the bar and the dock by exactly that much
   if(w<=1100){const before=await page.evaluate(()=>[document.querySelector('.bottom-nav').getBoundingClientRect().bottom,document.querySelector('.t4-dock')?.getBoundingClientRect().bottom,document.querySelector('.bottom-nav').getBoundingClientRect().top]);
    await page.evaluate(()=>document.documentElement.style.setProperty('--vv-gap','48px'));   // wait until the bar has moved and the sticky dock has settled (CI runners are slow)

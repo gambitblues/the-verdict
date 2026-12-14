@@ -51,7 +51,7 @@ export function courtUI(page,{rule='reject'}={}){
  const tab=id=>press(page.locator(`.t4-tab[data-tab="${id}"]`),{label:'tab '+id,arg:id,done:i=>ui.t4tab===i});
  async function openSession(){
   const t0=await trial();if(t0?.open)return false;
-  const ob=page.locator('.t4-dock [data-kind="open"]');if(!(await ob.count()))return false;
+  const ob=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(!(await ob.count()))return false;
   await press(ob,{label:'open session',done:()=>{const t=S.cases[ui.caseId].trial4;return t.dates?.[t.day]!=null}});
   await settle();return true;
  }
