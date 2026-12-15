@@ -37,6 +37,7 @@ try{
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
  await page.waitForFunction(()=>(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:10000});await page.evaluate(()=>VerdictCurated.loadAll());
  const mk=aid=>page.evaluate(a=>{ui.modal=null;ui.sceneFlow=false;document.getElementById('modal-root').innerHTML='';for(const c of S.generatedCases)S.cases[c.id].referred=true;const cand=CasePackEngine.pool(S).find(x=>x.a.id===a);const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.tab='court';ui.caseId=c.id;save();render();return c.id},aid);
+ const toFlow=async v=>{for(let k=0;k<5&&!(await page.locator('#modal-root [data-do="flow"]').count());k++){await page.locator('#modal-root [data-do="storynext"]').click();await page.waitForTimeout(120)}await page.locator('#modal-root [data-do="flow"][data-v="'+v+'"]').click()};
  const openIt=async()=>{await page.locator('.t4-tabs').waitFor();await page.locator('[data-action="t4"][data-kind="open"]').first().click();};
 
  // ---- A. two witnesses on opposite sides of one issue → a 대질 scene comes before anything else
@@ -46,7 +47,7 @@ try{
   t.heard.push({w:0,q:q0.id,side:'p',issue,day:1},{w:1,q:q1.id,side:'d',issue,day:1});save();return {issue,pair:!!TP.clashPair(t,issue)}});
  assert.ok(setup.pair,'the injected record is a clash');
  await openIt();
- assert.equal(await clear(),'scene');await page.locator('#modal-root [data-do="flow"][data-v="witness"]').click();
+ assert.equal(await clear(),'scene');await toFlow('witness');
  await page.waitForFunction(()=>/증언이 엇갈려요/.test(document.querySelector('#modal-root .modal')?.innerText||''),null,{timeout:8000});
  let txt=await modalText();assert.match(txt,/대질 신문 하기/);assert.match(txt,/그냥 넘어가기/);assert.match(txt,/신문 2번/);
  const a0=await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return {q:t.qLeft,truth:t.truth,heard:t.heard.length}});
@@ -62,7 +63,7 @@ try{
  // skipping it keeps it out of the flow but not out of the tabs
  await mk('v6-homicide-cold-storage');
  await page.evaluate(()=>{const TP=VerdictTrialPlay,c=openCases().find(x=>x.id===ui.caseId),t=TP.ensure(c,S.cases[c.id]);const q0=TP.questions(c,t,0)[0],q1=TP.questions(c,t,1)[0];t.heard.push({w:0,q:q0.id,side:'p',issue:q0.issue,day:1},{w:1,q:q1.id,side:'d',issue:q0.issue,day:1});save()});
- await openIt();assert.equal(await clear(),'scene');await page.locator('#modal-root [data-do="flow"][data-v="witness"]').click();
+ await openIt();assert.equal(await clear(),'scene');await toFlow('witness');
  await page.waitForFunction(()=>/증언이 엇갈려요/.test(document.querySelector('#modal-root .modal')?.innerText||''));
  await page.locator('#modal-root [data-do="skipf"]').click();
  await page.waitForFunction(()=>!/증언이 엇갈려요/.test(document.querySelector('#modal-root .modal')?.innerText||''));
@@ -76,7 +77,7 @@ try{
   const d=TP.evDetail(c,e);e.decision='use';const q0=TP.questions(c,t,0)[0];
   t.heard.push({w:0,q:q0.id,side:d.side==='p'?'d':'p',issue:d.issue,day:1});save();return {n:TP.conflicts(c,t,0).length}});
  assert.ok(cf&&cf.n>=1,'a conflicting record exists for witness 0');
- await openIt();assert.equal(await clear(),'scene');await page.locator('#modal-root [data-do="flow"][data-v="witness"]').click();
+ await openIt();assert.equal(await clear(),'scene');await toFlow('witness');
  await page.waitForFunction(()=>/말과 어긋나는 증거가 있어요/.test(document.querySelector('#modal-root .modal')?.innerText||''),null,{timeout:8000});
  const b0=await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return {q:t.qLeft,truth:t.truth}});
  await page.locator('#modal-root [data-do="confront"]').click();

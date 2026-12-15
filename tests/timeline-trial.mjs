@@ -43,8 +43,13 @@ try{
  await page.locator('[data-action="t4"][data-kind="open"]').first().click();
  assert.equal(await clear(),'scene');
  let txt=await modalText();assert.match(txt,/사건의 내막/,'first scene: the story of the case');
- assert.ok(txt.length>200,'the story is a real read, not a title');assert.match(txt,/누가/);assert.match(txt,/증인부터 보기/);assert.match(txt,/증거부터 보기/);
+ assert.match(txt,/사건/);assert.ok(await page.locator('#modal-root .t4-story-title').count(),'page 1 is a cover with the case title');
+ assert.ok(txt.length<600,'a story page is short');assert.doesNotMatch(txt,/증인부터 보기/,'the choice only comes at the end of the story');
  assert.ok(await page.locator('#modal-root [data-do="stop"]').count(),'pause is offered on the story too');
+ const seen=[];for(let k=0;k<3;k++){seen.push(await modalText());await page.locator('#modal-root [data-do="storynext"]').click();await page.waitForTimeout(150)}
+ const lastPage=await modalText();assert.match(lastPage,/풀리지 않은 질문/);assert.match(lastPage,/증인부터 보기/);assert.match(lastPage,/증거부터 보기/);
+ assert.ok(seen.some(x=>/그날/.test(x))&&seen.some(x=>/엇갈린 말/.test(x)),'pages: 사건 · 그날 · 엇갈린 말 · 풀리지 않은 질문');
+ await page.locator('#modal-root [data-do="storyprev"]').click();assert.match(await modalText(),/엇갈린 말/,'back works');await page.locator('#modal-root [data-do="storynext"]').click();
  const t0=await T4();assert.equal(t0.heard,0);
  // 증거부터: evidence scenes come first, one decision per scene
  await page.locator('#modal-root [data-do="flow"][data-v="evidence"]').click();assert.equal(await clear(),'scene');
