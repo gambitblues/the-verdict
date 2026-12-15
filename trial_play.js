@@ -958,7 +958,7 @@ function act(kind,id,choice){
     else{say=t.qLeft>0?askQuestion(c,t,card.w,card.q):'';if(say)aiPrefetch(c,t,card.w);if(!say)say='✋ 이의를 받아들이지 않았어요 · 오늘 신문 시간이 끝나 다음 기일에 물을 수 있어요';}
     addLog(t,'이의',`${xt.title}: ${choice==='accept'?'받아들임':'받아들이지 않음'}`);
     save();if(say){const m=momentOf(c,t,choice==='reject'?'ask':'card',choice==='reject'?String(card.w):id,pre);courtFeedback(c.id,choice==='reject'?'ask':'card',say,m)}
-    if(t.cards.some(pend))return askRequests(true);ui.modal=null;render();return askNotices(false)}
+    if(t.cards.some(pend))return askRequests(true);ui.modal=null;render();return afterRuling()}
    if(card.live&&card.otype==='lead'&&choice==='accept'&&w){w.objections??=[];w.objections.push({id:card.id,ask:xt.ask,answer:null,by:xt.askBy,kind:OBJ[card.otype],kept:false,day:t.day})}
    if(xt.answer&&w&&!(plain&&choice!=='accept')){w.objections??=[];w.objections.push({id:card.id,ask:xt.ask,answer:xt.answer,by:xt.askBy,kind:OBJ[card.otype],kept:choice!=='accept',day:t.day})}
    if(plain&&choice!=='accept'&&w&&card.q&&!w.askedIds.includes(card.q)){const q=questionsOf(c,t,card.w).find(v=>v.id===card.q);
@@ -977,7 +977,7 @@ function act(kind,id,choice){
  }
  save();
  if(say){const m=momentOf(c,t,kind,id,pre);courtFeedback(c.id,kind,say,m)}
- if(kind==='card'){if(t.cards.some(pend))return askRequests(true);ui.modal=null;render();return askNotices(false)}
+ if(kind==='card'){if(t.cards.some(pend))return askRequests(true);ui.modal=null;render();return afterRuling()}
  render();
 }
 
@@ -1031,9 +1031,10 @@ function askRequests(force){
  }
  const left=t.cards.filter(pend).length;
  modal(`${cardText(card,t,c).who}가 일어섭니다`,`<p class="muted small">${card.live?(liveWhen(card)==='before'?'증인이 답하기 전에 이의가 나왔습니다. 지금 정해 주세요.':'증인의 답을 두고 이의가 나왔습니다. 지금 정해 주세요.'):`${session(c,t.day)}을 시작하기 전에 신청${left>1?` ${left}건`:''}에 답해 주세요.`}</p>${cardBlock(card,t,c)}`,
-  `<button class="btn outline full" data-action="dismiss">나중에 답하기</button>`);
+  timelineOn()?'<button class="btn outline full" data-action="t4scene" data-do="stop">⏸ 일시정지</button>':`<button class="btn outline full" data-action="dismiss">나중에 답하기</button>`);
  return true;
 }
+function afterRuling(){if(timelineOn()&&lastFb&&showReveal(lastFb.kind))return true;return askNotices(false)}
 function askNotices(force){
  const x=current();if(!x||x.st.verdict)return false;const {c}=x,t=x.st.trial4;if(!t||waiting(t)||ui.modal)return false;
  if(!sessionOpen(t))return false;
@@ -1042,7 +1043,7 @@ function askNotices(force){
  const cur=curOf(c);
  if(n.type==='filing'){
   modal(`${toWord(c,n.by)} 추가 자료 제출`,`<p><b>${esc(n.title)}</b></p><p>새 자료가 제출됐습니다. 증거 탭에서 내용과 제출 경위를 읽고 쓸지 정하세요.</p>`,
-   '<button class="btn primary" data-action="t4go" data-go="evidence">증거 확인하기</button>');
+   timelineOn()?'<button class="btn primary" data-action="t4scene" data-do="next">살펴보기 ▶</button>':'<button class="btn primary" data-action="t4go" data-go="evidence">증거 확인하기</button>');
   return true;
  }
  if(n.type==='late'){
@@ -1051,7 +1052,7 @@ function askNotices(force){
   const rebutSide=L.side==='p'?sideWord(c,'d'):L.side==='d'?sideWord(c,'p'):reply;
   modal(`${L.by} 새 증거 제출`,`<p>${esc(tell(c,t,L.reason))}</p><div class="t4-card mini"><b>${esc(tell(c,t,L.title))}</b><p class="t4-shows">${esc(tell(c,t,L.shows))}</p><p class="small">${esc(tell(c,t,L.how))}</p></div>
    <p class="t4-said"><b>${esc(rebutSide)}</b> "${esc(tell(c,t,L.rebut))}"</p><p class="muted small">증거 탭에서 이 증거를 쓸지 정하세요.</p>`,
-   `<button class="btn outline" data-action="dismiss">닫기</button><button class="btn primary" data-action="t4go" data-go="evidence">증거 보기</button>`);
+   timelineOn()?'<button class="btn primary" data-action="t4scene" data-do="next">살펴보기 ▶</button>':`<button class="btn outline" data-action="dismiss">닫기</button><button class="btn primary" data-action="t4go" data-go="evidence">증거 보기</button>`);
   return true;
  }
  if(n.type==='rebut'&&cur?.rebut){modal(`${sideWord(c,'p')}의 반박`,`<p class="t4-said">"${esc(tell(c,t,cur.rebut))}"</p><p class="muted small">${sideWord(c,'d')}의 주장에 대한 답입니다. 재판 현황에서 쟁점별로 확인하세요.</p>`);return true}
@@ -1100,6 +1101,13 @@ function showReveal(kind){
   const tag={flip:'🔄 증인이 말을 바꿨어요',shift:'⚠ 앞서 한 말과 달라졌어요',clash:'⚡ 다른 증인의 말과 엇갈려요'}[mood]||(h.mode==='vague'?'😰 증인이 말을 흐려요':'');
   title=`${P(nm,'의')} 증언`;
   body=`${q?`<p class="t4-qa-q">문. ${esc(tell(c,t,q.q))}</p>`:''}<blockquote class="t4-excerpt t4-reveal-a">"${esc(heardText(c,t,h))}"</blockquote>${tag?`<p class="t4-reveal-tag">${tag}</p>`:''}${fb.m?.note?`<p class="muted small">${esc(String(fb.m.note).replace(/^ — /,''))}</p>`:''}<p class="muted small">${esc(crowdLine(t,mood,h.q))}</p>${leanLine(c,t,h.issue)}`;
+ }else if(kind==='card'){
+  const L=['상대 측 변호인이 말없이 자리에 앉았어요.','서기가 결정을 조서에 옮겨 적었어요.','법정이 다시 조용해졌어요.'];
+  title='재판장의 결정';body=`<p>${esc(fb.say)}</p><p class="muted small">${esc(L[T.hash(t.seed+':rule:'+t.log.length)%L.length])}</p>`;
+ }else if(kind==='face'||kind==='confront'){
+  const h=[...t.heard].reverse().find(v=>v.text&&(String(v.q).startsWith('face:')||v.label));
+  title=kind==='face'?'대질 신문 결과':'증거를 내밀었어요';
+  body=`<p>${esc(fb.say)}</p>${h?`<blockquote class="t4-excerpt t4-reveal-a">"${esc(h.text)}"</blockquote><p class="muted small">${esc(wName(t,h.w))}${h.label?' · '+esc(h.label):''}</p>${leanLine(c,t,h.issue)}`:''}`;
  }else if(kind==='decide'){
   title='증거 결정';body=`<p>${esc(fb.say)}</p><p class="muted small">서기가 증거 번호와 함께 결정을 기록했어요.</p>`;
  }else{
@@ -1149,10 +1157,31 @@ function evidenceScene(c,t){
  const e=(t.evidence||[]).find(x=>!x.decision&&!skipped(t,'e'+x.id));
  return e?{kind:'evidence',e,left:t.evidence.filter(x=>!x.decision&&!skipped(t,'e'+x.id)).length}:null;
 }
+function faceScene(c,t){
+ if(t.qLeft<2)return null;
+ for(const is of issuesOf(c)){
+  if((t.faced||[]).includes(is.id)||skipped(t,'f'+is.id))continue;
+  const pair=clashPair(t,is.id);if(!pair)continue;
+  const hs=t.heard.filter(h=>h.issue===is.id&&!h.struck&&!h.tainted&&h.w!=='party'),a=hs.find(h=>h.w===pair[0]&&h.side==='p'),b=hs.find(h=>h.w===pair[1]&&h.side==='d');
+  if(a&&b)return {kind:'face',is,a,b};
+ }
+ return null;
+}
+function confrontScene(c,t){
+ if(!(t.qLeft>0))return null;
+ for(let i=0;i<t.witnesses.length;i++){
+  for(const e of conflicts(c,t,i)){
+   if(skipped(t,'c'+i+':'+e.id))continue;
+   const iss=evDetail(c,e)?.issue,h=[...t.heard].reverse().find(v=>v.w===i&&!v.struck&&!v.tainted&&(!iss||v.issue===iss))||[...t.heard].reverse().find(v=>v.w===i&&!v.struck&&!v.tainted);
+   return {kind:'confront',i,e,h};
+  }
+ }
+ return null;
+}
 function nextScene(c,t){
  if(!sessionOpen(t)||waiting(t)||t.cards.some(pend))return null;
  if(!t.storySeen)return {kind:'story'};
- const first=t.flow==='evidence'?[evidenceScene,witnessScene]:[witnessScene,evidenceScene];
+ const first=[faceScene,confrontScene,...(t.flow==='evidence'?[evidenceScene,witnessScene]:[witnessScene,evidenceScene])];
  for(const f of first){const sc=f(c,t);if(sc)return sc}
  if(!skipped(t,'orders')){
   const os=availableOrders(c,t);
@@ -1163,6 +1192,7 @@ function nextScene(c,t){
 function kickScene(){
  const x=current();if(!x||x.st.verdict||!timelineOn()||ui.tab!=='court'||ui.modal){ui.sceneFlow=false;return false}
  const {c,st}=x,t=st.trial4;if(!t||!sessionOpen(t)||waiting(t))return false;
+ if(t.cards.some(pend)){askRequests(true);return true}   // a pending objection or request is a scene of its own
  const sc=nextScene(c,t),left=`<p class="muted small">오늘 남은 신문 ${t.qLeft}번 · ${esc(session(c,t.day))}</p>`;
  const stop='<button class="btn outline full" data-action="t4scene" data-do="stop">⏸ 일시정지</button>';
  ui.sceneFlow=true;document.querySelector('#toast')?.classList.remove('visible');   // a toast must not sit on the scene buttons
@@ -1178,6 +1208,18 @@ function kickScene(){
  if(sc.kind==='story'){
   modal('사건의 내막',`<div class="t4-story">${storyHtml(c,t)}</div><p class="t4-ask-head">어디서부터 살펴볼까요?</p>`,
    `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="witness">👤 증인부터 보기</button><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="evidence">📄 증거부터 보기</button>${stop}</div>`);
+  return true;
+ }
+ if(sc.kind==='face'){
+  const q=h=>`<blockquote class="t4-excerpt"><b>${esc(wName(t,h.w))}</b> "${esc(heardText(c,t,h))}"</blockquote>`;
+  modal('증언이 엇갈려요',`<p class="t4-flownote">⚡ ‘${esc(sc.is.title)}’ — 두 증인이 정반대로 말했어요.</p>${q(sc.a)}${q(sc.b)}<p class="muted small">대질 신문을 하면 한쪽이 물러서거나 둘 다 버텨요. 누가 물러설지는 알 수 없어요. 신문 2번이 들어요(남은 ${t.qLeft}번).</p>`,
+   `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="face" data-id="${esc(sc.is.id)}">⚖ 대질 신문 하기</button><button class="btn outline full" data-action="t4scene" data-do="skipf" data-id="${esc(sc.is.id)}">그냥 넘어가기</button>${stop}</div>`);
+  return true;
+ }
+ if(sc.kind==='confront'){
+  const nm=wName(t,sc.i),d=evDetail(c,sc.e);
+  modal('말과 어긋나는 증거가 있어요',`<p class="t4-flownote">📁 ${esc(P(nm,'의'))} 말이 기록과 맞지 않아요.</p>${sc.h?`<blockquote class="t4-excerpt"><b>${esc(nm)}</b> "${esc(heardText(c,t,sc.h))}"</blockquote>`:''}<div class="t4-card mini"><b>${esc(sc.e.title)}</b>${sc.e.scope?`<p class="t4-shows">${esc(sc.e.scope)}</p>`:''}${d?.excerpt?`<p class="small">${esc(short(tell(c,t,d.excerpt),120))}</p>`:''}</div><p class="muted small">증거를 보여 주며 물으면 신문 1번이 들어요.</p>`,
+   `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="confront" data-w="${sc.i}" data-id="${esc(sc.e.id)}">📁 보여 주며 묻기</button><button class="btn outline full" data-action="t4scene" data-do="skipc" data-w="${sc.i}" data-id="${esc(sc.e.id)}">묻지 않고 넘어가기</button>${stop}</div>`);
   return true;
  }
  if(sc.kind==='evidence'){
@@ -1207,7 +1249,11 @@ function sceneAct(el){
  if(what==='stop'){ui.sceneFlow=false;t.scenePaused=true;ui.t4tab='case';save();render();toast('일시정지했어요 · 다시 들어와 이어하기를 누르면 이 장면부터 시작해요.');return}
  if(what==='skipw'||what==='skipo'){(t.sceneSkip??=[]).push(skipKey(t,what==='skipo'?'orders':'w'+el.dataset.w));save();render();kickScene();return}
  if(what==='flow'){t.flow=el.dataset.v==='evidence'?'evidence':'witness';t.storySeen=true;t.flowNote=true;save();render();kickScene();return}
- if(what==='next'){ui.sceneFlow=true;kickScene();return}
+ if(what==='next'){ui.sceneFlow=true;if(!askNotices(false))kickScene();return}
+ if(what==='face'){ui.sceneFlow=true;act('face',el.dataset.id);if(!ui.modal&&!showReveal('face'))kickScene();return}
+ if(what==='confront'){ui.sceneFlow=true;act('confront',el.dataset.w,el.dataset.id);if(!ui.modal&&!showReveal('confront'))kickScene();return}
+ if(what==='skipf'){(t.sceneSkip??=[]).push(skipKey(t,'f'+el.dataset.id));save();render();kickScene();return}
+ if(what==='skipc'){(t.sceneSkip??=[]).push(skipKey(t,'c'+el.dataset.w+':'+el.dataset.id));save();render();kickScene();return}
  if(what==='recapgo'){t.recapSeen=true;ui.sceneFlow=false;ui.t4tab='verdict';ui.vsheet=c.id;ui.vstep=vstate(c).opt?(ui.vstep||0):0;save();render();window.scrollTo({top:0,behavior:'instant'});return}
  if(what==='evd'){ui.sceneFlow=true;act('decide',el.dataset.id,el.dataset.choice);if(!ui.modal&&!showReveal('decide'))kickScene();return}
  if(what==='skipe'){(t.sceneSkip??=[]).push(skipKey(t,'e'+el.dataset.id));save();render();kickScene();return}
@@ -2523,5 +2569,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tick()&&!
 setTimeout(()=>{if(tick()&&!ui.modal)render()},1500);
 
 window.VerdictMatchPlay?.bind({namesOf,setSex,setAge,setJob,session,dlabel,dateOf,sessionOpen,waiting,openSession,addLog,finish,DAY_WAIT,EXTRA_DAYS,minsLeft,clock,today});
-window.VerdictTrialPlay={evLine,ensure,tick,stage,REPORTERS,session,curOf,tell,openSession,dlabel,addToModal,orders:{available:availableOrders,issue:issueOrder,resolve:resolveOrders,state:nodeState},qById,questions:(c,t,i)=>questionsOf(c,t,i),ask:askQuestion,confront,conflicts,moment:momentOf,citables,confirm:confirmVerdict,clerk:{notes:clerkNotes,gaps:clerkGaps,law:clerkLaw,legalProblems,draftAdvice}};
+window.VerdictTrialPlay={evLine,ensure,tick,stage,REPORTERS,session,curOf,tell,openSession,dlabel,addToModal,orders:{available:availableOrders,issue:issueOrder,resolve:resolveOrders,state:nodeState},qById,questions:(c,t,i)=>questionsOf(c,t,i),ask:askQuestion,confront,conflicts,evDetail,issuesOf,clashPair,moment:momentOf,citables,confirm:confirmVerdict,clerk:{notes:clerkNotes,gaps:clerkGaps,law:clerkLaw,legalProblems,draftAdvice}};
 })();
