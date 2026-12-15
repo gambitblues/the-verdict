@@ -23,7 +23,7 @@ const T4=()=>page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return {heard:
 const clear=async()=>{for(let n=0;n<14;n++){
  await page.waitForTimeout(150);
  const txt=await modalText();if(!txt)return 'none';
- if(/증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요/.test(txt))return 'scene';
+ if(/사건의 내막|증거를 살펴보세요|증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요|의 증언|증거 결정|주문을 냈어요|증언이 엇갈려요|말과 어긋나는 증거가 있어요|대질 신문 결과|증거를 내밀었어요|재판장의 결정/.test(txt))return 'scene';
  const card=page.locator('#modal-root [data-kind="card"][data-choice="reject"]');
  if(await card.count()){await card.first().click();continue}
  const close=page.locator('#modal-root [data-action="dismiss"]');
@@ -42,7 +42,25 @@ try{
  // the open button starts the flow: the first scene is a witness on the stand
  await page.locator('[data-action="t4"][data-kind="open"]').first().click();
  assert.equal(await clear(),'scene');
- let txt=await modalText();assert.match(txt,/증언대에 섰어요/,'first scene: a witness takes the stand');
+ let txt=await modalText();assert.match(txt,/사건의 내막/,'first scene: the story of the case');
+ assert.ok(txt.length>200,'the story is a real read, not a title');assert.match(txt,/누가/);assert.match(txt,/증인부터 보기/);assert.match(txt,/증거부터 보기/);
+ assert.ok(await page.locator('#modal-root [data-do="stop"]').count(),'pause is offered on the story too');
+ const t0=await T4();assert.equal(t0.heard,0);
+ // 증거부터: evidence scenes come first, one decision per scene
+ await page.locator('#modal-root [data-do="flow"][data-v="evidence"]').click();assert.equal(await clear(),'scene');
+ txt=await modalText();assert.match(txt,/증거를 살펴보세요/,'증거부터 → an evidence scene');
+ const ev0=await page.evaluate(()=>S.cases[ui.caseId].trial4.evidence.filter(e=>e.decision).length);
+ await page.locator('#modal-root [data-do="evd"][data-choice="use"]').click();
+ await page.waitForFunction(n=>S.cases[ui.caseId].trial4.evidence.filter(e=>e.decision).length>n,ev0,{timeout:10000});
+ assert.equal((await page.evaluate(()=>S.cases[ui.caseId].trial4.flow)),'evidence');
+ assert.deepEqual((await T4()).truth,t0.truth,'deciding evidence never touches the truth');
+ // the choice is answered: a reveal says what was recorded and where the issue stands, then the next scene
+ assert.equal(await clear(),'scene');txt=await modalText();assert.match(txt,/증거 결정/);assert.match(txt,/다음 장면/);
+ await page.locator('#modal-root [data-do="next"]').click();
+ // leave the rest of the evidence for later → the witnesses follow
+ for(let n=0;n<12;n++){await clear();if(!/증거를 살펴보세요/.test(await modalText()))break;await page.locator('#modal-root [data-do="skipe"],#modal-root [data-do="skipf"],#modal-root [data-do="skipc"],#modal-root [data-do="next"]').click()}
+ txt=await modalText();assert.match(txt,/증언대에 섰어요/,'after the evidence, a witness takes the stand');
+ console.log('  ✓ opening a session starts with the story, then 증거부터/증인부터, evidence as scenes (use / later), witnesses follow');
  assert.ok(await page.locator('#modal-root [data-do="ask"]').count()>=1&&await page.locator('#modal-root [data-do="ask"]').count()<=3,'1~3 questions offered');
  assert.ok(await page.locator('#modal-root [data-do="stop"]').count(),'pause is always offered');
  const before=await T4();
@@ -50,6 +68,9 @@ try{
  // choosing a question runs the engine's own ask: one more answer on record, one question less today
  await page.locator('#modal-root [data-do="ask"]').first().click();
  await page.waitForFunction(h=>S.cases[ui.caseId].trial4.heard.length>h,before.heard,{timeout:10000});
+ // the answer is shown as a reveal: the witness's words, the room's reaction, where the issue stands
+ assert.equal(await clear(),'scene');txt=await modalText();assert.match(txt,/의 증언/);assert.match(txt,/문\./);assert.match(txt,/쟁점 ·/);assert.match(txt,/다음 장면/);
+ await page.locator('#modal-root [data-do="next"]').click();
  const after=await T4();
  assert.equal(after.heard,before.heard+1);assert.equal(after.q,before.q-1);assert.deepEqual(after.truth,before.truth,'the hidden truth is never touched by a scene');
  assert.equal(await clear(),'scene');
@@ -70,7 +91,7 @@ try{
  // skip everything: the flow ends with the end-of-day popup
  for(let n=0;n<40;n++){
   txt=await modalText();if(/오늘 할 일을 마쳤어요/.test(txt))break;
-  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"]');
+  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"],#modal-root [data-do="skipe"],#modal-root [data-do="skipf"],#modal-root [data-do="skipc"],#modal-root [data-do="next"]');
   assert.ok(await skip.count(),'every scene can be skipped: '+txt.slice(0,80));
   await skip.first().click();await clear();
  }
@@ -78,8 +99,24 @@ try{
  assert.ok(await page.locator('#modal-root [data-action="t4end"]').count(),'the end popup offers to close the hearing');
  const fin=await T4();assert.ok(fin.skip>=1);assert.deepEqual(fin.truth,before.truth);
  console.log('  ✓ skipping every scene ends in "오늘 할 일을 마쳤어요" with the end-hearing button');
+ // before the verdict window opens, the clerk sums up the record once (판결 전 총정리)
+ await page.locator('#modal-root [data-action="dismiss"]').first().click();
+ await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;ui.t4tab='verdict';ui.vsheet=null;render()});
+ const heard0=(await T4()).heard;
+ await page.locator('[data-action="t4sheet"][data-v="open"]').click();
+ await page.locator('#modal-root .t4-recap').waitFor();
+ txt=await modalText();assert.match(txt,/판결 전 총정리/);assert.match(txt,/서기/);assert.match(txt,/증언 \d+건 · 증거 사용/);
+ assert.ok(await page.locator('#modal-root .t4-recap-iss').count()>=1,'one card per issue');
+ assert.equal(await page.evaluate(()=>!!ui.vsheet),false,'the verdict window waits for the summing-up');
+ assert.equal((await T4()).heard,heard0,'the summing-up changes nothing in the record');
+ await page.locator('#modal-root [data-do="recapgo"]').click();
+ await page.waitForFunction(()=>!!ui.vsheet&&S.cases[ui.caseId].trial4.recapSeen===true);
+ assert.equal(await page.locator('#modal-root .modal').count(),0);
+ await page.evaluate(()=>{ui.vsheet=null;render()});await page.locator('[data-action="t4sheet"][data-v="open"]').click();
+ assert.equal(await page.evaluate(()=>!!ui.vsheet),true,'the summing-up is shown only once');
+ console.log('  ✓ before the verdict window: a one-time clerk summing-up per issue, record untouched, then the verdict window opens');
  // skipped things are still in the tabs (기록실)
- await page.locator('#modal-root [data-action="dismiss"]').first().click();await page.locator('.t4-tabs').waitFor();
+ await page.evaluate(()=>{ui.vsheet=null;ui.t4tab='case';render()});await page.locator('.t4-tabs').waitFor();
  assert.equal(errs.length,0,'no page errors: '+errs.join(' | '));
  console.log('timeline-trial: ok');
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close();server.close()}
