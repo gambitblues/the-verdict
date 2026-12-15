@@ -1107,6 +1107,33 @@ function showReveal(kind){
  }
  modal(title,body,`<div class="t4-stack">${next}${stop}</div>`);return true;
 }
+/* v13.3: the clerk's summing-up, shown once before the verdict window opens (timeline mode): per issue where the record
+ * stands, the best line each side has, what clashes, and what is still unsettled. It reads the record; it never decides. */
+function recapHtml(c,t){
+ const P_=sideWord(c,'p'),D_=sideWord(c,'d'),clip=x=>esc(short(String(x||'').replace(/^"|"$/g,''),64));
+ const used=t.evidence.filter(e=>e.decision==='use').length,cond=t.evidence.filter(e=>e.decision==='conditional').length,out=t.evidence.filter(e=>e.decision==='exclude').length;
+ const heard=t.heard.filter(h=>!h.struck&&!h.tainted).length,undecided=t.evidence.filter(e=>!e.decision).length;
+ const LEAN={p:`${P_} 쪽 자료가 더 많아요`,d:`${D_} 쪽 자료가 더 많아요`,clash:'양쪽 자료가 맞서요',some:'어느 쪽도 아닌 자료만 있어요',open:'아직 확인된 것이 없어요'};
+ const cards=issuesOf(c).slice(0,4).map(is=>{
+  const st=issueStatus(c,t,is),bp=st.f.find(x=>x.side==='p'),bd=st.f.find(x=>x.side==='d');
+  const warn=[st.clash?`⚡ ${esc(st.clash.a)} ↔ ${esc(st.clash.b)} 증언이 엇갈려요`:'',st.self?`🔄 ${esc(st.self)}의 말이 바뀌었어요`:'',st.undecided?`📄 정하지 않은 증거 ${st.undecided}건`:'',st.unasked?`❓ 묻지 않은 질문 ${st.unasked}개`:''].filter(Boolean);
+  return `<div class="t4-recap-iss ${st.lean}"><b>${esc(is.title)}</b><small>${esc(LEAN[st.lean]||'')} · ${esc(P_)} ${st.p} · ${esc(D_)} ${st.d}</small>
+   ${bp?`<p class="t4-recap-line p"><i>${esc(P_)}</i> ${esc(bp.who)} — ${clip(bp.text||bp.note)}</p>`:''}${bd?`<p class="t4-recap-line d"><i>${esc(D_)}</i> ${esc(bd.who)} — ${clip(bd.text||bd.note)}</p>`:''}
+   ${warn.length?`<ul class="t4-recap-warn">${warn.map(w=>`<li>${w}</li>`).join('')}</ul>`:''}</div>`}).join('');
+ const open=issuesOf(c).slice(0,4).map(is=>({is,st:issueStatus(c,t,is)})).filter(x=>x.st.lean==='clash'||x.st.lean==='open');
+ const hint=open[0]?`💬 서기: "‘${esc(open[0].is.title)}’ 쟁점이 가장 팽팽합니다. 판단이 갈릴 수 있어요, 재판장님."`:'💬 서기: "쟁점마다 기록이 어느 정도 모였습니다. 신중하게 판단하세요, 재판장님."';
+ return `<p class="t4-clerk-hint">${hint}</p><p class="small">증언 ${heard}건 · 증거 사용 ${used}${cond?` (조건부 ${cond})`:''} · 뺀 증거 ${out}${undecided?` · <b>정하지 않은 증거 ${undecided}건</b>`:''}</p>${cards}<p class="muted small">이 정리는 기록에 나온 것만 모았어요. 어느 쪽이 맞는지는 재판장님이 판단합니다.</p>`;
+}
+function showRecap(){
+ const x=current();if(!x)return false;const {c,st}=x,t=st.trial4;if(!t)return false;
+ document.querySelector('#toast')?.classList.remove('visible');
+ const undecided=t.evidence.filter(e=>!e.decision).length;
+ modal('판결 전 총정리',`<div class="t4-recap">${recapHtml(c,t)}</div>`,
+  `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="recapgo">⚖ 판결하러 가기</button>${undecided?'<button class="btn outline full" data-action="t4go" data-go="evidence">증거 마저 정하기</button>':''}<button class="btn outline full" data-action="dismiss">기록실에서 더 보기</button></div>`);
+ return true;
+}
+const recapGate=()=>{const x=current();if(!x||!timelineOn())return false;const t=x.st.trial4;
+ if(!t||x.st.verdict||t.recapSeen||t.daysDone<t.minDays)return false;return showRecap()};
 /* v13.1: the first scene is the story of the case (what happened, who says what); the judge then chooses whether to
  * start with the witnesses or with the evidence (t.flow). Evidence comes as scenes too: read it, use it or leave it out. */
 function witnessScene(c,t){
@@ -1181,6 +1208,7 @@ function sceneAct(el){
  if(what==='skipw'||what==='skipo'){(t.sceneSkip??=[]).push(skipKey(t,what==='skipo'?'orders':'w'+el.dataset.w));save();render();kickScene();return}
  if(what==='flow'){t.flow=el.dataset.v==='evidence'?'evidence':'witness';t.storySeen=true;t.flowNote=true;save();render();kickScene();return}
  if(what==='next'){ui.sceneFlow=true;kickScene();return}
+ if(what==='recapgo'){t.recapSeen=true;ui.sceneFlow=false;ui.t4tab='verdict';ui.vsheet=c.id;ui.vstep=vstate(c).opt?(ui.vstep||0):0;save();render();window.scrollTo({top:0,behavior:'instant'});return}
  if(what==='evd'){ui.sceneFlow=true;act('decide',el.dataset.id,el.dataset.choice);if(!ui.modal&&!showReveal('decide'))kickScene();return}
  if(what==='skipe'){(t.sceneSkip??=[]).push(skipKey(t,'e'+el.dataset.id));save();render();kickScene();return}
  if(what==='ask'){ui.sceneFlow=true;act('ask',el.dataset.w,el.dataset.id);if(!ui.modal&&!showReveal('ask'))kickScene();return}   // an objection popup may open first; the click hook resumes after it
@@ -2429,7 +2457,7 @@ clicker=function(e){
  if(a==='t4end'){e.preventDefault();if(el.dataset.ok){ui.modal=null;endDay()}else confirmEnd();return}
  if(a==='tab'&&el.dataset.tab==='court'&&el.closest('.bottom-nav,.nav-stack')){e.preventDefault();changeTab('courtList');return}
  if(a==='t4go'){e.preventDefault();const go=el.dataset.go;if(go==='requests'){askRequests(true);return}ui.modal=null;if(go==='end'){confirmEnd();return}ui.t4tab=go;render();window.scrollTo({top:0,behavior:'instant'});return}
- if(a==='t4tab'){e.preventDefault();ui.t4tab=el.dataset.tab;
+ if(a==='t4tab'){e.preventDefault();if(el.dataset.sheet&&recapGate())return;ui.t4tab=el.dataset.tab;
   /* '판결' after a session: straight into the verdict window, not just the tab */
   if(el.dataset.sheet){const x=current();if(x&&x.st.trial4&&x.st.trial4.daysDone>=x.st.trial4.minDays&&!x.st.verdict){ui.vsheet=x.c.id;ui.vstep=vstate(x.c).opt?(ui.vstep||0):0}}
   render();window.scrollTo({top:0,behavior:'instant'});return}
@@ -2437,6 +2465,7 @@ clicker=function(e){
  if(a==='t4clerk'){e.preventDefault();const x=current();if(!x)return;const v=el.dataset.v;
   ui.clerk=v==='close'?null:{case:x.c.id,view:v==='open'?(ui.clerk?.view||null):(ui.clerk?.view===v?null:v)};render();return}
  if(a==='t4sheet'){e.preventDefault();const x=current();if(!x)return;const v=el.dataset.v;
+  if(v==='open'&&recapGate())return;
   if(v==='open'){ui.vsheet=x.c.id;ui.vstep=vstate(x.c).opt?(ui.vstep||0):0}else if(v==='close')ui.vsheet=null;else ui.vstep=Number(v)||0;
   render();document.querySelector('.t4-sheet-body')?.scrollTo?.(0,0);return}
  if(a==='t4verdict'){e.preventDefault();const cx=current();if(!cx)return;const first=!vstate(cx.c).opt;askVerdict(el.dataset.id);if(first&&ui.vsheet){ui.vstep=1;render()}return}

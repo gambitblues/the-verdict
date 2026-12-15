@@ -99,8 +99,24 @@ try{
  assert.ok(await page.locator('#modal-root [data-action="t4end"]').count(),'the end popup offers to close the hearing');
  const fin=await T4();assert.ok(fin.skip>=1);assert.deepEqual(fin.truth,before.truth);
  console.log('  ✓ skipping every scene ends in "오늘 할 일을 마쳤어요" with the end-hearing button');
+ // before the verdict window opens, the clerk sums up the record once (판결 전 총정리)
+ await page.locator('#modal-root [data-action="dismiss"]').first().click();
+ await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;ui.t4tab='verdict';ui.vsheet=null;render()});
+ const heard0=(await T4()).heard;
+ await page.locator('[data-action="t4sheet"][data-v="open"]').click();
+ await page.locator('#modal-root .t4-recap').waitFor();
+ txt=await modalText();assert.match(txt,/판결 전 총정리/);assert.match(txt,/서기/);assert.match(txt,/증언 \d+건 · 증거 사용/);
+ assert.ok(await page.locator('#modal-root .t4-recap-iss').count()>=1,'one card per issue');
+ assert.equal(await page.evaluate(()=>!!ui.vsheet),false,'the verdict window waits for the summing-up');
+ assert.equal((await T4()).heard,heard0,'the summing-up changes nothing in the record');
+ await page.locator('#modal-root [data-do="recapgo"]').click();
+ await page.waitForFunction(()=>!!ui.vsheet&&S.cases[ui.caseId].trial4.recapSeen===true);
+ assert.equal(await page.locator('#modal-root .modal').count(),0);
+ await page.evaluate(()=>{ui.vsheet=null;render()});await page.locator('[data-action="t4sheet"][data-v="open"]').click();
+ assert.equal(await page.evaluate(()=>!!ui.vsheet),true,'the summing-up is shown only once');
+ console.log('  ✓ before the verdict window: a one-time clerk summing-up per issue, record untouched, then the verdict window opens');
  // skipped things are still in the tabs (기록실)
- await page.locator('#modal-root [data-action="dismiss"]').first().click();await page.locator('.t4-tabs').waitFor();
+ await page.evaluate(()=>{ui.vsheet=null;ui.t4tab='case';render()});await page.locator('.t4-tabs').waitFor();
  assert.equal(errs.length,0,'no page errors: '+errs.join(' | '));
  console.log('timeline-trial: ok');
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close();server.close()}
