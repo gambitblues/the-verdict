@@ -54,6 +54,7 @@ try{
   assert.equal(fin.order,old.cases[finished].trial4.final.judgment.order,mode+': judgment order changed');
   assert.equal(fin.skill,old.cases[finished].trial4.final.skill,mode+': past skill score changed');
   // resume the trial in progress and take it to a verdict
+  const answerRequests=async()=>{for(let k=0;k<6;k++){const go=page.locator('.t4-dock [data-go="requests"]');if(!(await go.count()))break;await go.click();await answer();const rj=page.locator('.t4 [data-kind="card"][data-choice="reject"],#modal-root [data-kind="card"][data-choice="reject"]');if(await rj.count()){await rj.first().click();await answer()}else break}};
   const answer=()=>courtUI(page).settle();   // popups by kind, waiting on state (tests/lib/court-ui.mjs)
   const tab=async id=>{await answer();await page.locator(`.t4-tab[data-tab="${id}"]`).click();await answer()};
   await page.evaluate(id=>{ui.tab='court';ui.caseId=id;render()},inProgress);
@@ -66,8 +67,7 @@ try{
   const min=await page.evaluate(id=>S.cases[id].trial4.minDays,inProgress);
   for(let d=0;d<min+1;d++){
    if(await page.evaluate(id=>S.cases[id].trial4.daysDone>=S.cases[id].trial4.minDays,inProgress))break;
-   await tab('day');const ob=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await ob.count())await ob.click();await answer();
-   const end=page.locator('.t4-dock [data-action="t4end"]');if(await end.count()){await end.click();await page.locator('#modal-root [data-action="t4end"][data-ok]').click();await answer()}
+   await tab('case');await courtUI(page).openSession();await answerRequests();await courtUI(page).endSession();
    await page.evaluate(id=>{S.cases[id].trial4.nextAt=0;render()},inProgress);
   }
   await tab('verdict');await page.locator('[data-action="t4sheet"][data-v="open"]').click();await page.locator('.t4-verdict [data-action="t4verdict"]').first().click();for(let k=0;k<4&&!(await page.locator('.t4-sheet .t4-cite').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();if(await page.locator('.t4-sheet .t4-cite').count())await page.locator('.t4-sheet .t4-cite').first().click();for(let k=0;k<4&&!(await page.locator('.t4-verdict [data-action="t4confirm"]').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();await page.locator('.t4-verdict [data-action="t4confirm"]').click();await page.waitForTimeout(500);await answer();

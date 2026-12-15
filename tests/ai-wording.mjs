@@ -48,7 +48,7 @@ try{
 
  /* 3. first-hearing statements: a quick AI answer is shown from the start (a short wait, no swap) */
  delay.opening=700;
- await open('adv-cr-020');await U.tab('day');
+ await open('adv-cr-020');await U.tab('case');
  await page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]').first().click();
  await page.waitForFunction(()=>S.cases[ui.caseId].trial4.dates?.[S.cases[ui.caseId].trial4.day]!=null);
  const firstView=await page.evaluate(()=>document.querySelector('.t4-opening')?.innerText||'');
@@ -90,7 +90,7 @@ try{
  /* written cases: no re-wording at all */
  delay.npc=0;const n0=calls.filter(c=>c.kind==='npc').length;
  const written=await page.evaluate(()=>Object.keys(VerdictCurated.cases).find(id=>!VerdictCurated.cases[id].fromSheet&&CasePackEngine.pool(S).some(x=>x.a.id===id)));
- await open(written);await U.tab('day');await U.openSession();await U.tab('witness');await page.evaluate(()=>{ui.t4w=0;render()});await page.waitForTimeout(800);
+ await open(written);await U.tab('case');await U.openSession();await U.tab('witness');await page.evaluate(()=>{ui.t4w=0;render()});await page.waitForTimeout(800);
  assert.equal(calls.filter(c=>c.kind==='npc').length,n0,'a written case\'s answers are already in people\'s words');
  console.log('  ✓ written cases: no AI re-wording of answers');
  assert.deepEqual(errs,[]);

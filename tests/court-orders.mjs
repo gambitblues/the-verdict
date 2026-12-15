@@ -35,12 +35,12 @@ try{
  await page.waitForFunction(()=>(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:10000});await page.evaluate(()=>VerdictCurated.loadAll());   // engine-level checks read every case at once; the game itself fetches one case at a time
  // the court tab lists the trials in progress under the assignment box (v6.5.1: a summary-line change had hidden it)
  await page.evaluate(()=>{ui.tab='courtList';ui.caseId=null;render()});
- assert.equal(await page.locator('.case-list > *').count(),await page.evaluate(()=>openCases().length),'court tab must list every open trial');
- assert.ok(await page.locator('.t4-sumline').count(),'one-line summary on top');
+ assert.equal(await page.locator('.t4-brow').count(),await page.evaluate(()=>openCases().length),'court tab must list every open trial');
+ assert.ok(await page.locator('.t4-board-head').count(),'the board of trials in progress is on top');
  console.log('  ✓ court tab: summary line + trials in progress');
  // ---- A ----
  const id=await page.evaluate(()=>{for(const c of S.generatedCases)S.cases[c.id].referred=true;const cand=CasePackEngine.pool(S).find(x=>x.a.id==='v6-homicide-cold-storage');const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.tab='court';ui.caseId=c.id;save();render();return c.id});
- await page.locator('.t4-tabs').waitFor();await tab('day');
+ await page.locator('.t4-tabs').waitFor();await tab('case');
  assert.equal(await page.locator('.t4-orders-panel').count(),0,'no orders before the hearing opens');
  await U.openSession();
  assert.ok(await page.locator('.t4-orders-hint.is-open').count(),'the hearing page points to the orders');
@@ -63,7 +63,7 @@ try{
  await U.endSession();   // the end button, its confirmation, the result popup — exactly one hearing
  await page.evaluate(i=>{S.cases[i].trial4.nextAt=0;save();VerdictStore.flush()},id);
  await page.reload({waitUntil:'networkidle'});await boot();
- await page.evaluate(i=>{ui.tab='court';ui.caseId=i;render()},id);await page.locator('.t4-tabs').waitFor();await tab('day');
+ await page.evaluate(i=>{ui.tab='court';ui.caseId=i;render()},id);await page.locator('.t4-tabs').waitFor();await tab('case');
  const before=await page.evaluate(i=>{const t=S.cases[i].trial4;return {ev:t.evidence.length,w:t.witnesses.length}},id);
  await U.openSession();
  await page.locator('.t4-changes').waitFor();
@@ -100,7 +100,7 @@ try{
   for(const aid of C.ids){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid),dec=!!C.cases[aid].decision;
    for(let n=0;n<SEEDS;n++){const c=createGeneratedCase(cand);if(!c){bad.push(aid+': create');continue}
     S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const st=S.cases[c.id],t=TP.ensure(c,st);trials++;
-    const tag=aid+'#'+n,cast=new Set([...c.who,c.side?.[0],t.opponent,...t.witnesses.map(w=>w.id)].filter(Boolean)),last=dec?1:t.minDays+2;
+    const tag=aid+'#'+n,cast=new Set([...c.who,c.side?.[0],t.opponent,...t.witnesses.map(w=>w.id)].filter(Boolean)),last=dec?1:t.minDays;/* v11.9: short trials, no extra sessions: orders are only possible before the last session */
     for(let d=1;d<=last;d++){
      if(!TP.openSession(c,st))break;O.resolve(c,t);
      for(const x of t.changes?.day===t.day?t.changes.items:[]){add(kinds,x.kind);if(/\{[A-Z]|undefined|null|NaN/.test(x.text))bad.push(tag+': template leak in a result: '+x.text.slice(0,60))}
@@ -180,7 +180,7 @@ try{
   const id=await page.evaluate(a=>{for(const c of S.generatedCases)S.cases[c.id].referred=true;const cand=CasePackEngine.pool(S).find(x=>x.a.id===a);const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.tab='court';ui.caseId=c.id;render();return c.id},aid);
   await page.locator('.t4-tabs').waitFor();
   for(let d=0;d<5;d++){
-   await tab('day');if(!(await U.openSession()))break;
+   await tab('case');if(!(await U.openSession()))break;
    if(d>0&&await page.locator('.t4-changes').count())changesSeen++;
    await tab('witness');
    for(let k=0;k<2;k++){const q=page.locator('.t4-pager .t4-q:not([disabled]):not(.cf):not(.face):not(.order)').first();if(await q.count())await U.ask(q)}
@@ -188,11 +188,11 @@ try{
    if(await page.locator('.t4-orders-panel').count()){const o=page.locator('.t4-q.order').first();if(await o.count())assert.equal(await U.order(o),1,aid+': one order per press')}
    const bad=await U.audit();assert.deepEqual(bad,[],aid+' hearing '+(d+1)+': '+bad.join('; '));
    ruled+=await page.evaluate(()=>S.cases[ui.caseId].trial4.cards.filter(v=>v.choice&&v.type!=='media').length);
-   await tab('day');if(!(await U.endSession()))break;
+   await tab('case');if(!(await U.endSession()))break;
    await page.evaluate(i=>{S.cases[i].trial4.nextAt=0;render()},id);maxHearing=Math.max(maxHearing,d+1);
   }
-  const r=await page.evaluate(i=>{const t=S.cases[i].trial4;return {days:t.daysDone,orders:(t.courtOrders||[]).length}},id);
-  assert.ok(r.days>=3,aid+': should reach at least 3 hearings on screen (got '+r.days+')');assert.ok(r.orders>=2,aid+': orders were given on screen');
+  const r=await page.evaluate(i=>{const t=S.cases[i].trial4;return {days:t.daysDone,min:t.minDays,orders:(t.courtOrders||[]).length}},id);
+  assert.ok(r.days>=r.min,aid+': should reach all '+r.min+' hearings on screen (got '+r.days+')');   /* v11.9: 2~3 sessions */assert.ok(r.orders>=Math.min(2,r.min-1),aid+': orders were given on screen');   /* one per hearing before the last one */
   walked++;
  }
  assert.ok(changesSeen>=walked,'results of earlier orders should show at later hearings');

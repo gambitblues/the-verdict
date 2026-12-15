@@ -34,7 +34,8 @@ function archetype(s){
  const W=s.people.filter(p=>/^W\d+$/.test(p.key));
  const txt=t=>roleFill(t,s).slice(0,880);
  return {id:s.id,category:c.category,baseKey:base,kind,tag:(ch.name||c.title).length<3?ch.name+' 사건':(ch.name||c.title),icon:'⚖️',importance:ch.max>=10||ch.life?5:ch.max>=5?4:3,
-  legal:`${ch.name||''} (${ch.law||''})`.trim(),title:c.title,premise:txt(c.summary),
+  legal:ch.name?`${ch.name} (${ch.law||''})`.trim():`${c.category==='family'?'가사':'민사'} 청구 (${txt(c.claim?.what||c.decision?.what||c.title)})`.slice(0,300),   // 민사 사건은 죄명이 없다 — 빈 '()' 면 팩 검사에서 탈락해 시트 사건 전부가 배당 풀에서 빠졌다
+  title:c.title,premise:txt(c.summary),
   trigger:txt(s.common.timeline[0]?.what||c.title),motive:'법정에서 가려야 할 사정',relationship:txt(W.map(w=>w.role).join(', ')||'당사자'),
   incident:{cause:txt(s.common.timeline[0]?.what||c.title),action:txt(s.common.timeline[Math.floor(s.common.timeline.length/2)]?.what||c.title),aftermath:txt(s.common.timeline.at(-1)?.what||c.title)},
   evidence:first.map(r=>({title:r.title,proves:`${r.kind} · ${txt(r.how)}`.slice(0,800),limitation:'원본과 다른 기록을 함께 봐야 합니다'})),

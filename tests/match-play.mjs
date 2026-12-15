@@ -44,16 +44,16 @@ try{
  const id=await page.evaluate(()=>{const cand=CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-005');const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.tab='court';ui.caseId=c.id;save();render();return c.id});
  await page.locator('.t4-tabs').waitFor();
  const tabs=await page.locator('.t4-tab').evaluateAll(b=>b.map(x=>x.dataset.tab));
- assert.deepEqual(tabs,['case','day','evidence','witness','orders','verdict'],'the six courtroom pages');
+ assert.deepEqual(tabs,['case','evidence','witness','orders','verdict'],'the five courtroom pages (the 기일 page was folded into the case page)');
  assert.equal(await page.evaluate(i=>!!S.cases[i].trial4?.match,id),false,'no match-engine state');
- await tab('case');const casePage=await page.locator('.t4-page').innerText();
+ await tab('case');const casePage=await page.locator('.t4-page').evaluate(e=>e.textContent);   // textContent: the record sits in a folded section
  assert.ok(casePage.includes('다툼 없는 사실'),'case page shows the undisputed facts');assert.ok(!RAW.test(casePage),'case page has no raw tokens');await shot('case');
  const min=await page.evaluate(i=>S.cases[i].trial4.minDays,id);
  for(let d=0;d<min;d++){
-  await tab('day');const open=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await open.count())await open.click();await answer();
+  await tab('case');const open=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await open.count())await open.click();await answer();
   await tab('evidence');if(d===0)await shot('evidence');
   const ex=await page.locator('.t4-excerpt, .ev-doc, .t4-page').first().innerText();assert.ok(!RAW.test(ex),'evidence text resolved for the truth');
-  const use=page.locator('.t4 [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();if(await use.count())await use.click();await answer();
+  const use=page.locator('.t4-dock-ev [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();if(await use.count())await use.click();await answer();
   await tab('witness');const ask=page.locator('.t4-pager .t4-q:not([disabled])').first();if(await ask.count())await ask.click();await answer();if(d===0)await shot('witness');
   assert.ok(await page.locator('.t4-qa').count()>=1,'a witness answered');
   await tab('orders');if(d===0){await shot('orders');const ord=await page.locator('.t4-q.order').allTextContents();assert.ok(ord.some(t=>t.includes('로그')||t.includes('자료')||t.includes('기록')),'orders offer the sheet records');
@@ -124,7 +124,7 @@ try{
  const d=await page.evaluate(()=>{const cand=CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-010');const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};
   const st=S.cases[c.id];const t=VerdictTrialPlay.ensure(c,st);t.match={format:'verdict-match/v1',truth:t.truth,log:[],records:{},witnesses:{}};ui.tab='court';ui.caseId=c.id;render();
   return {reset:!S.cases[c.id].trial4?.match,tabs:[...document.querySelectorAll('.t4-tab')].map(b=>b.dataset.tab).length}});
- assert.ok(d.reset&&d.tabs===6,'a v8.0 match trial without a verdict restarts in the normal courtroom');
+ assert.ok(d.reset&&d.tabs===5,'a v8.0 match trial without a verdict restarts in the normal courtroom');
  console.log('  ✓ v8.0 save with a match-screen trial in progress → normal courtroom');
  assert.deepEqual(errs,[],'no page errors');
  console.log('PASS sheet cases in the normal courtroom');
