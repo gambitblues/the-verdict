@@ -23,7 +23,7 @@ const T4=()=>page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return {heard:
 const clear=async()=>{for(let n=0;n<14;n++){
  await page.waitForTimeout(150);
  const txt=await modalText();if(!txt)return 'none';
- if(/증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요/.test(txt))return 'scene';
+ if(/사건의 내막|증거를 살펴보세요|증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요/.test(txt))return 'scene';
  const card=page.locator('#modal-root [data-kind="card"][data-choice="reject"]');
  if(await card.count()){await card.first().click();continue}
  const close=page.locator('#modal-root [data-action="dismiss"]');
@@ -42,7 +42,22 @@ try{
  // the open button starts the flow: the first scene is a witness on the stand
  await page.locator('[data-action="t4"][data-kind="open"]').first().click();
  assert.equal(await clear(),'scene');
- let txt=await modalText();assert.match(txt,/증언대에 섰어요/,'first scene: a witness takes the stand');
+ let txt=await modalText();assert.match(txt,/사건의 내막/,'first scene: the story of the case');
+ assert.ok(txt.length>200,'the story is a real read, not a title');assert.match(txt,/누가/);assert.match(txt,/증인부터 보기/);assert.match(txt,/증거부터 보기/);
+ assert.ok(await page.locator('#modal-root [data-do="stop"]').count(),'pause is offered on the story too');
+ const t0=await T4();assert.equal(t0.heard,0);
+ // 증거부터: evidence scenes come first, one decision per scene
+ await page.locator('#modal-root [data-do="flow"][data-v="evidence"]').click();assert.equal(await clear(),'scene');
+ txt=await modalText();assert.match(txt,/증거를 살펴보세요/,'증거부터 → an evidence scene');
+ const ev0=await page.evaluate(()=>S.cases[ui.caseId].trial4.evidence.filter(e=>e.decision).length);
+ await page.locator('#modal-root [data-do="evd"][data-choice="use"]').click();
+ await page.waitForFunction(n=>S.cases[ui.caseId].trial4.evidence.filter(e=>e.decision).length>n,ev0,{timeout:10000});
+ assert.equal((await page.evaluate(()=>S.cases[ui.caseId].trial4.flow)),'evidence');
+ assert.deepEqual((await T4()).truth,t0.truth,'deciding evidence never touches the truth');
+ // leave the rest of the evidence for later → the witnesses follow
+ for(let n=0;n<12;n++){await clear();if(!/증거를 살펴보세요/.test(await modalText()))break;await page.locator('#modal-root [data-do="skipe"]').click()}
+ txt=await modalText();assert.match(txt,/증언대에 섰어요/,'after the evidence, a witness takes the stand');
+ console.log('  ✓ opening a session starts with the story, then 증거부터/증인부터, evidence as scenes (use / later), witnesses follow');
  assert.ok(await page.locator('#modal-root [data-do="ask"]').count()>=1&&await page.locator('#modal-root [data-do="ask"]').count()<=3,'1~3 questions offered');
  assert.ok(await page.locator('#modal-root [data-do="stop"]').count(),'pause is always offered');
  const before=await T4();
@@ -70,7 +85,7 @@ try{
  // skip everything: the flow ends with the end-of-day popup
  for(let n=0;n<40;n++){
   txt=await modalText();if(/오늘 할 일을 마쳤어요/.test(txt))break;
-  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"]');
+  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"],#modal-root [data-do="skipe"]');
   assert.ok(await skip.count(),'every scene can be skipped: '+txt.slice(0,80));
   await skip.first().click();await clear();
  }

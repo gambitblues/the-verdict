@@ -1066,15 +1066,34 @@ const timelineOn=()=>S.timelineTrial===true||(()=>{try{return localStorage.getIt
 const SCENE_CHOICES=3;
 const skipKey=(t,k)=>t.day+':'+k;
 const skipped=(t,k)=>(t.sceneSkip||[]).includes(skipKey(t,k));
+/* the story of the case as a short read: what happened, what both sides say, what nobody disputes, what the court must settle */
+function storyHtml(c,t){
+ const cur=curOf(c),F=window.VerdictMatchPlay?.factsOf?.(c),sheet=window.VerdictMatchPlay?.sheetOf?.(c);
+ const sum=cur?.summary||sheet?.card?.summary||c.sub||'';
+ const facts=F?[...(F.timeline||[]).map(e=>`<li><b>${esc(e.at)}</b> ${esc(tell(c,t,e.what))}</li>`),...(F.facts||[]).map(f=>`<li>${esc(tell(c,t,f))}</li>`)].slice(0,7):[];
+ const iss=issuesOf(c).slice(0,3);
+ return `${sum?`<p class="t4-story-lead">${esc(tell(c,t,sum))}</p>`:''}${briefCard(c,t)}${facts.length?`<h4>다툼 없는 사실</h4><ul class="small t4-story-facts">${facts.join('')}</ul>`:''}${iss.length?`<h4>재판에서 가릴 것</h4><ul class="small">${iss.map(i=>`<li>${esc(i.title)}</li>`).join('')}</ul>`:''}`;
+}
+/* v13.1: the first scene is the story of the case (what happened, who says what); the judge then chooses whether to
+ * start with the witnesses or with the evidence (t.flow). Evidence comes as scenes too: read it, use it or leave it out. */
+function witnessScene(c,t){
+ if(!(t.qLeft>0))return null;
+ for(let i=0;i<t.witnesses.length;i++){
+  const w=t.witnesses[i];if(!w||skipped(t,'w'+i))continue;
+  const qs=questionsOf(c,t,i).filter(q=>!(w.askedIds||[]).includes(q.id)&&!(w.blocked||[]).includes(q.id));
+  if(qs.length)return {kind:'witness',i,qs:qs.slice(0,SCENE_CHOICES),more:qs.length-Math.min(qs.length,SCENE_CHOICES)};
+ }
+ return null;
+}
+function evidenceScene(c,t){
+ const e=(t.evidence||[]).find(x=>!x.decision&&!skipped(t,'e'+x.id));
+ return e?{kind:'evidence',e,left:t.evidence.filter(x=>!x.decision&&!skipped(t,'e'+x.id)).length}:null;
+}
 function nextScene(c,t){
  if(!sessionOpen(t)||waiting(t)||t.cards.some(pend))return null;
- if(t.qLeft>0){
-  for(let i=0;i<t.witnesses.length;i++){
-   const w=t.witnesses[i];if(!w||skipped(t,'w'+i))continue;
-   const qs=questionsOf(c,t,i).filter(q=>!(w.askedIds||[]).includes(q.id)&&!(w.blocked||[]).includes(q.id));
-   if(qs.length)return {kind:'witness',i,qs:qs.slice(0,SCENE_CHOICES),more:qs.length-Math.min(qs.length,SCENE_CHOICES)};
-  }
- }
+ if(!t.storySeen)return {kind:'story'};
+ const first=t.flow==='evidence'?[evidenceScene,witnessScene]:[witnessScene,evidenceScene];
+ for(const f of first){const sc=f(c,t);if(sc)return sc}
  if(!skipped(t,'orders')){
   const os=availableOrders(c,t);
   if(os.length)return {kind:'order',os:os.slice(0,SCENE_CHOICES),more:os.length-Math.min(os.length,SCENE_CHOICES)};
@@ -1092,6 +1111,17 @@ function kickScene(){
   ui.sceneFlow=false;
   modal(`${session(c,t.day)}, 오늘 할 일을 마쳤어요`,`<p>지금은 더 부를 증인도, 낼 주문도 없어요.${undecided?` 아직 쓸지 정하지 않은 증거가 <b>${undecided}건</b> 있어요.`:''}</p>${left}`,
    `<div class="t4-stack">${undecided?'<button class="btn primary full" data-action="t4go" data-go="evidence">증거 정하러 가기</button>':''}<button class="btn ${undecided?'outline':'primary'} full" data-action="t4end">${esc(session(c,t.day))} 마치기</button><button class="btn outline full" data-action="dismiss">기록실에서 더 보기</button></div>`);
+  return true;
+ }
+ if(sc.kind==='story'){
+  modal('사건의 내막',`<div class="t4-story">${storyHtml(c,t)}</div><p class="t4-ask-head">어디서부터 살펴볼까요?</p>`,
+   `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="witness">👤 증인부터 보기</button><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="evidence">📄 증거부터 보기</button>${stop}</div>`);
+  return true;
+ }
+ if(sc.kind==='evidence'){
+  const e=sc.e,d=evDetail(c,e),iss=issuesOf(c).find(v=>v.id===d?.issue);
+  modal(`증거를 살펴보세요 · ${esc(e.title)}`,`<p class="muted small">${d?`${esc(d.kind||'')} · ${esc(tell(c,t,d.when||''))}`:''}${sc.left>1?` · 남은 증거 ${sc.left}건`:''}</p>${e.scope?`<p>${esc(e.scope)}</p>`:''}${d?.excerpt?`<blockquote class="t4-excerpt">${esc(tell(c,t,d.excerpt))}</blockquote>`:''}${d?.how?`<p class="small"><b>확보 경위</b> ${esc(tell(c,t,d.how))}</p>`:''}${e.note?`<p class="small"><b>한계</b> ${esc(e.note)}</p>`:''}${iss?`<p class="muted small">쟁점 · ${esc(iss.title)}</p>`:''}<p class="muted small">조건을 붙여 쓰려면 증거 탭에서 정할 수 있어요.</p>`,
+   `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="evd" data-id="${esc(e.id)}" data-choice="use">이 증거를 쓴다</button><button class="btn outline full" data-action="t4scene" data-do="evd" data-id="${esc(e.id)}" data-choice="exclude">이 증거를 뺀다</button><button class="btn outline full" data-action="t4scene" data-do="skipe" data-id="${esc(e.id)}">나중에 정하기</button>${stop}</div>`);
   return true;
  }
  if(sc.kind==='witness'){
@@ -1114,6 +1144,9 @@ function sceneAct(el){
  if(what==='resume'){t.scenePaused=false;save();ui.sceneFlow=true;kickScene();return}
  if(what==='stop'){ui.sceneFlow=false;t.scenePaused=true;ui.t4tab='case';save();render();toast('일시정지했어요 · 다시 들어와 이어하기를 누르면 이 장면부터 시작해요.');return}
  if(what==='skipw'||what==='skipo'){(t.sceneSkip??=[]).push(skipKey(t,what==='skipo'?'orders':'w'+el.dataset.w));save();render();kickScene();return}
+ if(what==='flow'){t.flow=el.dataset.v==='evidence'?'evidence':'witness';t.storySeen=true;save();render();kickScene();return}
+ if(what==='evd'){ui.sceneFlow=true;act('decide',el.dataset.id,el.dataset.choice);if(!ui.modal)kickScene();return}
+ if(what==='skipe'){(t.sceneSkip??=[]).push(skipKey(t,'e'+el.dataset.id));save();render();kickScene();return}
  if(what==='ask'){ui.sceneFlow=true;act('ask',el.dataset.w,el.dataset.id);if(!ui.modal)kickScene();return}   // an objection popup may open first; the click hook resumes after it
  if(what==='order'){ui.sceneFlow=true;act('order',el.dataset.id);if(!ui.modal)kickScene();return}
 }
