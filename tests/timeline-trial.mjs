@@ -23,7 +23,7 @@ const T4=()=>page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return {heard:
 const clear=async()=>{for(let n=0;n<14;n++){
  await page.waitForTimeout(150);
  const txt=await modalText();if(!txt)return 'none';
- if(/사건의 내막|증거를 살펴보세요|증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요|의 증언|증거 결정|주문을 냈어요/.test(txt))return 'scene';
+ if(/사건의 내막|증거를 살펴보세요|증언대에 섰어요|재판장이 확인할 것|오늘 할 일을 마쳤어요|의 증언|증거 결정|주문을 냈어요|증언이 엇갈려요|말과 어긋나는 증거가 있어요|대질 신문 결과|증거를 내밀었어요|재판장의 결정/.test(txt))return 'scene';
  const card=page.locator('#modal-root [data-kind="card"][data-choice="reject"]');
  if(await card.count()){await card.first().click();continue}
  const close=page.locator('#modal-root [data-action="dismiss"]');
@@ -58,7 +58,7 @@ try{
  assert.equal(await clear(),'scene');txt=await modalText();assert.match(txt,/증거 결정/);assert.match(txt,/다음 장면/);
  await page.locator('#modal-root [data-do="next"]').click();
  // leave the rest of the evidence for later → the witnesses follow
- for(let n=0;n<12;n++){await clear();if(!/증거를 살펴보세요/.test(await modalText()))break;await page.locator('#modal-root [data-do="skipe"],#modal-root [data-do="next"]').click()}
+ for(let n=0;n<12;n++){await clear();if(!/증거를 살펴보세요/.test(await modalText()))break;await page.locator('#modal-root [data-do="skipe"],#modal-root [data-do="skipf"],#modal-root [data-do="skipc"],#modal-root [data-do="next"]').click()}
  txt=await modalText();assert.match(txt,/증언대에 섰어요/,'after the evidence, a witness takes the stand');
  console.log('  ✓ opening a session starts with the story, then 증거부터/증인부터, evidence as scenes (use / later), witnesses follow');
  assert.ok(await page.locator('#modal-root [data-do="ask"]').count()>=1&&await page.locator('#modal-root [data-do="ask"]').count()<=3,'1~3 questions offered');
@@ -91,7 +91,7 @@ try{
  // skip everything: the flow ends with the end-of-day popup
  for(let n=0;n<40;n++){
   txt=await modalText();if(/오늘 할 일을 마쳤어요/.test(txt))break;
-  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"],#modal-root [data-do="skipe"],#modal-root [data-do="next"]');
+  const skip=page.locator('#modal-root [data-do="skipw"],#modal-root [data-do="skipo"],#modal-root [data-do="skipe"],#modal-root [data-do="skipf"],#modal-root [data-do="skipc"],#modal-root [data-do="next"]');
   assert.ok(await skip.count(),'every scene can be skipped: '+txt.slice(0,80));
   await skip.first().click();await clear();
  }
