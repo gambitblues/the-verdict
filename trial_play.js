@@ -21,6 +21,8 @@ const esc=x=>h(String(x??''));
 const now=()=>Date.now();
 const shortName=c=>String(c.name||'').split(' · ')[0];
 const isCriminal=c=>c.kind==='criminal';
+/* v12.6 판사 성향이 하루 신문 횟수를 조금 바꾼다(성향이 없으면 기존 값) */
+const qpdOf=c=>{const b=isCriminal(c)?QPD:8;return window.VerdictTraits?.qpdFor?.(S,b)??b};
 
 /* ---------- drama pack (witness roles & knowledge) ---------- */
 let cast=new Map();
@@ -239,7 +241,7 @@ function ensure(c,st){
  rolled.witnesses.forEach((w,i)=>{w.story=witnesses[i]?.story||'';if(strict)behaviour(c,i,w,seed)});
  const opponent=opponentOf(c),style=styleOf(opponent);
  const heat=/살인|치사/.test(c.tag)?20:/연예|celebrity/.test(c.tag+(c.contentPack?.category||''))?25:/성/.test(c.tag)?10:0;
- const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:isCriminal(c)?QPD:8,qpd:isCriminal(c)?QPD:8,cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
+ const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:qpdOf(c),qpd:qpdOf(c),cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
   delayAccepted:false,twistUsed:false,log:[],media:T.pressStart(c.importance,{criminal:isCriminal(c),heatBonus:heat}),startedAt:now()};
  /* Freeze only what this judge has already experienced before this case starts. */
  const M=window.VerdictCourtMemory;
@@ -266,7 +268,7 @@ function syncFlaws(c,t){
 function upgrade(c,t){
  syncFlaws(c,t);
  t.minDays=Math.min(t.minDays||99,wantDays(c));   // trials saved before v11.9 had up to 4 sessions
- {const wq=isCriminal(c)?QPD:8;if((t.qpd||0)<wq){t.qLeft=(t.qLeft||0)+wq-(t.qpd||0);t.qpd=wq}}   // …and the same total of questions in fewer sessions
+ {const wq=Math.min(isCriminal(c)?QPD:8,qpdOf(c));if((t.qpd||0)<wq){t.qLeft=(t.qLeft||0)+wq-(t.qpd||0);t.qpd=wq}}   // …and the same total of questions in fewer sessions
  if(t.v>=5){t.dates??={};t.nextDate??=today();return t}
  t.v=5;t.heard??=[];t.notices??=[];t.qLeft=QPD;t.qpd=QPD;delete t.energy;t.dates??={};t.nextDate??=today();
  if(curOf(c))t.evidence.forEach(e=>{e.revealed=2});
@@ -309,7 +311,7 @@ function nerve(c,t,i){const w=t.witnesses[i];if(w.nerve)return w.nerve;
  const tr=NPC[w.id]?.traits||{},sc=Number(tr.stressControl??50),u=T.unit(t.seed+':nerve:'+i);
  const vague=w.attitude==='fear'?(u<0.2?99:1+(sc<35?1:0)+(u>0.7?1:0)):w.attitude==='honest'&&sc<30&&u<0.5?1:0;
  const slip=w.attitude==='honest'?Math.max(0,Math.min(0.25,(85-Number(w.memory??85))/60)):0;   // memory 85+ never, 70 or less one answer in four
- return w.nerve={vague,slip}}
+ return w.nerve={vague:window.VerdictTraits?.vagueFor?.(S,vague)??vague,slip}}
 /* whom a witness would shield: the sheet's own field (match_play), else read from the stake line of a written case
  * (2026-11-10: the 60 written cases run on the same engine — planner) */
 function coversOf(c,i){const d=wDetail(c,i);if(!d)return null;if(d.covers)return d.covers;const st=String(d.stake||'');
@@ -1096,7 +1098,7 @@ function kickScene(){
   const nm=wName(t,sc.i),det=wDetail(c,sc.i),role=det?.role?String(tell(c,t,det.role)):'';
   const btns=sc.qs.map(q=>{const is=issuesOf(c).find(v=>v.id===q.issue);
    return `<button class="t4-q" data-action="t4scene" data-do="ask" data-w="${sc.i}" data-id="${esc(q.id)}">${esc(short(tell(c,t,q.q),70))}${is?`<small> · 쟁점 ${esc(is.title)}</small>`:''}</button>`}).join('');
-  modal(`${P(nm,'이')} 증언대에 섰어요`,`<p class="muted small">${role?esc(role)+' · ':''}물어볼 것 하나를 고르세요. 한 번 물으면 신문 1번이 줄어요.</p><div class="t4-askbox">${btns}</div>${sc.more?`<p class="muted small">그 밖에 ${sc.more}개 더 있어요 · 증인 탭에서 볼 수 있어요.</p>`:''}${left}`,
+  modal(`${P(nm,'이')} 증언대에 섰어요`,`<p class="muted small">${role?esc(role)+' · ':''}물어볼 것 하나를 고르세요. 한 번 물으면 신문 1번이 줄어요.</p><div class="t4-askbox">${btns}</div>${(()=>{const m=window.VerdictTraits?.temperOf?.(S)?.mood;return m?`<p class="muted small">${esc(m)}</p>`:''})()}${sc.more?`<p class="muted small">그 밖에 ${sc.more}개 더 있어요 · 증인 탭에서 볼 수 있어요.</p>`:''}${left}`,
    `<div class="t4-stack"><button class="btn outline full" data-action="t4scene" data-do="skipw" data-w="${sc.i}">묻지 않고 돌려보내기</button>${stop}</div>`);
   return true;
  }
@@ -1157,7 +1159,7 @@ function endDay(){
  if(more){
   t.day++;t.qLeft=t.qpd||QPD;t.cards=dressCards(c,t,skilled(c,t,opponentCards(t,t.day),t.day));
   t.nextDate=(t.dates?.[t.day-1]??today())+14+(t.delayAccepted?(t.delayWeeks||2)*7:0);
-  t.nextAt=now()+DAY_WAIT+(t.delayAccepted?DELAY_EXTRA:0);t.delayAccepted=false;
+  t.nextAt=now()+(window.VerdictTraits?.waitFor?.(S,DAY_WAIT)??DAY_WAIT)+(t.delayAccepted?DELAY_EXTRA:0);t.delayAccepted=false;
   if(t.daysDone===1&&curOf(c)?.rebut)t.notices.push({type:'rebut',day:t.day});
   if(t.lateDue&&!t.lateDone){addLate(c,t);t.lateDue=false}
  }else{t.cards=[];t.qLeft=0}

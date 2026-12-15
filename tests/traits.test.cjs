@@ -100,4 +100,37 @@ const broken={professional:50,publicity:12,relations:{hyun:66},startCard:{offere
 assert.equal(T.confirm(broken),null);assert.equal(broken.startCard.applied,false,'a broken record is not marked applied');
 const wrongPick=base();T.offer(wrongPick,'w');const off=wrongPick.startCard.offered.slice();wrongPick.startCard.picked='o-family-not-offered';
 assert.equal(T.confirm(wrongPick).id,off[0],'a pick that was not offered falls back to the first offered card');
+// 10) 판사 성향 5종(v12.6)
+const {TEMPERS}=DATA;
+assert.deepEqual(TEMPERS.map(t=>t.title),['원칙형','공감형','신중형','신속형','소신형']);
+for(const c of TEMPERS){
+ const v=T.vectorOf(c),sum=v.reduce((n,x)=>n+x,0);
+ assert.ok(v.some(x=>x>0)&&v.some(x=>x<0),c.id+' has gain and cost');
+ assert.ok(sum>=0&&sum<=4&&v.every(x=>x>=-6&&x<=8),c.id+' net/range');
+ for(const id of Object.keys(c.fx.rel||{}))assert.ok(TOP5.includes(id),c.id+' relation target');
+ const k=c.knobs||{};
+ assert.ok(Math.abs(k.pressure||0)<=0.06&&Math.abs(k.qpd||0)<=1&&Math.abs(k.vague||0)<=1&&(k.wait==null||(k.wait>=0.6&&k.wait<=1.5)),c.id+' knobs bounded');
+ assert.ok(c.title&&c.line&&c.mood&&c.line.length<=70,c.id+' text');
+}
+for(const a of TEMPERS)for(const b of TEMPERS){if(a===b)continue;const va=T.vectorOf(a),vb=T.vectorOf(b);assert.ok(!(va.every((x,i)=>x>=vb[i])&&va.some((x,i)=>x>vb[i])),a.id+' must not dominate '+b.id)}
+const t0=base();assert.equal(T.temperOf(t0),null);assert.equal(T.qpdFor(t0,6),6);assert.equal(T.waitFor(t0,600000),600000);assert.equal(T.vagueFor(t0,2),2);
+const before0=T.pressureShift(t0);
+T.confirm(t0);assert.equal(T.temperOf(t0),null,'without a shown temper card (old saves) nothing changes');
+T.temperOffer(t0);assert.equal(T.temperPick(t0,'nope'),false);assert.equal(T.temperPick(t0,'t-swift'),true);
+assert.equal(T.temperOf(t0),null,'picked but not yet applied has no effect');
+const pub0=t0.publicity;T.confirm(t0);
+assert.equal(T.temperOf(t0).id,'t-swift');assert.equal(t0.publicity,pub0+5,'swift fx applied once');
+const snap=JSON.stringify(t0);T.confirm(t0);assert.equal(JSON.stringify(t0),snap,'second confirm is a no-op');
+assert.equal(T.temperPick(t0,'t-careful'),false,'cannot change after applying');
+assert.equal(T.qpdFor(t0,6),5);assert.equal(T.qpdFor(t0,8),7);assert.equal(T.waitFor(t0,600000),360000);
+const as=id=>{const s=base();T.temperOffer(s);T.temperPick(s,id);T.confirm(s);return s};
+assert.equal(T.qpdFor(as('t-careful'),6),7);assert.equal(T.waitFor(as('t-careful'),600000),900000);
+assert.equal(T.vagueFor(as('t-principle'),1),2);assert.equal(T.vagueFor(as('t-empathy'),1),0);
+assert.equal(T.vagueFor(as('t-empathy'),99),99,'a witness who never opens up stays that way');
+assert.equal(T.vagueFor(as('t-empathy'),0),0,'no negative answers');
+assert.ok(T.pressureShift(as('t-principle'))<before0&&T.pressureShift(as('t-empathy'))>before0,'pressure tilts');
+for(const c of TEMPERS){const s=as(c.id);assert.ok(Math.abs(T.pressureShift(s))<=0.15+1e-9,c.id+' shift in range');const p=T.adjust(s,0.22);assert.ok(p>=0.03&&p<=0.85)}
+assert.equal(T.qpdFor(as('t-swift'),3),3,'questions per day never drop below 3');
+const html=T.cardsHtml(base());assert.equal((html.match(/data-action="temperPick"/g)||[]).length,5);
+assert.ok(!T.temperHtml(as('t-swift')),'no picker after applying');
 console.log('traits.test OK — '+CARDS.length+' cards, '+(CARDS.length*(CARDS.length-1))+' pairs checked');

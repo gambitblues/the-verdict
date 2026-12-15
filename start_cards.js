@@ -20,5 +20,17 @@ const CARDS=Object.freeze([
  {id:'p-small',group:'post',title:'작은 지방 지원 발령',line:'동네 분들이 금방 알아봐요. 큰 사건을 맡을 기회는 적어요.',fx:{rel:{soo:7},prof:-3}},
  {id:'p-family',group:'post',title:'가정·소년 재판부 발령',line:'사람의 사정을 깊이 들어요. 바깥에서는 눈에 잘 띄지 않아요.',fx:{integ:5,pub:-3}}
 ]);
-return Object.freeze({GROUPS,CARDS});
+/* v12.6 판사 성향 5종: 시작 때 1장을 고른다. 시작값(fx)은 위 카드와 같은 규칙(장점+단점, 순합 0~+4)이고,
+ * knobs 는 재판의 "분위기"를 조금 기울인다 (사실·진실·판결 점수에는 닿지 않는다).
+ *   pressure = 청탁 문자가 올 확률 이동(−0.06~+0.06)   qpd = 하루 신문 횟수 가감(−1~+1)
+ *   vague    = 겁먹은 증인이 얼버무리는 답변 수 가감(−1~+1)   wait = 다음 기일까지 기다리는 시간 배율(0.6~1.5)
+ * mood = 기일을 열 때 보여 주는 한 줄. */
+const TEMPERS=Object.freeze([
+ {id:'t-principle',title:'원칙형',line:'법과 절차를 먼저 따져요. 청탁은 잘 오지 않지만, 엄숙한 법정에서 겁먹은 증인은 말을 더디게 열어요.',mood:'법정이 조용하고 엄숙해요.',fx:{integ:6,pub:-3},knobs:{pressure:-0.06,vague:1}},
+ {id:'t-empathy',title:'공감형',line:'당사자의 사정을 끝까지 들어요. 증인이 빨리 마음을 열지만, 부탁이 더 자주 닿아요.',mood:'법정이 한결 부드러워요.',fx:{rel:{soo:6},prof:-3},knobs:{pressure:0.04,vague:-1}},
+ {id:'t-careful',title:'신중형',line:'기록을 두 번 읽어요. 하루에 한 번 더 물을 수 있지만, 다음 기일이 늦게 열려요.',mood:'법정이 차분하게 가라앉아 있어요.',fx:{prof:5,pub:-3},knobs:{qpd:1,wait:1.5}},
+ {id:'t-swift',title:'신속형',line:'재판을 빠르게 이끌어요. 다음 기일이 일찍 열리지만, 하루에 물을 수 있는 횟수가 줄어요.',mood:'법정이 빠르게 돌아가요.',fx:{pub:5,integ:-2},knobs:{qpd:-1,wait:0.6}},
+ {id:'t-conviction',title:'소신형',line:'압박에 쉽게 흔들리지 않아요. 세상의 눈길은 끌지만 윗사람과는 조금 멀어요.',mood:'법정에 팽팽한 긴장이 있어요.',fx:{integ:4,pub:3,rel:{senior:-3}},knobs:{pressure:-0.03}}
+]);
+return Object.freeze({GROUPS,CARDS,TEMPERS});
 });
