@@ -90,12 +90,12 @@ try{
    const n=await page.evaluate(id=>S.cases[id].trial4.minDays,caseId);
    let heard=false,observed=false;
    for(let d=0;d<n;d++){
-    await U.tab('day');await U.openSession();await U.settle();
+    await U.tab('case');await U.openSession();await U.settle();
     await U.tab('evidence');
     const evidenceText=await page.locator('.t4-page').innerText();
     assert.ok(!raw.test(evidenceText),'증거 문장 미치환');
     observed||=await page.locator('.t4-excerpt').count()>0;
-    const use=page.locator('.t4 [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();
+    const use=page.locator('.t4-dock-ev [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();
     if(await use.count()){await use.click();await U.settle()}
     await U.tab('witness');
     const ask=page.locator('.t4-pager .t4-q:not([disabled])').first();

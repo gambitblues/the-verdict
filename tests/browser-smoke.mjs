@@ -39,9 +39,9 @@ try{
  assert.equal(state.outlets,20,'expected 20 fictional media sources');
  assert.equal(state.oldWeekControls,0,'legacy week controls visible');
  assert.ok(state.size<190000,'static pack may still be duplicated in save');
- await page.locator('.tv-case').first().click();
+ await page.evaluate(()=>{ui.tab='courtList';ui.caseId=null;render()});await page.locator('.t4-brow').first().click();   // the court tab lists the trials as board rows
  await page.locator('.t4-tabs').waitFor();
- assert.equal(await page.locator('.t4-tab').count(),6,'expected 6 courtroom pages');
+ assert.equal(await page.locator('.t4-tab').count(),5,'expected 5 courtroom pages');
  await page.locator('.t4-tab[data-tab="case"]').click();
  assert.ok(await page.locator('.t4-case').isVisible(),'case page not visible');
  // the other side's requests arrive as a pop-up; answer them whenever one is open
@@ -60,23 +60,23 @@ try{
  await tab('case');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.t4-case p')).webkitLineClamp),'none','case summary is clipped');
  for(let d=0;d<min;d++){
-  await tab('day');
+  await tab('case');
   // a session opens only when the judge opens it; requests come after that
   assert.equal(await page.locator('#modal-root [data-kind="card"]').count(),0,'requests must wait until the session opens');
   const openBtn=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(await openBtn.count())await openBtn.click();
   await answer();
-  assert.ok(await page.locator('.t4-todo li').count()>=3,'today checklist missing');
+  // (the 'today checklist' was removed in v11.4: the dock and the next-step card guide the session instead)
   await tab('evidence');
   assert.equal(await page.locator('.t4-flaw').count(),0,'evidence must not show a reliability verdict');
   assert.ok(await page.locator('.t4-excerpt').count()>=1,'evidence card shows the original text');
-  const use=page.locator('.t4 [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();if(await use.count())await use.click();
+  const use=page.locator('.t4-dock-ev [data-kind="decide"][data-choice="conditional"]:not([disabled])').first();if(await use.count())await use.click();
   const next=page.locator('.t4-pagenav [data-action="t4page"]:not([disabled])').last();if(await next.count())await next.click();
   await tab('witness');
   const ask=page.locator('.t4-pager .t4-q:not([disabled])').first();if(await ask.count()){await ask.click();await answer()}   // v8.2: an objection can come up right at the question
   assert.ok(await page.locator('.t4-qa').count()>=1,'asked question and answer are shown');
   await page.locator('.t4-dock [data-action="t4end"]').click();await page.locator('#modal-root [data-action="t4end"][data-ok]').click();   /* v8.2.1: ending a session asks first */
   await page.locator('#modal-root [data-action="dismiss"]').first().click();
-  if(d<min-1)assert.match(await page.locator('.t4-wait.big b').textContent(),/제\d+회 (공판|변론기일) · \d+월 \d+일/,'waiting state should show the next session date');
+  if(d<min-1){await tab('case');assert.match(await page.locator('.t4-next').first().innerText(),/제\d+회 (공판|변론기일) 끝[\s\S]*다음 기일을 기다리는 중/,'waiting state should say the session ended and the next one is awaited')}   // v11.4: the 기일 page is part of the case page
   await page.evaluate(id=>{S.cases[id].trial4.nextAt=0;render()},cid);
  }
  await tab('verdict');

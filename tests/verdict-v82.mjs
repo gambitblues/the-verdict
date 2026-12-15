@@ -26,7 +26,7 @@ try{
  await page.locator('#profile-continue').click();await page.locator('#playerName').fill('판결 검증');
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
- await page.waitForFunction(()=>(S.generatedCases||[]).length>0,null,{timeout:30000});await U.settle();
+ await page.waitForFunction(()=>(S.generatedCases||[]).length>0,null,{timeout:30000});await page.evaluate(()=>VerdictCurated.loadAll());await U.settle();
 
  // ---- A. objections during questioning
  let id=await newCase('v6-homicide-cold-storage');
@@ -68,7 +68,7 @@ try{
  const guilty=await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);return c.verdicts.find(o=>/유죄|인정/.test(o.label)&&!/무죄/.test(o.label))?.id||c.verdicts[0].id});
  await page.locator(`[data-action="t4verdict"][data-id="${guilty}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();await page.evaluate(()=>{ui.vmore=ui.caseId;render()});
  const steps=await page.locator('.t4-steps li').allInnerTexts();
- assert.equal(steps.length,3,'three steps (v11.1): 결론, 주문·이유, 판결문·선고');
+ assert.equal(steps.length,5,'five steps (v12): 결론, 형량, 사유, 근거, 선고');
  assert.ok(await page.locator('.t4-preset').count()>=1,'one-tap sentence presets');
  const types=await page.locator('.t4-sheet-body [data-k="type"]').allInnerTexts();
  assert.ok(types.includes('사형')&&types.includes('무기징역'),'murder offers death and life');assert.ok(!types.includes('징역(집행유예)'),'no suspension above 3 years');
@@ -77,7 +77,8 @@ try{
  assert.equal(await page.evaluate(()=>ui.t4v.months),m0+6,'prison moves in 6 months');assert.equal((m0+6)%6,0,'on the 6-month grid');
  await shot('verdict-sentence');
  await page.locator('.t4-sheet-body [data-k="type"][data-v="death"]').click();
- await page.locator('.t4-cite').first().click();   // reasons are on the same screen as the sentence
+ await page.evaluate(()=>{ui.vstep=3;render()});   // v12: the grounds are their own step
+ await page.locator('.t4-cite').first().click();
  assert.ok(await page.locator('.t4-cite.weak').count()>=1,'the weak testimony is listed and marked');
  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // → 판결문·선고
  assert.ok(/사형에 처한다/.test(await page.locator('.t4-judgment').innerText()),'preview shows the judgment with its order');
@@ -105,6 +106,7 @@ try{
   await shot('verdict-amount');
  }
  const B0=await page.evaluate(id=>{const c=CASES.find(x=>x.id===id);return NPC[c.who[1]].wealth},id);
+ await page.evaluate(()=>{ui.vstep=3;render()});
  await page.locator('.t4-cite').first().click();
  await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();
  const doc=await page.locator('.t4-judgment').innerText();assert.match(doc,/지급하라/);assert.match(doc,/나머지 청구를 기각한다/);
@@ -133,10 +135,10 @@ try{
  console.log('  ✓ ending a session asks first');
  // ---- F. sheet cases: the accuser's version, closing and sentencing request; no victim where there is none (v8.2.3)
  id=await newCase('adv-cr-001');await page.locator('.t4-tabs').waitFor();await page.evaluate(()=>{ui.t4tab='case';ui.vsheet=null;render()});
- const casePage=await page.locator('.t4-case').innerText();
+ const casePage=await page.locator('.t4-case').evaluate(e=>e.textContent);   // textContent: parts of the record are folded
  assert.match(casePage,/공소사실/,'the prosecution\'s version is on the case page');assert.match(casePage,/피해자\s*따로 없음/,'a victimless case says so');
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.daysDone=t.minDays;ui.t4tab='verdict';render()});
- const close=await page.locator('.t4-closing').first().innerText();assert.match(close,/"[^"]{10,}"/,'closing argument is there');assert.match(close,/구형: \S+/,'sentencing request is there');
+ const close=await page.locator('.t4-closing').first().evaluate(e=>e.textContent);assert.match(close,/"[^"]{10,}"/,'closing argument is there');assert.match(close,/구형: \S+/,'sentencing request is there');
  console.log('  ✓ sheet case: 공소사실, closing, 구형, no made-up victim');
  assert.deepEqual(errs,[]);
  console.log('PASS: v8.2 courtroom and verdict');

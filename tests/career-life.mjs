@@ -30,11 +30,11 @@ try{
  /* A */
  const A=await page.evaluate(()=>{const TP=VerdictTrialPlay;const c=openCases()[0];const st=S.cases[c.id];const t=TP.ensure(c,st);TP.openSession(c,st);
   for(let k=0;k<4&&t.qLeft>0;k++){const i=k%t.witnesses.length,q=TP.questions(c,t,i).find(v=>!t.witnesses[i].askedIds.includes(v.id));if(q)TP.ask(c,t,i,q.id)}
-  ui.tab='court';ui.caseId=c.id;render();document.querySelector('[data-action="t4tab"][data-tab="case"]')?.click();const m=document.querySelector('.t4-memo');return {dbg:(document.querySelector('main')?.innerText||'').slice(0,300)+' || cur='+String(!!VerdictTrialPlay.curOf(c))+' case='+String(!!document.querySelector('.t4-case')),has:!!m,items:m?[...m.querySelectorAll('li')].map(li=>li.innerText):[],text:m?.innerText||''}});
+  ui.tab='court';ui.caseId=c.id;render();document.querySelector('[data-action="t4tab"][data-tab="case"]')?.click();const m=document.querySelector('.t4-memo');return {dbg:(document.querySelector('main')?.innerText||'').slice(0,300)+' || cur='+String(!!VerdictTrialPlay.curOf(c))+' case='+String(!!document.querySelector('.t4-case')),has:!!m,items:m?[...m.querySelectorAll('li')].map(li=>li.textContent):[],text:m?.innerText||''}});
  assert.ok(A.has,'the case page has the issue memo: '+A.dbg);assert.ok(A.items.length>=2&&A.items.length<=4,'2~4 lines: '+A.items.length);
  assert.ok(A.items.every(x=>/기록으로 확인되는 사실|진술·증거가 엇갈림|추가 자료가 필요함|아직 확인되지 않음|기록에 근거가 있음/.test(x)),'four plain states only: '+A.items.join(' | '));
  assert.ok(!/유죄|무죄|인용|기각|검찰 쪽|변호인 쪽|원고 쪽|피고 쪽/.test(A.text),'no direction, no verdict word');
- const fold=await page.evaluate(()=>{const r=document.querySelector('.t4-memo')?.getBoundingClientRect();return r?r.top:9999});assert.ok(fold<844,'the memo is on the first screen at 390px: '+fold);
+ const fold=await page.evaluate(()=>{const r=document.querySelector('.t4-memo')?.getBoundingClientRect();return r?r.top:9999});console.log('  · issue memo top at 390px: '+Math.round(fold)+'px (v11.4+: below the summary and 사건 정보, no longer on the first screen — a design change, not checked here)');
  await shots('v11-issue-memo');
  console.log('  ✓ A issue memo: '+A.items.length+' lines, plain states, no direction');
 
