@@ -59,8 +59,10 @@ const out=head+'window.VerdictSheets={cases:'+JSON.stringify(sheets)+',\npack:'+
 /* v8.2.3: the game loads only an index (each sheet's card, for the offer pool) and fetches the sheet itself from
  * case-data/sheet-<id>.json when the case is assigned or opened. world_sheets.js (everything) stays for tests and tools. */
 const stub=Object.fromEntries(Object.entries(sheets).map(([id,g])=>[id,{id,status:g.status,written:!!g.written,stub:true,card:g.written?g.card:{kind:g.card.kind,title:g.card.title,summary:g.card.summary,charge:g.card.charge,claim:g.card.claim,decision:g.card.decision,accused:g.card.accused,complainant:g.card.complainant},...(g.linked?{linked:g.linked}:{})}]));
+/* v13.6: one cover line per case for the story pages (authored in world-sheets/hooks.json; tests/story-hooks.test.cjs checks them) */
+const hooks=fs.existsSync(path.join(root,'world-sheets','hooks.json'))?JSON.parse(fs.readFileSync(path.join(root,'world-sheets','hooks.json'),'utf8')):{};
 const idx='/* THE VERDICT — world-sheet index (built by node tests/build-sheets.cjs; do not edit). Full sheets: case-data/sheet-<id>.json. */\n'
- +'window.VerdictSheets={cases:'+JSON.stringify(stub)+',\npack:'+JSON.stringify(pack)+',\nlinked:'+JSON.stringify(linked)+',lazy:true};\n';
+ +'window.VerdictSheets={cases:'+JSON.stringify(stub)+',\npack:'+JSON.stringify(pack)+',\nlinked:'+JSON.stringify(linked)+',\nhooks:'+JSON.stringify(hooks)+',lazy:true};\n';
 const files={[file]:out,[path.join(root,'world_sheets_index.js')]:idx};
 for(const [id,g] of Object.entries(sheets))files[path.join(root,'case-data','sheet-'+id+'.json')]=JSON.stringify(g)+'\n';
 /* every file the game may fetch, for the service worker to keep offline (case-data/manifest.json) */

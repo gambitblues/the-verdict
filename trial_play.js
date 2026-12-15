@@ -1081,7 +1081,7 @@ function storyPage(c,t,page){
  const dots=`<div class="t4-story-dots" aria-label="${page+1}/${STORY_PAGES}">${Array.from({length:STORY_PAGES},(_,i)=>`<i class="${i===page?'on':i<page?'done':''}"></i>`).join('')}</div>`;
  const chap=(n,label)=>`<p class="t4-chap"><b>${n}</b> ${label}</p>`;
  if(page===0){
-  const sum=cur?.summary||sheet?.card?.summary||c.sub||'',hook=first(fill(sum));
+  const sum=cur?.summary||sheet?.card?.summary||c.sub||'',authored=window.VerdictSheets?.hooks?.[c.contentPack?.archetypeId||sheet?.id],hook=authored?fill(authored):first(fill(sum));   // v13.6: an authored cover line when the case has one
   const pl=crim?(who[0]?`피고인 ${nameOf(who[0])}`:'피고인'):`원고 ${nameOf(who[0])}`,pr=crim?(who[1]&&!cur?.victimless?`${cur?.bRole||'피해자'} ${nameOf(who[1])}`:'검사'):`피고 ${nameOf(who[1])}`;
   return dots+chap('①','사건')+`<h3 class="t4-story-title">${esc(String(c.name).replace(/\s*\(\d{4}\.\d{2}\.\d{2}\)\s*$/,''))}</h3><p class="t4-story-hook">${esc(short(hook,130))}</p><div class="t4-story-vs"><span>${esc(pl)}</span><b>VS</b><span>${esc(pr)}</span></div>`+
    (b?.where||b?.when?`<p class="t4-story-where">📍 ${esc([b.where&&fill(b.where),b.when&&fill(b.when)].filter(Boolean).join(' · '))}</p>`:'');
