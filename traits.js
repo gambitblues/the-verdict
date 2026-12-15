@@ -1,4 +1,4 @@
-/* THE VERDICT v12.3 — 판사의 특성 4개와 임관 시작 카드
+/* THE VERDICT v13.0 — 판사의 특성 4개와 판사 성향 5종(시작 카드)
  *   신망 = S.professional · 여론 = S.publicity · 인맥 = 관계 상위 5명 평균(파생) · 청렴 = S.integrity(숨김, 새로 추가)
  * 특성은 결과를 정하지 않고 "일어날 확률"만 조금 기울인다. 판결 점수에는 닿지 않는다.
  * 설계: docs/TRAITS_START_CARDS_PLAN.md (Codex 독립 심사 반영). 모든 함수는 state를 받아서 테스트할 수 있다.
@@ -8,7 +8,7 @@
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const hashOf=v=>{let x=2166136261;for(const ch of String(v))x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;return x>>>0};
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const CARDS=DATA?DATA.CARDS:[],GROUPS=DATA?DATA.GROUPS:[],TEMPERS=DATA?DATA.TEMPERS||[]:[];
+const TEMPERS=DATA?DATA.TEMPERS||[]:[];
 const REL_DEFAULT=20,NET_TOP=5,SHIFT_MAX=0.15,P_MIN=0.03,P_MAX=0.85;
 
 /* ---------- 특성 읽기 ---------- */
@@ -70,37 +70,9 @@ function weightedIndex(list,unit,weightOf){
  return list.length-1;
 }
 
-/* ---------- 시작 카드 ---------- */
-const byId=id=>CARDS.find(c=>c.id===id)||null;
-// 처음 한 번만 갈래마다 1장씩 3장을 뽑아 저장한다. 화면을 다시 그려도 바뀌지 않는다.
-function offer(s,seed){
- if(!s)return null;
- if(s.startCard&&Array.isArray(s.startCard.offered)&&s.startCard.offered.length)return s.startCard;
- const base=String(seed??Date.now());
- const offered=GROUPS.map(([g],i)=>{const pool=CARDS.filter(c=>c.group===g);return pool.length?pool[hashOf(base+':'+g+':'+i)%pool.length].id:null}).filter(Boolean);
- s.startCard={seed:base,offered,picked:offered[0]||null,applied:false};
- return s.startCard;
-}
-function pick(s,id){const sc=s?.startCard;if(!sc||sc.applied||!sc.offered.includes(id))return false;sc.picked=id;return true}
-// 시작 버튼을 누를 때 한 번만 적용한다(이미 적용했으면 아무것도 하지 않는다).
-function confirm(s){
- if(s&&s.temper)temperConfirm(s);   // 화면에서 성향 카드를 보여 준 상태(s.temper 있음)에서만 적용
- const sc=s?.startCard;if(!sc||sc.applied)return null;
- const valid=(Array.isArray(sc.offered)?sc.offered:[]).filter(id=>byId(id));
- if(!valid.length)return null;                                   // 깨진 카드 기록은 "적용됨"으로 굳히지 않는다
- const card=byId(valid.includes(sc.picked)?sc.picked:valid[0]);
- sc.picked=card.id;sc.applied=true;ensure(s);
- const fx=card.fx||{};
- if(fx.prof)s.professional=clamp((Number.isFinite(Number(s.professional))?Number(s.professional):50)+fx.prof,0,100);
- if(fx.pub)s.publicity=clamp((Number.isFinite(Number(s.publicity))?Number(s.publicity):0)+fx.pub,0,100);
- if(fx.integ)s.integrity=clamp(s.integrity+fx.integ,0,100);
- s.relations??={};
- for(const [id,d] of Object.entries(fx.rel||{})){
-  s.relations[id]=clamp((s.relations[id]??REL_DEFAULT)+d,0,100);
-  if(s.relSeen&&id in s.relSeen)s.relSeen[id]=s.relations[id];   // 카드의 시작 변화는 "새 소식"으로 보이지 않게 한다
- }
- return card;
-}
+/* ---------- 시작: 성향 카드 1장 (옛 출신·동기·첫 임지 카드는 v13.0에서 없어졌다) ---------- */
+// 시작 버튼을 누를 때 한 번만 적용한다. 화면에서 성향 카드를 보여 준 상태(s.temper 있음)가 아니면 아무것도 하지 않는다.
+function confirm(s){return s&&s.temper?temperConfirm(s):null}
 // 카드가 시작값을 얼마나 바꾸는지(검사용): 항목별 숫자 벡터
 const DIMS=['prof','pub','integ','hyun','senior','jiyu','soo','jun'];
 const vectorOf=c=>DIMS.map(k=>k in (c.fx?.rel||{})?c.fx.rel[k]:(c.fx?.[k]||0));
@@ -124,15 +96,7 @@ function temperHtml(s){
  }).join('');
  return '<div class="start-cards"><div class="onboard-choice-head"><strong>판사 성향</strong><small>다섯 가지 중 하나 · 재판 분위기가 달라져요 · 시작 때만 고를 수 있어요</small></div><div class="start-card-list">'+items+'</div></div>';
 }
-function cardsHtml(s){
- const sc=offer(s);if(!sc||!sc.offered.length)return temperHtml(s);
- const items=sc.offered.map(id=>byId(id)).filter(Boolean).map(c=>{
-  const on=sc.picked===c.id;
-  const grp=(GROUPS.find(g=>g[0]===c.group)||[0,''])[1];
-  return '<button type="button" class="start-card'+(on?' selected':'')+'" data-action="startCardPick" data-id="'+esc(c.id)+'" aria-pressed="'+on+'"><small>'+esc(grp)+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.line)+'</span><em>'+words(c).map(esc).join(' · ')+'</em></button>';
- }).join('');
- return temperHtml(s)+'<div class="start-cards"><div class="onboard-choice-head"><strong>임관 배경</strong><small>세 장 중 하나 · 시작 때만 고를 수 있어요</small></div><div class="start-card-list">'+items+'</div></div>';
-}
+const cardsHtml=temperHtml;
 
-return Object.freeze({clamp,hashOf,integrity,network,ensure,addIntegrity,pressureShift,adjust,textWeight,weightedIndex,offer,pick,confirm,TEMPERS,temperById,temperOf,temperOffer,temperPick,temperConfirm,temperHtml,knob,qpdFor,waitFor,vagueFor,byId,vectorOf,DIMS,cardsHtml,words,P_MIN,P_MAX,SHIFT_MAX});
+return Object.freeze({clamp,hashOf,integrity,network,ensure,addIntegrity,pressureShift,adjust,textWeight,weightedIndex,confirm,TEMPERS,temperById,temperOf,temperOffer,temperPick,temperConfirm,temperHtml,knob,qpdFor,waitFor,vagueFor,vectorOf,DIMS,cardsHtml,words,P_MIN,P_MAX,SHIFT_MAX});
 });
