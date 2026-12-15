@@ -1069,14 +1069,41 @@ const timelineOn=()=>S.timelineTrial===true||(()=>{try{return localStorage.getIt
 const SCENE_CHOICES=3;
 const skipKey=(t,k)=>t.day+':'+k;
 const skipped=(t,k)=>(t.sceneSkip||[]).includes(skipKey(t,k));
-/* the story of the case as a short read: what happened, what both sides say, what nobody disputes, what the court must settle */
-function storyHtml(c,t){
- const cur=curOf(c),F=window.VerdictMatchPlay?.factsOf?.(c),sheet=window.VerdictMatchPlay?.sheetOf?.(c);
- const sum=cur?.summary||sheet?.card?.summary||c.sub||'';
- const facts=F?[...(F.timeline||[]).map(e=>`<li><b>${esc(e.at)}</b> ${esc(tell(c,t,e.what))}</li>`),...(F.facts||[]).map(f=>`<li>${esc(tell(c,t,f))}</li>`)].slice(0,7):[];
- const iss=issuesOf(c).slice(0,3);
- const hint=iss[0]?`<p class="t4-clerk-hint">💬 서기: "오늘 가장 먼저 가려야 할 것은 ‘${esc(iss[0].title)}’입니다, 재판장님."</p>`:'';
- return `${hint}${sum?`<p class="t4-story-lead">${esc(tell(c,t,sum))}</p>`:''}${briefCard(c,t)}${facts.length?`<h4>다툼 없는 사실</h4><ul class="small t4-story-facts">${facts.join('')}</ul>`:''}${iss.length?`<h4>재판에서 가릴 것</h4><ul class="small">${iss.map(i=>`<li>${esc(i.title)}</li>`).join('')}</ul>`:''}`;
+/* v13.5: the story of the case as four short pages, one idea each, every page ending on a hook into the next —
+ * 표지 · 그날 · 엇갈린 말 · 풀리지 않은 질문. It only re-frames text the case already has; nothing is invented. */
+const STORY_PAGES=4;
+function storyPage(c,t,page){
+ const cur=curOf(c),crim=isCriminal(c),b=briefOf(c),fill=x=>tell(c,t,x),who=c.who||[];
+ const F=window.VerdictMatchPlay?.factsOf?.(c),sheet=window.VerdictMatchPlay?.sheetOf?.(c);
+ const nameOf=id=>NPC[id]?.name||'',pers=id=>{const p=NPC[id];if(!p)return '';const age=ageOf(p),job=String(p.career||'').trim();return [age?age+'세':'',job].filter(Boolean).join(' · ')};
+ const first=x=>{const m=String(x||'').match(/^.+?[.다요]\s/);return (m?m[0]:String(x||'')).trim()};
+ const iss=issuesOf(c);
+ const dots=`<div class="t4-story-dots" aria-label="${page+1}/${STORY_PAGES}">${Array.from({length:STORY_PAGES},(_,i)=>`<i class="${i===page?'on':i<page?'done':''}"></i>`).join('')}</div>`;
+ const chap=(n,label)=>`<p class="t4-chap"><b>${n}</b> ${label}</p>`;
+ if(page===0){
+  const sum=cur?.summary||sheet?.card?.summary||c.sub||'',authored=window.VerdictSheets?.hooks?.[c.contentPack?.archetypeId||sheet?.id],hook=authored?fill(authored):first(fill(sum));   // v13.6: an authored cover line when the case has one
+  const pl=crim?(who[0]?`피고인 ${nameOf(who[0])}`:'피고인'):`원고 ${nameOf(who[0])}`,pr=crim?(who[1]&&!cur?.victimless?`${cur?.bRole||'피해자'} ${nameOf(who[1])}`:'검사'):`피고 ${nameOf(who[1])}`;
+  return dots+chap('①','사건')+`<h3 class="t4-story-title">${esc(String(c.name).replace(/\s*\(\d{4}\.\d{2}\.\d{2}\)\s*$/,''))}</h3><p class="t4-story-hook">${esc(short(hook,130))}</p><div class="t4-story-vs"><span>${esc(pl)}</span><b>VS</b><span>${esc(pr)}</span></div>`+
+   (b?.where||b?.when?`<p class="t4-story-where">📍 ${esc([b.where&&fill(b.where),b.when&&fill(b.when)].filter(Boolean).join(' · '))}</p>`:'');
+ }
+ if(page===1){
+  let beats=[];
+  if(F&&(F.timeline||[]).length)beats=F.timeline.map(e=>({at:e.at,what:fill(e.what)}));
+  else if(b){[['언제',b.when],['일어난 일',b.what],['핵심 단서',b.key]].forEach(([k,v])=>{if(v)beats.push({at:k,what:fill(v)})})}
+  if(!beats.length){   // a case with no timeline or brief: its own summary, sentence by sentence
+   const sum=fill(cur?.summary||sheet?.card?.summary||c.sub||''),parts=sum.split(/(?<=[.다요])\s+/).map(x=>x.trim()).filter(Boolean).slice(0,4),L=['처음에는','이어서','그러자','지금은'];
+   beats=parts.map((x,i)=>({at:L[Math.min(i,L.length-1)],what:x}))}
+  if(beats.length>4){const pick=[0,Math.floor((beats.length-1)/3),Math.floor((beats.length-1)*2/3),beats.length-1];beats=[...new Set(pick)].map(i=>beats[i])}
+  return dots+chap('②','그날')+`<ol class="t4-story-beats">${beats.map(x=>`<li><time>${esc(x.at)}</time><span>${esc(short(x.what,84))}</span></li>`).join('')}</ol><p class="t4-story-turn">그런데 — 같은 일을 두고 두 사람의 이야기는 전혀 달랐다.</p>`;
+ }
+ if(page===2){
+  const A=b?fill(b.claimA):(cur?.claims?.[0]?fill(cur.claims[0]):''),B=b?fill(b.claimB):(cur?.claims?.[1]?fill(cur.claims[1]):'');
+  const left=crim?'검사':`원고 ${nameOf(who[0])}`,right=crim?`피고인 ${nameOf(who[0])}`:`피고 ${nameOf(who[1])}`;
+  const sub=crim?['',pers(who[0])]:[pers(who[0]),pers(who[1])];
+  return dots+chap('③','엇갈린 말')+`<div class="t4-bubble p"><b>${esc(left)}</b>${sub[0]?`<small>${esc(sub[0])}</small>`:''}<p>“${esc(short(A,110))}”</p></div><div class="t4-bubble d"><b>${esc(right)}</b>${sub[1]?`<small>${esc(sub[1])}</small>`:''}<p>“${esc(short(B,110))}”</p></div><p class="t4-story-turn">누구의 말이 맞는지, 법정은 아직 모른다.</p>`;
+ }
+ const q=iss[0],rest=iss.slice(1,3);
+ return dots+chap('④','풀리지 않은 질문')+`<p class="t4-story-q">${q?esc(q.title)+'?':'이 사건의 진실은 무엇인가?'}</p>${b?.key?`<p class="t4-story-key">📎 <b>서기가 책갈피를 꽂아 둔 단서</b><span>${esc(short(fill(b.key),90))}</span></p>`:''}${rest.length?`<p class="t4-story-more">그 밖에 가려야 할 것 — ${rest.map(i=>'‘'+esc(i.title)+'’').join(' · ')}</p>`:''}<p class="t4-clerk-hint">💬 서기: "이제 어디서부터 파고드실 건가요, 재판장님?"</p>`;
 }
 /* v13.2: after a choice the scene shows what it did — the answer in the witness's own words, how the room took it, and where
  * the issue stands now — instead of silently moving on. Only reads what the engine already recorded. */
@@ -1206,8 +1233,9 @@ function kickScene(){
   return true;
  }
  if(sc.kind==='story'){
-  modal('사건의 내막',`<div class="t4-story">${storyHtml(c,t)}</div><p class="t4-ask-head">어디서부터 살펴볼까요?</p>`,
-   `<div class="t4-stack"><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="witness">👤 증인부터 보기</button><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="evidence">📄 증거부터 보기</button>${stop}</div>`);
+  const pg=Math.max(0,Math.min(STORY_PAGES-1,t.storyPage||0)),last=pg===STORY_PAGES-1;
+  modal('사건의 내막',`<div class="t4-story">${storyPage(c,t,pg)}</div>`,
+   `<div class="t4-stack">${last?'<button class="btn primary full" data-action="t4scene" data-do="flow" data-v="witness">👤 증인부터 보기</button><button class="btn primary full" data-action="t4scene" data-do="flow" data-v="evidence">📄 증거부터 보기</button>':'<button class="btn primary full" data-action="t4scene" data-do="storynext">다음 ▶</button>'}${pg>0?'<button class="btn outline full" data-action="t4scene" data-do="storyprev">◀ 이전</button>':''}${stop}</div>`);
   return true;
  }
  if(sc.kind==='face'){
@@ -1249,6 +1277,7 @@ function sceneAct(el){
  if(what==='stop'){ui.sceneFlow=false;t.scenePaused=true;ui.t4tab='case';save();render();toast('일시정지했어요 · 다시 들어와 이어하기를 누르면 이 장면부터 시작해요.');return}
  if(what==='skipw'||what==='skipo'){(t.sceneSkip??=[]).push(skipKey(t,what==='skipo'?'orders':'w'+el.dataset.w));save();render();kickScene();return}
  if(what==='flow'){t.flow=el.dataset.v==='evidence'?'evidence':'witness';t.storySeen=true;t.flowNote=true;save();render();kickScene();return}
+ if(what==='storynext'||what==='storyprev'){t.storyPage=Math.max(0,Math.min(STORY_PAGES-1,(t.storyPage||0)+(what==='storynext'?1:-1)));save();ui.sceneFlow=true;kickScene();return}
  if(what==='next'){ui.sceneFlow=true;if(!askNotices(false))kickScene();return}
  if(what==='face'){ui.sceneFlow=true;act('face',el.dataset.id);if(!ui.modal&&!showReveal('face'))kickScene();return}
  if(what==='confront'){ui.sceneFlow=true;act('confront',el.dataset.w,el.dataset.id);if(!ui.modal&&!showReveal('confront'))kickScene();return}
