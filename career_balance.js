@@ -14,7 +14,7 @@ function award(state,caseId,grade,importance,year){
  const skill=(Math.max(0,Math.min(100,grade))-50)/220+(grade>=80?.19:.04);
  const skillDelta=Math.max(.06,Math.min(.48,skill))*(1-(Number(state.professional)||0)/125);
  state.professional=clamp((Number(state.professional)||0)+skillDelta);
- const visibility=(importance>=4?1.0:importance>=3?.28:.06)*(grade>=80?1.1:.75);
+ const visibility=(importance>=4?1.0:importance>=3?.28:.06)*(grade>=80?1.1:.75)*(typeof window!=='undefined'?window.VerdictTraits?.knob?.(state,'visibility',1)??1:1);   // v13.0 소신형: 판결이 더 널리 알려진다
  state.publicity=clamp(state.publicity+visibility);
  a.completed[caseId]=true;
  return {applied:true,skillDelta,visibility};

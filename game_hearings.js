@@ -291,7 +291,7 @@ clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
 const sty=document.createElement('style');sty.textContent='.realtime-docket{border:1px solid #c09f6f;background:#f8f6f0}.docket-entry{background:white;border:1px solid #ded8cb;border-radius:10px;margin:8px 0;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.docket-entry small{display:block;color:#667786;margin-top:4px}';document.head.appendChild(sty);
 function awaken(){if(!S.name)return;sync();render();}
 const previousStart=clicker;
-clicker=function(e){const starting=!!e.target.closest('[data-action="start"]');const card=starting?window.VerdictTraits?.confirm?.(S):null;previousStart(e);if(starting){if(card)toast('임관 배경: '+card.title);initClock();sync();render();}};
+clicker=function(e){const starting=!!e.target.closest('[data-action="start"]');const card=starting?window.VerdictTraits?.confirm?.(S):null;previousStart(e);if(starting){if(card)toast('판사 성향: '+card.title);initClock();sync();render();}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',awaken);else awaken();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)awaken()});
 window.addEventListener('focus',awaken);
@@ -531,9 +531,9 @@ clicker=function(e){
   document.querySelectorAll('.judge-option[data-key="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.value===v)));
   save();return;
  }
- if(el.dataset.action==='startCardPick'){
-  if(window.VerdictTraits?.pick(S,el.dataset.id)){
-   document.querySelectorAll('.start-card').forEach(x=>{const on=x.dataset.id===el.dataset.id;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+ if(el.dataset.action==='temperPick'){
+  if(window.VerdictTraits?.temperPick(S,el.dataset.id)){
+   document.querySelectorAll('.temper-card').forEach(x=>{const on=x.dataset.id===el.dataset.id;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
    save();
   }
   return;

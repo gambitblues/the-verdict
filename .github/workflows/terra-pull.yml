@@ -1,8 +1,13 @@
 name: Terra cases into the pool
 # 2026-11-08: the Worker's daily refill stages one AI-made draft at a time (cost caps in wrangler.toml). This job takes
-# waiting drafts, runs the world-sheet rules and the six-tab browser QA, and opens a pull request to develop with every
-# draft that passed (as world-sheets/cases/<id>.json + rebuilt game data). Failing drafts are quarantined in the database.
+# waiting drafts and runs the world-sheet rules and the six-tab browser QA. A draft that passed becomes a pull request
+# (as world-sheets/cases/<id>.json + rebuilt game data) ONLY with a valid independent review that names the exact sheet,
+# and high-risk categories (homicide, sexual, professional) also need a human audit (docs/P3_17_TERRA_PUBLISH_GATE.md,
+# DB migration 042). A draft is marked 'published' only after its sheet is really on develop. Failing drafts are
+# quarantined in the database.
 # Needs repository variable TERRA_PULL_ENABLED=1 and secrets SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (never in the repo).
+# Optional variables: TERRA_REVIEW_MODE (required by default; 'advisory' lets LOWER-risk drafts through without a review,
+# never high-risk ones), TERRA_REQUEUE_DAYS (default 10: a pull request not merged by then sends the draft back).
 on:
   schedule:
     - cron: '30 19 * * *'   # 04:30 KST, after the Worker's 03:00 KST refill
@@ -26,10 +31,12 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Take drafts, run QA, publish or quarantine
+      - name: Take drafts, run QA, apply the review gate, stage or quarantine
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TERRA_REVIEW_MODE: ${{ vars.TERRA_REVIEW_MODE }}
+          TERRA_REQUEUE_DAYS: ${{ vars.TERRA_REQUEUE_DAYS }}
         run: node tests/terra-pull.cjs --limit 2
       - name: Check the pool still builds and passes the sheet rules
         run: |
@@ -46,6 +53,6 @@ jobs:
           git config user.email "noreply@anthropic.com"
           git switch -c "$branch"
           git add world-sheets world_sheets.js world_sheets_index.js case-data
-          git commit -m "Terra cases: QA-passed drafts into the pool" -m "Added by the terra-pull workflow after world-sheet rules and six-tab browser QA."
+          git commit -m "Terra cases: QA-passed drafts into the pool" -m "Added by the terra-pull workflow after world-sheet rules, six-tab browser QA and the independent-review gate."
           git push origin "$branch"
-          gh pr create --base develop --head "$branch" --title "Terra 사건 추가 (자동 QA 통과)" --body "Worker가 만든 초안 중 세계 시트 규칙과 여섯 메뉴 브라우저 QA를 통과한 사건입니다. 문구·성별 단어·사건 내용을 검수한 뒤 develop에 합쳐 주세요."
+          gh pr create --base develop --head "$branch" --title "Terra 사건 추가 (QA·독립 검토 통과)" --body "Worker가 만든 초안 중 세계 시트 규칙, 여섯 메뉴 브라우저 QA, 독립 검토 게이트(고위험은 사람 감사 포함)를 통과한 사건입니다. 문구·성별 단어·사건 내용을 검수한 뒤 develop에 합쳐 주세요. 병합이 확인되면 다음 실행에서 published로 바뀌고, 10일 안에 병합되지 않으면 대기 상태로 돌아갑니다."

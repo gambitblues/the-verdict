@@ -21,6 +21,8 @@ const esc=x=>h(String(x??''));
 const now=()=>Date.now();
 const shortName=c=>String(c.name||'').split(' · ')[0];
 const isCriminal=c=>c.kind==='criminal';
+/* v12.6 판사 성향이 하루 신문 횟수를 조금 바꾼다(성향이 없으면 기존 값) */
+const qpdOf=c=>{const b=isCriminal(c)?QPD:8;return window.VerdictTraits?.qpdFor?.(S,b)??b};
 
 /* ---------- drama pack (witness roles & knowledge) ---------- */
 let cast=new Map();
@@ -239,7 +241,7 @@ function ensure(c,st){
  rolled.witnesses.forEach((w,i)=>{w.story=witnesses[i]?.story||'';if(strict)behaviour(c,i,w,seed)});
  const opponent=opponentOf(c),style=styleOf(opponent);
  const heat=/살인|치사/.test(c.tag)?20:/연예|celebrity/.test(c.tag+(c.contentPack?.category||''))?25:/성/.test(c.tag)?10:0;
- const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:isCriminal(c)?QPD:8,qpd:isCriminal(c)?QPD:8,cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
+ const t={...rolled,v:5,seed,opponent,style,opponentMemory:window.VerdictCourtMemory?.snapshot(S.cases,c.id,opponent)||null,day:1,daysDone:0,minDays:wantDays(c),qLeft:qpdOf(c),qpd:qpdOf(c),cards:[],nextAt:0,heard:[],notices:[],dates:{},nextDate:today()+7,
   delayAccepted:false,twistUsed:false,log:[],media:T.pressStart(c.importance,{criminal:isCriminal(c),heatBonus:heat}),startedAt:now()};
  /* Freeze only what this judge has already experienced before this case starts. */
  const M=window.VerdictCourtMemory;
@@ -266,7 +268,7 @@ function syncFlaws(c,t){
 function upgrade(c,t){
  syncFlaws(c,t);
  t.minDays=Math.min(t.minDays||99,wantDays(c));   // trials saved before v11.9 had up to 4 sessions
- {const wq=isCriminal(c)?QPD:8;if((t.qpd||0)<wq){t.qLeft=(t.qLeft||0)+wq-(t.qpd||0);t.qpd=wq}}   // …and the same total of questions in fewer sessions
+ {const wq=Math.min(isCriminal(c)?QPD:8,qpdOf(c));if((t.qpd||0)<wq){t.qLeft=(t.qLeft||0)+wq-(t.qpd||0);t.qpd=wq}}   // …and the same total of questions in fewer sessions
  if(t.v>=5){t.dates??={};t.nextDate??=today();return t}
  t.v=5;t.heard??=[];t.notices??=[];t.qLeft=QPD;t.qpd=QPD;delete t.energy;t.dates??={};t.nextDate??=today();
  if(curOf(c))t.evidence.forEach(e=>{e.revealed=2});
@@ -309,7 +311,7 @@ function nerve(c,t,i){const w=t.witnesses[i];if(w.nerve)return w.nerve;
  const tr=NPC[w.id]?.traits||{},sc=Number(tr.stressControl??50),u=T.unit(t.seed+':nerve:'+i);
  const vague=w.attitude==='fear'?(u<0.2?99:1+(sc<35?1:0)+(u>0.7?1:0)):w.attitude==='honest'&&sc<30&&u<0.5?1:0;
  const slip=w.attitude==='honest'?Math.max(0,Math.min(0.25,(85-Number(w.memory??85))/60)):0;   // memory 85+ never, 70 or less one answer in four
- return w.nerve={vague,slip}}
+ return w.nerve={vague:window.VerdictTraits?.vagueFor?.(S,vague)??vague,slip}}
 /* whom a witness would shield: the sheet's own field (match_play), else read from the stake line of a written case
  * (2026-11-10: the 60 written cases run on the same engine — planner) */
 function coversOf(c,i){const d=wDetail(c,i);if(!d)return null;if(d.covers)return d.covers;const st=String(d.stake||'');
@@ -908,7 +910,7 @@ function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
  const {c,st}=x,t=ensure(c,st);
  if(kind==='open'){if(waiting(t)||sessionOpen(t))return;openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
-  if(!askRequests(true))askNotices(false);return}
+  if(timelineOn()){ui.sceneFlow=true;t.scenePaused=false}if(!askRequests(true)&&!askNotices(false)&&timelineOn())kickScene();return}
  if(kind==='handoff')return handoff(c,st);
  if(kind==='cond'){const e=t.evidence.find(v=>v.id===id);if(!e||e.decision!=='conditional'||!choice)return;condSet(c,t,e,String(choice));save();render();return}
  if(!sessionOpen(t)&&!waiting(t)){toast(`먼저 ${session(c,t.day)}을 여세요.`);return}
@@ -1055,6 +1057,69 @@ function askNotices(force){
  return askNotices(force);
 }
 
+/* ---------- timeline scenes (v12.6, docs/TIMELINE_TRIAL_PLAN.md) ----------
+ * With the switch on, an open session runs as a chain of popup scenes instead of tab-by-tab clicking: a witness takes the
+ * stand (pick one of up to three questions), then the bench may order something (pick one of up to three orders).
+ * The scenes only choose WHAT the existing engine does (act('ask') / act('order')); facts and truth are untouched.
+ * Whatever is skipped stays available in the tabs (기록실). Off by default; on via the chip on the case screen. */
+const timelineOn=()=>S.timelineTrial===true||(()=>{try{return localStorage.getItem('verdict_timeline')==='1'}catch{return false}})();
+const SCENE_CHOICES=3;
+const skipKey=(t,k)=>t.day+':'+k;
+const skipped=(t,k)=>(t.sceneSkip||[]).includes(skipKey(t,k));
+function nextScene(c,t){
+ if(!sessionOpen(t)||waiting(t)||t.cards.some(pend))return null;
+ if(t.qLeft>0){
+  for(let i=0;i<t.witnesses.length;i++){
+   const w=t.witnesses[i];if(!w||skipped(t,'w'+i))continue;
+   const qs=questionsOf(c,t,i).filter(q=>!(w.askedIds||[]).includes(q.id)&&!(w.blocked||[]).includes(q.id));
+   if(qs.length)return {kind:'witness',i,qs:qs.slice(0,SCENE_CHOICES),more:qs.length-Math.min(qs.length,SCENE_CHOICES)};
+  }
+ }
+ if(!skipped(t,'orders')){
+  const os=availableOrders(c,t);
+  if(os.length)return {kind:'order',os:os.slice(0,SCENE_CHOICES),more:os.length-Math.min(os.length,SCENE_CHOICES)};
+ }
+ return null;
+}
+function kickScene(){
+ const x=current();if(!x||x.st.verdict||!timelineOn()||ui.tab!=='court'||ui.modal){ui.sceneFlow=false;return false}
+ const {c,st}=x,t=st.trial4;if(!t||!sessionOpen(t)||waiting(t))return false;
+ const sc=nextScene(c,t),left=`<p class="muted small">오늘 남은 신문 ${t.qLeft}번 · ${esc(session(c,t.day))}</p>`;
+ const stop='<button class="btn outline full" data-action="t4scene" data-do="stop">⏸ 일시정지</button>';
+ ui.sceneFlow=true;
+ if(!sc){
+  const undecided=t.evidence.filter(e=>!e.decision).length;
+  ui.sceneFlow=false;
+  modal(`${session(c,t.day)}, 오늘 할 일을 마쳤어요`,`<p>지금은 더 부를 증인도, 낼 주문도 없어요.${undecided?` 아직 쓸지 정하지 않은 증거가 <b>${undecided}건</b> 있어요.`:''}</p>${left}`,
+   `<div class="t4-stack">${undecided?'<button class="btn primary full" data-action="t4go" data-go="evidence">증거 정하러 가기</button>':''}<button class="btn ${undecided?'outline':'primary'} full" data-action="t4end">${esc(session(c,t.day))} 마치기</button><button class="btn outline full" data-action="dismiss">기록실에서 더 보기</button></div>`);
+  return true;
+ }
+ if(sc.kind==='witness'){
+  const nm=wName(t,sc.i),det=wDetail(c,sc.i),role=det?.role?String(tell(c,t,det.role)):'';
+  const btns=sc.qs.map(q=>{const is=issuesOf(c).find(v=>v.id===q.issue);
+   return `<button class="t4-q" data-action="t4scene" data-do="ask" data-w="${sc.i}" data-id="${esc(q.id)}">${esc(short(tell(c,t,q.q),70))}${is?`<small> · 쟁점 ${esc(is.title)}</small>`:''}</button>`}).join('');
+  modal(`${P(nm,'이')} 증언대에 섰어요`,`<p class="muted small">${role?esc(role)+' · ':''}물어볼 것 하나를 고르세요. 한 번 물으면 신문 1번이 줄어요.</p><div class="t4-askbox">${btns}</div>${(()=>{const m=window.VerdictTraits?.temperOf?.(S)?.mood;return m?`<p class="muted small">${esc(m)}</p>`:''})()}${sc.more?`<p class="muted small">그 밖에 ${sc.more}개 더 있어요 · 증인 탭에서 볼 수 있어요.</p>`:''}${left}`,
+   `<div class="t4-stack"><button class="btn outline full" data-action="t4scene" data-do="skipw" data-w="${sc.i}">묻지 않고 돌려보내기</button>${stop}</div>`);
+  return true;
+ }
+ const btns=sc.os.map(o=>{const is=issuesOf(c).find(v=>v.id===o.issue);
+  return `<button class="t4-q order" data-action="t4scene" data-do="order" data-id="${esc(o.key)}">${esc(short(o.text,90))}${is?`<small> · 쟁점 ${esc(is.title)}</small>`:''}</button>`}).join('');
+ modal('재판장이 확인할 것이 있어요',`<p class="muted small">${isDecision(c)?'질문':'주문'} 하나를 고르거나 그대로 진행하세요. 주문은 다음 기일에 결과가 도착해요.</p><div class="t4-askbox">${btns}</div>${sc.more?`<p class="muted small">그 밖에 ${sc.more}개 더 있어요 · 주문 탭에서 볼 수 있어요.</p>`:''}`,
+  `<div class="t4-stack"><button class="btn outline full" data-action="t4scene" data-do="skipo">그대로 진행</button>${stop}</div>`);
+ return true;
+}
+function sceneAct(el){
+ const x=current();if(!x)return;const {c,st}=x,t=ensure(c,st),what=el.dataset.do;
+ ui.modal=null;
+ if(what==='resume'){t.scenePaused=false;save();ui.sceneFlow=true;kickScene();return}
+ if(what==='stop'){ui.sceneFlow=false;t.scenePaused=true;ui.t4tab='case';save();render();toast('일시정지했어요 · 다시 들어와 이어하기를 누르면 이 장면부터 시작해요.');return}
+ if(what==='skipw'||what==='skipo'){(t.sceneSkip??=[]).push(skipKey(t,what==='skipo'?'orders':'w'+el.dataset.w));save();render();kickScene();return}
+ if(what==='ask'){ui.sceneFlow=true;act('ask',el.dataset.w,el.dataset.id);if(!ui.modal)kickScene();return}   // an objection popup may open first; the click hook resumes after it
+ if(what==='order'){ui.sceneFlow=true;act('order',el.dataset.id);if(!ui.modal)kickScene();return}
+}
+const timelineChip=()=>`<button class="t4-chip ${timelineOn()?'on':''}" data-action="t4scene" data-do="toggle" aria-pressed="${timelineOn()}">${timelineOn()?'☑':'☐'} 타임라인 진행(시험)</button>`;
+document.addEventListener('click',()=>setTimeout(()=>{if(ui.sceneFlow&&!ui.modal&&timelineOn())kickScene()},0));
+
 /* Ending a session cannot be undone, so it asks first (v8.2.1): what is still left today, then 계속 / 마치기. */
 function confirmEnd(){
  const x=current();if(!x||x.st.verdict)return;const {c,st}=x,t=ensure(c,st);
@@ -1094,7 +1159,7 @@ function endDay(){
  if(more){
   t.day++;t.qLeft=t.qpd||QPD;t.cards=dressCards(c,t,skilled(c,t,opponentCards(t,t.day),t.day));
   t.nextDate=(t.dates?.[t.day-1]??today())+14+(t.delayAccepted?(t.delayWeeks||2)*7:0);
-  t.nextAt=now()+DAY_WAIT+(t.delayAccepted?DELAY_EXTRA:0);t.delayAccepted=false;
+  t.nextAt=now()+(window.VerdictTraits?.waitFor?.(S,DAY_WAIT)??DAY_WAIT)+(t.delayAccepted?DELAY_EXTRA:0);t.delayAccepted=false;
   if(t.daysDone===1&&curOf(c)?.rebut)t.notices.push({type:'rebut',day:t.day});
   if(t.lateDue&&!t.lateDone){addLate(c,t);t.lateDue=false}
  }else{t.cards=[];t.qLeft=0}
@@ -1700,7 +1765,8 @@ function todoSteps(c,t){
  steps.push({done:false,text:t.daysDone+1>=t.minDays?`${session(c,t.day)} 마치기 → 그다음 판결할 수 있어요`:`${session(c,t.day)} 마치기 → 다음 기일 잡기`,go:'end'});
  return steps;
 }
-function nextStep(c,t){
+function nextStep(c,t){return nextStep0(c,t)+`<div class="t4-row">${timelineChip()}${timelineOn()&&sessionOpen(t)&&!waiting(t)?`<button class="t4-chip ${t.scenePaused?'on':''}" data-action="t4scene" data-do="resume">▶ ${t.scenePaused?'이어하기':'다음 장면'}</button>`:''}</div>`}
+function nextStep0(c,t){
  if(!sessionOpen(t))return `<div class="t4-next"><small>지금 할 일</small><b>${esc(session(c,t.day))}을 열어요</b><span>새로 제출된 자료와 사건 소식을 확인하세요.</span><button class="btn primary full" data-action="t4" data-kind="open">▶ ${esc(session(c,t.day))} 열기</button></div>`;
  const steps=todoSteps(c,t),cur=steps.find(s=>!s.done)||steps[steps.length-1],n=steps.filter(s=>s.done).length;
  const label={end:'기일 마치기',evidence:'증거 보러 가기',witness:'증인 신문하기',requests:'답하러 가기',day:'확인'}[cur.go]||'다음';
@@ -2289,6 +2355,7 @@ clicker=function(e){
   return}
  if(a==='t4hearing'&&el.dataset.id==='defendant_question'){e.preventDefault();const x=current();if(!x)return;ui.t4tab='witness';ui.partyOpen=x.c.id;render();document.querySelector('details.t4-party')?.scrollIntoView({block:'center'});return}
  if(a==='t4hearing'){e.preventDefault();const x=current();if(!x)return;try{const item=window.VerdictHearingEvents.apply(x.c,x.st,el.dataset.id,sessionOpen(x.st.trial4)&&!waiting(x.st.trial4),x.st.trial4?.seed||String(S.rng||0));save();render();toast('공판 기록에 반영했습니다.')}catch(err){toast(err.message)}return}
+ if(a==='t4scene'){e.preventDefault();if(el.dataset.do==='resume'){ui.modal=null;sceneAct(el);return}if(el.dataset.do==='toggle'){S.timelineTrial=!timelineOn();save();ui.sceneFlow=false;render();if(timelineOn()){const x=current(),t=x?.st.trial4;if(t&&sessionOpen(t)&&!waiting(t))kickScene()}return}sceneAct(el);return}
  if(a==='t4'){e.preventDefault();act(el.dataset.kind,el.dataset.id,el.dataset.choice);return}
  if(a==='t4end'){e.preventDefault();if(el.dataset.ok){ui.modal=null;endDay()}else confirmEnd();return}
  if(a==='tab'&&el.dataset.tab==='court'&&el.closest('.bottom-nav,.nav-stack')){e.preventDefault();changeTab('courtList');return}
