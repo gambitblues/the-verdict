@@ -746,7 +746,7 @@ function resolveOrders(c,t){
   /* v8.3: a case's own order can say what comes back in each world (done / partial / declined / none); a 'late' roll
    * still happens once, so a delay remains possible */
   const fixed=f?.result?pick(f.result,t.truth):null;
-  let outcome=T.orderOutcome({type:o.type,to:o.to,crim:isCriminal(c),has,skill:orderSkill(c,t,o.to),delayed:!!o.delayed},t.seed+':order:'+o.key+':'+o.due);
+  let outcome=T.orderOutcome({type:o.type,to:o.to,crim:isCriminal(c),has,skill:orderSkill(c,t,o.to),delayed:!!o.delayed||t.day>=t.minDays+EXTRA_DAYS},t.seed+':order:'+o.key+':'+o.due);   // v13.1.2: on the last session there is no later one to push it to
   if(fixed&&outcome!=='late')outcome=fixed==='declined'&&!(isCriminal(c)&&o.to==='d')?'none':fixed;
   if(outcome==='partial'&&f?.witness)outcome='none'; // a witness either comes or does not: not coming opens the way-forward nodes
   const who=toWord(c,o.to);let text='',kind=outcome;
@@ -1077,7 +1077,7 @@ function storyPage(c,t,page){
  const F=window.VerdictMatchPlay?.factsOf?.(c),sheet=window.VerdictMatchPlay?.sheetOf?.(c);
  const nameOf=id=>NPC[id]?.name||'',pers=id=>{const p=NPC[id];if(!p)return '';const age=ageOf(p),job=String(p.career||'').trim();return [age?age+'세':'',job].filter(Boolean).join(' · ')};
  const first=x=>{const m=String(x||'').match(/^.+?[.다요]\s/);return (m?m[0]:String(x||'')).trim()};
- const iss=issuesOf(c);
+ const iss=issuesOf(c),au=window.VerdictSheets?.story?.[c.contentPack?.archetypeId||sheet?.id];   // v13.7: authored beats and spoken claims, when the case has them
  const dots=`<div class="t4-story-dots" aria-label="${page+1}/${STORY_PAGES}">${Array.from({length:STORY_PAGES},(_,i)=>`<i class="${i===page?'on':i<page?'done':''}"></i>`).join('')}</div>`;
  const chap=(n,label)=>`<p class="t4-chap"><b>${n}</b> ${label}</p>`;
  if(page===0){
@@ -1088,7 +1088,8 @@ function storyPage(c,t,page){
  }
  if(page===1){
   let beats=[];
-  if(F&&(F.timeline||[]).length)beats=F.timeline.map(e=>({at:e.at,what:fill(e.what)}));
+  if(au?.beats?.length)beats=au.beats.map(x=>({at:x.at,what:fill(x.what)}));
+  else if(F&&(F.timeline||[]).length)beats=F.timeline.map(e=>({at:e.at,what:fill(e.what)}));
   else if(b){[['언제',b.when],['일어난 일',b.what],['핵심 단서',b.key]].forEach(([k,v])=>{if(v)beats.push({at:k,what:fill(v)})})}
   if(!beats.length){   // a case with no timeline or brief: its own summary, sentence by sentence
    const sum=fill(cur?.summary||sheet?.card?.summary||c.sub||''),parts=sum.split(/(?<=[.다요])\s+/).map(x=>x.trim()).filter(Boolean).slice(0,4),L=['처음에는','이어서','그러자','지금은'];
@@ -1097,7 +1098,7 @@ function storyPage(c,t,page){
   return dots+chap('②','그날')+`<ol class="t4-story-beats">${beats.map(x=>`<li><time>${esc(x.at)}</time><span>${esc(short(x.what,84))}</span></li>`).join('')}</ol><p class="t4-story-turn">그런데 — 같은 일을 두고 두 사람의 이야기는 전혀 달랐다.</p>`;
  }
  if(page===2){
-  const A=b?fill(b.claimA):(cur?.claims?.[0]?fill(cur.claims[0]):''),B=b?fill(b.claimB):(cur?.claims?.[1]?fill(cur.claims[1]):'');
+  const A=au?.claimA?fill(au.claimA):b?fill(b.claimA):(cur?.claims?.[0]?fill(cur.claims[0]):''),B=au?.claimB?fill(au.claimB):b?fill(b.claimB):(cur?.claims?.[1]?fill(cur.claims[1]):'');
   const left=crim?'검사':`원고 ${nameOf(who[0])}`,right=crim?`피고인 ${nameOf(who[0])}`:`피고 ${nameOf(who[1])}`;
   const sub=crim?['',pers(who[0])]:[pers(who[0]),pers(who[1])];
   return dots+chap('③','엇갈린 말')+`<div class="t4-bubble p"><b>${esc(left)}</b>${sub[0]?`<small>${esc(sub[0])}</small>`:''}<p>“${esc(short(A,110))}”</p></div><div class="t4-bubble d"><b>${esc(right)}</b>${sub[1]?`<small>${esc(sub[1])}</small>`:''}<p>“${esc(short(B,110))}”</p></div><p class="t4-story-turn">누구의 말이 맞는지, 법정은 아직 모른다.</p>`;
