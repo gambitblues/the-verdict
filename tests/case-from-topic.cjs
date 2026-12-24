@@ -200,6 +200,7 @@ if(require.main===module){
  const a=process.argv.slice(2),flag=n=>a.includes(n)?a[a.indexOf(n)+1]:undefined;
  const topics=a.flatMap((x,i)=>x==='--topic'?[a[i+1]]:[]),file=flag('--file')&&path.resolve(flag('--file'));
  if(!topics.length&&!file){console.error('사용법: --topic "주제" [--topic "…"] 또는 --file world-sheets/topics.md [--limit 5]');process.exit(2)}
+ if(file&&!openTopics(fs.readFileSync(file,'utf8')).length){console.log('새 주제가 없습니다.');process.exit(0)}
  /* a cloud session can hold the key outside the container (the network adds it): then there is no OPENAI_API_KEY here */
  if(!process.env.OPENAI_API_KEY&&!a.includes('--key-from-network')){console.error('OPENAI_API_KEY가 없습니다.');process.exit(2)}
  run({topics,file,apiKey:process.env.OPENAI_API_KEY,model:process.env.MODEL_CASE||MODEL,limit:Number(flag('--limit'))||5})

@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v13.3.0'; // v13.3.0: game skin and Fold8 layout (game_skin.css)
+const CACHE='the-verdict-v13.4.0'; // v13.4.0: cases from one-line topics (tools only)
 const PORTRAITS=[];
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');
