@@ -1,0 +1,122 @@
+/* THE VERDICT v14.3 — the end of a career (planner, 2026-12-25: "은퇴와 마지막 회고도 만들어줘").
+ * A judge leaves at 75, or earlier by choice after eight verdicts. Then, one card at a time:
+ *  one wrong verdict can still be put right → the numbers → where those people are now → the name the world gives →
+ *  a last sentence → a card to keep. The judge goes into the hall (kept on this device, outside the save) and hands one
+ *  power to the next judge. Rules are pure (tests/finale.test.cjs). Saved in S.finale = {fixed, name, line, word, at}. */
+(root=>{
+'use strict';
+const MIN=8;
+/* what the world calls this judge — from what was actually done, the most telling thing first */
+const NAMES=[
+ ['mended','자기 잘못을 바로잡은 판사','틀린 적이 있었다. 그리고 그 기록을 다시 열었다.',x=>x.fixed>0&&x.wrong/x.n<=.5],
+ ['never','틀리지 않은 판사','단 한 번도 진실과 반대로 판결하지 않았다.',x=>x.wrong===0&&x.right/x.n>=.6],
+ ['regret','끝내 후회한 판사','판결문은 완벽했다. 그날 있었던 일과 달랐을 뿐이다.',x=>x.wrong/x.n>=.4],
+ ['gift','선물을 거절하지 못한 판사','책상 위에는 늘 누군가 두고 간 상자가 있었다.',x=>x.gifts>=3],
+ ['sharp','진실을 놓치지 않은 판사','법정에서 거짓말하기가 가장 어려운 재판부였다.',x=>x.best>=8||x.right/x.n>=.75],
+ ['iron','용서가 없던 판사','그 법정에 선 사람은 거의 집에 가지 못했다.',x=>x.crim>=5&&x.freed/x.crim<=.15],
+ ['doubt','의심할 줄 아는 판사','증거가 모자라면 누구든 돌려보냈다.',x=>x.crim>=5&&x.freed/x.crim>=.6],
+ ['quiet','묵묵히 자리를 지킨 판사','이름은 자주 나오지 않았다. 재판은 매일 열렸다.',()=>true]
+];
+const nameFor=x=>{const [id,name,line]=NAMES.find(v=>v[3](x));return {id,name,line}};
+const WORDS=['한 번 더 물어볼걸.','판결문보다 얼굴이 오래 남는다.','억울하다는 말을 흘려듣지 마세요.','모르겠으면 모르겠다고 썼어야 했다.','그래도 끝까지 들었다.','법은 늘 사람보다 늦게 도착했다.','나는 틀린 적이 있고, 그 이름을 다 기억한다.','집에 가서 자고 싶다. 40년째 그랬다.'];
+const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/틀린 적/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
+/* a wrong verdict that can still be put right: someone paying for what they did not do, or not believed */
+const canMend=f=>f?.tone==='bad'&&/하지 않은 일|사실대로/.test(f.text);
+const mended=t=>/책임을 떠안/.test(t)?['냈던 돈을 돌려받았어요','제 말이 맞았다는 종이 한 장. 이걸 받으려고 여태 버텼습니다.']:/사실대로/.test(t)?['다시 열린 재판에서 이겼어요','늦었습니다. 그래도 이제는 거짓말쟁이가 아니네요.']:['재심에서 누명을 벗었어요','이제 제 이름을 검색해도 괜찮겠네요.'];
+/* years later the line has moved on: a served sentence is over */
+const later=(text,out)=>{const m=out&&text.match(/^(하지 않은 일로 )?(.+?) 동안 교도소에 있어야 해요$/);return m?(m[1]?`하지 않은 일로 ${m[2]}을 살고 나왔어요`:`${m[2]}을 살고 나와 다시 시작했어요`):text};
+const api={later,MIN,NAMES,nameFor,WORDS,words,canMend,mended};
+if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
+
+/* ================= screen ================= */
+const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const R=()=>root.VerdictRun,P=(n,j)=>root.VerdictTrialPlay.quick.P(n,j);
+const key=()=>'court_hall'+(root.VerdictAuth?.user?.id?':'+root.VerdictAuth.user.id:'');   // not part of a save: starting over keeps it
+const hall=()=>{try{return JSON.parse(localStorage.getItem(key()))||{judges:[]}}catch{return {judges:[]}}};
+const keep=h=>{try{localStorage.setItem(key(),JSON.stringify(h))}catch(e){console.warn('hall',e)}};
+const lives=()=>(S.fates||[]).filter(f=>NPC[f.id]);
+function facts(){
+ const c=S.run.count,cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
+ return {n:S.run.n,right:(c.S||0)+(c.A||0),wrong:c.F||0,best:S.run.best,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
+  gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:(S.finale?.fixed?1:0)+(S.echoes||[]).filter(e=>e.kind==='retrial'&&e.done).length,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
+const may=()=>!S.ended&&(S.run?.n||0)>=MIN;
+const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복을 벗는다</button>':'';
+function ask(){const n=openCases().filter(c=>c.generated).length;
+ modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} 판사, ${age()}세. 판결 ${S.run.n}번.</p><p>법복을 벗으면 다시 법정에 설 수 없어요.${n?` 맡고 있는 재판 ${n}건은 다른 재판부로 갑니다.`:''}</p>`,
+  `<div class="t4-stack"><button class="btn primary full" data-action="dismiss">아직 할 일이 남았다</button><button class="btn outline full" data-action="retireGo">법복을 벗는다</button></div>`)}
+function retire(){
+ if(!may())return;S.ended=true;const f=facts();
+ if(typeof log==='function')log('은퇴',`${age()}세 · 법관 커리어 종료`,`판결 ${f.n}번을 남기고 법복을 벗었다.`);
+ news(`${S.name} 판사 퇴임`,`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법조일보');open()}
+/* wherever the player left off */
+function open(){
+ if(!S.ended||!S.run?.n){ui.modal=null;render();return}
+ for(const c of openCases())S.cases[c.id].referred=true;S.finale??={};save();const s=S.finale;
+ if(s.word)return card();if(s.name)return parting();if(s.fixed===undefined&&lives().some(canMend))return last();s.fixed??=null;farewell()}
+const isOut=f=>{const p=NPC[f.id],x=(p?.custodyHistory||[]).filter(v=>v.caseId===f.caseId).at(-1);return !!x&&(x.releasedWeek!=null||x.releaseWeek<=S.week)};
+const row=(f,btn,i)=>`<${btn?`button type="button" data-action="finaleMend" data-i="${i}"`:'div'} class="${f.tone}">${avatar(f.id)}<span><b>${esc(NPC[f.id].name)}</b><small>${esc(later(f.text,isOut(f)))}</small></span></${btn?'button':'div'}>`;
+const mendable=()=>lives().filter(canMend).slice(-3).reverse();
+function last(){
+ modal('마지막으로 하나만',`<i data-juice="echo" hidden></i><p class="fi-lead">퇴임 전날 밤. 책상 위에 기록이 남아 있어요. 다시 열 수 있는 건 하나뿐이에요.</p><div class="cr-lives fi-pick">${mendable().map((f,i)=>row(f,true,i)).join('')}</div>`,
+  '<button class="qk-close" data-action="finaleMend" data-i="-1">덮어 두고 나간다</button>')}
+function mend(i){
+ const s=S.finale;if(!s||s.fixed!==undefined)return;const f=mendable()[i];
+ if(!f){s.fixed=null;save();return modal('불을 껐습니다','<i data-juice="echo" hidden></i><p class="cr-result">기록은 그 자리에 두고 나왔어요. 복도가 유난히 길었습니다.</p>',next('finaleNext'))}
+ const [now,say]=mended(f.text);s.fixed=f.caseId;f.text=now;f.tone='good';if(S.cases[f.caseId])S.cases[f.caseId].corrected=true;
+ if(typeof remember==='function')remember(f.id,'다시 만남',`${S.name} 판사가 퇴임하기 전에 기록을 다시 열었다`,f.caseId);save();
+ modal(`${P(NPC[f.id].name,'이')} 찾아왔어요`,`<i data-juice="echo" hidden></i><div class="j-face cr-fate good"><span class="cv-portrait">${avatar(f.id)}</span><div><b>${esc(NPC[f.id].name)}</b><p>${esc(now)}</p></div></div><blockquote class="t4-excerpt t4-reveal-a">“${esc(say)}”</blockquote>`,next('finaleNext'))}
+const next=(a,l='다음 ▶')=>`<button class="btn primary full" data-action="${a}">${l}</button>`;
+const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${l}</small></div>`;
+function farewell(){
+ const x=facts();
+ modal('법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>판결 ${x.n}번.</p><div class="se-tiles">${tile(x.right,'가려낸 진실','good')}${tile(x.wrong,'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div><p class="se-sum">${esc(R().stepName(S.run.step))} · ${x.age}세</p>`,next('finalePeople','그 사람들은 지금 ▶'))}
+function people(){
+ const L=lives(),fx=L.find(f=>f.caseId===S.finale.fixed),bad=L.filter(f=>f.tone==='bad'&&f!==fx).slice(-3),good=L.filter(f=>f.tone!=='bad'&&f!==fx).slice(-3-(3-bad.length)-(fx?0:1)),show=[fx,...good,...bad].filter(Boolean).slice(0,6);
+ modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
+function named(){
+ const s=S.finale,v=nameFor(facts());s.name=v.name;s.line=v.line;save();
+ modal('세상이 붙인 이름',`<i data-juice="decide" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp exclude fi-stamp" data-c="red">${esc(v.name)}</span></div><p class="cr-line">${esc(S.name)}</p><p class="fi-lead fi-center">${esc(v.line)}</p>`,next('finaleWord'))}
+function parting(){
+ const L=words(facts(),i=>root.VerdictTrialCore.unit(S.name+':word:'+S.run.n+':'+i));
+ modal('마지막 한마디',`<i data-juice="echo" hidden></i><p class="fi-lead">법원 현관에서 기자가 묻습니다. “후배들에게 한 말씀만요.”</p><div class="qk-opts">${L.map((w,i)=>`<button class="qk-opt" style="--i:${i}" data-action="finaleSay" data-w="${esc(w)}"><span><span>${esc(w)}</span></span></button>`).join('')}</div>`,'<p class="se-note">이 말이 기록에 남아요</p>')}
+function say(w){
+ const s=S.finale;if(!s?.name||s.word||!WORDS.includes(w))return;s.word=w;const x=facts(),h=hall();
+ h.judges.push({name:S.name,title:s.name,line:s.line,word:w,n:x.n,right:x.right,wrong:x.wrong,best:x.best,years:x.years,age:x.age,style:S.style,step:R().stepName(S.run.step)});h.judges=h.judges.slice(-30);s.at=h.judges.length;keep(h);save();card()}
+const quote=j=>`<div class="fi-card"><small>THE VERDICT</small><b>${esc(j.name)}</b><em>${esc(j.title)}</em><p>“${esc(j.word)}”</p><span>${j.years}년 · 판결 ${j.n}번 · 가려낸 진실 ${j.right} · 오판 ${j.wrong}</span></div>`;
+const mine=()=>{const x=facts(),s=S.finale;return {name:S.name,title:s.name,word:s.word,years:x.years,n:x.n,right:x.right,wrong:x.wrong}};
+function card(){
+ const pw=Object.keys(S.powers||{});
+ modal('한 판사의 기록',`<i data-juice="verdict" hidden></i>${quote(mine())}`,
+  `<div class="t4-stack"><button class="btn primary full" data-action="${pw.length?'heirAsk':'heirGo'}">다음 판사로 시작하기 ▶</button><button class="btn outline full" data-action="finaleSave">카드 저장하기</button><button class="qk-close" data-action="hallOpen">지난 판사들</button></div>`)}
+function heirAsk(){const pw=Object.keys(S.powers||{}).slice(0,6);
+ modal('무엇을 물려줄까요?',`<p class="fi-lead">책상 서랍에 하나만 남길 수 있어요. 다음 판사가 첫 재판부터 써요.</p><div class="cr-powers">${pw.map((k,i)=>`<button type="button" data-action="heirGo" data-k="${k}" style="--i:${i}"><b>${R().POWERS[k].name}</b><span>${R().POWERS[k].line}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="finaleOpen">돌아가기</button>')}
+function heirGo(k){const on=root.VerdictAuth?.user;
+ modal('새로운 판사로 시작할까요?',`<p>${esc(S.name)} 판사는 ‘지난 판사들’에 남아요. ${on?'지금 기록은 ‘보관된 기록’에서 되돌릴 수 있어요.':'진행하던 기록은 새 기록으로 바뀌어요.'}</p>${k?`<p><b>${R().POWERS[k].name}</b>${P(R().POWERS[k].name,'을').slice(R().POWERS[k].name.length)} 물려줘요.</p>`:''}`,
+  `<div class="t4-stack"><button class="btn primary full" data-action="heirStart" data-k="${esc(k||'')}">새 판사로 시작 ▶</button><button class="qk-close" data-action="finaleOpen">돌아가기</button></div>`)}
+async function start(k,el){
+ if(!S.finale?.word)return;el.disabled=true;const h=hall();h.next={from:S.name,title:S.finale.name,k:R().POWERS[k]?k:null};keep(h);
+ try{if(root.VerdictAuth?.user)await root.VerdictAuth.resetCareer();else wipeGame()}catch(e){delete h.next;keep(h);el.disabled=false;toast(e?.message||'새로 시작하지 못했어요. 기록은 그대로 있어요.')}}
+function openHall(){const L=hall().judges.slice().reverse();
+ modal('지난 판사들',L.length?`<div class="fi-hall">${L.map(quote).join('')}</div>`:'<p>아직 법복을 벗은 판사가 없어요.</p>',S.ended?'<button class="qk-close" data-action="finaleOpen">돌아가기</button>':null)}
+/* the card as a picture: this judge's own numbers and words, nobody else's name */
+async function savePicture(){
+ const j=mine(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,s)=>`${w} ${s}px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`,wrap=root.VerdictPlayLoop.wrap;
+ g.fillStyle='#141c27';g.fillRect(0,0,W,H);g.strokeStyle='#d9b36a';g.lineWidth=4;g.strokeRect(48,48,W-96,H-96);g.textAlign='center';g.textBaseline='top';
+ const put=(t,y,w,s,col,lh,max=3)=>{g.font=F(w,s);g.fillStyle=col;for(const l of wrap(g,t,W-240,max)){g.fillText(l,W/2,y);y+=lh}return y};
+ put('THE VERDICT',130,800,36,'#d9b36a',50);put(j.name,300,800,104,'#fff8e8',120,1);let y=put(j.title,450,700,54,'#ffb59f',72,2);put(`“${j.word}”`,Math.max(y+70,640),600,58,'#fff8e8',86,4);
+ [[j.n,'판결'],[j.right,'가려낸 진실'],[j.wrong,'오판']].forEach(([n,l],i)=>{const x=W/2+(i-1)*290;g.font=F(800,92);g.fillStyle='#fff8e8';g.fillText(n,x,1010);g.font=F(500,34);g.fillStyle='#b9c0cc';g.fillText(l,x,1120)});put(`${j.years}년의 기록`,1215,600,36,'#d9b36a',44);
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('카드를 만들지 못했어요.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${j.name}-판사의-기록.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const endedCard=()=>S.ended&&S.run?.n?`<section class="cr-card fi-home"><b>${esc(S.name)} 판사는 법복을 벗었어요</b><p>판결 ${S.run.n}번이 남았어요.</p><button class="btn primary full" data-action="finaleOpen">${S.finale?.word?'한 판사의 기록':'마지막 회고'} ▶</button></section>`:'';
+
+/* the next judge finds what was left in the drawer */
+const note=()=>{const n=hall().next;if(!n||S.name)return '';const w=n.k&&R().POWERS[n.k]?.name;return `<p class="fi-heir">책상 서랍에 쪽지가 있어요. ${esc(n.from)} 판사, ‘${esc(n.title)}’의 자리였습니다.${w?` <b>${w}</b>${P(w,'을').slice(w.length)} 물려받아요.`:''}</p>`};
+const before=clicker;
+clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action||'';
+ const go={retireAsk:ask,retireGo:retire,finaleOpen:open,finaleMend:()=>mend(+el.dataset.i),finaleNext:farewell,finalePeople:people,finaleName:named,finaleWord:parting,finaleSay:()=>say(el.dataset.w),finaleSave:savePicture,heirAsk,heirGo:()=>heirGo(el.dataset.k),heirStart:()=>start(el.dataset.k,el),hallOpen:openHall}[a];
+ if(go){e.preventDefault();go();return}
+ const out=before(e);
+ if(a==='start'&&S.name&&!S.run){const h=hall(),n=h.next;if(n){S.heir=n;if(n.k)S.powers={...(S.powers||{}),[n.k]:1};delete h.next;keep(h);save()}}
+ return out};
+root.VerdictFinale={...api,leave,open,endedCard,facts,hall,note};
+if(!S.name&&hall().next&&/judge-creator/.test(ui.modal||''))setup();   // the maker was drawn before this file arrived
+})(typeof window!=='undefined'?window:globalThis);

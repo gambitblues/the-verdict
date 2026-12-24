@@ -334,6 +334,25 @@
 /* the way on is always in reach, however long the truth is */
 #modal-root .modal:has(.cr-truth) .modal-actions{position:sticky;bottom:-26px;z-index:2;margin:var(--space-3) -10px -26px;padding:18px 10px 26px;background:linear-gradient(rgba(255,253,245,0),#fffdf5 18px)}
 
+/* ---------- v14.3 the end of a career (finale.js) ---------- */
+.fi-lead{margin:0 0 var(--space-4)!important;font-size:17px!important;line-height:1.6!important;color:var(--a-ink)!important;word-break:keep-all}.fi-center{text-align:center}
+.fi-art{display:block;width:100%;height:150px;margin-bottom:var(--space-3);border-radius:16px;object-fit:cover}
+.cr-lives>div:not(.cr-top){display:grid;grid-template-columns:44px 1fr;align-items:center;gap:var(--space-3);min-height:62px;padding:var(--space-2) 0;border-top:1px solid rgba(120,95,50,.18)}
+.fi-people>div:first-child{border-top:0!important}.cr-lives>div b{font-size:16px}.cr-lives>div small{display:block;font-size:14px;line-height:1.4;word-break:keep-all}
+.fi-pick button{margin-bottom:10px;padding:10px 14px!important;border:0!important;border-radius:16px;background:#fffdf6!important;box-shadow:inset 0 0 0 1.5px #cdb98c,0 4px 0 #cdb98c}
+.fi-pick button:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #cdb98c,0 1px 0 #cdb98c}
+.fi-pick small{display:block;font-size:14px;color:#a92f1c}
+.fi-self{display:flex;justify-content:center}.fi-self :is(.avatar,.id-portrait){width:120px!important;height:136px!important;margin:0!important;border-radius:20px!important;overflow:hidden}
+.fi-self>*{flex:none;width:150px!important;height:170px!important;margin:0!important;border-radius:20px!important;overflow:hidden}.fi-self img{width:100%!important;height:100%!important;object-fit:cover;object-position:top}
+@media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5){.t4-landing:has(.fi-home)>.cr-lives{grid-column:2;grid-row:1/span 6}}
+.fi-stamp{font-size:24px!important;letter-spacing:0!important;white-space:normal;text-align:center;word-break:keep-all}
+.fi-card{display:grid;gap:10px;padding:26px 20px;border-radius:18px;background:var(--g-night);box-shadow:inset 0 0 0 1.5px #d9b36a;color:#fff8e8;text-align:center;word-break:keep-all}
+.fi-card small{color:var(--g-brass);font-weight:800;letter-spacing:.08em}.fi-card>b{font-size:30px;line-height:1.2}.fi-card em{font-style:normal;font-weight:700;color:#ffb59f}
+.fi-card p{margin:8px 0!important;font-size:20px!important;line-height:1.5!important;font-weight:600;color:#fff8e8!important}.fi-card span{font-size:14px;line-height:1.5;color:#c3cad5}
+.fi-hall{display:grid;gap:12px}
+.fi-heir{margin:0 0 var(--space-3)!important;padding:12px 14px;border-radius:14px;background:#fff1cf;color:#5a431a!important;line-height:1.55;word-break:keep-all}
+.fi-home p{margin:6px 0 0}
+
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}

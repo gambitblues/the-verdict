@@ -159,6 +159,7 @@ function careerChronicle(){
 }
 window.VerdictDockPanel=()=>priority();
 function priority(){
+ if(S.ended)return '';   // a retired judge is offered nothing (finale.js)
  const db=S.realtimeInbox,now=Date.now(),D=window.VerdictDocket,cap=D?.MAX_ACTIVE||5,active=openCases().length;
  const offers=(db?.offers||[]).filter(o=>o.status==='available'&&o.expires>now).sort((a,b)=>b.created-a.created);
  return '<section class="panel tv-inbox"><div class="row between"><h3>다음 사건 고르기</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+

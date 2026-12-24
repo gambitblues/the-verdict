@@ -123,5 +123,5 @@ clicker=function(e){
  if(a==='verdictCardSave'){e.preventDefault();saveCard();return}
  before(e);
 };
-window.VerdictPlayLoop={firstCard,firstCase,shareButton,canShare,cardText,drawCard,afterVerdict,nextButton};
+window.VerdictPlayLoop={firstCard,firstCase,shareButton,canShare,cardText,drawCard,afterVerdict,nextButton,wrap};
 })();
