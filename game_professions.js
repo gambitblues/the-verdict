@@ -280,7 +280,9 @@ async function firstFour(){
  const held=window.VerdictColleagues?.taken?.()||new Set();   // (2026-11-08) not a case already on a colleague's bench
  const pool=CasePackEngine.pool(S).filter(x=>!chosen.has(x.a.id)&&!held.has(x.a.id));
  const picks=[];
- while(pool.length&&picks.length<4-active.length){const idx=Math.floor(rand()*pool.length);picks.push(pool.splice(idx,1)[0])}
+ /* v13.5: drawn by the same weight as the hourly offers, and the first one is always a gripping case */
+ const heat=window.VerdictHeat||(()=>1),draw=L=>{let r=rand()*L.reduce((v,x)=>v+heat(x.a),0);for(const x of L){r-=heat(x.a);if(r<0)return x}return L.at(-1)};
+ while(pool.length&&picks.length<4-active.length){const hot=picks.length?[]:pool.filter(x=>heat(x.a)>=3),x=draw(hot.length?hot:pool);picks.push(pool.splice(pool.indexOf(x),1)[0])}
  let done=active.length;
  for(const x of picks){
   try{const c=createGeneratedCase(x);if(c)done++}

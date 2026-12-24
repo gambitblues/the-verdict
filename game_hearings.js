@@ -187,6 +187,10 @@ function freshPool(exceptSlot){
  const old=all.filter(x=>!blocked(x)).sort((a,b)=>rank(a)-rank(b));
  return [...fresh,...old.filter(x=>!fresh.includes(x)).slice(0,Math.max(2,Math.ceil(old.length/3)))];
 }
+/* v13.5 (planner): this is a game — the gripping cases come more often. Only how often a case is offered; never its truth. */
+const HOT=/살인|치사|사망|강도|납치|감금|방화|스토킹|협박|공갈|마약|불륜|외도|유기|시신/,HEAT={homicide:4,sexual:3.5,violence:3};
+const heat=a=>Math.max(HEAT[a?.category]||1,HOT.test(`${a?.title||''} ${a?.tag||''}`)?3:0);
+window.VerdictHeat=heat;
 function preview(item){const a=item.a,cur=window.VerdictCurated?.cases[a.id];
  return {title:a.title,tag:a.tag,category:a.category,kind:a.kind,archetypeId:a.id,packId:item.pack.packId,importance:a.importance||3,
   logline:window.VerdictMatchPlay?.logline(a.id)||(cur?window.VerdictCurated.fill(cur.logline,{}):''),legal:a.legal||''}}
@@ -195,15 +199,15 @@ function offerPair(slot){
  const list=freshPool(slot);
  if(!list.length)return [{title:'사실관계 조사 사건',tag:'일반 사건',archetypeId:null}];
  const scores=Array.isArray(S.specialties)?S.specialties:[];
- const weighted=list.map(item=>({item,w:(1+Math.min(2,Math.floor((scores.find(x=>x.key===item.a.category)?.count||0)/3)))*(window.VerdictV6?.deptWeight?.(item.a)||1)*(window.VerdictCareerLife?.issueWeight?.(item.a)||1)}));
+ const weighted=list.map(item=>({item,w:heat(item.a)*(1+Math.min(2,Math.floor((scores.find(x=>x.key===item.a.category)?.count||0)/3)))*(window.VerdictV6?.deptWeight?.(item.a)||1)*(window.VerdictCareerLife?.issueWeight?.(item.a)||1)}));
  const sum=weighted.reduce((v,x)=>v+x.w,0);let pick=(hashOf(slot)%Math.ceil(sum*2))/2,a=weighted[0].item;
  for(const x of weighted){if(pick<x.w){a=x.item;break}pick-=x.w}
  const rest=list.filter(x=>x.a.id!==a.a.id&&normTitle(x.a.title)!==normTitle(a.a.title));if(!rest.length)return [preview(a)];
  const contrast=rest.filter(x=>x.a.kind!==a.a.kind||Math.abs((x.a.importance||3)-(a.a.importance||3))>=2);
  /* 2026-11-10: the judge's wished-for department weighs the second case too (it used to count only for the first, so
   * the wish showed up much less than the ×3 it promises) */
- const pool2=contrast.length?contrast:rest,w2=pool2.map(x=>window.VerdictV6?.deptWeight?.(x.a)||1),sum2=w2.reduce((v,x)=>v+x,0);
- let p2=hashOf(slot+'b')%sum2,b=pool2[0];for(let i=0;i<pool2.length;i++){if(p2<w2[i]){b=pool2[i];break}p2-=w2[i]}
+ const pool2=contrast.length?contrast:rest,w2=pool2.map(x=>heat(x.a)*(window.VerdictV6?.deptWeight?.(x.a)||1)),sum2=w2.reduce((v,x)=>v+x,0);
+ let p2=(hashOf(slot+'b')%Math.ceil(sum2*2))/2,b=pool2[0];for(let i=0;i<pool2.length;i++){if(p2<w2[i]){b=pool2[i];break}p2-=w2[i]}
  return [preview(a),preview(b)];
 }
 /* the case generator's own random pick (used when no offer is given) follows the same checks */

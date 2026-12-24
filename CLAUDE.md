@@ -61,9 +61,10 @@ node tests/world-sheets.test.cjs   # 세계 시트(world-sheets/cases) 구조·�
 node tests/match-engine.test.cjs   # 매치 엔진: 세계 불변·거짓은 다른 세계 사실에서만·판마다 다른 재판
 node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (시트 고치면 node tests/build-sheets.cjs)
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
+node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
 node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -111,4 +112,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v13.2.0(main 배포): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 재미 기획은 `docs/FUN_PLAN.md`(스토어 출시·수익 계획 없음, 기획자 확정).
 - v13.3.0(main 배포): `game_skin.css`(apple.css 뒤에 로드) — 종이·먹·놋쇠·인주색 토큰, 두께 있는 버튼, 폴드8 배치. 가로 화면(640~1100px, 비율 6:5 이상)은 메뉴가 왼쪽 세로 줄이고 재판 머리말·탭은 `.t4-filebar`로 왼쪽에 고정. 빨간 버튼은 재판 시작·판결에만.
 - v13.4.0(main 배포, 실제 AI로는 아직 안 돌려 봄 — **사건은 주제 한 줄로 만든다, 기획자 확정**): `tests/case-from-topic.cjs --topic "…"`(또는 `--file world-sheets/topics.md`, GitHub Actions '주제로 사건 만들기'). 시트·한눈에 보기·표지 한 줄·이야기를 한 번에 쓰고 → 실제 검사(world-sheets.test·story-lib·모의 재판 18회) → 걸린 칸만 고치기 → 모순 심사 → `terra-browser-qa` → 추가. 손으로 시트를 처음부터 쓰지 않는다. 클라우드 세션에서 키가 네트워크 비밀로 저장돼 있으면 `--key-from-network`. 성범죄 수위: 판결문의 범죄사실처럼 분명하게, 선정적 묘사·미성년자 성적 내용은 금지.
+- v13.5.0: `juice.js`(효과: 장면 본문의 `<i data-juice="…" hidden>` 하나로 부름, 장면당 한 번) + 장면 속 증인 얼굴 `witnessFace`. 값과 규칙은 `docs/GAME_FEEL.md`. **센 사건을 더 자주(기획자 확정: "자극적인 사건이 많이 나와야 재밌다")** — `window.VerdictHeat`(game_hearings)를 시간별 배당·첫 네 건·첫 재판이 함께 씀. 새 사건도 센 이야기 위주로, 주제는 `world-sheets/topic-ideas.md`.
+- v13.5.0 기사(기획자 확정: **진행 흐름에 맞게, 짧게, 팩트만**): `court_press.js`가 법정 기록(`t.log`·`t.heard`·`t.final`)에서 이미 벌어진 일만 기사로 만들고 `st.press`에 그대로 보관. 전망·평가 기사 금지. **민사·결정 사건은 A 원고(신청인)·B 피고**.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

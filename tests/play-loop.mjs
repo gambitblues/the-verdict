@@ -1,5 +1,5 @@
 /* v13.2 first trial card, verdict card, next case. Run: node tests/play-loop.mjs   (SHOT=dir W=390 for screenshots)
- *  - a new judge gets one recommended case (never a sexual offence when another is open) and one tap opens its first
+ *  - a new judge gets one recommended case (the most gripping one open) and one tap opens its first
  *    hearing as scenes; the card stays, as "이어서 재판하기", until the first verdict and then goes away
  *  - the verdict card is a picture of the player's decision: no hidden truth or score, none for sexual offences
  *  - after a verdict the next open case is one tap away; offer cards show the authored cover line once */
@@ -23,9 +23,9 @@ try{
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,null,{timeout:30000});
  await page.locator('.pl-first').waitFor();await shot('1-home');
- const pick=await page.evaluate(()=>{const c=VerdictPlayLoop.firstCase(),bad=x=>x.contentPack?.category==='sexual';const open=S.generatedCases.filter(x=>!S.cases[x.id].verdict&&!S.cases[x.id].referred);
-  return {id:c.id,bad:bad(c),other:open.some(x=>!bad(x)),text:document.querySelector('.pl-first').innerText}});
- assert.ok(!(pick.bad&&pick.other),'the first trial is not a sexual offence');assert.ok(!/[{}]|undefined/.test(pick.text),pick.text);assert.match(pick.text,/첫 재판 시작하기/);
+ const pick=await page.evaluate(()=>{const c=VerdictPlayLoop.firstCase(),h=x=>VerdictHeat({category:x.contentPack?.category,title:x.name,tag:x.tag});const open=S.generatedCases.filter(x=>!S.cases[x.id].verdict&&!S.cases[x.id].referred);
+  return {id:c.id,heat:h(c),top:Math.max(...open.map(h)),text:document.querySelector('.pl-first').innerText}});
+ assert.ok(pick.heat===pick.top&&pick.heat>=3,`the first trial is the most gripping one (${pick.heat}/${pick.top})`);assert.ok(!/[{}]|undefined/.test(pick.text),pick.text);assert.match(pick.text,/첫 재판 시작하기/);
  const offers=await page.evaluate(()=>[...document.querySelectorAll('.tv-offer')].map(o=>[...o.querySelectorAll('b,small,p')].map(x=>x.innerText)));
  for(const o of offers){assert.equal(new Set(o).size,o.length,'an offer does not say the same thing twice: '+o.join(' | '));assert.ok(!/[{}]|undefined/.test(o.join(' ')),o.join(' | '))}
  assert.equal(await page.evaluate(()=>{const cs=getComputedStyle(document.querySelector('#toast'));return parseFloat(cs.top)<80}),true,'a toast comes in at the top, away from the buttons');
@@ -41,7 +41,9 @@ try{
  await page.locator('[data-action="firstTrial"]').click();assert.match(await text(),/사건의 내막/);
  await page.locator('#modal-root [data-do="stop"]').click();
  console.log('  ✓ first trial: one recommended case, one tap into the first hearing, resumes from the same place');
- // sentence it
+ // sentence it (a sexual-offence case has no card to share, so then a killing is sentenced instead)
+ await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);if(!/추행|강간|성폭력|촬영|스토킹|sexual/.test([c.tag,c.name,c.contentPack.category].join(' ')))return;S.cases[c.id].referred=true;
+  const n=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-028'));S.cases[n.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};n.week=S.week;ui.modal=null;ui.tab='court';ui.caseId=n.id;save();render()});
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.recapSeen=true;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
  await page.locator('[data-action="t4verdict"]').first().click();
  for(let k=0;k<6&&!(await page.locator('[data-action="t4confirm"]').count());k++){if(await page.locator('.t4-cite').count())await page.locator('.t4-cite').first().click();await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click()}
