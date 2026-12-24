@@ -59,6 +59,12 @@ try{
  assert.equal(await page.evaluate(()=>ui.caseId),to);assert.notEqual(to,pick.id);
  await page.evaluate(()=>changeTab('courtList'));assert.equal(await page.locator('.pl-first').count(),0,'gone after the first verdict');await shot('7-home');
  console.log('  ✓ after a verdict: the next case is one tap away');
+ // a claim that names the parties shows names, never the authoring tokens (v13.3)
+ const raw=await page.evaluate(async()=>{await VerdictCurated.loadAll();for(const k of S.generatedCases)S.cases[k.id].referred=true;const c=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id==='new-crypto-divorce'));S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=S.week;ui.modal=null;ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();
+  const t=S.cases[c.id].trial4,out=[document.querySelector('#app').textContent];t.recapSeen=true;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';render();out.push(document.querySelector('#app').textContent);
+  ui.vsheet=c.id;ui.vstep=0;render();document.querySelector('[data-action="t4verdict"]').click();out.push(document.querySelector('.t4-sheet').textContent);return {seen:/청구/.test(out[2]),bad:out.join(' ').match(/\{[A-Z][^}]*\}/)?.[0]||''}});
+ assert.deepEqual(raw,{seen:true,bad:''},'no raw name tokens');
+ await page.evaluate(()=>{ui.vsheet=null;ui.modal=null;changeTab('courtList')});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
  assert.deepEqual(errs,[]);console.log('PASS: first trial, verdict card, next case');
 }finally{await browser.close();server.close()}

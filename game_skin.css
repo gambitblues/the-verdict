@@ -1,0 +1,160 @@
+/* THE VERDICT v13.3 — the game's own look, over apple.css (presentation only; remove the <link> in index.html to undo).
+ * One world with the first screen: paper, ink, brass and stamp red. Buttons have a physical edge and go down when pressed,
+ * cards are case papers lying on a desk, the heavy decisions (start a trial, sentence) are the only red buttons.
+ * Also the layout for the Galaxy Z Fold8 (cover 10:16, main 4:3) and phones on their side. */
+:root{
+ --a-bg:#e8dfcd;--a-card:#fffcf4;--a-ink:#1d1f25;--a-ink2:#403d37;--a-muted:#5f5a4f;--a-line:rgba(70,52,25,.17);--a-line2:#e0d4bd;--a-fill:#f2eada;
+ --a-accent:#1f3d63;--a-accent-soft:#efe5cd;--a-gold:#8a5f16;--a-danger:#a92f1c;--a-ok:#1d6b45;
+ --cream:#e8dfcd;--paper:#fffcf4;--ink:#1d1f25;--line:rgba(70,52,25,.17);--muted:#5f5a4f;--gold:#8a5f16;
+ --g-night:#1a212d;--g-night2:#252e3d;--g-brass:#d9b36a;--g-edge:#cbbb9b;--g-red:#b5341f;--g-red-edge:#751f11;
+ --a-sh1:inset 0 1px 0 #fff,0 0 0 1px rgba(90,66,28,.13),0 3px 0 #cfc0a2,0 10px 22px rgba(62,44,16,.11);
+ --a-sh2:0 0 0 1px rgba(90,66,28,.16),0 14px 40px rgba(40,28,10,.24);
+}
+
+/* ---------- buttons: a face and an edge; pressing moves the face onto the edge ---------- */
+.btn,.t4-chip{border-radius:14px;touch-action:manipulation}
+.btn{--edge:var(--g-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 0 var(--edge)!important;margin-bottom:4px;font-weight:700}
+.btn.primary,.btn.gold{--edge:#0f2239;background:linear-gradient(#2d5282,#1f3d63)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 4px 0 var(--edge),0 9px 16px rgba(20,32,52,.2)!important}
+.btn.outline,.btn:not(.primary):not(.gold){background:#fffdf7!important;color:var(--a-ink)!important;border:1.5px solid var(--g-edge)!important}
+.btn:is([data-action="firstTrial"],[data-action="start"],[data-action="t4confirm"],.t4-sheet-open),#modal-root .modal:has(.judge-creator) .btn.primary{--edge:var(--g-red-edge);background:linear-gradient(#cc4530,#b0321e)!important}
+.btn:active:not(:disabled){transform:translateY(3px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--edge)!important}
+.btn:disabled{opacity:1;color:#746d5f!important;background:#ddd2bd!important;border-color:transparent!important;box-shadow:none!important;transform:translateY(2px)}
+.t4-chip{background:#fffdf7;color:var(--a-ink);border:1.5px solid var(--g-edge)!important;box-shadow:0 3px 0 var(--g-edge);margin-bottom:3px}
+.t4-chip.on{background:var(--a-accent)!important;color:#fff!important;border-color:#0f2239!important;box-shadow:0 3px 0 #0f2239}
+.t4-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g-edge)}
+:is(.t4-stack,.modal-actions,.pl-after){gap:10px!important}
+
+/* choices: cards you pick up */
+:is(.t4-q,.choice,.start-card,.life-choice,.t4-verdict [data-action="t4verdict"]):not(:disabled):not(.life-locked){background:#fffdf7!important;border:1.5px solid var(--g-edge)!important;border-radius:16px!important;box-shadow:0 4px 0 var(--g-edge)!important;margin-bottom:12px;color:var(--a-ink);transition:transform var(--dur-fast) var(--ease-spring)}
+:is(.t4-q,.choice,.start-card,.life-choice,.t4-verdict [data-action="t4verdict"]):active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--g-edge)!important}
+:is(.start-card.selected,.t4-verdict [data-action="t4verdict"].on){background:#fff6df!important;border-color:var(--a-gold)!important;box-shadow:0 4px 0 #b98d3f!important}
+.start-card-list{gap:4px}
+@media(hover:hover) and (pointer:fine){:is(.t4-q,.choice,.start-card,.life-choice):not(:disabled):hover{transform:translateY(-2px)}}
+
+/* admit / condition / exclude: three different stamps, not three grey pills */
+.t4-dock-ev .t4-chip{background:#fffdf7!important;font-weight:800}
+.t4-dock-ev .t4-chip:not(.on)[data-choice="use"]{color:var(--a-ok)!important}.t4-dock-ev .t4-chip:not(.on)[data-choice="conditional"]{color:var(--a-gold)!important}.t4-dock-ev .t4-chip:not(.on)[data-choice="exclude"]{color:var(--a-danger)!important}
+.t4-dock-ev .t4-chip.on[data-choice="use"]{background:var(--a-ok)!important;border-color:#0e4129!important;box-shadow:0 3px 0 #0e4129}
+.t4-dock-ev .t4-chip.on[data-choice="conditional"]{background:var(--a-gold)!important;border-color:#573a08!important;box-shadow:0 3px 0 #573a08}
+.t4-dock-ev .t4-chip.on[data-choice="exclude"]{background:var(--a-danger)!important;border-color:#651809!important;box-shadow:0 3px 0 #651809}
+
+/* ---------- surfaces ---------- */
+.modal,.t4-sheet{background:var(--a-card)!important}
+#modal-root .modal{border-radius:22px!important;box-shadow:0 0 0 1px #8d7442,0 6px 0 #6e5a33,0 26px 60px rgba(20,14,4,.45)!important}
+.modal h2{letter-spacing:-.03em}
+.modal p{color:var(--a-ink2)}
+.modal-veil{background:rgba(24,19,11,.66)}
+.t4-dock{background:var(--a-card)!important;border-radius:18px!important}
+.t4-dock::after{content:"";position:absolute;inset:100% 0 auto;height:14px;background:var(--a-bg)}   /* nothing shows through between the bar and the menu */
+/* what apple.css left cool and blue */
+.t4-track:not(.dark){--line:#dccfb5;--chip:var(--a-fill)}
+.t4-tag{background:var(--a-fill)}
+.t4-next{box-shadow:inset 0 0 0 1.5px #dcc48d}
+.t4-steps{flex:none}
+.sidebar{background:#f6eedd!important;box-shadow:1px 0 0 var(--g-edge)!important}
+.t4-sheet-foot{background:var(--a-fill)!important}.t4-sheet-foot .btn.primary:disabled{background:#ddd2bd!important;color:#746d5f!important}
+.t4-story{background:var(--a-fill)!important}
+.t4-story-vs span{background:var(--a-card)!important;box-shadow:0 0 0 1px var(--g-edge)}
+
+/* the case header is the cover of the file: night blue, its field's picture on the right */
+.court-play-header,.court-play-header.has-art{background:linear-gradient(90deg,rgba(26,33,45,.97) 30%,rgba(26,33,45,.84) 65%,rgba(26,33,45,.55)),var(--hero,none) center/cover no-repeat,var(--g-night)!important;box-shadow:inset 0 0 0 1px rgba(217,179,106,.5),0 4px 0 #0d121a,0 10px 22px rgba(30,22,8,.2)!important;border-radius:18px!important;min-height:0!important}
+.court-play-header h1,.court-play-header h2{color:#fff8e8!important;margin-bottom:0!important}
+.court-play-header .court-case-kicker{color:var(--g-brass)!important}
+.court-play-header .btn{background:#fff8e8!important;margin:0}
+
+/* the header, the courtroom strip and the tabs form one bar; it is a real box only when the screen lies on its side */
+.t4-filebar{display:contents}
+/* tabs: index tabs of the file */
+.t4-tabs{background:#d8cab0!important}
+.court-play .t4-tabs{padding:6px!important;border-radius:16px!important;background:#d8cab0!important;margin:0!important;box-shadow:0 0 0 8px var(--a-bg)!important}
+.court-play .t4-tabs::before{background:var(--a-bg);inset:calc(-1 * env(safe-area-inset-top,0px) - 8px) -8px 100%}
+.t4-tab{color:#4d463a!important;font-weight:700;border-radius:11px!important}
+.t4-tab.on{background:var(--a-card)!important;color:var(--a-ink)!important;box-shadow:inset 0 -3px 0 var(--g-red),0 2px 0 #b8a783!important}
+
+/* first trial: the one card on the desk that asks to be opened */
+.pl-first{background:var(--g-night);box-shadow:inset 0 0 0 1px rgba(217,179,106,.55),0 5px 0 #0d121a,0 16px 30px rgba(30,22,8,.24)}
+.pl-first h2{color:#fff8e8}.pl-first .pl-eyebrow{color:var(--g-brass)}.pl-first .pl-hook{color:#e2ddd0}.pl-first .pl-note{color:#b9b6ac}
+.t4-board{box-shadow:inset 0 0 0 1px rgba(217,179,106,.35),0 5px 0 #0a0e15!important;background:var(--g-night)!important}
+.t4-steps li:not(.on):not(.done) button span{color:var(--a-muted)!important;background:var(--a-fill)!important;box-shadow:inset 0 0 0 1.5px var(--g-edge)}
+
+/* menu bar: the edge of the judge's desk */
+.bottom-nav{background:var(--g-night)!important;border:0!important;box-shadow:0 -1px 0 rgba(217,179,106,.45),0 -8px 20px rgba(30,22,8,.14)!important}
+.bottom-nav button{color:#aeb4bf!important}
+.bottom-nav button.active{color:var(--g-brass)!important}
+
+/* ---------- narrow screens (iPhone, Fold8 cover 10:16): less furniture above the content ---------- */
+@media(max-width:599px){
+ .court-play{gap:10px!important}
+ .court-play-header,.court-play-header.has-art{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px!important}
+ .court-play-header .court-case-kicker{display:none}
+ .court-play-title{margin:0!important;min-width:0;flex:1}
+ .court-play-header h2{font-size:18px!important}
+ .cv-court{margin:0!important}
+ .topbar{margin-bottom:10px!important}
+}
+/* the cover screen is wide for its height: the picture gives way so the start button stays on the first page */
+@media(min-width:440px) and (max-width:599px) and (max-height:800px){
+ .pl-first{display:grid;grid-template-columns:148px 1fr}
+ .pl-first>img{height:100%}
+}
+
+/* ---------- on its side (Fold8 main 4:3, phones in landscape): menu on the left, content uses the full height ---------- */
+@media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5){
+ :root{--nav-w:calc(76px + env(safe-area-inset-left,0px));--nav-total:var(--vv-gap)}
+ .bottom-nav{top:0;right:auto;bottom:0;width:var(--nav-w);box-sizing:border-box;min-height:0;flex-direction:column;justify-content:center;gap:10px;padding:12px 6px 12px calc(6px + env(safe-area-inset-left,0px))!important;box-shadow:1px 0 0 rgba(217,179,106,.45),8px 0 20px rgba(30,22,8,.12)!important}
+ .bottom-nav button{flex:0 1 76px;min-height:52px}
+ .main{padding:12px max(16px,env(safe-area-inset-right)) 24px calc(var(--nav-w) + 16px)!important}
+ .kb-open .main{padding-left:16px!important}
+ .topbar{margin-bottom:10px}
+ .t4-dock{bottom:10px}
+ .t4-dock::after{height:10px}
+ /* the list: what to do on the left, the trials on the right */
+ .t4-landing{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .t4-landing>*{grid-column:1}
+ .t4-landing>.t4-board{grid-column:2;grid-row:1/span 6}
+ .t4-landing .mt{margin:0}
+ .t4-landing .pl-first{display:block}
+ .t4-landing .pl-first>img{height:clamp(96px,22dvh,170px);min-height:0}
+ .t4-landing .pl-first-body{padding:var(--space-4) var(--space-3) var(--space-3)}
+ /* the trial: the file on the left stays put, the page scrolls on the right */
+ .court-play{display:grid!important;grid-template-columns:clamp(196px,26vw,248px) minmax(0,1fr);gap:12px 16px!important;align-items:start;max-width:none;padding:0 0 12px!important}
+ .t4-filebar{grid-column:1;grid-row:1/span 2;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:1px 1px 6px;scrollbar-width:none}
+ .t4-page{grid-column:2;min-width:0}.t4-dock{grid-column:2}
+ .court-play-header .btn{margin-left:auto}
+ .court-play-header{flex:none}
+ .court-header-row{flex-wrap:wrap}
+ .court-play-header h2{font-size:18px!important}
+ .cv-court{margin:0!important;flex:none}
+ .court-play .t4-tabs{position:static;display:flex!important;flex-direction:column;box-shadow:none!important;flex:none}
+ .court-play .t4-tabs::before{display:none}
+ .court-play .t4-tab{min-height:46px;text-align:left!important;padding:8px 14px!important;font-size:15px!important}
+ .court-play .t4-tab.on{box-shadow:inset 4px 0 0 var(--g-red),0 2px 0 #b8a783!important}
+ .court-play .t4-tab i{top:50%!important;right:12px!important;margin-top:-9px}
+ /* popups: wider than tall, buttons side by side */
+ .modal-veil{padding:14px}
+ #modal-root .modal{width:min(700px,100%);max-height:calc(100dvh - 28px)}
+ .modal-actions .t4-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));width:100%}
+ #modal-root .modal:has(.judge-creator){width:min(860px,100%)}
+ .judge-creator{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 20px;align-items:start}
+ .judge-creator>*{grid-column:1}.judge-creator>.start-cards{grid-column:2;grid-row:1/span 9;margin:0}
+ .pl-card{max-width:min(300px,42dvh)}
+ /* first screen: words on the left, the desk on the right */
+ #verdict-entry .entry-card:has(.entry-hero){width:min(900px,100%)!important;padding-inline:max(28px,env(safe-area-inset-left))!important}
+ #verdict-entry .entry-card:has(.entry-hero) .verdict-brand-scene{display:block!important;position:absolute;right:20px;top:14dvh;width:46%;height:56dvh!important;margin:0!important;background-position:center!important}
+ #verdict-entry .entry-card:has(.entry-hero) :is(.entry-btn,.entry-switch){max-width:46%}
+ #verdict-entry .entry-card:has(.entry-hero) .entry-info{text-align:left!important}
+}
+@media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5) and (max-height:500px){
+ .court-play .t4-tab{min-height:44px}.t4-filebar{gap:8px}.cv-court,.court-case-kicker{display:none}
+ .court-play-header,.court-play-header.has-art{padding:10px 12px!important}.court-play-title{margin-top:6px!important}
+ .t4-landing .pl-first>img{display:none}
+ .judge-preview{padding:8px!important}
+ #verdict-entry .entry-hero~.entry-btn.primary{margin-top:14px!important}
+ #verdict-entry .entry-hero{margin-top:10px!important;font-size:52px}
+ #verdict-entry .entry-seal{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}

@@ -62,7 +62,7 @@ node tests/match-engine.test.cjs   # 매치 엔진: 세계 불변·거짓은 다
 node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (시트 고치면 node tests/build-sheets.cjs)
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -108,4 +108,5 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v11.0.2: 증거·증인 페이지 순서 `orderOf`는 고정(최근 기일 도착 먼저·같은 기일은 도착순·첫날 자료 뒤), 결정해도 자리 안 바뀜.
 - v11.0.3: `ui.msgWith`는 태블릿 앱을 누르거나 다른 화면으로 가면 비움(world_feed clicker·changeTab 감쌈) → 메시지는 늘 목록부터.
 - v13.2.0(develop, 배포 전): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 상위권 도전 기획과 결정할 것은 `docs/APPSTORE_PLAN.md`.
+- v13.3.0(develop, 배포 전): `game_skin.css`(apple.css 뒤에 로드) — 종이·먹·놋쇠·인주색 토큰, 두께 있는 버튼, 폴드8 배치. 가로 화면(640~1100px, 비율 6:5 이상)은 메뉴가 왼쪽 세로 줄이고 재판 머리말·탭은 `.t4-filebar`로 왼쪽에 고정. 빨간 버튼은 재판 시작·판결에만.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

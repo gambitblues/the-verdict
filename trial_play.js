@@ -1656,7 +1656,7 @@ function writeJudgment(c,t,opt,dir,cites,sp,sent,fs){
   conclusion=`이상의 사정을 종합해 ${sent.text}을 선고한다.`;
  }else if(sp?.mode==='civil'&&sent){
   const ps=fs.map(f=>f[1]);
-  sentencing=[`원고는 ${won(sp.cl.amount)}(${sp.cl.what})을 청구했다.`,
+  sentencing=[`원고는 ${won(sp.cl.amount)}(${tell(c,t,sp.cl.what)})을 청구했다.`,
    ...(sp.full?[]:[`입증된 손해의 범위는 대략 ${won(sp.ref.lo)}~${won(sp.ref.hi)}으로 보인다.`,
     ps.length?`${ps.map(x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는').join(', ')} 점을 고려했다.`:''])].filter(Boolean);
   conclusion=sp.full?'재판부는 청구를 모두 받아들인다.':`이상의 사정을 종합해 ${sent.text}을 인정한다.`;
@@ -2129,7 +2129,7 @@ function verdictPage(c,st){
  const aiClosing=t.aiClosing?.source===closingKey?t.aiClosing:null,closingWait=!aiClosing&&!!window.VerdictAI?.waitClosing?.(closingKey);
  if(closingWait)setTimeout(()=>{if(!ui.modal)render()},1500);else if(!aiClosing&&first)t.aiClosingLock=closingKey;
  const closing=cur?`<div class="t4-subhead"><h4>최종 변론 · 양측 입장</h4></div>
-  <div class="t4-closing"><b>${esc(sideWord(c,'p'))} 최종 ${crim?'논고':'변론'}</b>${closingWait?'<p class="muted small">마지막 말을 정리하고 있어요…</p>':`<p>"${esc(aiClosing?.openingA||first)}"</p>`}${crim?`<p class="small">구형: <b>${esc(demandText(c))}</b></p>`:(cur.decision?`<p class="small">신청: <b>${esc(tell(c,t,cur.decision.what))}</b></p>`:`<p class="small">청구: <b>${won(cur.claim?.amount||0)}</b> · ${esc(cur.claim?.what||'')}</p>`)}</div>
+  <div class="t4-closing"><b>${esc(sideWord(c,'p'))} 최종 ${crim?'논고':'변론'}</b>${closingWait?'<p class="muted small">마지막 말을 정리하고 있어요…</p>':`<p>"${esc(aiClosing?.openingA||first)}"</p>`}${crim?`<p class="small">구형: <b>${esc(demandText(c))}</b></p>`:(cur.decision?`<p class="small">신청: <b>${esc(tell(c,t,cur.decision.what))}</b></p>`:`<p class="small">청구: <b>${won(cur.claim?.amount||0)}</b> · ${esc(tell(c,t,cur.claim?.what||''))}</p>`)}</div>
   <div class="t4-closing d"><b>${esc(sideWord(c,'d'))} 최종 변론</b>${closingWait?'<p class="muted small">마지막 말을 정리하고 있어요…</p>':`<p>"${esc(aiClosing?.openingB||second)}"</p>`}</div>`:'';
  claimNotes(c);const optBtns=c.verdicts.map(o=>`<button class="choice ${v.opt===o.id?'on':''}" data-action="t4verdict" data-id="${esc(o.id)}" ${canVerdict?'':'disabled'}><span class="choice-index">${v.opt===o.id?'✔':'⚖'}</span><span><strong>${esc(plainLabel(o))}</strong><small>${esc(plainNote(o))}</small></span></button>`).join('');
  /* the sentence or amount: only what the law allows for this case (v8.2) */
@@ -2159,7 +2159,7 @@ function verdictPage(c,st){
   </details>
   <p class="t4-ask-head">양형 사유</p><div class="t4-seg wrap t4-factors">${CRIM_FACTORS.filter(([k])=>!(curOf(c)?.victimless&&(k==='repair'||k==='vuln'))).map(([k,l,d])=>`<button class="t4-chip ${v.factors.includes(k)?'on':''} ${d<0?'mit':'agg'}" data-action="t4v" data-k="factor" data-v="${k}">${d<0?'↓':'↑'} ${l}</button>`).join('')}</div>${addonBlock(c,v)}`;
  }else if(sp?.mode==='civil'){
-  sentence=`<p class="small">원고 청구 <b>${won(sp.cl.amount)}</b> · ${esc(sp.cl.what)}${sp.full?'':`<br>입증된 손해의 참고 범위 <b>${won(sp.ref.lo)}~${won(sp.ref.hi)}</b>`}</p>
+  sentence=`<p class="small">원고 청구 <b>${won(sp.cl.amount)}</b> · ${esc(tell(c,t,sp.cl.what))}${sp.full?'':`<br>입증된 손해의 참고 범위 <b>${won(sp.ref.lo)}~${won(sp.ref.hi)}</b>`}</p>
   ${sp.full?`<p class="small">전부 인용: <b>${won(sp.cl.amount)}</b> 지급</p>`:`${presetBlock(c,sp,v,sent)}<details class="t4-more" data-case="${esc(c.id)}" ${ui.vmore===c.id?'open':''}><summary>세부 조정 · 금액 직접 입력</summary><div class="t4-step"><span>배상액</span>${(u=>{const big=u*10,lb=n=>won(n).replace(/ 원$/,'');return `<button class="t4-chip" data-action="t4v" data-k="amount" data-v="-10">−${lb(big)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="-1">−${lb(u)}</button><b>${won(v.amount||0)}</b><button class="t4-chip" data-action="t4v" data-k="amount" data-v="1">+${lb(u)}</button><button class="t4-chip" data-action="t4v" data-k="amount" data-v="10">+${lb(big)}</button>`})(amountUnit(sp))}</div>
    <label class="t4-direct">직접 입력 <input type="text" inputmode="numeric" data-t4input="setAmount" value="${v.amount||0}"> 만 원 <small class="muted">(청구한 ${won(sp.cl.amount)}까지)</small></label>
    <p class="muted small">${(v.amount||0)<sp.cl.amount?'일부만 인정하면 판결문에 "원고의 나머지 청구를 기각한다"가 붙어요.':'청구 금액 전부를 인정해요.'}</p></details>`}
@@ -2235,7 +2235,7 @@ function briefCard(c,t){
   claimA=cur?.claims?.[0]?clipAt(fill(cur.claims[0]),110):'';claimB=cur?.claims?.[1]?clipAt(fill(cur.claims[1]),110):'';
  }
  const ch=crim&&chargeOf(c),cl=!crim&&claimOf(c);
- const charge=ch?`<p class="t4-charge"><b>혐의</b> ${esc(ch.name)} <small>(${esc(ch.law)})</small></p>`:cl?`<p class="t4-charge"><b>청구</b> ${esc(won(cl.amount))} <small>(${esc(cl.what||'')})</small></p>`:'';
+ const charge=ch?`<p class="t4-charge"><b>혐의</b> ${esc(ch.name)} <small>(${esc(ch.law)})</small></p>`:cl?`<p class="t4-charge"><b>청구</b> ${esc(won(cl.amount))} <small>(${esc(tell(c,t,cl.what||''))})</small></p>`:'';
  const sides=claimA||claimB?`<div class="t4-sides"><div class="a"><b>${roleA} 주장</b><span>${esc(claimA)}</span></div><div class="d"><b>${roleB} 주장</b><span>${esc(claimB)}</span></div></div>`:'';
  if(!rows.length&&!sides)return '';
  const note=b&&(b.how||b.why)?`<p class="muted small t4-brief-note">'어떻게'와 '왜'는 ${crim?'공소장':'소장'}에 적힌 주장이며, 법정에서 밝혀질 때까지 사실로 정해진 것이 아닙니다.</p>`:'';
@@ -2318,7 +2318,7 @@ window.VerdictCourtSurface=Object.freeze({
    (badge?'<i>'+escText(badge)+'</i>':'')+'</button>').join('')+'</nav>';
  },
  frame(header,nav,content,source='local',footer=''){
-  return '<div class="court-play t4app" data-court-source="'+source+'"'+(source==='shared'?' data-world-native-root':'')+'>'+(header||'')+nav+
+  return '<div class="court-play t4app" data-court-source="'+source+'"'+(source==='shared'?' data-world-native-root':'')+'><div class="t4-filebar">'+(header||'')+nav+'</div>'+
    '<div class="t4-page">'+(content||'')+'</div>'+(footer||'')+'</div>';
  }
 });
@@ -2350,7 +2350,7 @@ court=function(){
  if(status&&t)status.innerHTML=st.verdict?`<span>선고 완료</span><span>기일 ${t.daysDone}회</span>`:`<span>${esc(stage(c,st).short)}</span><span>${t.daysDone>t.minDays?`기일 ${t.daysDone}회 · 추가 심리`:`기일 ${t.daysDone}/${t.minDays}`}</span>`;
  const crim=isCriminal(c),who=c.who||[];
  const vless=curOf(c)?.victimless;
- const facts=[[crim?'피고인':'원고',NPC[who[crim?0:0]]?.name],vless?['피해자','따로 없음 (검사가 공소를 제기한 사건)']:[crim?(curOf(c)?.bRole||'피해자'):'피고',NPC[who[1]]?.name],['분류',c.tag],['상대 변호사',t?NPC[t.opponent]?.name:null],[crim?'죄명':'청구',crim?(chargeOf(c)?`${chargeOf(c).name} (${chargeOf(c).law})`:null):(claimOf(c)?`${won(claimOf(c).amount)} · ${claimOf(c).what}`:null)],[isDecision(c)?'신청':null,isDecision(c)?tell(c,t,curOf(c).decision.what):null],[isDecision(c)?'진행':'최소 기일',t?(isDecision(c)?'심리기일 1회 뒤 바로 결정':t.minDays+'회'):null],['증거·증인',t?`증거 ${t.evidence.length}건 · 증인 ${t.witnesses.length}명`:null]].filter(v=>v[1]);
+ const facts=[[crim?'피고인':'원고',NPC[who[crim?0:0]]?.name],vless?['피해자','따로 없음 (검사가 공소를 제기한 사건)']:[crim?(curOf(c)?.bRole||'피해자'):'피고',NPC[who[1]]?.name],['분류',c.tag],['상대 변호사',t?NPC[t.opponent]?.name:null],[crim?'죄명':'청구',crim?(chargeOf(c)?`${chargeOf(c).name} (${chargeOf(c).law})`:null):(claimOf(c)?`${won(claimOf(c).amount)} · ${tell(c,t,claimOf(c).what)}`:null)],[isDecision(c)?'신청':null,isDecision(c)?tell(c,t,curOf(c).decision.what):null],[isDecision(c)?'진행':'최소 기일',t?(isDecision(c)?'심리기일 1회 뒤 바로 결정':t.minDays+'회'):null],['증거·증인',t?`증거 ${t.evidence.length}건 · 증인 ${t.witnesses.length}명`:null]].filter(v=>v[1]);
  const cur=curOf(c),crimRole=isCriminal(c);
  const people=cur?`<h4>사람들</h4><div class="t4-people">
   <div class="t4-person">${nameBtn(who[0])}<span class="t4-tag">${crimRole?'피고인':'원고'}</span><p>${esc(tell(c,t,cur.people.A))}</p></div>
