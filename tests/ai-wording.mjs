@@ -7,6 +7,7 @@
  *     replaces what the player read.
  *  3. The first-hearing statements wait a moment for the AI wording; if it is late, the engine's words are shown and
  *     locked — the late answer is dropped. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -22,7 +23,7 @@ await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const calls=[];let delay={npc:0,opening:0};
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 try{
  const ctx=await browser.newContext({viewport:{width:390,height:844}});
  await ctx.route('https://sb.test/**',route=>{const req=route.request(),u=new URL(req.url()),j=d=>route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(d)});

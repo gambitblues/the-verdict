@@ -602,7 +602,8 @@ const ORDER_LABEL={records:'자료 제출',original:'원본 확인',witness:'증
 const toWord=(c,to)=>to==='both'?'양측':isCriminal(c)?(to==='p'?'검찰':'변호인'):(to==='p'?'원고 측':'피고 측');
 const pick=(x,truth)=>x&&typeof x==='object'&&!Array.isArray(x)&&('did' in x||'didnt' in x||'reason' in x)?(x[truth]??x.reason??x.did):x;
 /* Orders: between hearings in an ordinary trial; on the spot (node.now) in a one-hearing decision case. */
-const canOrder=(c,t)=>sessionOpen(t)&&!waiting(t)&&(isDecision(c)?!t.daysDone:t.daysDone+1<t.minDays+EXTRA_DAYS);
+const quick=t=>!!t?.quick&&!t.deep;   // the light trial (quick_trial.js) orders and hears on the spot
+const canOrder=(c,t)=>quick(t)?!isDecision(c)&&!t.final:sessionOpen(t)&&!waiting(t)&&(isDecision(c)?!t.daysDone:t.daysDone+1<t.minDays+EXTRA_DAYS);
 const nodeState=t=>({day:t.day,heard:t.heard||[],orders:Object.fromEntries((t.courtOrders||[]).filter(o=>o.follow).map(o=>[o.follow,o.status==='pending'?'pending':o.outcome]))});
 function availableOrders(c,t){
  const cur=curOf(c);if(!cur||!canOrder(c,t))return [];
@@ -657,7 +658,7 @@ function availableOrders(c,t){
 function issueOrder(c,t,key){
  if(!canOrder(c,t))return '';
  const today_=(t.courtOrders||[]).filter(o=>o.day===t.day).length;
- if(today_>=ORDER_MAX_DAY){toast(`한 기일에 주문은 ${ORDER_MAX_DAY}건까지예요.`);return ''}
+ if(!quick(t)&&today_>=ORDER_MAX_DAY){toast(`한 기일에 주문은 ${ORDER_MAX_DAY}건까지예요.`);return ''}
  if((t.courtOrders||[]).length>=ORDER_MAX_CASE){toast(`이 사건에서 낼 수 있는 주문은 ${ORDER_MAX_CASE}건까지예요.`);return ''}
  const o=availableOrders(c,t).find(x=>x.key===key);if(!o)return '';
  const f=o.follow&&(curOf(c)?.followUps||[]).find(x=>x.id===o.follow),now=!!f?.now;
@@ -1248,7 +1249,7 @@ function nextScene(c,t){
  for(const f of first){const sc=f(c,t);if(sc)return sc}
  if(!skipped(t,'orders')){
   const os=availableOrders(c,t);
-  if(os.length)os.sort((a,b)=>!!worthMark(c,t,b)-!!worthMark(c,t,a));return {kind:'order',os:os.slice(0,SCENE_CHOICES),more:os.length-Math.min(os.length,SCENE_CHOICES)};
+  if(os.length&&(t.courtOrders||[]).filter(o=>o.day===t.day).length<ORDER_MAX_DAY&&(t.courtOrders||[]).length<ORDER_MAX_CASE){os.sort((a,b)=>!!worthMark(c,t,b)-!!worthMark(c,t,a));return {kind:'order',os:os.slice(0,SCENE_CHOICES),more:os.length-Math.min(os.length,SCENE_CHOICES)}}
  }
  return null;
 }
@@ -1325,7 +1326,7 @@ function sceneAct(el){
  if(what==='ask'){ui.sceneFlow=true;act('ask',el.dataset.w,el.dataset.id);if(!ui.modal&&!showReveal('ask'))kickScene();return}   // an objection popup may open first; the click hook resumes after it
  if(what==='order'){ui.sceneFlow=true;act('order',el.dataset.id);if(!ui.modal&&!showReveal('order'))kickScene();return}
 }
-const timelineChip=()=>`<button class="t4-chip ${timelineOn()?'on':''}" data-action="t4scene" data-do="toggle" aria-pressed="${timelineOn()}">${timelineOn()?'☑':'☐'} 장면으로 진행</button>`;
+const timelineChip=()=>`<button class="t4-chip ${timelineOn()?'on':''}" data-action="t4scene" data-do="toggle" aria-pressed="${timelineOn()}">${timelineOn()?'☑':'☐'} 장면으로 진행</button>${window.VerdictQuick?`<button class="t4-chip ${window.VerdictQuick.always()?'on':''}" data-action="courtDeep" aria-pressed="${window.VerdictQuick.always()}">${window.VerdictQuick.always()?'☑':'☐'} 늘 자세히 심리하기</button>`:''}`;
 document.addEventListener('click',()=>setTimeout(()=>{if(ui.sceneFlow&&!ui.modal&&timelineOn())kickScene()},0));
 
 /* Ending a session cannot be undone, so it asks first (v8.2.1): what is still left today, then 계속 / 마치기. */
@@ -2279,6 +2280,7 @@ function briefCard(c,t){
 }
 function dock(c,st){
  const t=st.trial4;if(st.verdict)return '';
+ if(window.VerdictQuick?.on(t))return `<div class="t4-dock"><button class="btn outline" data-action="qkDeep">자세히 심리하기</button><button class="btn primary" data-action="qkGo">${t.quick?'이어서 재판하기':'재판 시작'} ▶</button></div>`;
  const wait=waiting(t),pending=t.cards.filter(pend).length,moreDays=!isDecision(c)&&t.daysDone<t.minDays+EXTRA_DAYS;
  if(wait&&t.daysDone>=t.minDays)return `<div class="t4-dock"><span class="small">${moreDays?`기일 더 열기: ${clock(t.nextAt)}부터 (${minsLeft(t)}분 남음)`:`다음 기일 ${clock(t.nextAt)} (${minsLeft(t)}분 남음)`}</span><button class="btn primary" data-action="t4tab" data-tab="verdict" data-sheet="1">판결하러 가기</button></div>`;
  if(t.daysDone>=t.minDays&&!sessionOpen(t))return '<div class="t4-dock"><span class="small">심리가 끝났어요</span><button class="btn primary" data-action="t4tab" data-tab="verdict" data-sheet="1">판결하러 가기</button></div>';
@@ -2639,8 +2641,14 @@ setTimeout(()=>{if(tick()&&!ui.modal)render()},1500);
 window.VerdictMatchPlay?.bind({namesOf,setSex,setAge,setJob,session,dlabel,dateOf,sessionOpen,waiting,openSession,addLog,finish,DAY_WAIT,EXTRA_DAYS,minsLeft,clock,today});
 window.VerdictTrialPlay={
  missedOf,truthText,
+ /* what the light trial needs of the courtroom: the same functions, no copies */
+ quick:{P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,partyOf,askParty,faceOff,addLate,label:plainLabel,
+  decide(c,t,e,choice){e.decision=choice;if(choice==='conditional')condOf(c,t,e);if(choice!=='use'&&e.flawType!=='none')e.publicFlaw=true;addLog(t,'증거',`${e.title}: ${T.LABEL.decision[choice]}`)},
+  extra:c=>Math.max(-1,Math.min(2,qpdOf(c)-(isCriminal(c)?QPD:8))),
+  voices(c,t){const au=window.VerdictSheets?.story?.[c.contentPack?.archetypeId],b=briefOf(c),cur=curOf(c);return ['A','B'].map((k,i)=>tell(c,t,au?.['claim'+k]||b?.['claim'+k]||cur?.claims?.[i]||''))},
+  state:vstate,setOption,spec:sentenceSpec,problems:legalProblems,sentence:sentenceOf,months:legalMonths,addons:addonsOf,remedies:remediesOf},
  /* v13.2: enter the case on screen in the scene flow — open the hearing, or go on from where it stands */
  briefOf,heardText,
- start(){const x=current();if(!x||x.st.verdict)return;const t=ensure(x.c,x.st);if(!t||waiting(t))return;if(!sessionOpen(t)){act('open');return}t.scenePaused=false;save();ui.sceneFlow=true;kickScene()},
+ start(){const x=current();if(!x||x.st.verdict)return;const t=ensure(x.c,x.st);if(window.VerdictQuick?.on(t)){window.VerdictQuick.go(x.c);return}if(!t||waiting(t))return;if(!sessionOpen(t)){act('open');return}t.scenePaused=false;save();ui.sceneFlow=true;kickScene()},
  evLine,ensure,tick,stage,REPORTERS,session,curOf,tell,openSession,dlabel,addToModal,orders:{available:availableOrders,issue:issueOrder,resolve:resolveOrders,state:nodeState},qById,questions:(c,t,i)=>questionsOf(c,t,i),ask:askQuestion,confront,conflicts,evDetail,issuesOf,clashPair,moment:momentOf,citables,confirm:confirmVerdict,clerk:{notes:clerkNotes,gaps:clerkGaps,law:clerkLaw,legalProblems,draftAdvice}};
 })();

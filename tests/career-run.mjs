@@ -1,9 +1,10 @@
 /* v14.0 the loop in the browser: no waiting → verdict → what really happened → the turned life → someone comes back.
  * Run: node tests/career-run.mjs   (SHOT=dir W=390 H=844) */
+import {deep} from './lib/deep.mjs';
 import {chromium} from 'playwright';import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';
 const base=process.cwd(),O=process.env.SHOT||'',mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
 const srv=http.createServer(async(q,r)=>{const f=path.join(base,decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});await new Promise(o=>srv.listen(0,'127.0.0.1',o));
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:+(process.env.W||390),height:+(process.env.H||844)},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
+const b=deep(await chromium.launch()),p=await b.newPage({viewport:{width:+(process.env.W||390),height:+(process.env.H||844)},reducedMotion:'reduce'});p.setDefaultTimeout(9000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));const s=async n=>{if(O){await p.waitForTimeout(500);await p.screenshot({path:`${O}/${n}.png`})}};
 const modal=()=>p.evaluate(()=>document.querySelector('#modal-root .modal')?.innerText||''),clean=x=>assert.ok(!/[{}]|undefined|NaN/.test(x),x);
 try{

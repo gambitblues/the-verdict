@@ -7,6 +7,7 @@
  *     the other world's names, no comments thread).
  *  4. If both took the same case at once, the one who has not opened it yet hands it over, with a news line.
  *  5. No hidden truth, record or save data is sent to the server. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -49,7 +50,7 @@ async function routes(ctx){
   return j({},404)});
 }
 const W=Number(process.env.VIEW_W||390);   // VIEW_W=412 / 884 for the other screen checks
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const loaded=(p,name)=>p.waitForFunction(n=>typeof S!=='undefined'&&(n==null||S.name===n),name??null,{timeout:30000});
 async function career(p,name){await p.locator('#profile-continue').click();await p.locator('#playerName').fill(name);await p.locator('[data-action="start"]').last().click();
  await p.waitForFunction(n=>typeof S!=='undefined'&&S.name===n&&S.legalWorld?.firstFour===true,name,{timeout:30000});await p.evaluate(()=>VerdictCurated.loadAll())}

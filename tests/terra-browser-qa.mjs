@@ -4,6 +4,7 @@
  * Run: node tests/terra-browser-qa.mjs --sheet /path/to/world-sheet.json
  * Fixture: node tests/terra-browser-qa.mjs --fixture clinic-001
  */
+import {deep} from './lib/deep.mjs';
 import {chromium} from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import fs from 'node:fs';
@@ -59,7 +60,7 @@ try{
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const url='http://127.0.0.1:'+server.address().port+'/';
- browser=await chromium.launch({headless:true});
+ browser=deep(await chromium.launch({headless:true}));
  const results=[];
  for(const trialNo of [0,1,2]){
   const context=await browser.newContext({viewport:{width:390,height:844}});

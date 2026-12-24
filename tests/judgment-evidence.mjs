@@ -4,6 +4,7 @@
  *   — never the placeholder "영상 — 법정에 처음 나온 자료"
  * - an exhibit received by a judge's order says so; written cases keep their own wording plus where it came from
  * - the news line reads the record too (no placeholder) */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -13,7 +14,7 @@ const base=process.cwd();
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 try{

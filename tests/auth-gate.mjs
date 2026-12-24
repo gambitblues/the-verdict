@@ -12,6 +12,7 @@
  *  8. The AI bridge calls the API with the player's token and only visible text; without a confirmed login, no call.
  *  9. (2026-11-08) Login is optional: "로그인 없이 혼자 하기" plays this device's own career (no cloud, no AI), is
  *     remembered, and never mixes with an account's career. A signed-in reset keeps the old career first (device + server). */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -64,7 +65,7 @@ async function routes(ctx){
   if(!me)return route.fulfill({status:401,headers:{...cors,'content-type':'application/json'},body:'{"error":"no_token"}'});
   route.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify({ok:true,result:{text:'(AI) '+body.answer}})})});
 }
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const ctx=await browser.newContext({viewport:{width:390,height:844}});await routes(ctx);
 const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
 const login=async(p,email,pw)=>{await p.locator('#verdict-login input[type=email]').fill(email);await p.locator('#verdict-login input[type=password]').fill(pw);await p.locator('#verdict-login button[type=submit]').click()};

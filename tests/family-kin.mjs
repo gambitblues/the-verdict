@@ -2,6 +2,7 @@
  * Sibling parties share a surname and both parents; a sibling witness carries the same surname; a child party carries
  * the father's surname and is the parent's child in the family graph; the story's dead/living parent is respected.
  * Sheet witnesses get questions that fit who they are (no single generic set for everyone). */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -11,7 +12,7 @@ const base=process.cwd();
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
-const browser=await chromium.launch({headless:true});const page=await browser.newPage();
+const browser=deep(await chromium.launch({headless:true}));const page=await browser.newPage();
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});

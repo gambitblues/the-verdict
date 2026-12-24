@@ -259,7 +259,7 @@ function react(input,deskState){
  const pk=picker(seed,st.recent);
 
  // column: the most structural anomaly, plus a pattern line if a narrative is already running
- const colKey=['proofButAcquit','doubtButConvict','illegalOut','againstOpinion','twist','styleBreakAcquit','styleBreakConvict','rivalWinning','rivalLosing','quick','longTrial','withOpinion','normal'].find(k=>list.includes(k))||'normal';
+ const colKey=['proofButAcquit','doubtButConvict','illegalOut','againstOpinion','twist','styleBreakAcquit','styleBreakConvict','rivalWinning','rivalLosing','quick','longTrial','withOpinion','normal'].find(k=>list.includes(k)&&(x.rival||!k.startsWith('rival')))||'normal';   // a split verdict has no winner: no streak to write about
  const [ctitle,cbody]=pk.pick('col:'+colKey,COLUMN[colKey])(x);
  const running=(st.narratives||[])[0];
  const column={...OUTLETS.column,title:ctitle,body:cbody+(running?' '+pk.pick('pattern',PATTERN):'')+' '+pk.pick('next',NEXT),anomaly:colKey};

@@ -44,7 +44,7 @@ function draw(have,seed){const L=Object.keys(POWERS).filter(k=>(have[k]||0)<POWE
 /* the one life a verdict turned, in a line. m: right·part·wrong, z: how it was sentenced */
 function fate({crim,side,m,z={}}){
  if(!crim)return m==='part'?{k:'A',s:'절반만 인정받았어요',tone:'mid'}:side>0?(m==='right'?{k:'A',s:'법원이 손을 들어 줬어요',tone:'good'}:{k:'B',s:'하지 않은 일의 책임을 떠안았어요',tone:'bad'}):m==='right'?{k:'B',s:'억울한 소송에서 벗어났어요',tone:'good'}:{k:'A',s:'사실대로 말했지만 졌어요',tone:'bad'};
- if(side<=0)return m==='wrong'?{k:'A',s:'죄를 짓고도 집으로 돌아갔어요',tone:'bad'}:{k:'A',s:'누명을 벗고 집으로 돌아갔어요',tone:'good'};
+ if(side<=0)return m==='part'?{k:'A',s:'절반만 밝혀진 채 집으로 돌아갔어요',tone:'mid'}:m==='wrong'?{k:'A',s:'죄를 짓고도 집으로 돌아갔어요',tone:'bad'}:{k:'A',s:'누명을 벗고 집으로 돌아갔어요',tone:'good'};
  const n=z.months||0,y=Math.floor(n/12),r=n%12,term=[y?y+'년':'',r?r+'개월':''].filter(Boolean).join(' '),how=z.type==='death'?'사형수가 됐어요':z.type==='life'?'평생 교도소에서 나오지 못해요':z.type==='prison'?`${term} 동안 교도소에 있어야 해요`:z.type==='suspend'?'교도소는 면했지만 전과가 남았어요':z.type==='fine'?'벌금을 내고 전과가 남았어요':'유죄 판결을 안고 살아요';
  return m==='wrong'?{k:'A',s:'하지 않은 일로 '+how,tone:'bad'}:{k:'A',s:how,tone:m==='part'?'mid':'good'};
 }
@@ -93,9 +93,10 @@ const setFate=(c,text,tone)=>{const f=fateOf(c);if(f){f.text=text;f.tone=tone}el
 function livesCard(){const L=(S.fates||[]).filter(f=>NPC[f.id]).slice(-6).reverse();if(!L.length)return '';
  return `<section class="cr-card cr-lives"><b>내 판결이 바꾼 사람들</b>${L.map(f=>`<button type="button" data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<span><b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></span></button>`).join('')}</section>`}
 /* the second half of a verdict: what really happened, the stamp, how far it carried the judge, what was missed */
+const brief=x=>{const s=String(x).split(/(?<=[.다요])\s+/).filter(Boolean),head=s.slice(0,2).join(' ');return s.length<=3?esc(x):`${esc(head)}<details class="cr-more"><summary>더 보기</summary>${esc(s.slice(2).join(' '))}</details>`};
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
- modal('그날, 실제로는',`<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${esc(f.truth)}</blockquote>
+ modal('그날, 실제로는',`${t.quick?`<p class="cr-order"><small>당신의 판결</small>${esc(t.final.sentence||t.final.label)}</p>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
     <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
   ${missedHtml(f.missed)}`,

@@ -17,7 +17,7 @@ const e=o=>R.echoKind({crim:true,side:1,right:'right',a:true,b:true,roll:0,...o}
 a.equal(e({right:'wrong'}),'letter');a.equal(e({right:'wrong',side:-1}),'again');a.equal(e({}),'victim');a.equal(e({death:true}),'family');a.equal(e({side:-1}),'freed');a.equal(e({roll:.9}),null);a.equal(e({right:'part'}),null);
 a.equal(e({crim:false,right:'wrong',side:-1,a:false}),null,'an institution does not come to the door');
 // the turned life
-a.match(R.fate({crim:true,side:1,m:'wrong',z:{type:'prison',months:78}}).s,/하지 않은 일로 6년 6개월 동안/);a.equal(R.fate({crim:false,side:1,m:'wrong'}).k,'B');
+a.match(R.fate({crim:true,side:1,m:'wrong',z:{type:'prison',months:78}}).s,/하지 않은 일로 6년 6개월 동안/);a.equal(R.fate({crim:false,side:1,m:'wrong'}).k,'B');a.ok(!/누명/.test(R.fate({crim:true,side:-1,m:'part'}).s),'half of it was true: no false charge was cleared');
 for(const crim of [true,false])for(const side of [1,.5,-1])for(const m of ['right','part','wrong'])for(const type of ['prison','suspend','fine','life','death','none'])a.ok(R.fate({crim,side,m,z:{type,months:12}}).s.length>5);
 // one of three at each step: never one already full, none left at the end
 const have={};let picks=0;for(;;){const d=R.draw(have,picks);if(!d.length)break;a.equal(new Set(d).size,d.length);for(const k of d)a.ok((have[k]||0)<R.POWERS[k].max);have[d[0]]=(have[d[0]]||0)+1;picks++}
