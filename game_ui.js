@@ -161,15 +161,11 @@ window.VerdictDockPanel=()=>priority();
 function priority(){
  const db=S.realtimeInbox,now=Date.now(),D=window.VerdictDocket,cap=D?.MAX_ACTIVE||5,active=openCases().length;
  const offers=(db?.offers||[]).filter(o=>o.status==='available'&&o.expires>now).sort((a,b)=>b.created-a.created);
- const left=o=>{const m=Math.max(1,Math.ceil((o.expires-now)/60000));return m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':m+'분'};
- const next=D?new Date(D.nextSlot()).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
- const missed=D?.missedToday()||0;
- return '<section class="panel tv-inbox"><div class="row between"><h3>사건 배당</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
- '<p class="muted small">매시 정각 두 사건 중 하나를 고르세요. 3시간 안에 고르지 않으면 둘 다 다른 재판부로 넘어가요.</p>'+
- (offers.length?offers.slice(0,3).map(o=>'<div class="tv-pair"><div class="tv-pair-head"><b>'+new Date(o.created).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 도착</b><span>⏳ '+left(o)+' 남음</span></div>'+
-  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+(x.tag&&x.tag!==x.title?esc(x.tag):x.kind==='criminal'?'형사':'민사·가사')+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>이 사건 맡기</button></div>').join('')+'</div>').join('')
- :'<p class="muted small">지금 고를 수 있는 사건이 없어요.</p>')+
- '<p class="small">다음 사건 '+esc(next)+' 도착'+(missed?' · 오늘 다른 재판부로 간 사건 '+missed+'건':'')+(active>=cap?' · <b>자리가 꽉 찼어요. 진행 중인 사건을 먼저 선고하세요.</b>':'')+'</p></section>';
+ return '<section class="panel tv-inbox"><div class="row between"><h3>다음 사건 고르기</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
+ (active>=cap?'<p class="muted small">자리가 꽉 찼어요. 맡은 사건부터 선고하세요.</p>':'<p class="muted small">둘 중 하나를 맡으면 나머지는 다른 재판부로 가요.</p>')+
+ (offers.length?offers.sort((a,b)=>(b.special?1:0)-(a.special?1:0)).slice(0,3).map(o=>'<div class="tv-pair'+(o.special?' big':'')+'">'+(o.special?'<div class="tv-pair-head"><b>★ 큰 사건</b><span>당신에게 맡기고 싶대요</span></div>':o.linked?'<div class="tv-pair-head"><b>동료가 넘긴 사건</b></div>':'')+
+  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+(x.tag&&x.tag!==x.title?esc(x.tag):x.kind==='criminal'?'형사':'민사·가사')+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>맡기</button></div>').join('')+'</div>').join('')
+ :'<p class="muted small">지금 고를 수 있는 사건이 없어요.</p>')+'</section>';
 }
 function hearingCard(c){
  const st=S.cases[c.id],waiting=st?.liveHearing&&!st.liveHearing.done&&st.liveHearing.until>Date.now();
@@ -180,7 +176,7 @@ home=function(){
  const t=clockData(),cases=openCases().slice(0,5);   // 2026-11-10: the news lives in the tablet only (planner)
  const judgeStyle=window.VerdictJudgeStyle?.describe?.(S)||'판결은 기록으로 말합니다.';
  return '<div class="tv-home tv-chambers"><section class="tv-welcome">'+(window.VerdictChambersArt?.scene?.()||'')+'<div><span class="eyebrow">THE VERDICT · JUDICIAL CAREER <span class="ver-badge">v'+esc(window.VERDICT_VERSION||'')+' · '+esc(window.VERDICT_RELEASED||'')+'</span></span><h2>'+esc(judgeStyle)+'</h2><p>'+esc(S.name)+' 판사 · '+esc(S.post)+' · 진행 중 '+openCases().length+'건</p></div><div class="tv-judge-photo">'+avatar('self')+'</div></section>'+
- '<section class="tv-clock tv-office-clock"><div class="tv-clockface"><small>집무실 시계</small><strong class="tv-clock-local">'+esc(t.time)+'</strong><span>'+esc(t.weekday)+'</span></div><div class="tv-calendar"><small>'+(t.sharedClock?'공유 세계 달력':'재판 일정표')+'</small><strong>'+esc(t.gameDate)+'</strong><span>공판이 열릴 때 흘러요</span></div><div><small>다음 배당</small><strong class="tv-clock-next">'+esc(t.next)+'</strong><span>10:00–22:00 · 매시 정각</span></div></section>'+
+ ''+
  priority()+
  '<section class="tv-open-cases"><div class="row between"><h3>⚖ 진행 중인 재판</h3><button class="btn ghost mini" data-action="tab" data-tab="courtList">전체 사건</button></div>'+
  (cases.length?cases.map(hearingCard).join(''):'<p class="muted">배당된 사건이 없습니다.</p>')+'</section></div>';
@@ -221,7 +217,7 @@ tablet=function(){
 shell=function(content){
  let out=baseShell(content);
  out=out.replace(/<div class="quick-top">[\s\S]*?<\/div>/,'');
- out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">⏱ '+esc(clockData().time)+'</span>');
+ out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(clockData().gameDate)+'</span>');
  out=out.replace(/<div class="side-bottom">[\s\S]*?<\/div>/,
   '<div class="side-bottom">실시간 커리어 · 자동 저장</div>');
  return out;

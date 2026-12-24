@@ -136,9 +136,9 @@ function repairLegacyCounselRefs(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repairLegacyCounselRefs);
 else repairLegacyCounselRefs();
 const prevGenerate=createGeneratedCase;
-createGeneratedCase=function(candidate=null){
+createGeneratedCase=function(candidate=null,planning=null,forced=null){
  if(S.name)ensurePopulation(Math.max(1,openCases().length+1));
- const c=prevGenerate(candidate);
+ const c=prevGenerate(candidate,planning,forced);
  if(c){ensurePopulation(openCases().length);assign(c);save()}
  return c;
 };

@@ -50,7 +50,7 @@ for(const c of TEMPERS){
  assert.ok(c.title&&c.line&&c.mood&&c.line.length<=70,c.id+' text');
 }
 for(const a of TEMPERS)for(const b of TEMPERS){if(a===b)continue;const va=T.vectorOf(a),vb=T.vectorOf(b);assert.ok(!(va.every((x,i)=>x>=vb[i])&&va.some((x,i)=>x>vb[i])),a.id+' must not dominate '+b.id)}
-const t0=base();assert.equal(T.temperOf(t0),null);assert.equal(T.qpdFor(t0,6),6);assert.equal(T.waitFor(t0,600000),600000);assert.equal(T.vagueFor(t0,2),2);
+const t0=base();assert.equal(T.temperOf(t0),null);assert.equal(T.qpdFor(t0,6),6);assert.equal(T.vagueFor(t0,2),2);
 const before0=T.pressureShift(t0);
 T.confirm(t0);assert.equal(T.temperOf(t0),null,'without a shown temper card (old saves) nothing changes');
 T.temperOffer(t0);assert.equal(T.temperPick(t0,'nope'),false);assert.equal(T.temperPick(t0,'t-swift'),true);
@@ -59,9 +59,9 @@ const pub0=t0.publicity;T.confirm(t0);
 assert.equal(T.temperOf(t0).id,'t-swift');assert.equal(t0.publicity,pub0+5,'swift fx applied once');
 const snap=JSON.stringify(t0);T.confirm(t0);assert.equal(JSON.stringify(t0),snap,'second confirm is a no-op');
 assert.equal(T.temperPick(t0,'t-careful'),false,'cannot change after applying');
-assert.equal(T.qpdFor(t0,6),5);assert.equal(T.qpdFor(t0,8),7);assert.equal(T.waitFor(t0,600000),360000);
+assert.equal(T.qpdFor(t0,6),5);assert.equal(T.qpdFor(t0,8),7);
 const as=id=>{const s=base();T.temperOffer(s);T.temperPick(s,id);T.confirm(s);return s};
-assert.equal(T.qpdFor(as('t-careful'),6),7);assert.equal(T.waitFor(as('t-careful'),600000),900000);
+assert.equal(T.qpdFor(as('t-careful'),6),7);
 assert.equal(T.vagueFor(as('t-principle'),1),2);assert.equal(T.vagueFor(as('t-empathy'),1),0);
 assert.equal(T.vagueFor(as('t-empathy'),99),99,'a witness who never opens up stays that way');
 assert.equal(T.vagueFor(as('t-empathy'),0),0,'no negative answers');

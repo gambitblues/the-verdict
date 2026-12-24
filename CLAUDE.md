@@ -36,8 +36,8 @@
 - 정리 원칙(사용자 요청): 프로그램에 영향 없는 옛 코드·안 쓰는 파일·중복 코드는 검수 때 지운다. 이미 올라간 커밋 기록은 고쳐 쓰지 않는다(공유 브랜치 강제 푸시 금지).
 
 ## 확정된 설계 결정
-- **시간 두 개:** 현실 시간 배당(10~22시 매시 정각 사건 2건 제안, 3시간 안에 고르지 않으면 다른 재판부로, 진행 중 최대 5건) + 공판을 열 때만 흐르는 하나의 게임 달력(`openSession`이 `14일 ÷ 진행 중 재판 수`, 2~14일).
-- 판사 실력 점수는 판결 때 한꺼번에 공개. 여론은 실력 점수에 들어가지 않음.
+- **기다림 없음(2026-12-25 기획자 확정, 예전 '현실 시간 배당·기일 대기·점수 비공개·몇 년 뒤의 진실'을 뒤집음):** 새 사건은 늘 두 쌍이 놓여 있고(`game_hearings.js` sync, 맡으면 바로 채움) 다음 기일도 바로 열린다. 게임 달력만 `openSession`이 `14일 ÷ 진행 중 재판 수`(2~14일)로 움직인다. 진행 중 최대 5건.
+- **선고 직후에 진실·도장·놓친 것·바뀐 인생을 보여준다(`career_run.js`).** 수치는 여전히 보이지 않는다(막대와 이름만). 여론은 등급에 들어가지 않음. 진실은 기사·공유 카드·AI로 나가지 않는다. 돌아오는 사람 글은 `TEXT` 표에 있고, 새 글은 `tests/career-run.mjs`가 모두 띄워 본다.
 - 재판일당 증인 신문 4번(민사 6번), 다른 재판부 넘기기 하루 1건.
 - 사건 출제 풀은 집필 사건 60건(`curated/`, v6에서 31~60번 추가 · 같은 유형 비율). 41·42·43·59번은 결정형(심리 1회 뒤 바로 결정, 금액 없음). 이야기가 성별에 기대는 사건만 `curated/registry.js`의 `SEX` 표로 성별 규칙을 둔다. **성범죄·스토킹·부부·연인·이혼·양육·불륜 사건은 항상 두 당사자가 이성**(사용자 확정, `OPPOSITE` 정규식으로 자동 적용). **형사 성범죄는 피고인이 항상 남성**(2026-11-03 확정, `SEXCRIME` 규칙 — 새 시트도 피고인에 `"sex": "남"`). 나머지 성별은 무작위이므로 본문에 성별 단정 단어를 쓰지 않는다.
 - 인물 고증: 당사자는 `PROFILE` 표(직업·나이·학력·혼인), 증인은 `trial_play.js`의 `witnessProfile` 규칙(관계·경력 연수·직함)으로 나이와 직업을 맞춘다. 사건을 새로 쓰면 `PROFILE`에도 추가할 것.
@@ -62,9 +62,10 @@ node tests/match-engine.test.cjs   # 매치 엔진: 세계 불변·거짓은 다
 node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (시트 고치면 node tests/build-sheets.cjs)
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
 node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
+node tests/career-run.test.cjs      # 등급·연속·신뢰 막대·누가 돌아오는지
 node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -114,5 +115,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v13.4.0(main 배포, 실제 AI로는 아직 안 돌려 봄 — **사건은 주제 한 줄로 만든다, 기획자 확정**): `tests/case-from-topic.cjs --topic "…"`(또는 `--file world-sheets/topics.md`, GitHub Actions '주제로 사건 만들기'). 시트·한눈에 보기·표지 한 줄·이야기를 한 번에 쓰고 → 실제 검사(world-sheets.test·story-lib·모의 재판 18회) → 걸린 칸만 고치기 → 모순 심사 → `terra-browser-qa` → 추가. 손으로 시트를 처음부터 쓰지 않는다. 클라우드 세션에서 키가 네트워크 비밀로 저장돼 있으면 `--key-from-network`. 성범죄 수위: 판결문의 범죄사실처럼 분명하게, 선정적 묘사·미성년자 성적 내용은 금지.
 - v13.5.0: `juice.js`(효과: 장면 본문의 `<i data-juice="…" hidden>` 하나로 부름, 장면당 한 번) + 장면 속 증인 얼굴 `witnessFace`. 값과 규칙은 `docs/GAME_FEEL.md`. **센 사건을 더 자주(기획자 확정: "자극적인 사건이 많이 나와야 재밌다")** — `window.VerdictHeat`(game_hearings)를 시간별 배당·첫 네 건·첫 재판이 함께 씀. 새 사건도 센 이야기 위주로, 주제는 `world-sheets/topic-ideas.md`.
 - v13.5.0 기사(기획자 확정: **진행 흐름에 맞게, 짧게, 팩트만**): `court_press.js`가 법정 기록(`t.log`·`t.heard`·`t.final`)에서 이미 벌어진 일만 기사로 만들고 `st.press`에 그대로 보관. 전망·평가 기사 금지. **민사·결정 사건은 A 원고(신청인)·B 피고**.
+- v14.0.0(기획자가 https://1in8b.life/ko/ 를 본보기로 줌: 고른 것이 바로 적용되고 인생을 바꾼다): `career_run.js`(등급·연속·신뢰·`S.echoes` 찾아오는 사람·`S.fates` 바뀐 인생), 풀려난 사람 재판은 `createGeneratedCase(후보,null,이전 사건)`. 단계가 오르면 `POWERS` 셋 중 하나(`S.powers`·`S.picks`, 본보기 https://slbcareer.com/ — 고르는 순간이 곧 성장). '눈치'·'기록 감각'은 있다는 것만 알려주고 어느 쪽인지는 말하지 않는다.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

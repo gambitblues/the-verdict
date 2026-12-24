@@ -76,7 +76,7 @@ try{
   assert.ok(await page.locator('.t4-qa').count()>=1,'asked question and answer are shown');
   await page.locator('.t4-dock [data-action="t4end"]').click();await page.locator('#modal-root [data-action="t4end"][data-ok]').click();   /* v8.2.1: ending a session asks first */
   await page.locator('#modal-root [data-action="dismiss"]').first().click();
-  if(d<min-1){await tab('case');assert.match(await page.locator('.t4-next').first().innerText(),/제\d+회 (공판|변론기일) 끝[\s\S]*다음 기일을 기다리는 중/,'waiting state should say the session ended and the next one is awaited')}   // v11.4: the 기일 page is part of the case page
+  if(d<min-1){await tab('case');assert.match(await page.locator('.t4-next').first().innerText(),/제\d+회 (공판|변론기일)을 열어요/,'the next session can be opened at once (v14.0: no waiting)')}   // v11.4: the 기일 page is part of the case page
   await page.evaluate(id=>{S.cases[id].trial4.nextAt=0;render()},cid);
  }
  await tab('verdict');

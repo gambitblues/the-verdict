@@ -108,7 +108,8 @@ try{
  assert.ok((await page.locator('.pm-row').allInnerTexts()).some(t=>t.includes('전 배석판사')),'former associate shown as a colleague');
  ok('재판부: 판결 뒤 실력 상승, 3년·4건 뒤 단독판사로 이동, 인맥에 법원 동료로 표시');
 
- // 5 years later: truth told by a person
+ // 5 years later: truth told by a person — only for a verdict from before v14.0 (now it is told at the verdict)
+ assert.equal(await page.evaluate(i=>{const t=S.cases[i].trial4,was=[!!t.final.run,t.truthShown];t.truthShown=false;t.final.run=null;return was.join()},cid),'true,true');
  const truthRes=await page.evaluate(i=>{const t=S.cases[i].trial4,skill=t.final.skill;t.revealAt=1;t.final.gameDay=VerdictCalendar.today()-400;VerdictTrialPlay.tick();
   return {told:t.truthTold,thread:(S.threads||[]).find(x=>x.id==='truth:'+i),skill:t.final.skill,was:skill}},cid);
  assert.ok(truthRes.told&&truthRes.thread,'a person tells the truth by message');assert.equal(truthRes.skill,truthRes.was,'scores never change');

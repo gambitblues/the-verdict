@@ -54,7 +54,8 @@ const loaded=(p,name)=>p.waitForFunction(n=>typeof S!=='undefined'&&(n==null||S.
 async function career(p,name){await p.locator('#profile-continue').click();await p.locator('#playerName').fill(name);await p.locator('[data-action="start"]').last().click();
  await p.waitForFunction(n=>typeof S!=='undefined'&&S.name===n&&S.legalWorld?.firstFour===true,name,{timeout:30000});await p.evaluate(()=>VerdictCurated.loadAll())}
 /* take a case into my bench by its case id (as accepting an offer does) */
-const take=(p,key)=>p.evaluate(k=>{const cand=CasePackEngine.pool(S).find(x=>x.a.id===k);if(!cand)return null;
+const take=(p,key)=>p.evaluate(k=>{for(const x of CASES)if(x.contentPack?.archetypeId===k&&!S.cases[x.id]?.verdict)S.cases[x.id].referred=true;   // the first four may hold it already
+ const cand=CasePackEngine.pool(S).find(x=>x.a.id===k);if(!cand)return null;
  const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=Math.min(c.week,S.week);
  VerdictTrialPlay.ensure(c,S.cases[c.id]);return c.id},key);
 /* deliver a verdict without the 5-step window (the verdict path itself is covered by verdict-v82/v83) */

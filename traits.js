@@ -51,7 +51,6 @@ function temperConfirm(s){
 }
 // 하루 신문 횟수·기일 대기·겁먹은 증인 얼버무림에 쓰는 분위기 값 (성향이 없으면 기본값)
 const qpdFor=(s,base)=>Math.max(3,base+knob(s,'qpd',0));
-const waitFor=(s,ms)=>Math.round(ms*knob(s,'wait',1));
 const vagueFor=(s,v)=>(v>0&&v<99)?clamp(v+knob(s,'vague',0),0,3):v;
 
 /* ---------- 확률 기울이기: 효과는 모두 더한 뒤 한 번만 제한한다 ---------- */
@@ -98,5 +97,5 @@ function temperHtml(s){
 }
 const cardsHtml=temperHtml;
 
-return Object.freeze({clamp,hashOf,integrity,network,ensure,addIntegrity,pressureShift,adjust,textWeight,weightedIndex,confirm,TEMPERS,temperById,temperOf,temperOffer,temperPick,temperConfirm,temperHtml,knob,qpdFor,waitFor,vagueFor,vectorOf,DIMS,cardsHtml,words,P_MIN,P_MAX,SHIFT_MAX});
+return Object.freeze({clamp,hashOf,integrity,network,ensure,addIntegrity,pressureShift,adjust,textWeight,weightedIndex,confirm,TEMPERS,temperById,temperOf,temperOffer,temperPick,temperConfirm,temperHtml,knob,qpdFor,vagueFor,vectorOf,DIMS,cardsHtml,words,P_MIN,P_MAX,SHIFT_MAX});
 });

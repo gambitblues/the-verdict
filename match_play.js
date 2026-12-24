@@ -194,7 +194,7 @@ function fixParties(c){
  const s=sheetOf(c);if(!s||!I||c.sheetFixed||!c.who)return;c.sheetFixed=true;
  c.name=String(c.name||'').replace(/ · [^·()]+ (\(\d{4}\.\d{1,2}\.\d{1,2}\))$/,' $1');   // the sheet has its own place
  if(curated(c))return;                         // curated cases already follow their own sex/profile tables
- ['A','B'].forEach((k,n)=>{const p=person(s,k),id=c.who[n];if(!p||!NPC[id]||!isToken(p.name))return;
+ ['A','B'].forEach((k,n)=>{const p=person(s,k),id=c.who[n];if(!p||!NPC[id]||!isToken(p.name)||n===0&&c.repeatDefendant)return;   // someone I tried before keeps their own age and sex
   if(p.sex)I.setSex(c,id,p.sex);
   if(p.age)I.setAge(c,id,p.age-3,p.age+3);
   if(p.job)I.setJob(NPC[id],p.job.replace(/\s*\(.*\)$/,''))});
@@ -402,5 +402,5 @@ function click(e,el,x){
  if(a==='mpgo'){e.preventDefault();decide(c,st,t);return true}
  return false;
 }
-window.VerdictMatchPlay={linkedCandidate:id=>linkedCandidate(id),bind(api){I=api},toCurated,factsOf,reset,has:c=>!!sheetOf(c),sheetOf,logline,fixParties,witnesses,attach,onOpen,endDay,tabs,page,dock,click};
+window.VerdictMatchPlay={linkedCandidate:id=>linkedCandidate(id),bind(api){I=api},toCurated,factsOf,reset,has:c=>!!sheetOf(c),sheetOf,reasonAcquits,logline,fixParties,witnesses,attach,onOpen,endDay,tabs,page,dock,click};
 })();

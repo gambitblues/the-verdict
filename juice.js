@@ -63,6 +63,7 @@ const SOUND={
  stamp(c,o,t,p){tone(c,o,t,{f:280*p,end:120*p,len:.14,vol:.9});hiss(c,o,t,{len:.08,vol:1,f:1700})},
  paper(c,o,t){hiss(c,o,t,{len:.13,vol:.1,type:'highpass',f:2600})},
  stand(c,o,t,p){hiss(c,o,t,{len:.07,vol:.8,f:1300});tone(c,o,t+.02,{f:310*p,end:210*p,len:.14,vol:.5})},
+ fail(c,o,t){tone(c,o,t,{f:294,end:147,len:.6,vol:.5,type:'triangle'});tone(c,o,t+.02,{f:277,end:138,len:.6,vol:.4,type:'triangle'});hiss(c,o,t,{len:.09,vol:.7,f:900})},
  catch(c,o,t,p){tone(c,o,t,{f:392*p,end:380*p,len:.22,vol:.4,type:'triangle'});tone(c,o,t+.09,{f:587*p,end:575*p,len:.32,vol:.38,type:'triangle'});hiss(c,o,t,{len:.02,vol:.35,f:3000})}
 };
 /* `step`: how many semitones up (contradictions caught); without it a small natural variation */
@@ -105,6 +106,8 @@ const HIT={
  verdict:m=>{play('gavel',{delay:150});stamp(m.querySelector('.verdict-banner span'),{hold:100,trauma:.75,n:44,buzz:[30,40,20]})},
  decide:m=>{play('stamp',{delay:160});stamp(m.querySelector('.j-stamp'),{hold:70,trauma:.4,n:16,colors:m.querySelector('.j-stamp')?.dataset.c||'red'})},
  order:m=>{play('stamp',{delay:160});stamp(m.querySelector('.j-stamp'),{hold:70,trauma:.35,n:14,colors:'brass'})},
+ grade:m=>{const el=m.querySelector('.j-stamp'),g=m.querySelector('[data-juice]').dataset.g,wait=m.querySelector('.cr-truth')?1500:200;if(!el)return;el.style.visibility='hidden';setTimeout(()=>{if(!el.isConnected)return;el.style.visibility='';play(g==='F'?'fail':'stamp',{delay:160});if(g==='S'||g==='A')play('catch',{delay:420,step:Math.min(6,+(m.querySelector('.cr-streak b')?.textContent||1)-1)});stamp(el,{hold:g==='S'?110:80,trauma:g==='F'?.9:.6,n:g==='S'?48:22,colors:el.dataset.c||'red',buzz:g==='F'?[60,40,60]:30})},wait)},
+ echo:()=>play('paper'),
  objection:()=>{play('stand');shake(.6);buzz(20)},
  witness:()=>play('paper'),evidence:()=>play('paper'),
  flip:m=>{caught(m,.62);buzz([12,60,18])},clash:m=>caught(m,.5),shift:m=>caught(m,.38)

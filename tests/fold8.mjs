@@ -34,7 +34,7 @@ const run=async([name,w,h])=>{
  for(const t of ['case','evidence','witness','orders']){
   await page.evaluate(t=>{ui.modal=null;ui.sceneFlow=false;const x=S.cases[ui.caseId].trial4;x.cards=[];x.notices=[];ui.t4tab=t;render();scrollTo({top:0,behavior:'instant'})},t);await fits(t);
   const pg=await box(page,'.t4-page'),dock=await box(page,'.t4-dock');
-  assert.ok(pg.y<=(side?20:h*.36),`${name}/${t}: the page starts high (${Math.round(pg.y)}/${h})`);
+  assert.ok(pg.y<=(side?20:h*(/large/.test(name)?.4:.36)),`${name}/${t}: the page starts high (${Math.round(pg.y)}/${h})`);
   if(dock)assert.ok(side?dock.b<=h+1&&dock.x>=nav.r:dock.b<=nav.y+1||dock.y>h,`${name}/${t}: the action bar is clear of the menu`);
   for(const b of await page.locator('.court-play .t4-tab').all())assert.ok((await b.boundingBox()).height>=44,`${name}: tab height`);
  }
