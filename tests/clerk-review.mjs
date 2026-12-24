@@ -58,7 +58,7 @@ try{
  // evidence button goes to the evidence tab (six menus unchanged)
  await page.locator('.t4-clerk [data-tab="evidence"]').click();
  assert.equal(await page.evaluate(()=>ui.t4tab),'evidence');
- assert.equal(await page.locator('.t4-tab').count(),6,'still six trial menus');
+ assert.deepEqual(await page.locator('.t4-tab').evaluateAll(b=>b.map(x=>x.dataset.tab)),['case','evidence','witness','orders','verdict'],'the trial menus are unchanged (기일 is part of 사건 since v11.7)');
  console.log('  ✓ clerk opinion: only after the minimum hearings, folded, record-only, gaps and legal standard, evidence link');
 
  // draft review: guilty with only defence-side reasons → advice, may still sentence
@@ -68,6 +68,8 @@ try{
   return {guilty}});
  await page.evaluate(()=>{ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
  await page.locator(`[data-action="t4verdict"][data-id="${info.guilty}"]`).click();await page.locator('.t4-steps li').nth(1).waitFor();
+ await page.waitForFunction(()=>ui.vstep===1);
+ for(let k=0;k<4&&!(await page.locator('.t4-cite').count());k++)await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click();   // v11.12: 형량 → 사유 → 근거, one choice per screen
  const keys=await page.evaluate(()=>[...document.querySelectorAll('.t4-cite')].map(b=>b.dataset.v));
  const side=await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId),t=S.cases[ui.caseId].trial4;return VerdictTrialPlay.citables(c,t).map(i=>[i.key,i.side])});
  const con=side.filter(([,s])=>s==='d').map(([k])=>k);

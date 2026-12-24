@@ -186,6 +186,7 @@ if(!off&&typeof CasePackEngine!=='undefined'&&SH.pack?.archetypes?.length){
 }
 /* one-line teaser for the offer card (names are not known yet: role words) */
 function logline(id){const s=SH.cases[id];if(!s?.card)return '';const role={A:crim(s)?'피고인':'원고',B:crim(s)?'피해자':'피고'};
+ const hook=window.VerdictSheets?.hooks?.[id];if(hook&&window.VerdictCurated)return VerdictCurated.fill(hook,role);   // v13.2: the authored cover line sells the case better than its first sentence
  return window.VerdictCurated?VerdictCurated.fill(s.card.summary.split(/(?<=[.다])\s/)[0],role):s.card.summary}
 
 /* ---------- people: parties fit the sheet, witnesses are made from the sheet ---------- */
@@ -244,7 +245,7 @@ function casePage(c,st,t,s){
  const facts=(s.common.timeline||[]).map(e=>`<li><b>${esc(e.at)}</b> ${esc(fill(c,t,e.what))}</li>`).join('')+(s.common.facts||[]).map(f=>`<li>${esc(fill(c,t,f))}</li>`).join('');
  const open=!st.verdict&&(I.waiting(t)?`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`:!I.sessionOpen(t)?`<button class="btn primary full mt" data-action="t4" data-kind="open">▶ ${esc(I.session(c,t.day))} 열기</button>${!t.daysDone?`<button class="btn outline full mt" data-action="t4" data-kind="handoff">다른 재판부로 넘기기 <small>(하루 1건)</small></button>`:''}`:`<button class="btn primary full mt" data-action="t4tab" data-tab="day">재판으로 돌아가기 →</button>`);
  return `<section class="panel t4 t4-case"><h3>무슨 사건인가?</h3><p class="t4-logline">${esc(s.card.title)}</p><p>${esc(fill(c,t,s.card.summary))}</p>
- <dl class="t4-facts">${ch?`<dt>죄명</dt><dd>${esc(ch.name)} (${esc(ch.law)})</dd>`:''}${cl?`<dt>청구</dt><dd>${esc(cl.what||cl.name||'')}</dd>`:''}<dt>판결까지</dt><dd>${s.card.decision?'심리 1회 이상':'공판 2회 이상'}</dd></dl>
+ <dl class="t4-facts">${ch?`<dt>죄명</dt><dd>${esc(ch.name)} (${esc(ch.law)})</dd>`:''}${cl?`<dt>청구</dt><dd>${esc(fill(c,t,cl.what||cl.name||''))}</dd>`:''}<dt>판결까지</dt><dd>${s.card.decision?'심리 1회 이상':'공판 2회 이상'}</dd></dl>
  <h4>다툼 없는 사실</h4><ul class="small mp-facts">${facts}</ul>
  <h4>양쪽 법률가</h4><div class="t4-claims">${law}</div>
  <h4>사람들</h4><div class="t4-people">${ppl}</div>${open||''}</section>`;

@@ -106,3 +106,8 @@
 @media(prefers-reduced-motion:reduce){
  .cv-portrait :is(svg,.pa-img),.cv-event,.cv-bubble-say{animation:none!important;transition:none!important}
 }
+
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}

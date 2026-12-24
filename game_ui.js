@@ -167,7 +167,7 @@ function priority(){
  return '<section class="panel tv-inbox"><div class="row between"><h3>사건 배당</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
  '<p class="muted small">매시 정각 두 사건 중 하나를 고르세요. 3시간 안에 고르지 않으면 둘 다 다른 재판부로 넘어가요.</p>'+
  (offers.length?offers.slice(0,3).map(o=>'<div class="tv-pair"><div class="tv-pair-head"><b>'+new Date(o.created).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 도착</b><span>⏳ '+left(o)+' 남음</span></div>'+
-  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+esc(x.tag)+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>이 사건 맡기</button></div>').join('')+'</div>').join('')
+  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+(x.tag&&x.tag!==x.title?esc(x.tag):x.kind==='criminal'?'형사':'민사·가사')+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>이 사건 맡기</button></div>').join('')+'</div>').join('')
  :'<p class="muted small">지금 고를 수 있는 사건이 없어요.</p>')+
  '<p class="small">다음 사건 '+esc(next)+' 도착'+(missed?' · 오늘 다른 재판부로 간 사건 '+missed+'건':'')+(active>=cap?' · <b>자리가 꽉 찼어요. 진행 중인 사건을 먼저 선고하세요.</b>':'')+'</p></section>';
 }
