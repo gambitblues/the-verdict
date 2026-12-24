@@ -574,8 +574,6 @@ main h1,main h2,main h3,main h4,.modal h2,.modal h3{font-family:inherit!importan
 .verdict-banner{position:relative}
 .verdict-banner span{position:absolute;right:7%;bottom:14%;padding:5px 8px;font:800 22px/1.2 serif;letter-spacing:.1em;border:3px double currentColor;border-radius:4px;color:#ac3828;background:#fff8eacd;transform:rotate(-9deg)}
 @media(prefers-reduced-motion:no-preference){
- .verdict-banner span{animation:verdict-seal .34s ease-out both}
- @keyframes verdict-seal{from{opacity:0;transform:rotate(-14deg) scale(1.35)}75%{opacity:1;transform:rotate(-9deg) scale(.96)}}
 }
 
 /* v12.2: time-released articles */

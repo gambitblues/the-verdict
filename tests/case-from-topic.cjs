@@ -36,14 +36,15 @@ const idFor=(topic,taken)=>{const h=createHash('sha256').update(topic.trim()).di
 
 /* ---------- prompts ---------- */
 const RULES=`너는 법정 게임 THE VERDICT의 사건 작가다. 가상의 한국 성인 사건을 한국어로 쓰고 JSON 객체 하나만 답한다.
-[재미] 결론이 정말로 갈려야 한다. 그 사건에만 있는 장면(예: 감시장치의 8분 공백)과 갈리는 지점 한두 개가 있어야 하고, 뻔한 범인이 없어야 한다. 고등학생도 아는 쉬운 말로, 문장은 짧게.
+[재미] 결론이 정말로 갈려야 한다. 그 사건에만 있는 장면(예: 감시장치의 8분 공백)과 갈리는 지점 한두 개가 있어야 하고, 뻔한 범인이 없어야 한다. 배신, 숨긴 관계, 돈, 질투, 복수, 비밀처럼 사람 마음이 걸린 센 이야기로 만들고, 첫 문장부터 다음이 궁금해야 한다. 사망·폭력·성범죄도 주저하지 않되 현실에서 있을 법해야 한다. 고등학생도 아는 쉬운 말로, 문장은 짧게.
 [세 세계] did(했다) / didnt(안 했다) / reason(했지만 사정이 다르다)는 서로 다른 사실로 갈린다. reason은 법적으로 불성립이거나 일부만 성립한다: worlds.reason.legal에 '불성립' 또는 '일부'를 쓴다. 세 세계 각각에서 시각·돈·날짜·장소·물건이 맞아떨어져야 하고, common(다툼 없는 사실)은 세 세계 모두에서 참이어야 한다.
 [자료] 5~8개. first:true는 3개이고 이것만으로는 세 세계가 다 갈리지 않는다. 나머지는 first:false와 unlock. 같은 자료의 내용이 세계마다 다르게 나오는 것이 판사가 추리하는 길이다. records에는 찍힌·적힌 그대로의 원문만 쓰고, '뒷받침한다·증명한다·단정할 수 없다' 같은 평가나 act·legal·motive 문장을 옮겨 쓰지 않는다. 기기 시계가 틀리면 devices.clockOffsetSec과 records.how에 똑같이 적는다.
 [질문·주문] questions 4~6개(증인별 그 사건에만 있는 질문과 세 세계의 답), first:false 자료마다 orders 하나.
 [증인] W1부터 3~4명, 이해관계가 서로 다르다. 적어도 한 명은 leans가 A나 B이고 stake가 분명하다. saw는 세 세계 모두 두 문장 이상, 본인이 직접 본 것만.
+[말투] 사람이 쓴 글처럼. 말하는 문장(saw, questions의 답, story.claimA·claimB)은 그 사람이 법정에서 입으로 할 법한 말로, 짧게 끊고 나이·직업에 맞게. '~을 증명하겠습니다', '~라고 말씀드립니다', '저는 X는 Y가 했고'처럼 서류 말투나 꼬인 주어는 쓰지 않는다. '~에 대한', '~를 통해', '~로 인해', '~것으로 확인됐다', '다양한', '중요한 역할', '단순한 X가 아니라 Y', 세 개씩 나열하기, 교훈으로 끝내기를 피한다.
 [이름] 사람 이름은 {A} {B} {W1} 표기로만 쓰고 조사는 {A|이} {A|은} {A|을} {A|과}처럼 붙인다. people.name도 "{A}"(B가 회사·기관이면 지어낸 상호). 가게·동네는 지어낸 이름. 실존 인물·회사·판례 번호는 쓰지 않는다.
 [성별] 성별은 게임이 정하므로 남자·여자·남편·아내·오빠·누나·언니·엄마·아빠 같은 말을 쓰지 않는다. 성범죄 형사 사건만 people의 A에 "sex":"남", B에 "sex":"여"를 넣는다.
-[법] 실제 있는 죄명·조문·법정형만 쓴다. 형사 card.charge {name,law,min,max,life,fine}: 단위는 년, fine은 만 원(없으면 0). 민사 card.claim {amount,fair:[최소,최대],what}: 단위는 만 원, fair 최대 ≤ amount. 형사의 B는 피해자·고소인, 민사의 B는 원고가 아니라 피고다(민사는 A가 원고).
+[법] 실제 있는 죄명·조문·법정형만 쓴다. 형사 card.charge {name,law,min,max,life,fine}: 단위는 년, fine은 만 원(없으면 0). 민사 card.claim {amount,fair:[최소,최대],what}: 단위는 만 원, fair 최대 ≤ amount. 형사의 B는 피해자·고소인, 민사·결정형은 A가 원고(신청인)이고 B가 피고이며 card.accused는 "B", card.complainant는 "A"다(형사는 accused "A", complainant "B").
 [수위] 강력범죄와 성범죄도 돌려 말하지 않는다. '원치 않는 접촉'처럼 흐리지 말고 누가 어디를 어떻게 몇 번 했는지, 폭행·협박·의식 상태가 어땠는지 판결문의 범죄사실처럼 분명히 적는다. 다만 흥분이나 쾌감을 자아내는 묘사, 신체를 감상하는 묘사, 따라 할 수 있는 범행 방법은 쓰지 않는다. 등장인물은 모두 만 19세 이상이다. 상처나 저항이 없었다는 것만으로 동의했다고 단정하지 않는다.`;
 const exampleFor=(cat,root=ROOT)=>{const pick={civil:'new-noise-damages',family:'new-parent-support'}[cat]||'adv-cr-030';
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,'world-sheets',f),'utf8'));
@@ -57,7 +58,7 @@ card.kind는 criminal·civil·decision, card.category는 ${CATS.join('·')} 중 
 card.brief 9칸 최대 글자 수: ${Object.entries(BUDGET).map(([k,v])=>k+' '+v).join(', ')}.
 common.date는 YYYY-MM-DD, 모든 timeline의 at은 "HH:MM" 또는 "MM-DD HH:MM"이고 시간 순서대로.
 hook: 표지 한 줄. 20~90자, 두 문장까지, 사건의 사실만으로 풀리지 않은 의문을 남긴다. 누가 옳은지는 말하지 않는다.
-story: {beats:[{at,what} 3~4개, at 10자 이내, what 15~75자, 다툼 없는 사실만], claimA, claimB: 양쪽이 법정에서 하는 말 25~105자(형사의 claimA는 검사)}.
+story: {beats:[{at,what} 3~4개, at 10자 이내, what 15~75자, 다툼 없는 사실만], claimA, claimB: 양쪽이 법정에서 입으로 하는 말 25~105자, 두세 문장으로 끊는다(형사의 claimA는 검사: "{A|이} {B|을} 밀었습니다. 떨어진 게 아니라 떠밀린 겁니다."처럼)}.
 이미 있는 사건과 겹치지 않게: ${titles.join(' / ')}
 아래는 형식과 완성도의 견본이다. 칸은 똑같이 갖추되 내용·문장·숫자는 베끼지 않는다.
 ${JSON.stringify(ex)}

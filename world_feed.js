@@ -102,152 +102,54 @@ function reporterNPC(i){const r=REPORTERS[i];if(!r)return null;const id='reporte
  Object.assign(p,{name:r.name,gender:r.g,bornYear:year()-(25+yrs+hash(r.name)%4),role:r.outlet+' 기자',career:r.outlet+' 기자',personality:r.voice,origin:r.bio,socialStatus:'언론계',bond:'내 법정을 취재하는 기자',reporter:i,jobHistory:[{year:year()-yrs,job:r.outlet+' 기자',reason:'입사'}]});
  NPC[id]=p;S.npcDB[id]=p;save();return id}
 function reporterNote(i){const r=REPORTERS[i];if(!r)return '';
- const mine=articles().filter(a=>a.reporter===r);let up=0,down=0;
- for(const a of mine){const f=S.cases[a.caseId]?.trial4?.final;if(!f||!T)continue;const side=T.sideOf(f.dir);if(side===0.5||side===0)continue;((side===1)===(r.side==='p'))?up++:down++}
- const tone=up+down?`<p>내 판결 ${up+down}건을 다뤘고, 그중 ${up}건은 호의적으로 ${down}건은 비판적으로 썼다.</p>`:'<p>아직 내 판결을 평가한 기사는 없다.</p>';
+ const mine=articles().filter(a=>a.reporter===r);
+ const tone=`<p>내 재판 기사 ${mine.length}편을 썼다.</p>`;
  return `<h4>📰 기자 수첩</h4><div class="detail"><p><b>${esc(r.outlet)}</b> · ${esc(STYLE_LABEL[r.style]||'')} · ${r.side==='p'?'검찰·원고 쪽에서 보는 편':'변호인·피고 쪽에서 보는 편'}</p><p>${esc(r.bio)}. ${esc(r.voice)}.</p>${tone}</div>${mine.length?`<h4>쓴 기사</h4>${mine.slice(0,5).map(a=>`<p class="small">· ${esc(a.title)}</p>`).join('')}`:''}`}
 function reporterPair(c){const Pr=REPORTERS.filter(r=>r.side==='p'),Dr=REPORTERS.filter(r=>r.side==='d');return [Pr[hash(c.id+'rp')%Pr.length],Dr[hash(c.id+'rd')%Dr.length]]}
 const Pj=(w,p)=>window.VerdictCurated?VerdictCurated.particle(w,p):w+p;
 const cop=x=>{x=String(x);const ch=x.charCodeAt(x.length-1);return x+(ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이다':'다')};
 const cut=(x,n=38)=>{x=String(x||'').replace(/[.。]$/,'');return x.length>n?x.slice(0,n-1)+'…':x};
-/* Everything a reporter may use: only what has been said or shown in court, plus the public case summary. */
-function material(c,t){
- const cur=TP.curOf(c),tell=x=>TP.tell(c,t,x||'');
- const evs=(cur?.evidence||[]).map((e,i)=>{const live=t?.evidence?.[i];return {title:tell(e.title),shows:tell(e.says||e.shows),caveat:tell(e.caveat),side:e.side,decision:live?.decision||null,illegal:live?.flawType==='illegal'}});
- const said=(t?.heard||[]).filter(h=>!h.tainted&&!h.struck).map(h=>{const q=TP.qById?TP.qById(c,t,h.w,h.q):(cur?.witnesses?.[h.w]?.q||[]).find(x=>x.id===h.q);if(!q)return null;
-  let a=q.a;if(typeof a==='object'){let k=t.truth in a?t.truth:'reason';if(t.witnesses[h.w]?.flipped&&k!=='reason')k=k==='did'?'didnt':'did';a=a[k]}
-  return {who:NPC[t.witnesses[h.w]?.id]?.name||'증인',role:cur.witnesses[h.w]?.role||'증인',text:tell(a),side:h.side}}).filter(Boolean);
- const issues=(cur?.issues||[]).map(i=>({title:i.title,open:tell(i.open)}));
- const late=t?.evidence?.find(e=>e.late);
- const crim=c.kind==='criminal',f=t?.final;
- const nA=NPC[c.who?.[0]]?.name||'피고인',nB=NPC[c.who?.[1]]?.name||'피해자';
- return {cur,tell,evs,said,issues,late,crim,f,A:nA,B:nB,hurt:crim?nB:nA,accused:crim?nA:nB,
-  name:shortName(c),days:t?.daysDone||0,logline:tell(cur?.logline),claimP:tell(cur?.claims?.[0]),claimD:tell(cur?.claims?.[1]),
-  demand:crim&&cur?.demand!=null?(typeof cur.demand==='object'?`벌금 ${cur.demand.fine}만 원`:(()=>{const mo=Math.round(cur.demand*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'',claim:cur?.claim?`${cur.claim.amount.toLocaleString('ko-KR')}만 원`:''};
-}
-const HEAD={
- victim:(m,x)=>m.f?`${m.name}, ${Pj(m.hurt,'의')} 남은 시간은 누가 책임지나`:`"${cut(x.quote||m.logline,26)}" — ${m.name}`,
- police:(m,x)=>`${m.name}, 수사 기록 속 ${Pj(x.ev.title,'이')} 가리키는 것`,
- hot:(m,x)=>x.quote?`[법정 직캠] ${m.name}, "${cut(x.quote,24)}"`:`[이슈] ${m.name}, 방청석이 술렁인 이유`,
- money:(m,x)=>`${m.name}, 피해 ${m.claim||'규모'}… 숫자 뒤의 생활`,
- safety:(m,x)=>`${m.name}, 막을 수 있었던 일인가`,
- voice:(m,x)=>x.quote?`"${cut(x.quote,30)}" ${m.name} 증언대의 목소리`:`${m.name}, 당사자들이 말하지 못한 것`,
- young:(m,x)=>`${m.name}, 또래들은 이 재판을 이렇게 본다`,
- scene:(m,x)=>`${m.name}, 그날의 현장을 다시 걸어 보니`,
- local:(m,x)=>`${m.name} 이후, 동네는 아직 그날에 멈춰 있다`,
- opinion:(m,x)=>m.f?`[사설] ${m.name}, 판결이 남긴 숙제`:`[사설] ${m.name}, 책임을 흐리지 말라`,
- probe:(m,x)=>x.gap?`${m.name}, ${cut(x.gap,30)}`:`${m.name}, 수사는 어디서부터 어긋났나`,
- rights:(m,x)=>`${m.name}, "${cut(x.issue?.title||'아직 증명되지 않았다',24)}"에 답은 나왔나`,
- data:(m,x)=>`${m.name}, 쟁점 ${m.issues.length}개 중 법정에서 확인된 것은`,
- court:(m,x)=>m.days?`${m.name} ${m.days}차 공판, 양측이 맞선 지점`:`${m.name}, 첫 공판을 앞두고 정리한 쟁점`,
- fact:(m,x)=>`[팩트체크] ${m.name}, 확인된 것과 확인되지 않은 것`,
- company:(m,x)=>`${m.name}, 계약서와 규정이 말하는 것`,
- history:(m,x)=>`${m.name}, 과거 오판 사례와 닮은 세 가지`,
- family:(m,x)=>`${m.name}, ${Pj(m.accused,'의')} 가족도 재판을 받고 있다`,
- online:(m,x)=>`${m.name}, 인터넷은 이미 판결을 내렸다?`,
- scholar:(m,x)=>`${m.name}, 법은 무엇을 증명하라고 하나`
-};
-/* Before the verdict a reporter forecasts; after it they grade the bench. The two reporters of a case write from
- * opposite sides, so when the verdict goes against a reporter's side the article criticises the judge, and when it
- * goes their way it praises the reasoning. Only what was said or shown in court is used. */
-function writeArticle(c,t,r){
- const m=material(c,t),mine=r.side,judge=S.name||'재판장';
- const evPick=m.evs.filter(e=>e.side===mine&&e.decision!=='exclude');const ev=evPick[hash(c.id+r.name)%Math.max(1,evPick.length)]||m.evs[hash(c.id+r.name)%Math.max(1,m.evs.length)]||{title:'핵심 증거',shows:'',caveat:''};
- const quoteFrom=m.said.filter(x=>x.side===mine||(x.side==='m'));const q=quoteFrom[hash(r.name+c.id)%Math.max(1,quoteFrom.length)];
- const issue=m.issues[hash(r.name)%Math.max(1,m.issues.length)];
- const v=hash(c.id+r.name+'v')%3;
- const crit={
-  victim:`판결문 몇 줄로는 정리할 수 없는 시간이 ${m.hurt}에게 남았다.`,police:`수사팀이 쌓은 기록을 가볍게 넘겨서는 안 된다.`,hot:`재판정 밖에서는 벌써 결론을 둘러싼 말들이 오간다.`,
-  money:`잃은 돈은 숫자지만, 그 돈으로 버티던 생활은 숫자가 아니다.`,safety:`같은 구조가 그대로라면 같은 일은 또 일어난다.`,voice:`당사자의 말을 한 번 더 들어야 하는 이유다.`,
-  young:`이 재판을 지켜보는 또래들이 묻는 것은 결국 "나라면 어땠을까"다.`,scene:`현장의 거리와 시간은 기록보다 많은 것을 말한다.`,local:`사건은 법정에서 끝나도 동네의 기억은 오래 남는다.`,
-  opinion:m.f?`판결이 내려졌다고 질문까지 끝난 것은 아니다.`:`책임의 소재를 흐리는 재판이 되어서는 안 된다.`,
-  probe:`증거가 어떻게 손에 들어왔는지부터 다시 물어야 한다.`,rights:`"${issue?.title||'핵심 쟁점'}"에 대한 답이 없다면 유죄의 문은 열리지 않는다.`,
-  data:`${m.issues.length}개의 쟁점 가운데 증언과 증거로 메워진 칸이 몇 개인지 세어 보면 결론이 달리 보인다.`,court:`양측의 말이 가장 크게 엇갈린 곳은 "${issue?.title||'핵심 쟁점'}"이다.`,
-  fact:`확인된 사실: ${cut(ev.shows,40)}. 확인되지 않은 사실: ${cut(issue?.open||ev.caveat,40)}.`,company:`계약서와 내부 규정에 적힌 문장이 이 사건의 무게를 정한다.`,
-  history:`비슷한 정황만으로 유죄가 났다가 뒤집힌 사건이 적지 않았다.`,family:`${Pj(m.accused,'의')} 가족도 판결을 기다리며 같은 시간을 견디고 있다.`,
-  online:`인터넷의 확신이 법정의 증거를 앞서 가고 있는 것은 아닌가.`,scholar:`법이 요구하는 것은 짐작이 아니라 증명이다. ${issue?`특히 "${issue.title}"가 그렇다.`:''}`
- }[r.style];
- const lines=[];
- if(!m.f){
-  /* ---- forecast ---- */
-  const lean=m.evs.filter(e=>e.decision&&e.decision!=='exclude').reduce((n,e)=>n+(e.side==='p'?1:e.side==='d'?-1:0),0)+m.said.reduce((n,x)=>n+(x.side==='p'?1:x.side==='d'?-1:0),0);
-  const win=m.crim?'유죄':'원고 승소',lose=m.crim?'무죄':'원고 패소';
-  const title=mine==='p'?[`[전망] ${m.name}, ${Pj(cut(ev.title,16),'이')} 승부를 가를까`,`[전망] ${m.name}, ${win}에 무게 싣는 법정`,`[전망] ${m.name} "${cut(issue?.title||'핵심 쟁점',18)}"… 검증대에 선 ${m.crim?'공소사실':'청구'}`][v]
-   :[`[전망] ${m.name}, "${cut(issue?.title||'핵심 쟁점',18)}"에 답 못 하면 뒤집힌다`,`[전망] ${m.name}, ${lose} 가능성은 남아 있나`,`[전망] ${m.name}, ${Pj(cut(ev.title,16),'의')} 빈칸을 재판부는 볼까`][v];
-  const pk=(key,arr)=>arr[hash(c.id+r.name+key)%arr.length];
-  const LG=mine==='p'?m.logline:'';
-  lines.push(m.days?pk('o1',[`${m.name} 재판이 ${m.days}차 공판까지 진행됐다. ${LG}`,`${m.days}차 공판을 마친 ${m.name} 재판이 반환점을 돌고 있다. ${LG}`,`${m.name} 재판정의 공기가 ${m.days}차 공판을 거치며 달라지고 있다. ${LG}`]):pk('o0',[`${m.name} 재판이 시작됐다. ${LG}`,`${LG} ${m.name} 재판의 막이 올랐다.`,`첫 공판을 앞둔 ${m.name} 사건, 쟁점은 분명하다. ${LG}`]));
-  lines.push(pk('cl',[mine==='p'?m.claimP:m.claimD,`${mine==='p'?(m.crim?'검찰':'원고 측'):(m.crim?'변호인':'피고 측')}의 입장은 이렇다. ${mine==='p'?m.claimP:m.claimD}`,`${mine==='p'?m.claimP:m.claimD} 이것이 ${mine==='p'?(m.crim?'검찰':'원고 측'):(m.crim?'변호인':'피고 측')}의 논리다.`]));
-  if(mine==='p')lines.push(pk('ev',[`${Pj(ev.title,'은')} ${ev.shows.replace(/[.。]$/,'')}는 점을 보여 준다.`,`눈여겨볼 자료는 ${cop(ev.title)}. ${ev.shows.replace(/[.。]$/,'')}는 대목이 핵심이다.`,`${ev.title}에 따르면 ${ev.shows.replace(/[.。]$/,'')}.`]));
-  else lines.push(pk('ev',[`다만 ${ev.title}에는 한계가 있다. ${ev.caveat.replace(/[.。]$/,'')}.`,`${Pj(ev.title,'이')} 결정적이라고 보기는 이르다. ${ev.caveat.replace(/[.。]$/,'')}.`,`반대쪽이 파고드는 곳은 ${ev.title}의 빈틈이다. ${ev.caveat.replace(/[.。]$/,'')}.`]));
-  if(q)lines.push(pk('q',[`${q.role} ${Pj(q.who,'은')} 법정에서 "${q.text}"라고 말했다.`,`"${q.text}" — ${q.role} ${q.who}의 증언이다.`,`증인석의 ${Pj(q.who,'은')} "${q.text}"라고 답했다.`]));
-  if(m.late)lines.push(pk('lt',[`공판 사이에 ${Pj(m.late.title,'이')} 새로 제출돼 변수가 됐다.`,`뒤늦게 나온 ${Pj(m.late.title,'이')} 판을 흔들 수 있다.`]));
-  const tilt=mine==='p'?lean:-lean,goal=mine==='p'?win:lose;
-  lines.push(tilt>0?pk('tl',[`법조계에서는 ${goal} 쪽에 무게를 싣는 관측이 많다.`,`지금 흐름이라면 ${goal} 쪽이 유리하다는 평가가 나온다.`,`법정 주변에서는 ${Pj(goal,'을')} 점치는 목소리가 커지고 있다.`]):tilt<0?pk('tl',[`다만 지금까지 법정에 나온 것만 보면 ${Pj(goal,'을')} 장담하기는 어렵다는 말도 나온다.`,`그러나 기록만 놓고 보면 ${goal}까지는 갈 길이 멀다.`,`${Pj(goal,'을')} 기대하기엔 아직 증거가 모자라 보인다.`]):pk('tl',['지금으로서는 어느 쪽으로도 기울지 않았다는 평가가 많다.','판세는 아직 팽팽하다.','결론을 점치기엔 이르다는 말이 법정 주변의 중론이다.','양쪽 모두 결정타는 아직 내놓지 못했다.','어느 쪽 말이 맞는지 가릴 자료는 아직 법정에 다 나오지 않았다.','방청석의 예상도 반반으로 갈린다.']));
-  lines.push(hash(c.id+r.name+'cr')%3?crit:pk('cr2',['결국 재판부가 무엇을 믿을지가 관건이다.','남은 공판에서 무엇이 새로 나올지 지켜볼 일이다.','법정 밖의 확신과 법정 안의 증거는 다를 수 있다.']));
-  if(m.demand&&mine==='p'&&m.days)lines.push(`검찰은 결심에서 ${m.demand} 안팎을 구형할 것으로 보인다.`);
-  if(hash(c.id+r.name+'jd?')%2)lines.push(pk('jd',[`판결은 ${Pj(judge,'이')} 맡은 재판부가 내린다.`,`최종 판단은 ${judge} 재판장의 몫이다.`,`선고는 ${judge} 재판장이 맡는다.`,`${judge} 재판장이 어떤 결론을 내릴지 관심이 쏠린다.`,`공은 이제 ${judge} 재판장에게 넘어갔다.`]));
-  return {title,body:lines.filter(Boolean).join(' '),phase:'before'};
- }
- /* ---- evaluation ---- */
- const side=T.sideOf(m.f.dir),won=(side>0&&mine==='p')||(side<0&&mine==='d'),half=side===0.5||side===0;
- const used=m.evs.filter(e=>e.decision&&e.decision!=='exclude'),dropped=m.evs.filter(e=>e.decision==='exclude');
- const theirs=used.find(e=>e.side===mine)||ev,ignored=dropped.find(e=>e.side===mine)||used.find(e=>e.side===mine)||ev;
- const title=half?[`[평가] ${m.name}, 절반의 판결이 남긴 것`,`[평가] ${m.name}, 양쪽 모두 웃지 못한 선고`,`[평가] ${m.name} "${cut(m.f.label,14)}"… 재판부의 계산법`][v]
-  :won?[`[평가] ${m.name}, 증거로 답한 재판부`,`[평가] ${m.name} "${cut(m.f.label,14)}"… ${judge} 재판장의 판단이 옳았다`,`[평가] ${m.name}, 여론보다 기록을 본 판결`][v]
-  :[`[비판] ${m.name} 판결, 재판부는 "${cut(issue?.title||'핵심 쟁점',18)}"를 외면했다`,`[비판] ${m.name}, ${judge} 재판장의 판단에 묻는다`,`[비판] ${m.name} "${cut(m.f.label,14)}"… 납득하기 어려운 이유들`][v];
- const pk=(key,arr)=>arr[hash(c.id+r.name+key)%arr.length],sen=m.f.sentence?`(${m.f.sentence})`:'';
- lines.push(pk('o',[`${m.name} 사건에 "${m.f.label}"${sen} 판결이 선고됐다. 재판장은 ${judge} 판사다.`,`${judge} 재판장이 ${m.name} 사건에서 "${m.f.label}"${sen} 판결을 선고했다.`,`"${m.f.label}"${sen}. ${m.name} 사건의 결론이 나왔다.`]));
- if(half)lines.push(pk('h',[`재판부는 양쪽 주장을 일부씩만 받아들였다. ${mine==='p'?m.claimP:m.claimD}`,`어느 쪽도 완전히 이기지 못했다. ${mine==='p'?m.claimP:m.claimD}`]));
- else if(won)lines.push(pk('w',[`재판부는 ${Pj(theirs.title,'을')} 판단의 중심에 뒀다. ${theirs.shows?Pj(theirs.title,'은')+' '+theirs.shows.replace(/[.。]$/,'')+'는 점을 보여 준 자료다.':''}`,`판결의 무게중심은 ${theirs.title}에 있었다. ${theirs.shows?theirs.shows.replace(/[.。]$/,'')+'.':''}`,`${Pj(theirs.title,'이')} 결론을 이끌었다. ${theirs.shows?theirs.shows.replace(/[.。]$/,'')+'는 점이 받아들여졌다.':''}`]));
- else lines.push(pk('l',[`그러나 재판부는 ${Pj(ignored.title,'을')} 충분히 따지지 않았다. ${ignored.decision==='exclude'?'판단 자료에서 아예 빠졌다.':'판결 이유에서 그 무게는 가볍게 다뤄졌다.'}`,`${ignored.title}에 대한 판단이 아쉽다. ${ignored.decision==='exclude'?'재판부는 이 자료를 아예 쓰지 않았다.':'판결문은 이 자료를 몇 줄로 지나갔다.'}`,`가장 큰 의문은 ${cop(ignored.title)}. ${ignored.decision==='exclude'?'재판부는 이를 판단에서 뺐다.':'재판부는 그 의미를 작게 봤다.'}`]));
- if(q)lines.push(pk('q',[`법정에서 ${q.role} ${Pj(q.who,'이')} "${q.text}"라고 했던 말이 ${won?'결국 받아들여진 셈이다':'판결에 얼마나 반영됐는지는 의문이다'}.`,`"${q.text}" — ${q.role} ${q.who}의 이 증언은 ${won?'판결과 같은 방향을 가리켰다':'끝내 무게를 얻지 못했다'}.`]));
- lines.push(hash(c.id+r.name+'cr')%3?crit:pk('cr2',['판결문은 남고, 그 무게는 당사자들이 진다.','이번 선고가 남긴 질문은 법정 밖에서 계속될 것이다.','기록은 판결보다 오래 남는다.']));
- lines.push(half?pk('e',['판결은 확정됐고, 남은 쪽들은 각자의 몫을 감당하게 됐다.','누구도 웃지 못한 판결이 그대로 확정됐다.']):won?pk('e',[`${judge} 재판장의 판결 이유는 기록에 충실했다는 평가를 받는다.`,`증거를 따라간 ${judge} 재판장의 판단에 힘이 실린다.`,`${judge} 재판장은 여론이 아니라 기록으로 답했다.`]):pk('e',[`${judge} 재판장의 판단은 비판을 피하기 어렵다.${c.kind==='criminal'?' 항소심에서 다시 다퉈질지 지켜볼 일이다.':' 판결은 그대로 확정된다.'}`,`${judge} 재판장의 이 판결이 ${c.kind==='criminal'?'항소심을 견딜 수 있을지는 의문이다':'그대로 확정된다는 점이 더 아쉽다'}.`,`${judge} 재판장은 이 판결에 대한 질문에 답해야 한다. 판결은 이미 확정됐다.`]));
- return {title,body:lines.filter(Boolean).join(' '),phase:'after',tone:half?'mixed':won?'praise':'blame'};
-}
 /* Only cases on my own bench (assigned to me, not handed on): no coverage of cases I never took,
  * handed to another bench, or never took. Newest activity first. */
 /* My bench: cases assigned to me and not handed on. Before the first hearing they already draw forecast articles. */
 function mine(c){const st=S.cases[c.id];return !!st&&!st.referred&&!!TP.curOf(c)&&(!!st.verdict||c.week<=S.week)}
-/* v12.2: articles are written ahead of time but PUBLISHED over time, so the paper fills up as you play.
- * Each article gets a stable publish moment = a base moment plus a lag. The base is when the case first drew press
- * (forecasts) or when the verdict was given (evaluations); the lag is a per-reporter jitter, so the first reporter is
- * out almost at once and the other side follows later. Nothing is stored except the base moment and the last forecast
- * read, so old saves just work. Until an evaluation is due, the forecast that was already read stays on the page. */
-const NMIN=60000,NHOUR=3600000,NREVIEW=9*NHOUR;          // NREVIEW mirrors REVIEW_AFTER in trial_play.js
-const LAG={before:[[0,0],[15,60]],after:[[2,10],[40,110]]};   // minutes after the base moment: [first reporter, second]
-function lagMs(c,r,phase,idx){const [lo,hi]=LAG[phase][idx];return (lo+Math.floor(hash(c.id+r.name+'lag')%1000/1000*(hi-lo+1)))*NMIN}
-function baseMoment(st,t,phase){
- if(phase==='after'){const f=t?.final;return f?(f.at||((f.reviewAt||Date.now())-NREVIEW)):Date.now()}
- if(st.pressAt==null)st.pressAt=t?.startedAt||Date.now();
- return st.pressAt;
+/* v13.5: a report exists only once the thing it reports has happened in court (court_press.js), and is kept in the save
+ * exactly as first printed. The two reporters of a case take turns; they no longer take sides in the text. */
+function record(c,t){
+ const cur=TP.curOf(c),tell=x=>TP.tell(c,t,x||''),b=TP.briefOf(c),st=S.cases[c.id],f=t?.final,crim=c.kind==='criminal'&&!cur?.decision;
+ const person=id=>{const p=NPC[id];if(!p)return '';const age=p.bornYear?year()-p.bornYear:0;return p.name+(age?`(${age}세)`:'')};
+ const dm=cur?.demand,demand=crim&&dm!=null?(typeof dm==='object'?`벌금 ${dm.fine}만 원`:(()=>{const mo=Math.round(dm*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'';
+ const says=x=>b?tell(x):'';
+ return {name:compactCaseName(c),kind:cur?.decision?'decision':c.kind,accused:person(c.who?.[0])||'피고인',plaintiff:person(c.who?.[0])||'원고',
+  charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim?`${Number(cur.claim.amount).toLocaleString('ko-KR')}만 원`:'',
+  claimA:b?says(b.claimA):cur?.claims?.[0]?`${crim?'검찰':'원고'} 쪽 주장은 이렇다. ${tell(cur.claims[0])}`:'',claimB:b?says(b.claimB):cur?.claims?.[1]?`${crim?'변호인':'피고'} 쪽은 다르게 말한다. ${tell(cur.claims[1])}`:'',
+  startedAt:st.pressAt??=t?.startedAt||Date.now(),session:n=>TP.session(c,n),log:[...(t?.log||[])].reverse(),
+  heard:(t?.heard||[]).filter(h=>!h.struck&&!h.tainted&&typeof h.w==='number').map(h=>({day:h.day,who:NPC[t.witnesses[h.w]?.id]?.name||'증인',role:tell(cur?.witnesses?.[h.w]?.role||t.witnesses[h.w]?.role||'증인'),text:h.ai||TP.heardText(c,t,h)})),
+  final:f&&{at:f.at||Date.now(),label:f.label,sentence:f.sentence||'',demand,judge:S.name||'담당',ending:f.ending||'',
+   basis:(t.evidence||[]).filter(e=>e.decision!=='exclude'&&e.decision&&JSON.stringify(f.judgment?.facts||'').includes(e.title)).map(e=>e.title)}};
+}
+/* add what has happened since the last look; what is already printed stays word for word */
+function press(c){
+ const st=S.cases[c.id],t=st?.trial4;if(!st)return [];
+ const kept=st.press??=[],have=new Set(kept.map(a=>a.key));
+ if(TP.curOf(c)&&window.VerdictCourtPress)for(const a of VerdictCourtPress.reports(record(c,t)))if(!have.has(a.key)&&a.at<=Date.now()+5000)kept.push({...a,week:S.week});
+ return kept;
 }
 function articleSet(){
  const cs=CASES.filter(c=>(c.generated||c.contentPack)&&mine(c))
   .sort((a,b)=>(!!S.cases[a.id].verdict-!!S.cases[b.id].verdict)||((S.cases[b.id].trial4?.daysDone||0)-(S.cases[a.id].trial4?.daysDone||0)))
   .slice(0,14);
- const out=[],pending=[];
+ const out=[];
  for(const c of cs){
-  const st=S.cases[c.id],t=st?.trial4,crim=c.kind==='criminal';
-  for(const iv of t?.final?.interviews||[])out.push({caseId:c.id,outlet:iv.outlet,title:iv.title,body:iv.body,day:st?.closedWeek||c.week,index:'iv'+out.length,phase:'after',tone:iv.tone==='논란'?'blame':'praise',frame:'인터뷰 · ',lean:''});
-  if(!TP.curOf(c))continue;
-  const [rp,rd]=reporterPair(c);
-  for(const [r,lean,idx] of [[rp,'p',0],[rd,'d',1]]){const a=writeArticle(c,t,r);
-   const at=baseMoment(st,t,a.phase)+lagMs(c,r,a.phase,idx),due=at<=Date.now();
-   if(!due){
-    // an evaluation that is not out yet: keep showing the forecast that was already read (if any); otherwise nothing
-    const seen=a.phase==='after'?st.pressRead?.[idx]:null;
-    if(seen)out.push({...seen,reporter:r,lean,index:idx,caseId:c.id,day:st?.closedWeek||c.week});
-    pending.push({caseId:c.id,at,phase:a.phase});
-    continue;
-   }
-   if(a.phase==='before'){(st.pressRead??={})[idx]={outlet:r.outlet,title:a.title,body:a.body,base:{title:a.title,body:a.body},phase:'before',tone:null,frame:'재판 전망 · '+(lean==='p'?(crim?'검찰 측 시각':'원고 측 시각'):(crim?'변호인 측 시각':'피고 측 시각')),at}}
-   out.push({at,caseId:c.id,outlet:r.outlet,title:a.title,body:a.body,base:{title:a.title,body:a.body},day:st?.closedWeek||c.week,index:idx,phase:a.phase,tone:a.tone||null,frame:(a.phase==='after'?(a.tone==='praise'?'판결 호평 · ':a.tone==='blame'?'판결 비판 · ':'판결 평가 · '):'재판 전망 · ')+(lean==='p'?(crim?'검찰 측 시각':'원고 측 시각'):(crim?'변호인 측 시각':'피고 측 시각')),reporter:r,lean})}
+  const t=S.cases[c.id]?.trial4,pair=reporterPair(c);
+  for(const iv of t?.final?.interviews||[])out.push({caseId:c.id,outlet:iv.outlet,title:iv.title,body:iv.body,day:S.cases[c.id]?.closedWeek||c.week,at:t.final.at,index:'iv'+out.length,phase:'after',tone:iv.tone==='논란'?'blame':'praise',frame:'인터뷰',lean:''});
+  press(c).forEach((a,i)=>out.push({caseId:c.id,at:a.at,day:a.week??c.week,index:i,outlet:pair[i%2].outlet,reporter:pair[i%2],title:a.title,body:a.body,frame:a.frame,phase:a.key==='verdict'||a.key==='later'?'after':'before',tone:null,lean:''}));
  }
  // (2026-11-08) court news: a colleague judge's verdict, a separately indicted witness's own trial (colleague_court.js)
  out.push(...(window.VerdictColleagues?.articles?.()||[]));
- return {out,pending:pending.sort((a,b)=>a.at-b.at)};
+ /* other news of my world (a case moved to another bench, a nickname in the press …) */
+ (S.news||[]).slice(0,12).forEach((n,i)=>out.push({outlet:n.category||'법조일보',title:n.title,body:n.body,day:n.week,index:'n'+i,frame:'소식',lean:''}));
+ return {out,pending:[]};
 }
 const articles=()=>articleSet().out;
 /* Released articles the player has not seen yet (the tablet news icon shows this as a count). Cached for a few seconds
@@ -260,42 +162,10 @@ function unseenArticles(){
 }
 function markArticlesSeen(){S.artSeenAt=Date.now();unseenMemo={t:0,n:0}}
 /* ---------- news with comments and case-specific opinion ---------- */
-/* The card copy is editorially summarized from actual case facts, never a CSS-clipped article. */
 function compactCaseName(c){
  return shortName(c).replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim();
 }
-function articlePreview(a,c){
- const source=a.base?.body||a.body||'';
- const facts=material(c,S.cases[c.id]?.trial4);
- const e=facts.evs.find(x=>x.decision!=='exclude'&&x.shows)||facts.evs.find(x=>x.title)||null;
- const issue=facts.issues.find(x=>x.title)||null;
- const side=a.lean==='p'?(c.kind==='criminal'?'검찰':'원고'):(c.kind==='criminal'?'변호인':'피고');
- const name=compactCaseName(c);
- const angle=issue?.title||e?.title||'핵심 쟁점';
- const headline=a.phase==='after'
-  ? `[판결] ${name} · ${facts.f?.label||'선고 결과'}`
-  : `[전망] ${name} · ${angle}`;
- // Summarize in full sentences from the public claims and courtroom record, not by cutting characters.
- const evidence=e?.shows?.replace(/[.。]$/,'')||'';
- const sideStatement=(a.lean==='p'?facts.claimP:facts.claimD)||'';
- const context=sideStatement|| (evidence?`법정 자료 '${e.title}'의 내용은 ${evidence}.`:`'${angle}'에 대한 심리가 이어지고 있다.`);
- const summary=a.phase==='after'
-  ? `${facts.f?.label||'선고'} 판결이 나왔다. ${side} 측 보도는 '${angle}'에 대한 판단을 중심으로 평가한다.`
-  : `주요 쟁점은 '${angle}'${Pj(angle,'이').slice(angle.length)}다. ${side} 측 입장: ${context}`;
- return {headline,summary};
-}
-function opinionStats(c){
- const t=S.cases[c.id]?.trial4,mix=stanceMix(t),f=t?.final;
- if(!f)return {labels:[c.kind==='criminal'?'처벌 요구':'원고 지지',c.kind==='criminal'?'피고인 동정':'피고 지지','판단 보류'],values:[mix.pro,mix.con,mix.mid]};
- const agree=T.opinionMatch(t?.media?.O||0,f.dir);
- const a=Math.round(agree*0.8),b=Math.round((100-agree)*0.8);
- return {labels:['판결 지지','판결 반대','판단 보류'],values:[a,b,100-a-b]};
-}
-function opinionLine(c){
- const o=opinionStats(c);
- return `<div class="wf-news-opinion" aria-label="사건 여론 통계">${o.labels.map((label,i)=>`<span><i class="wf-opinion-dot wf-opinion-${i}"></i>${esc(label)} <b>${o.values[i]}%</b></span>`).join('')}</div>`;
-}
-
+const articlePreview=a=>({headline:a.title,summary:a.body});
 /* Headlines and two-line article previews are visible without opening a disclosure.
  * Page state is per browser visit and is never written into career saves. */
 const NEWS_PAGE_SIZE=10;
@@ -308,23 +178,17 @@ function byline(reporter){
  const face=window.VerdictPeopleArt?.compact(id,NPC[id]||reporter)||'';
  return `<button class="tv-reporter" data-action="reporter" data-i="${index}">${face} ${esc(reporter.name)} 기자</button>`;
 }
-function soonLine(pending){
- if(!pending.length)return '';
- const mins=Math.max(1,Math.ceil((pending[0].at-Date.now())/NMIN));
- return `<p class="wf-soon" role="status"><b>⏳ 기사 ${pending.length}건을 쓰는 중</b> · 가장 빠른 기사는 약 ${mins>=60?Math.round(mins/60)+'시간':mins+'분'} 뒤에 올라와요</p>`;
-}
 function newsFeed(limit=60){
- const {out,pending}=articleSet(),seenAt=S.artSeenAt;
+ const {out}=articleSet(),seenAt=S.artSeenAt;
  const list=out.slice().sort((a,b)=>(Number(b.day)||0)-(Number(a.day)||0)||(Number(b.at)||0)-(Number(a.at)||0)||(Number(b.index)||0)-(Number(a.index)||0)).slice(0,limit);
  const pages=Math.max(1,Math.ceil(list.length/NEWS_PAGE_SIZE));
  newsPage=Math.max(0,Math.min(newsPage,pages-1));
- if(!list.length)return soonLine(pending)||'<p class="muted">내가 맡은 사건이 생기면 재판 전 전망 기사부터 실려요.</p>';
+ if(!list.length)return '<p class="muted">내가 맡은 사건이 생기면 기사가 실려요.</p>';
  const page=list.slice(newsPage*NEWS_PAGE_SIZE,(newsPage+1)*NEWS_PAGE_SIZE);
- return soonLine(pending)+'<div class="tv-news-list">'+page.map(a=>{
+ return '<div class="tv-news-list">'+page.map(a=>{
   const id=a.caseId+':art'+a.index,n=6+hash(id)%11,c=CASES.find(x=>x.id===a.caseId);
   return `<article class="tv-media-card wf-news-compact"><div class="tv-media-head"><b>${esc(a.outlet)}</b>${a.at&&seenAt!=null&&a.at>seenAt?'<i class="wf-new">NEW</i>':''}<span class="lean ${a.lean||''}">${esc(a.frame)}</span></div>
-   ${c?(()=>{const copy=articlePreview(a,c);return `<strong class="tv-news-title">${esc(copy.headline)}</strong><p class="tv-news-summary">${esc(copy.summary)}</p><details class="wf-article-full"><summary>기사 전문 보기</summary><p>${esc(a.body)}</p></details>`})():`<strong class="tv-news-title">${esc(a.title)}</strong><p class="tv-news-summary">${esc(a.body)}</p>`}
-   ${c?opinionLine(c):''}
+   <strong class="tv-news-title">${esc(a.title)}</strong><p class="tv-news-summary">${esc(a.body)}</p>
    ${byline(a.reporter)}
    ${c?`<button class="wf-link" data-action="wfopen" data-id="${esc(id)}">💬 ${open.has(id)?'댓글 접기':`댓글 ${n}개`}</button>`:''}
    ${open.has(id)&&c?`<div class="wf-thread">${threadView(thread(c,'art'+a.index,n))}</div>`:''}</article>`;
@@ -578,7 +442,7 @@ articleStyle.textContent=`
 document.head.appendChild(articleStyle);
 
 /* ---------- hooks ---------- */
-if(window.VerdictMedia){window.VerdictMedia.articles=articles;window.VerdictMedia.unseenArticles=unseenArticles;window.VerdictMedia.markArticlesSeen=markArticlesSeen;window.VerdictMedia.pendingArticles=()=>articleSet().pending;window.VerdictMedia.newsFeed=newsFeed;window.VerdictMedia.setNewsPage=setNewsPage;window.VerdictMedia.socialFeed=()=>opinionFeed();window.VerdictMedia.previewArticle=a=>{const c=CASES.find(x=>x.id===a.caseId);return c?articlePreview(a,c):{headline:a.title,summary:a.body}}}
+if(window.VerdictMedia){window.VerdictMedia.articles=articles;window.VerdictMedia.unseenArticles=unseenArticles;window.VerdictMedia.markArticlesSeen=markArticlesSeen;window.VerdictMedia.newsFeed=newsFeed;window.VerdictMedia.setNewsPage=setNewsPage;window.VerdictMedia.socialFeed=()=>opinionFeed();window.VerdictMedia.previewArticle=a=>{const c=CASES.find(x=>x.id===a.caseId);return c?articlePreview(a,c):{headline:a.title,summary:a.body}}}
 /* Read-only P4 bridge: the native news tablet receives the same canonical
  * public chronology as the shared courtroom. Local personal articles are kept
  * separate and personal relations/saves never become shared world authority.
@@ -617,7 +481,7 @@ const priorTablet=tabletInner;
 tabletInner=function(){
  if(ui.tabletTab==='messages')return messagesView();
  if(ui.tabletTab==='social'){ui.tabletTab='news';}
- if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 사건의 기사와 서버 공통 세계의 공개 기록을 구분해 볼 수 있습니다.</p>'+sharedWorldTabletNews()+newsFeed(60);
+ if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 법정에서 일이 있을 때마다 올라옵니다.</p>'+sharedWorldTabletNews()+newsFeed(60);
  return priorTablet();
 };
 const priorHome=home;
@@ -643,5 +507,5 @@ clicker=function(e){
 if(typeof changeTab==='function'){const priorTab=changeTab;changeTab=function(tab){if(tab!=='tablet')ui.msgWith=null;return priorTab.apply(this,arguments)}}
 setInterval(()=>{if(scan()&&!ui.modal&&(ui.tab==='home'||ui.tab==='tablet'))render()},30000);
 setTimeout(()=>{if(scan()&&!ui.modal)render()},2500);
-window.VerdictWorld={addSocial,contacts,addTruth,addCustom,scan,thread,opinionFeed,newsFeed,answer,reporters:()=>REPORTERS,reporterNPC};
+window.VerdictWorld={addSocial,contacts,addTruth,addCustom,scan,thread,opinionFeed,newsFeed,answer,reporters:()=>REPORTERS,reporterNPC,press};
 })();

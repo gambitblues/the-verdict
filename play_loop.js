@@ -16,12 +16,12 @@ const hookOf=c=>{const raw=window.VerdictSheets?.hooks?.[archOf(c)];if(!raw)retu
  const t=S.cases[c.id]?.trial4;return t&&TP()?.curOf(c)?TP().tell(c,t,raw):window.VerdictCurated.fill(raw,{A:NPC[c.who?.[0]]?.name,B:NPC[c.who?.[1]]?.name})};
 
 /* ---------- 첫 재판 ---------- */
-/* the gentlest open case with a cover line: not a sexual offence or a killing, the lightest weight first; stable order */
+/* the most gripping open case with a cover line (v13.5, planner); a killing before anything else; stable order */
 function firstCase(){
  const open=CASES.filter(c=>c.generated&&S.cases[c.id]&&!S.cases[c.id].verdict&&!S.cases[c.id].referred&&(c.week??0)<=S.week);
  const started=open.find(c=>S.cases[c.id].trial4&&(S.cases[c.id].trial4.daysDone||S.cases[c.id].trial4.dates?.[S.cases[c.id].trial4.day]!=null));
  if(started)return started;
- const rank=c=>(sensitive(c)?100:0)+(catOf(c)==='homicide'?50:0)+(hookOf(c)?0:20)+(c.contentPack?.importance||c.importance||3);
+ const rank=c=>-10*(window.VerdictHeat?.({category:catOf(c),title:c.name,tag:c.tag})||1)+(hookOf(c)?0:15)-(c.contentPack?.importance||c.importance||3);
  return open.map((c,i)=>({c,r:rank(c)+i/100})).sort((a,b)=>a.r-b.r)[0]?.c||null;
 }
 const anyVerdict=()=>Object.values(S.cases||{}).some(x=>x?.verdict);
@@ -105,21 +105,22 @@ function saveCard(){if(!card)return;const a=document.createElement('a');a.href=c
 
 /* ---------- 다음 사건 ---------- */
 /* after a verdict: straight on to a case that can be heard right now, or the list when there is none */
-function nextButton(c){
+function nextButton(c,look='primary'){
  const now=Date.now(),n=CASES.find(x=>{const st=S.cases[x.id];if(x.id===c.id||!x.generated||!st||st.verdict||st.referred||(x.week??0)>S.week)return false;const t=st.trial4;return !t||!((t.nextAt||0)>now&&t.dates?.[t.day]==null)});
- return n?`<button class="btn primary full" data-action="openCase" data-id="${esc(n.id)}">다음 재판으로 · ${esc(plain(n.name))}</button>`
-  :'<button class="btn primary full" data-action="tab" data-tab="courtList">새 사건 고르기</button>';
+ return n?`<button class="btn ${look} full" data-action="openCase" data-id="${esc(n.id)}">다음 재판으로 · ${esc(plain(n.name))}</button>`
+  :`<button class="btn ${look} full" data-action="tab" data-tab="courtList">새 사건 고르기</button>`;
 }
 const afterVerdict=c=>`<div class="pl-after">${nextButton(c)}${shareButton(c)}</div>`;
 
 const before=clicker;
 clicker=function(e){
  const el=e.target.closest('[data-action]'),a=el?.dataset.action;
+ if((a==='openCase'||a==='tab')&&el.closest('#modal-root'))ui.modal=null;   // straight from the verdict to the next trial
  if(a==='firstTrial'){e.preventDefault();startFirst(el);return}
  if(a==='verdictCard'){e.preventDefault();openCard(el.dataset.id);return}
  if(a==='verdictCardShare'){e.preventDefault();shareCard();return}
  if(a==='verdictCardSave'){e.preventDefault();saveCard();return}
  before(e);
 };
-window.VerdictPlayLoop={firstCard,firstCase,shareButton,canShare,cardText,drawCard,afterVerdict};
+window.VerdictPlayLoop={firstCard,firstCase,shareButton,canShare,cardText,drawCard,afterVerdict,nextButton};
 })();

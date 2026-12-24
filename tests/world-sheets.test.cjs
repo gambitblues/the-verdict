@@ -68,6 +68,8 @@ for(const file of files){
    else{if(!/\{W[|}]/.test(t))err(`people ${p.key}: separate.worlds.${w}에 증인 이름 {W|은} 필요`);
     if(/\{W\d/.test(t))err(`people ${p.key}: separate 문장에서는 {W1} 대신 {W}를 쓴다`)}}}
  for(const k of [c.accused,c.complainant])if(k&&!P.has(k))err(`card가 가리키는 인물 ${k} 없음`);
+ /* v13.5: in a civil case the game reads A as the plaintiff and B as the one sued (seven sheets had it the other way round) */
+ if((c.kind==='civil'||c.kind==='decision')&&s.status!=='draft'){if(!/원고|신청인|청구인/.test(P.get('A')?.role||'')||/^피/.test(P.get('A')?.role||''))err('민사·결정 사건은 A가 원고(신청인), B가 피고: people A의 role 확인');if(c.accused!=='B'||c.complainant!=='A')err('민사·결정 사건은 card.accused "B", complainant "A"')}
  const witnesses=[...P.keys()].filter(k=>/^W\d+$/.test(k));if(!witnesses.length)err('증인(W1, W2 …)이 한 명 이상 필요');
  const PL=new Set((s.places||[]).map(x=>x.id)),D=new Map((s.devices||[]).map(x=>[x.id,x]));
  for(const d of s.devices||[]){need(d,['id','kind','covers'],'devices');if(typeof d.clockOffsetSec!=='number')err(`devices ${d.id}: clockOffsetSec(실제보다 빠르면 +초) 숫자`)}
