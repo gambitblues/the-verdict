@@ -107,6 +107,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v11.0.1: 판결문 증거 문장 `evLine`(trial_play) — citables의 `from`(누가 언제 낸 어떤 자료)·`says`(시트 `match_play` says: 세계별 기록 한 줄 + 찍혀/적혀/녹음돼 있다). 집필 사건은 shows + (출처).
 - v11.0.2: 증거·증인 페이지 순서 `orderOf`는 고정(최근 기일 도착 먼저·같은 기일은 도착순·첫날 자료 뒤), 결정해도 자리 안 바뀜.
 - v11.0.3: `ui.msgWith`는 태블릿 앱을 누르거나 다른 화면으로 가면 비움(world_feed clicker·changeTab 감쌈) → 메시지는 늘 목록부터.
-- v13.2.0(develop, 배포 전): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 상위권 도전 기획과 결정할 것은 `docs/APPSTORE_PLAN.md`.
-- v13.3.0(develop, 배포 전): `game_skin.css`(apple.css 뒤에 로드) — 종이·먹·놋쇠·인주색 토큰, 두께 있는 버튼, 폴드8 배치. 가로 화면(640~1100px, 비율 6:5 이상)은 메뉴가 왼쪽 세로 줄이고 재판 머리말·탭은 `.t4-filebar`로 왼쪽에 고정. 빨간 버튼은 재판 시작·판결에만.
+- v13.2.0(main 배포): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 상위권 도전 기획과 결정할 것은 `docs/APPSTORE_PLAN.md`.
+- v13.3.0(main 배포): `game_skin.css`(apple.css 뒤에 로드) — 종이·먹·놋쇠·인주색 토큰, 두께 있는 버튼, 폴드8 배치. 가로 화면(640~1100px, 비율 6:5 이상)은 메뉴가 왼쪽 세로 줄이고 재판 머리말·탭은 `.t4-filebar`로 왼쪽에 고정. 빨간 버튼은 재판 시작·판결에만.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.
