@@ -106,6 +106,7 @@ function saveCard(){if(!card)return;const a=document.createElement('a');a.href=c
 /* ---------- 다음 사건 ---------- */
 /* after a verdict: straight on to a case that can be heard right now, or the list when there is none */
 function nextButton(c,look='primary'){
+ if(window.VerdictSeason&&S.run?.n)return window.VerdictSeason.nextButton();   // v14.2: one way on, everywhere
  const now=Date.now(),n=CASES.find(x=>{const st=S.cases[x.id];if(x.id===c.id||!x.generated||!st||st.verdict||st.referred||(x.week??0)>S.week)return false;const t=st.trial4;return !t||!((t.nextAt||0)>now&&t.dates?.[t.day]==null)});
  return n?`<button class="btn ${look} full" data-action="openCase" data-id="${esc(n.id)}">다음 재판으로 · ${esc(plain(n.name))}</button>`
   :`<button class="btn ${look} full" data-action="tab" data-tab="courtList">새 사건 고르기</button>`;

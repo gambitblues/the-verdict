@@ -59,7 +59,7 @@ try{
  await page.locator('#modal-root [data-action="dismiss"]').click();
  assert.equal(await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId),k=c.contentPack.category;c.contentPack.category='sexual';const r=VerdictPlayLoop.shareButton(c);c.contentPack.category=k;return r}),'','no card for a sexual offence');
  console.log('  ✓ verdict card: 1080×1350, the decision only, not for sexual offences');
- const next=page.locator('.pl-after [data-action="openCase"]');await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
+ await page.locator('.pl-after [data-action="nextCase"]').click();const next=page.locator('#modal-root [data-action="openCase"]').first();await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
  assert.equal(await page.evaluate(()=>ui.caseId),to);assert.notEqual(to,pick.id);
  await page.evaluate(()=>changeTab('courtList'));assert.equal(await page.locator('.pl-first').count(),0,'gone after the first verdict');await shot('7-home');
  console.log('  ✓ after a verdict: the next case is one tap away');

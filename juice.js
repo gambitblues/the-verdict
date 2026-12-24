@@ -108,6 +108,7 @@ const HIT={
  order:m=>{play('stamp',{delay:160});stamp(m.querySelector('.j-stamp'),{hold:70,trauma:.35,n:14,colors:'brass'})},
  grade:m=>{const el=m.querySelector('.j-stamp'),g=m.querySelector('[data-juice]').dataset.g,wait=m.querySelector('.cr-truth')?1500:200;if(!el)return;el.style.visibility='hidden';setTimeout(()=>{if(!el.isConnected)return;el.style.visibility='';play(g==='F'?'fail':'stamp',{delay:160});if(g==='S'||g==='A')play('catch',{delay:420,step:Math.min(6,+(m.querySelector('.cr-streak b')?.textContent||1)-1)});stamp(el,{hold:g==='S'?110:80,trauma:g==='F'?.9:.6,n:g==='S'?48:22,colors:el.dataset.c||'red',buzz:g==='F'?[60,40,60]:30})},wait)},
  echo:()=>play('paper'),
+ season:m=>{play('gavel',{delay:120});m.querySelectorAll('[data-count]').forEach((b,i)=>{const n=+b.dataset.count,t0=performance.now()+250+i*260;b.textContent='0';const f=t=>{if(!b.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/620));b.textContent=Math.round(n*(1-(1-p)**3));if(p<1)requestAnimationFrame(f);else if(n)play('catch',{step:Math.min(6,i+n)})};requestAnimationFrame(f)})},
  objection:()=>{play('stand');shake(.6);buzz(20)},
  witness:()=>play('paper'),evidence:()=>play('paper'),
  flip:m=>{caught(m,.62);buzz([12,60,18])},clash:m=>caught(m,.5),shift:m=>caught(m,.38)

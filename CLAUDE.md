@@ -63,9 +63,10 @@ node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (�
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
 node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
 node tests/career-run.test.cjs      # 등급·연속·신뢰 막대·누가 돌아오는지
+node tests/season.test.cjs          # 반기 결산·갈림길 효과·사람들 말
 node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/season.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -117,5 +118,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v13.5.0 기사(기획자 확정: **진행 흐름에 맞게, 짧게, 팩트만**): `court_press.js`가 법정 기록(`t.log`·`t.heard`·`t.final`)에서 이미 벌어진 일만 기사로 만들고 `st.press`에 그대로 보관. 전망·평가 기사 금지. **민사·결정 사건은 A 원고(신청인)·B 피고**.
 - v14.0.0(기획자가 https://1in8b.life/ko/ 를 본보기로 줌: 고른 것이 바로 적용되고 인생을 바꾼다): `career_run.js`(등급·연속·신뢰·`S.echoes` 찾아오는 사람·`S.fates` 바뀐 인생), 풀려난 사람 재판은 `createGeneratedCase(후보,null,이전 사건)`. 단계가 오르면 `POWERS` 셋 중 하나(`S.powers`·`S.picks`, 본보기 https://slbcareer.com/ — 고르는 순간이 곧 성장). '눈치'·'기록 감각'은 있다는 것만 알려주고 어느 쪽인지는 말하지 않는다.
 - v14.1.0(기획자: "사건 쪽이 무겁다, 두 게임처럼 가볍게, 과감히 수정"): **기본 재판은 `quick_trial.js`**(카드 한 장씩, 셋 중 하나). 엔진 규칙을 새로 만들지 않고 `VerdictTrialPlay.quick`으로 같은 질문·증거·주문·대질 함수를 부른다. 상태는 `t.quick`, 자세한 법정은 `t.deep`(사건별) 또는 localStorage `court_deep=1`(테스트는 `tests/lib/deep.mjs`가 켠다). 새 사건은 이 화면에서 한 카드가 짧게 읽히는지부터 본다. 전수 테스트 `tests/quick-trial.mjs`: 모든 사건이 16번 안에 판결까지 가고, 기록을 읽는 판사가 찍는 판사보다 잘 맞혀야 한다.
+- v14.2.0(slbcareer.com에서 배운 것, **미니게임은 넣지 않는다 — 기획자 확정**): `season.js` — 판결 4번 = 반기(`S.half`, `S.season`은 인사철이 씀), 결산 → 갈림길(`FORKS`, 효과 글과 `fx`가 맞는지 `tests/season.test.cjs`가 검사) → 다음 사건. 이어지는 버튼은 `VerdictSeason.nextButton()` 하나만 쓴다(새 화면에도 큰 버튼은 하나). 반기 효과는 `VerdictRun.power(k)`에 더해진다. 사람들 말(`TALK`)은 진실을 모르고, 피해자를 탓하지 않는다.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

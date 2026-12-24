@@ -222,7 +222,7 @@
 
 /* ---------- v14.0 the run (career_run.js): trust bar, truth, people at the door ---------- */
 .cr-card{padding:var(--space-4);border-radius:18px;background:var(--a-card);box-shadow:var(--a-sh1)}
-.cr-card>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.cr-card>.cr-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .cr-card b,.cr-step b{font-size:17px;letter-spacing:-.02em}
 .cr-card small,.cr-step small{display:block;color:var(--a-muted);font-size:13px}
 .cr-dots{display:flex;gap:4px}.cr-dots i{width:10px;height:10px;border-radius:50%;background:#cbbb9b}
@@ -250,7 +250,7 @@
 .cr-door small{display:block;color:var(--g-brass);font-size:13px;font-weight:700}.cr-door b{font-size:18px;line-height:1.3;word-break:keep-all}.cr-door em{font-style:normal;font-size:24px;color:var(--g-brass)}
 .cr-result{font-size:18px!important;line-height:1.65!important;color:var(--a-ink)!important}
 .tv-pair.big{background:#fff6df!important;box-shadow:inset 0 0 0 2px #d9b36a}
-@media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5){.t4-landing>.t4-board{grid-column:2;grid-row:1/span 2}.t4-landing>:is(.tv-inbox,:has(>.tv-inbox)){grid-column:2;grid-row:3/span 12;align-self:start}}
+@media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5){.t4-landing>.cr-card:not(.cr-lives){grid-row-end:span 4}.t4-landing>.t4-board{grid-column:2;grid-row:1}.t4-landing>:is(.tv-inbox,:has(>.tv-inbox)){grid-column:2;grid-row:2/span 14;align-self:start}}
 
 .cr-fate{margin:var(--space-3) 0}.cr-fate small{color:var(--g-brass);font-weight:700}.cr-fate p{margin:4px 0 0!important;color:#fff8e8!important;font-size:16px!important;line-height:1.45!important;word-break:keep-all}
 .cr-fate.bad{box-shadow:inset 0 0 0 2px #c0402b}.cr-fate.good{box-shadow:inset 0 0 0 2px #4d9a70}
@@ -311,6 +311,28 @@
 .qk-cols p{margin:6px 0 0!important;font-size:14px!important;line-height:1.4!important;color:var(--a-ink)!important;word-break:keep-all}.qk-cols .none{color:var(--a-muted)!important}
 .cr-order{margin:0 0 var(--space-3)!important;font-size:20px!important;font-weight:800;color:var(--a-ink)!important}.cr-order small{display:block;color:var(--a-muted);font-size:13px;font-weight:600}
 .cr-more summary{min-height:36px;padding-top:6px;color:var(--a-muted);font-size:14px;font-weight:700;cursor:pointer}
+
+/* ---------- v14.2 the season (season.js) ---------- */
+.se-gavel{margin-bottom:var(--space-3)}.se-gavel img{max-height:150px;object-fit:cover}
+.se-out{margin:var(--space-4) 0 var(--space-2)!important;font-size:14px!important;font-weight:700;color:var(--a-muted)!important}
+.se-talk{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.se-talk li{justify-self:start;max-width:92%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#efe5cd;font-size:16px;line-height:1.45;color:var(--a-ink);word-break:keep-all}
+.se-talk li:nth-child(2){justify-self:end;border-radius:16px 16px 4px 16px;background:#dfe8f2}
+.j-in .se-talk li{animation:j-rise .35s var(--ease-out) calc(.8s + var(--i)*.45s) both}
+.se-head{margin:0 0 var(--space-4)!important;font-size:24px!important;line-height:1.35!important;font-weight:800;letter-spacing:-.03em;color:var(--a-ink)!important;word-break:keep-all}
+.se-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.se-tiles div{padding:14px 8px;border-radius:16px;background:var(--a-fill);text-align:center}
+.se-tiles b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.se-tiles small{font-size:13px;color:var(--a-muted)}
+.se-tiles .good b{color:#1d6b45}.se-tiles .bad b,.se-sum .bad{color:#a92f1c}
+.se-sum{margin:0!important;text-align:center;line-height:1.7!important}
+.se-who{background:var(--g-night)!important;color:var(--g-brass)!important}.se-note{margin:var(--space-2) 0 0!important;text-align:center;color:var(--a-muted)!important;font-size:13px!important}
+.se-warn{margin:0 0 var(--space-3)!important;color:#a92f1c!important;font-weight:700}
+.se-case>span>span{font-size:18px!important;font-weight:800!important}.se-case em{font-style:normal;font-size:14px;line-height:1.5;color:var(--a-muted);word-break:keep-all}
+.se-case.big{justify-content:flex-start;text-align:left;background:#fff6df;box-shadow:inset 0 0 0 2px #d9b36a,0 4px 0 #b98327}.se-case.big b{font-size:13px;color:#a92f1c}.se-case.big span span{color:var(--a-ink)}
+.se-strip{display:flex;align-items:center;justify-content:space-between;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid rgba(120,95,50,.18)}.se-strip b{font-size:15px!important}.se-mod{margin-top:2px}
+.se-hist table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.se-hist :is(th,td){padding:8px 4px;border-top:1px solid rgba(120,95,50,.18);text-align:right}.se-hist :is(th,td):is(:first-child,:last-child){text-align:left}
+
+/* the way on is always in reach, however long the truth is */
+#modal-root .modal:has(.cr-truth) .modal-actions{position:sticky;bottom:-26px;z-index:2;margin:var(--space-3) -10px -26px;padding:18px 10px 26px;background:linear-gradient(rgba(255,253,245,0),#fffdf5 18px)}
 
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}

@@ -23,6 +23,7 @@ const sweep=async(k,n,careful=false)=>{const p=await career();await p.evaluate((
     if(q.length&&nxt.dataset.action==='qkPick'){const o=S.cases[c.id].trial4.quick.offer[nxt.dataset.i];stat.kinds[o.k]=(stat.kinds[o.k]||0)+1;if(new Set(q.map(v=>v.innerText)).size!==q.length)bad.push(id+': the same choice twice')}
     nxt.click();taps++;if(body()===x&&x===last){bad.push(id+': a press changed nothing — '+x.slice(0,100));break}last=x}
    const st=S.cases[c.id],t=st.trial4;if(!st.verdict){bad.push(id+': no verdict in '+taps);continue}
+   if(!/법정 밖에서는/.test(body())||/오판|명판결/.test(body()))bad.push(id+': outside '+body().slice(0,80));el('[data-action="truthOpen"]')[0]?.click();
    if(!/그날/.test(body())||/[{}]|undefined|NaN/.test(body()))bad.push(id+': reveal '+body().slice(0,100));if(taps>16)stat.long++;
    if(!t.final?.judgment?.order||/[{}]|undefined|NaN/.test(JSON.stringify(t.final.judgment.order)))bad.push(id+': order '+t.final?.judgment?.order);
    stat.cases++;stat.taps+=taps;stat.grades[t.final.run.grade]=(stat.grades[t.final.run.grade]||0)+1;ui.modal=null}
@@ -37,6 +38,7 @@ const walk=async()=>{const p=await career();let i=0;const shot=async()=>{if(O){a
  await p.locator('[data-action="firstTrial"]').click();await p.locator('.qk-opt').first().waitFor();assert.deepEqual(await p.evaluate(()=>[ui.caseId,JSON.stringify(S.cases[ui.caseId].trial4.quick.offer)]),[id,offer]);
  let taps=2;while(taps<n0+6&&!(await p.evaluate(()=>!!S.cases[ui.caseId].verdict))){const h=await p.evaluate(()=>{const m=document.querySelector('#modal-root .modal');return m.getBoundingClientRect().height<=innerHeight});assert.ok(h);
   const g=p.locator('[data-action="qkJudge"].btn');await (await g.count()?g:p.locator('.qk-opt').last()).click();taps++;await shot()}
+ clean(await text(p));await p.locator('#modal-root [data-action="truthOpen"]').click();await shot();
  const m=await text(p);clean(m);assert.match(m,/그날, 실제로는/);assert.match(m,/당신의 판결/);assert.ok(taps<=n0+5,'taps '+taps);
  // the next case is taken and begins at once; the full courtroom is one press away and goes on from the same record
  await p.evaluate(()=>{ui.modal=null;S.echoes=[];changeTab('courtList')});await p.locator('[data-action="acceptDocket"]').first().click();await p.locator('[data-action="qkBegin"]').click();await p.locator('.qk-opt').first().click();

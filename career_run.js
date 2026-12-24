@@ -23,11 +23,11 @@ function grade({side,truth,reasonAcquits=false,skill=0,supported=false,missed=0}
 }
 const fresh=()=>({n:0,xp:0,step:1,streak:0,best:0,last:[],count:{}});
 /* one verdict: xp, streak, steps. Returns what the screen shows; `run` is updated in place. */
-function advance(run,g,{special=false,rate=1,steady=false}={}){
+function advance(run,g,{special=false,rate=1,steady=false,risk=false}={}){
  const good=g==='S'||g==='A';run.n++;run.count[g]=(run.count[g]||0)+1;run.last=[...run.last,g].slice(-10);
  run.streak=good?run.streak+1:g==='C'||steady?run.streak:0;run.best=Math.max(run.best,run.streak);
  const from={step:run.step,p:run.xp/need(run.step)},xp=Math.round((GRADE[g].xp+(good?Math.min(5,run.streak-1)*15:0))*(special?1.5:1)*rate);
- run.xp+=xp;while(run.xp>=need(run.step)){run.xp-=need(run.step);run.step++}
+ run.xp=Math.max(0,run.xp+(risk&&g==='F'?-40:xp));while(run.xp>=need(run.step)){run.xp-=need(run.step);run.step++}
  return {grade:g,streak:run.streak,from,to:{step:run.step,p:run.xp/need(run.step)},up:run.step>from.step};
 }
 /* who comes back, and why. x: {crim, side, right:'right'|'part'|'wrong', death, jailed, a, b (can appear), roll 0..1} */
@@ -55,20 +55,20 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const T=()=>root.VerdictTrialCore,TP=()=>root.VerdictTrialPlay;
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const run=()=>{S.run??=fresh();S.echoes??=[];S.fates??=[];S.powers??={};return S.run};
-const power=k=>S.powers?.[k]||0;
-const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(power('big')?2:1);S.picks=(S.picks||0)+n};
+const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0);   // what was chosen for good, and for this half-year
+const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.picks||0)+n};
 const choices=()=>S.picks>0?draw(S.powers||{},S.run.step*31+S.run.n+S.picks):[];
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 const sheetOf=c=>root.VerdictMatchPlay?.sheetOf?.(c);
 const acquitsIn=c=>{const s=sheetOf(c);return s&&!s.written?!!root.VerdictMatchPlay.reasonAcquits(s):false};
 const fill=(x,c)=>root.VerdictCurated.fill(x,{A:NPC[c.who?.[0]]?.name||'당사자',B:NPC[c.who?.[1]]?.name||'상대방'}).replace(/\{case\}/g,short(c));
-const stepRate=()=>(root.VerdictTraits?.knob?.(S,'rate',1)??1)*(1+.15*power('trust'));
+const stepRate=()=>(root.VerdictTraits?.knob?.(S,'rate',1)??1)*(1+.15*power('trust'))*(root.VerdictSeason?.mod('rate')||1);
 
 /* called once, when the sentence is given */
 function onVerdict(c,t,dir,skill){
- const r=run(),st=S.cases[c.id],side=T().sideOf(dir),crim=c.kind==='criminal'&&!TP().curOf(c)?.decision;
+ const r=run();root.VerdictSeason?.season();const st=S.cases[c.id],side=T().sideOf(dir),crim=c.kind==='criminal'&&!TP().curOf(c)?.decision;
  const missed=TP().missedOf(c,t),g0=T().gauge(t),want=crim?30:15,supported=side>0?g0.margin>=want:g0.margin<want;
- const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady});
+ const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
  if(steady&&g==='F'&&r.streak>1)S.steadyUsed=(S.steadyUsed||0)+1;
  t.truthShown=true;                       // told right away now; nobody confesses it again years later
  const m=match(side,t.truth,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
@@ -100,16 +100,16 @@ function reveal(id){
     <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
   ${missedHtml(f.missed)}`,
-  `<div class="t4-stack">${choices().length?'<button class="btn primary full" data-action="powerOpen">한 단계 올랐어요 · 능력 고르기 ▶</button>':''}${e?`<button class="btn ${choices().length?'outline':'primary'} full" data-action="echoOpen">누가 찾아왔어요 ▶</button>`:''}${root.VerdictPlayLoop?.nextButton?.(c,e||choices().length?'outline':'primary')||''}<button class="btn outline full" data-action="dismiss">기록 보기</button></div>`);
+  root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;
- modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">다음 재판부터 바로 써요. 고르지 않은 둘은 이번엔 놓쳐요.</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${POWERS[k].name}</b><span>${POWERS[k].line}</span>${power(k)?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
-function takePower(k){if(!choices().includes(k))return;S.powers[k]=power(k)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
- modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,`<div class="t4-stack">${choices().length?'<button class="btn primary full" data-action="powerOpen">하나 더 고르기 ▶</button>':(c&&root.VerdictPlayLoop?.nextButton?.(c,'primary'))||''}<button class="btn outline full" data-action="dismiss">닫기</button></div>`)}
+ modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">다음 재판부터 바로 써요. 고르지 않은 둘은 이번엔 놓쳐요.</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${POWERS[k].name}</b><span>${POWERS[k].line}</span>${S.powers[k]?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
+function takePower(k){if(!choices().includes(k))return;S.powers[k]=(S.powers[k]||0)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
+ modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,root.VerdictSeason.foot())}
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
  if(!S.run?.n)return '';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
- return `${e?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰"><div><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 능력을 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">능력 고르기 ▶</button>':''}</section>`;
+ return `${e?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 능력을 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">능력 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
 }
 
 /* ---------- the people who come back ---------- */
@@ -168,7 +168,7 @@ async function pick(k,el){
  if(after.fate)setFate(c,...after.fate);
  save();result(c,fill(o[2],c));
 }
-function result(c,text){const e=due();modal('그 뒤',`<p class="cr-result">${esc(text)}</p>`,`<div class="t4-stack">${e?'<button class="btn primary full" data-action="echoOpen">또 누가 와 있어요 ▶</button>':''}${root.VerdictPlayLoop?.nextButton?.(c,e?'outline':'primary')||''}<button class="btn outline full" data-action="dismiss">닫기</button></div>`)}
+function result(c,text){modal('그 뒤',`<p class="cr-result">${esc(text)}</p>`,root.VerdictSeason.foot())}
 
 /* the freed defendant in a new, separate case: a case whose accused is about the same age, and may be of this sex */
 async function bringBack(prior){

@@ -123,7 +123,7 @@ function deliver(c,st,t,v){
  while(t.daysDone<t.minDays){t.daysDone++;if(t.daysDone<t.minDays)t.day++}
  t.cards=[];t.recapSeen=true;Object.assign(Q().state(c),v);ui.modal=null;TP().confirm();
  if(!st.verdict)return judge(c,t);
- t.qLeft=0;delete t.quick.sent;delete t.quick.offer;save();ui.modal=null;window.VerdictRun.reveal(c.id);
+ t.qLeft=0;delete t.quick.sent;delete t.quick.offer;save();ui.modal=null;window.VerdictSeason.outside(c.id);
 }
 
 /* ---------- going on from wherever the trial stands ---------- */
