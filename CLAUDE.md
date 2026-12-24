@@ -61,6 +61,7 @@ node tests/world-sheets.test.cjs   # 세계 시트(world-sheets/cases) 구조·�
 node tests/match-engine.test.cjs   # 매치 엔진: 세계 불변·거짓은 다른 세계 사실에서만·판마다 다른 재판
 node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (시트 고치면 node tests/build-sheets.cjs)
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
+node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
 ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
@@ -107,6 +108,7 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v11.0.1: 판결문 증거 문장 `evLine`(trial_play) — citables의 `from`(누가 언제 낸 어떤 자료)·`says`(시트 `match_play` says: 세계별 기록 한 줄 + 찍혀/적혀/녹음돼 있다). 집필 사건은 shows + (출처).
 - v11.0.2: 증거·증인 페이지 순서 `orderOf`는 고정(최근 기일 도착 먼저·같은 기일은 도착순·첫날 자료 뒤), 결정해도 자리 안 바뀜.
 - v11.0.3: `ui.msgWith`는 태블릿 앱을 누르거나 다른 화면으로 가면 비움(world_feed clicker·changeTab 감쌈) → 메시지는 늘 목록부터.
-- v13.2.0(main 배포): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 상위권 도전 기획과 결정할 것은 `docs/APPSTORE_PLAN.md`.
+- v13.2.0(main 배포): `play_loop.js` — 첫 재판 카드(`firstCard`, 첫 선고 전까지 목록 맨 위, 누르면 `S.timelineTrial=true` + `VerdictTrialPlay.start()`), 판결 카드(`cardText`에 숨은 진실·점수 금지, `sensitive` 사건 제외), 선고 뒤 `afterVerdict`. 화면 작업은 `.claude/rules/ui-ux.md`를 따른다(색은 `apple.css`의 `--a-*` 밝은 토큰 재사용). 재미 기획은 `docs/FUN_PLAN.md`(스토어 출시·수익 계획 없음, 기획자 확정).
 - v13.3.0(main 배포): `game_skin.css`(apple.css 뒤에 로드) — 종이·먹·놋쇠·인주색 토큰, 두께 있는 버튼, 폴드8 배치. 가로 화면(640~1100px, 비율 6:5 이상)은 메뉴가 왼쪽 세로 줄이고 재판 머리말·탭은 `.t4-filebar`로 왼쪽에 고정. 빨간 버튼은 재판 시작·판결에만.
+- v13.4.0(**사건은 주제 한 줄로 만든다, 기획자 확정**): `tests/case-from-topic.cjs --topic "…"`(또는 `--file world-sheets/topics.md`, GitHub Actions '주제로 사건 만들기'). 시트·한눈에 보기·표지 한 줄·이야기를 한 번에 쓰고 → 실제 검사(world-sheets.test·story-lib·모의 재판 18회) → 걸린 칸만 고치기 → 모순 심사 → `terra-browser-qa` → 추가. 손으로 시트를 처음부터 쓰지 않는다. 클라우드 세션에서 키가 네트워크 비밀로 저장돼 있으면 `--key-from-network`. 성범죄 수위: 판결문의 범죄사실처럼 분명하게, 선정적 묘사·미성년자 성적 내용은 금지.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

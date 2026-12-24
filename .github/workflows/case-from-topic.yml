@@ -1,0 +1,64 @@
+name: 주제로 사건 만들기
+# Actions → '주제로 사건 만들기' → Run workflow → 주제를 한 줄에 하나씩. Or add "- [ ] 주제" lines to world-sheets/topics.md
+# on develop. Each topic is written, checked, repaired, audited and played by tests/case-from-topic.cjs; what passes is
+# committed to develop. The public game (main) changes only with a release.
+# Needs the repository secret OPENAI_API_KEY (or the older TERRA_AUTHOR_AI_KEY). Each run makes at most 5 cases.
+on:
+  workflow_dispatch:
+    inputs:
+      topics:
+        description: '주제 (여러 개면 / 로 나누기)'
+        required: true
+        type: string
+  push:
+    branches: [develop]
+    paths: ['world-sheets/topics.md']
+concurrency:
+  group: case-from-topic
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 재판 화면 검사 도구 설치
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: 사건 만들기
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY || secrets.TERRA_AUTHOR_AI_KEY }}
+          TOPICS: ${{ inputs.topics }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ -n "$TOPICS" ]; then
+            while IFS= read -r t; do t="$(echo "$t" | sed 's/^ *//;s/ *$//')"; [ -n "$t" ] && args+=(--topic "$t"); done < <(printf '%s\n' "$TOPICS" | tr '/' '\n')
+          else
+            args=(--file world-sheets/topics.md)
+          fi
+          node tests/case-from-topic.cjs "${args[@]}" --limit 5 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 전체 사건 검사
+        run: |
+          node tests/world-sheets.test.cjs | tail -3
+          node tests/story-hooks.test.cjs
+          node tests/story-text.test.cjs
+          node tests/build-sheets.cjs --check
+          node tests/case-data.test.cjs
+          node tests/match-engine.test.cjs | tail -1
+      - name: develop에 올리기
+        run: |
+          git add world-sheets world_sheets.js world_sheets_index.js case-data
+          if git diff --cached --quiet; then echo '새 사건이 없습니다.'; exit 0; fi
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git commit -m "주제로 만든 사건 추가" -m "case-from-topic: 시트 규칙·모의 재판·모순 심사·실제 재판 화면 통과"
+          git pull --rebase origin develop
+          git push origin HEAD:develop

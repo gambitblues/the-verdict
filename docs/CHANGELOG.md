@@ -17,7 +17,7 @@
 - **고침 — 첫 기일의 양측 입장:** v11.7에서 기일 탭을 합치며 화면에서 사라졌던 것을 되살렸다(AI 문장도 다시 쓰인다).
 - **고침 — 재판연구원 의견:** 두 번 펼쳐야 읽히던 것을 한 번으로 줄였다.
 - **화면 규칙(`.claude/rules/ui-ux.md`):** 기획자의 UI/UX 규칙을 저장소에 넣고 적용했다. 알림은 위쪽에 떠서 버튼을 가리지 않고, 움직임은 transform·opacity만 쓰며, 모든 CSS가 '동작 줄이기' 설정을 따른다. 판사 성향은 고른 것만 자세히 보인다.
-- 실패 중이던 브라우저 테스트 3개(ai-wording, clerk-review, judgment-evidence)가 모두 통과한다. 새 테스트: tests/play-loop.mjs. 기획: docs/APPSTORE_PLAN.md.
+- 실패 중이던 브라우저 테스트 3개(ai-wording, clerk-review, judgment-evidence)가 모두 통과한다. 새 테스트: tests/play-loop.mjs. 기획: docs/FUN_PLAN.md.
 
 ## v13.1.2 — '그날'과 '엇갈린 말'을 사건마다 새로 썼다 (2026-12-15)
 
