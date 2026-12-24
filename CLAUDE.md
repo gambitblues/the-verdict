@@ -114,4 +114,5 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v13.4.0(main 배포, 실제 AI로는 아직 안 돌려 봄 — **사건은 주제 한 줄로 만든다, 기획자 확정**): `tests/case-from-topic.cjs --topic "…"`(또는 `--file world-sheets/topics.md`, GitHub Actions '주제로 사건 만들기'). 시트·한눈에 보기·표지 한 줄·이야기를 한 번에 쓰고 → 실제 검사(world-sheets.test·story-lib·모의 재판 18회) → 걸린 칸만 고치기 → 모순 심사 → `terra-browser-qa` → 추가. 손으로 시트를 처음부터 쓰지 않는다. 클라우드 세션에서 키가 네트워크 비밀로 저장돼 있으면 `--key-from-network`. 성범죄 수위: 판결문의 범죄사실처럼 분명하게, 선정적 묘사·미성년자 성적 내용은 금지.
 - v13.5.0: `juice.js`(효과: 장면 본문의 `<i data-juice="…" hidden>` 하나로 부름, 장면당 한 번) + 장면 속 증인 얼굴 `witnessFace`. 값과 규칙은 `docs/GAME_FEEL.md`. **센 사건을 더 자주(기획자 확정: "자극적인 사건이 많이 나와야 재밌다")** — `window.VerdictHeat`(game_hearings)를 시간별 배당·첫 네 건·첫 재판이 함께 씀. 새 사건도 센 이야기 위주로, 주제는 `world-sheets/topic-ideas.md`.
 - v13.5.0 기사(기획자 확정: **진행 흐름에 맞게, 짧게, 팩트만**): `court_press.js`가 법정 기록(`t.log`·`t.heard`·`t.final`)에서 이미 벌어진 일만 기사로 만들고 `st.press`에 그대로 보관. 전망·평가 기사 금지. **민사·결정 사건은 A 원고(신청인)·B 피고**.
+- 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.
