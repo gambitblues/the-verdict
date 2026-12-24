@@ -1290,7 +1290,7 @@ function sceneAct(el){
  if(what==='ask'){ui.sceneFlow=true;act('ask',el.dataset.w,el.dataset.id);if(!ui.modal&&!showReveal('ask'))kickScene();return}   // an objection popup may open first; the click hook resumes after it
  if(what==='order'){ui.sceneFlow=true;act('order',el.dataset.id);if(!ui.modal&&!showReveal('order'))kickScene();return}
 }
-const timelineChip=()=>`<button class="t4-chip ${timelineOn()?'on':''}" data-action="t4scene" data-do="toggle" aria-pressed="${timelineOn()}">${timelineOn()?'☑':'☐'} 타임라인 진행(시험)</button>`;
+const timelineChip=()=>`<button class="t4-chip ${timelineOn()?'on':''}" data-action="t4scene" data-do="toggle" aria-pressed="${timelineOn()}">${timelineOn()?'☑':'☐'} 장면으로 진행</button>`;
 document.addEventListener('click',()=>setTimeout(()=>{if(ui.sceneFlow&&!ui.modal&&timelineOn())kickScene()},0));
 
 /* Ending a session cannot be undone, so it asks first (v8.2.1): what is still left today, then 계속 / 마치기. */
@@ -1717,7 +1717,8 @@ function after(c,st,t,opt,dir,res,extra={}){
   ${deskOut?`<h4>📋 판결 요약</h4><div class="t4-summary">${deskOut.summary.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
   <h4>오늘의 1면</h4><p class="t4-headline"><small>${esc(deskOut.column.outlet)} · ${esc(deskOut.column.desk)}</small><br>${esc(deskOut.column.title)}</p><p class="t4-headline"><small>${esc(deskOut.beat.outlet)} · ${esc(deskOut.beat.desk)}</small><br>${esc(deskOut.beat.title)}</p>`:''}
   ${headlines.map(x=>`<p class="t4-headline"><small>${esc(x.outlet)} · ${esc(x.name)} 기자</small><br>${esc(x.text)}</p>`).join('')}
-  <p class="muted small">판결문 전문은 '선고 이후' 탭에서 볼 수 있어요. 평가는 9개월 정기 법관 평가에 반영됩니다.</p>`);
+  <p class="muted small">판결문 전문은 '선고 이후' 탭에서 볼 수 있어요. 평가는 9개월 정기 법관 평가에 반영됩니다.</p>`,
+  `<div class="t4-stack"><button class="btn primary full" data-action="dismiss">확인</button>${window.VerdictPlayLoop?.shareButton?.(c)||''}</div>`);
 }
 
 /* ---------- time-based events ---------- */
@@ -1996,7 +1997,8 @@ function casePlay(c,st,t,cur){
  const act=(()=>{if(!cur?.acts?.length)return '';const i=Math.min(cur.acts.length-1,Math.floor(t.daysDone*cur.acts.length/Math.max(1,t.minDays)));const a=cur.acts[i];return `<p><small>오늘의 법정 · ${esc(a.title)}</small><br>${esc(tell(c,t,a.text))}</p>`})();
  const logs=t.log.length?t.log.slice(0,6).map(l=>`<p><small>${esc(session(c,l.day))} · ${esc(l.kind)}</small> ${esc(l.text)}</p>`).join(''):'';
  const more=(act||logs)?`<details class="t4-more t4-daymore"><summary>오늘의 법정 · 지난 기록</summary>${act}${logs}</details>`:'';
- return [`${progressTrack(c,st,t,false)}${top}${changesBlock(c,t)}${media}`,`${ordersHint(c,t)}${more}`];
+ /* v13.2: the two sides' first words belong to the first open hearing (lost when the 기일 tab was folded in, v11.7) */
+ return [`${progressTrack(c,st,t,false)}${top}${!wait&&sessionOpen(t)?openingStatements(c,t,cur):''}${changesBlock(c,t)}${media}`,`${ordersHint(c,t)}${more}`];
 }
 function dayPage(c,st){
  const t=st.trial4,wait=waiting(t),opp=NPC[t.opponent],rec=opp?.vsJudge,cur=curOf(c);
@@ -2178,7 +2180,7 @@ function verdictPage(c,st){
  ${pend_?`<p class="notice">아직 결과가 오지 않은 재판장 주문이 ${pend_}건 있어요. 지금 선고해도 되지만, 그 결과는 판단에 들어가지 않아요.</p>`:''}
  <button class="btn primary full t4-sheet-open" data-action="t4sheet" data-v="open" ${canVerdict?'':'disabled'}>⚖ 판결하기</button>
  <details class="t4-more"><summary>최종 변론 · 양측 입장</summary>${closing}</details>
- ${canVerdict?`<details class="t4-more"><summary>재판연구원 의견</summary>${clerkCard(c,t)}</details>`:''}
+ ${canVerdict?`${clerkCard(c,t)}`:''}
  <details class="t4-more"><summary>재판 현황 · 쟁점별 정리</summary>${issueView(c,t)}</details></section>`;
  if(!ui.vsheet||ui.vsheet!==c.id||!canVerdict)return overview;
  /* the verdict window (v11.1): 결론 → 주문·이유 (한 화면) → 판결문 확인·선고. It was five screens (결론, 주문, 판결 이유,
@@ -2288,7 +2290,7 @@ function resultPanel(c,st){
  const reviewed=f.reviewShown||now()>=f.reviewAt,dk=f.desk;
  const groups={anger:'분노',sympathy:'동정',cynic:'냉소',legal:'법리 옹호',flaw:'법리 옹호'};
  const comments=(f.sns||[]).map(x=>`<div class="t4-sns ${x.pol==='+'?'pos':x.pol==='-'||x.pol==='?'?'neg':''}"><b>${esc(x.nick)}</b>${x.cluster?` <span class="t4-tag">${groups[x.cluster]||''}</span>`:''}<p>${esc(x.text)}</p><small>▲ ${x.likes}</small>${x.reply?`<div class="t4-reply">↳ <b>${esc(x.reply.nick)}</b> ${esc(x.reply.text)}</div>`:''}</div>`).join('');
- return `<section class="panel t4"><h3>📰 선고 이후</h3>
+ return `<section class="panel t4"><h3>📰 선고 이후</h3>${window.VerdictPlayLoop?.afterVerdict?.(c)||''}
  <p class="muted small">선고 직후 개별 재판의 점수는 공개되지 않습니다. 판결 이유와 후속 변화는 법정 기록에서 확인하고, 누적된 경력 평가는 커리어 화면에서 확인할 수 있습니다.</p>
  ${window.VerdictV6?.truthPanel?.(c,t)||''}${(()=>{if(!f.judgmentAI&&window.VerdictAI?.waitJudgment?.(c.id)){setTimeout(()=>{if(!ui.modal)render()},2000);return '<section class="t4-judgment"><p class="muted small">판결문을 정리하고 있어요…</p></section>'}
   if(!f.judgmentAI&&f.judgment)f.judgmentLock=true;return judgmentView(f.judgmentAI||f.judgment)})()}${lifeAfter(st,c)}
@@ -2475,7 +2477,7 @@ function boardRow(c,st){
  const t=st.trial4,g=stage(c,st),n=t?t.minDays:0,done=t?Math.min(t.daysDone,n):0,open=t&&sessionOpen(t)&&!waiting(t),ready=t&&t.daysDone>=n;
  const at=t?Math.min(n+1,done+(open&&!ready?.5:0)):0,cur=t?(ready?n+1:done+(open?1:0)):0;
  const dots=t?Array.from({length:n+2},(_,k)=>`<i class="${k<=done?'d':''}${k===cur&&k>0?' c':''}"></i>`).join(''):'';
- const kind=(c.kind==='criminal'?'형사':'민사·가사')+(c.tag?` · ${String(c.tag).replace(/^(형사|민사|가사)\s*[·:]\s*/,'')}`:'');
+ const kind=(c.kind==='criminal'?'형사':'민사·가사')+(c.tag&&!plainName(c.name).startsWith(c.tag)?` · ${String(c.tag).replace(/^(형사|민사|가사)\s*[·:]\s*/,'')}`:'');
  return `<button type="button" class="t4-brow ${g.k}" data-action="openCase" data-id="${esc(c.id)}">
   <span class="t4-bn" aria-label="기일 ${done}/${n}"><b>${t?done:'-'}</b><small>/${t?n:'-'}</small></span>
   <span class="t4-bt"><strong>${esc(plainName(c.name))}</strong><small>${esc(kind)}</small></span>
@@ -2489,7 +2491,7 @@ function landing(html){
  const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
  const board=`<section class="t4-board" aria-label="진행 중인 재판"><div class="t4-board-head"><b>진행 중인 재판</b><span>${open.length}건</span></div><div class="t4-bcols" aria-hidden="true"><span>기일</span><span>사건</span><span>상태</span></div>${rows||'<p class="t4-bempty">진행 중인 재판이 없어요. 아래에서 새 사건을 고르세요.</p>'}</section>`;
  const strip=`<p class="t4-strip">${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
- return `<div class="t4-landing">${board}${window.VerdictLifeUI?.card?.()||''}${newsCard()}${inbox[0]}${strip}</div>`;
+ return `<div class="t4-landing">${window.VerdictPlayLoop?.firstCard?.()||''}${board}${window.VerdictLifeUI?.card?.()||''}${newsCard()}${inbox[0]}${strip}</div>`;
 }
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){
@@ -2599,5 +2601,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tick()&&!
 setTimeout(()=>{if(tick()&&!ui.modal)render()},1500);
 
 window.VerdictMatchPlay?.bind({namesOf,setSex,setAge,setJob,session,dlabel,dateOf,sessionOpen,waiting,openSession,addLog,finish,DAY_WAIT,EXTRA_DAYS,minsLeft,clock,today});
-window.VerdictTrialPlay={evLine,ensure,tick,stage,REPORTERS,session,curOf,tell,openSession,dlabel,addToModal,orders:{available:availableOrders,issue:issueOrder,resolve:resolveOrders,state:nodeState},qById,questions:(c,t,i)=>questionsOf(c,t,i),ask:askQuestion,confront,conflicts,evDetail,issuesOf,clashPair,moment:momentOf,citables,confirm:confirmVerdict,clerk:{notes:clerkNotes,gaps:clerkGaps,law:clerkLaw,legalProblems,draftAdvice}};
+window.VerdictTrialPlay={
+ /* v13.2: enter the case on screen in the scene flow — open the hearing, or go on from where it stands */
+ start(){const x=current();if(!x||x.st.verdict)return;const t=ensure(x.c,x.st);if(!t||waiting(t))return;if(!sessionOpen(t)){act('open');return}t.scenePaused=false;save();ui.sceneFlow=true;kickScene()},
+ evLine,ensure,tick,stage,REPORTERS,session,curOf,tell,openSession,dlabel,addToModal,orders:{available:availableOrders,issue:issueOrder,resolve:resolveOrders,state:nodeState},qById,questions:(c,t,i)=>questionsOf(c,t,i),ask:askQuestion,confront,conflicts,evDetail,issuesOf,clashPair,moment:momentOf,citables,confirm:confirmVerdict,clerk:{notes:clerkNotes,gaps:clerkGaps,law:clerkLaw,legalProblems,draftAdvice}};
 })();

@@ -69,3 +69,8 @@
 
 /* v8.7.4 합의실: every opinion and its reasons after all three are in */
 .vsw-opinions{margin:6px 0;padding-left:18px}.vsw-opinions li{margin:4px 0}.vsw-opinions small{display:block;color:#6b7686;font-size:12px}
+
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}

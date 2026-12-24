@@ -15,3 +15,8 @@
 .tv-review-period{border-top:1px solid #ddccb5;padding:12px 0}
 .tv-review-period b{display:block;font-size:16px}.tv-review-period small{display:block;color:#666}.tv-review-period p{margin:7px 0 0}
 @media(max-width:700px){.tv-chambers .tv-welcome{min-height:205px}.tv-chambers .tv-welcome .tv-judge-photo{display:none}.tv-chambers .tv-welcome:after{background:linear-gradient(90deg,#12222ff2 0%,#12222fba 64%,#12222f12 100%)}.tv-chambers .tv-welcome h2{max-width:75%;font-size:clamp(20px,5.3vw,28px)}}
+
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+}

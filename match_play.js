@@ -186,6 +186,7 @@ if(!off&&typeof CasePackEngine!=='undefined'&&SH.pack?.archetypes?.length){
 }
 /* one-line teaser for the offer card (names are not known yet: role words) */
 function logline(id){const s=SH.cases[id];if(!s?.card)return '';const role={A:crim(s)?'피고인':'원고',B:crim(s)?'피해자':'피고'};
+ const hook=window.VerdictSheets?.hooks?.[id];if(hook&&window.VerdictCurated)return VerdictCurated.fill(hook,role);   // v13.2: the authored cover line sells the case better than its first sentence
  return window.VerdictCurated?VerdictCurated.fill(s.card.summary.split(/(?<=[.다])\s/)[0],role):s.card.summary}
 
 /* ---------- people: parties fit the sheet, witnesses are made from the sheet ---------- */

@@ -189,7 +189,7 @@ function freshPool(exceptSlot){
 }
 function preview(item){const a=item.a,cur=window.VerdictCurated?.cases[a.id];
  return {title:a.title,tag:a.tag,category:a.category,kind:a.kind,archetypeId:a.id,packId:item.pack.packId,importance:a.importance||3,
-  logline:cur?window.VerdictCurated.fill(cur.logline,{}):(window.VerdictMatchPlay?.logline(a.id)||''),legal:a.legal||''}}
+  logline:window.VerdictMatchPlay?.logline(a.id)||(cur?window.VerdictCurated.fill(cur.logline,{}):''),legal:a.legal||''}}
 /* Two contrasting cases for one hour: different archetypes, and when possible a different kind or weight. */
 function offerPair(slot){
  const list=freshPool(slot);

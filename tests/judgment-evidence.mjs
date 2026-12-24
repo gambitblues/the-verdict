@@ -35,11 +35,11 @@ try{
  assert.ok(R.sheet.length>=2,'sheet exhibits: '+R.sheet.length);
  for(const l of [...R.sheet,...R.ordered,...R.written])assert.ok(!/법정에 처음 나온 자료|주문으로 받은 자료|원문 확인 필요|\{[A-Z]/.test(l),'no placeholder or raw token: '+l);
  const cctv=R.sheet.find(l=>l.startsWith('출입구 CCTV'));assert.ok(cctv,'the CCTV line: '+R.sheet.join(' | '));
- assert.match(cctv,/검찰이 처음부터 낸 영상이다\. 여기에는 "00:55:30 .+"(이)?라는 장면이 찍혀 있다\.$/,cctv);
+ assert.match(cctv,/검찰이 처음부터 낸 영상이다\. 여기에는 "00:55:30 .+"(이)?라는 장면이 찍혀 있다\. 확보 경위 — .+\.$/,cctv);   // v11.1: how it was obtained closes the line
  assert.ok(R.sheet.some(l=>/진료 기록이다\. 여기에는 ".+"(이)?라는 내용이 적혀 있다\./.test(l)),'a medical record says what is written');
  assert.equal(R.ordered.length,2,'two ordered exhibits');assert.match(R.ordered[1],/옛 세이브 자료.+여기에는 ".+"(이)?라는 내용이 담겨 있다\./,R.ordered[1]);
  assert.match(R.ordered[0],/재판장의 .+ 주문에 따라 (검찰|변호인)이 \d+회 공판에 낸 .+(이다|다)\. 여기에는 ".+"(이)?라는/,R.ordered[0]);
- assert.ok(R.written.every(l=>/에 따르면 .+\(.+(처음부터|추가로|주문에 따라).+\)\.$/.test(l)),'written cases: own wording + where it came from: '+R.written[0]);
+ assert.ok(R.written.every(l=>/에 따르면 .+\(.+(처음부터|추가로|주문에 따라).+\)\.( 확보 경위 — .+\.)?$/.test(l)),'written cases: own wording + where it came from: '+R.written[0]);
  for(const l of [...R.sheet,...R.ordered])assert.ok(!/[음함됨임]"라는/.test(l),'이라는 after a final consonant: '+l);
  /* v11.0.2: two exhibits arriving at the same hearing stay side by side at the front, deciding one moves nothing */
  const O=await page.evaluate(()=>{const TP=VerdictTrialPlay;const cand=CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-030');const c=createGeneratedCase(cand);
