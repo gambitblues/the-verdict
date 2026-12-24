@@ -2522,13 +2522,13 @@ function boardRow(c,st){
   ${t?`<span class="t4-lite" style="--f:${(at/(n+1)).toFixed(3)}" aria-hidden="true">${dots}</span>`:''}</button>`;
 }
 function landing(html){
- const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),inbox=html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
+ const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),over=S.ended&&!!S.run?.n,inbox=over?['']:html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
  if(!inbox)return html;
  const open=openCases().filter(c=>S.cases[c.id]&&!S.cases[c.id].verdict);
  const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
  const board=`<section class="t4-board" aria-label="진행 중인 재판"><div class="t4-board-head"><b>진행 중인 재판</b><span>${open.length}건</span></div><div class="t4-bcols" aria-hidden="true"><span>기일</span><span>사건</span><span>상태</span></div>${rows||'<p class="t4-bempty">진행 중인 재판이 없어요. 아래에서 새 사건을 고르세요.</p>'}</section>`;
  const strip=`<p class="t4-strip">${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
- return `<div class="t4-landing">${window.VerdictPlayLoop?.firstCard?.()||''}${window.VerdictRun?.homeCard?.()||''}${board}${inbox[0]}${window.VerdictLifeUI?.card?.()||''}${window.VerdictRun?.livesCard?.()||''}${newsCard()}${strip}</div>`;
+ return `<div class="t4-landing">${window.VerdictPlayLoop?.firstCard?.()||''}${window.VerdictRun?.homeCard?.()||''}${over?'':board}${inbox[0]}${over?'':window.VerdictLifeUI?.card?.()||''}${window.VerdictRun?.livesCard?.()||''}${newsCard()}${strip}</div>`;
 }
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){

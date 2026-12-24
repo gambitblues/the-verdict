@@ -49,7 +49,7 @@ const mod=k=>S.half?.mod?.[k]||0;
 const plain=x=>String(x||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 /* the one button that leads on */
 function nextButton(){
- const [a,l]=due()?['seasonOpen',`${name(season().k)} 결산 ▶`]:root.VerdictRun.choices().length?['powerOpen','한 단계 올랐어요 · 능력 고르기 ▶']:root.VerdictRun.due()?['echoOpen','누가 찾아왔어요 ▶']:['nextCase','다음 사건 ▶'];
+ const [a,l]=S.ended?['finaleOpen','마지막 회고 ▶']:due()?['seasonOpen',`${name(season().k)} 결산 ▶`]:root.VerdictRun.choices().length?['powerOpen','한 단계 올랐어요 · 능력 고르기 ▶']:root.VerdictRun.due()?['echoOpen','누가 찾아왔어요 ▶']:['nextCase','다음 사건 ▶'];
  return `<button class="btn primary full" data-action="${a}">${l}</button>`}
 const foot=()=>`<div class="t4-stack">${nextButton()}<button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`;
 
@@ -73,7 +73,7 @@ function openSeason(){
  modal(`${name(row.k)} 결산`,`<i data-juice="season" hidden></i><p class="se-head">${esc(row.line)}</p><div class="se-tiles">${tile(row.right,'가려낸 진실','good')}${tile(row.wrong,'오판',row.wrong?'bad':'')}${tile(r.best,'최고 연속')}</div>
   <div class="cr-step"><b>${esc(root.VerdictRun.stepName(r.step))}</b><div class="cr-bar"><b style="--from:0;--to:${(r.xp/root.VerdictRun.need(r.step)).toFixed(3)}"></b></div></div>
   <p class="se-sum">지금까지 판결 <b>${r.n}</b>번, 내 판결이 바꾼 사람 <b>${total}</b>명${ch?`<br>틀린 판결로 인생이 바뀐 사람이 <b class="bad">${ch}</b>명이에요`:''}</p>`,
-  `<div class="t4-stack"><button class="btn primary full" data-action="seasonFork">다음 반년으로 ▶</button><button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`);
+  `<div class="t4-stack"><button class="btn primary full" data-action="seasonFork">다음 반년으로 ▶</button><button class="qk-close" data-action="dismiss">잠시 쉬기</button>${root.VerdictFinale?.leave()||''}</div>`);
 }
 const forkNow=()=>{const s=season();return FORKS.find(f=>f.id===s.fork)||pickFork(s.k,s.last)};
 function openFork(){
@@ -99,6 +99,7 @@ function options(){
  if(mine.length>=2||full)return mine;const pr=off.find(o=>!o.linked);return [...mine,...(pr?pr.options.map((x,i)=>card(pr,x,i)):[])];
 }
 function nextCase(){
+ if(S.ended)return root.VerdictFinale.open();
  root.VerdictDocket?.sync();const L=options();if(!L.length){ui.modal=null;changeTab('courtList');return}
  const fill=x=>root.VerdictCurated?.fill?.(x,{A:'피고인',B:'상대방'})||x;
  modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">맞히면 신뢰가 크게 올라요. 틀리면 깎여요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
@@ -107,7 +108,7 @@ function nextCase(){
 function strip(){
  if(!S.run?.n)return '';const s=season(),n=done();
  return `<div class="se-strip"><b>${name(s.k)}</b><span class="qk-pips">${Array.from({length:LEN},(_,i)=>`<i class="${i<n?'':'done'}"></i>`).join('')}</span></div>${s.mod.effect?`<small class="se-mod">이번 반년 · ${esc(s.mod.effect)}</small>`:''}`}
-const history=()=>{const L=(S.half?.rows||[]).slice().reverse();return L.length?`<details class="cr-more se-hist"><summary>내 기록</summary><table><thead><tr><th>반기</th><th>진실</th><th>오판</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${name(r.k)}</td><td>${r.right}</td><td>${r.wrong}</td><td>${esc(root.VerdictRun.stepName(r.step))}</td></tr>`).join('')}</tbody></table></details>`:''};
+const history=()=>{const L=(S.half?.rows||[]).slice().reverse();return L.length?`<details class="cr-more se-hist"><summary>내 기록</summary><table><thead><tr><th>반기</th><th>진실</th><th>오판</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${name(r.k)}</td><td>${r.right}</td><td>${r.wrong}</td><td>${esc(root.VerdictRun.stepName(r.step))}</td></tr>`).join('')}</tbody></table>${root.VerdictFinale?.leave()||''}</details>`:''};
 
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;

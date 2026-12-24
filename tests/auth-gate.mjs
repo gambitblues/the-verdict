@@ -296,6 +296,15 @@ try{
  await p8.reload({waitUntil:'networkidle'});await p8.locator('#verdict-entry').waitFor({timeout:30000});
  await p8.locator('#profile-continue').click();await p8.locator('#playerName').fill('새 출발');await p8.locator('[data-action="start"]').last().click();await loaded(p8,'새 출발');
  await p8.evaluate(()=>{save();VerdictStore.flush()});await p8.reload({waitUntil:'networkidle'});await loaded(p8,'새 출발');
+ // v14.3: a judge who has left the bench hands over to the next one, signed in: the career is put away, the hall stays
+ if(await p8.locator('#profile-continue').count())await p8.locator('#profile-continue').click();
+ await p8.waitForFunction(()=>window.VerdictAuth?.online===true);
+ await p8.evaluate(()=>{S.ended=true;S.run={n:9,xp:0,step:2,streak:0,best:3,last:['A'],count:{A:7,F:2}};S.powers={ear:1};S.fates=[];S.finale={fixed:null,name:'묵묵히 자리를 지킨 판사',line:'x',word:'그래도 끝까지 들었다.'};localStorage.setItem('court_hall:uid-d',JSON.stringify({judges:[{name:'새 출발',title:'묵묵히 자리를 지킨 판사',word:'그래도 끝까지 들었다.',years:1,n:9,right:7,wrong:2}]}));VerdictFinale.open()});
+ await p8.locator('[data-action="heirAsk"]').click();await p8.locator('#modal-root [data-k="ear"]').click();
+ for(let k=0;k<6&&!(await p8.locator('.fi-heir').count());k++){const b=p8.locator('[data-action="heirStart"]');if(await b.count()&&await b.isEnabled())await b.click().catch(()=>{});await p8.waitForTimeout(1500)}   // a save still going up says so, and the button can be pressed again
+ await p8.locator('.fi-heir').waitFor();assert.match(await p8.locator('.fi-heir').innerText(),/새 출발 판사/);await p8.locator('#playerName').fill('뒤를 이은');await p8.locator('[data-action="start"]').last().click();await loaded(p8,'뒤를 이은');
+ assert.deepEqual(await p8.evaluate(()=>[S.powers,!!S.ended,VerdictFinale.hall().judges.length]),[{ear:1},false,1]);
+ console.log('  ✓ the next judge, signed in: one power handed over, past judges kept');
  assert.deepEqual(e8,[]);await ctx8.close();
  console.log('  ✓ clean start (041): old career and listed records to a hidden trash, a new career is the first save, applied once');
  console.log('PASS: private login, per-user saves, conflicts, offline rules, AI bridge');

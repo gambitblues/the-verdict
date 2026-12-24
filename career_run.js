@@ -108,7 +108,7 @@ function takePower(k){if(!choices().includes(k))return;S.powers[k]=(S.powers[k]|
  modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,root.VerdictSeason.foot())}
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
- if(!S.run?.n)return '';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
+ if(!S.run?.n)return '';if(S.ended)return root.VerdictFinale?.endedCard()||'';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
  return `${e?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 능력을 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">능력 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
 }
 
