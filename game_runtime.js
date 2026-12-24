@@ -253,7 +253,7 @@ function remember(id,type,body,caseId){
 function getPriorByKey(key){return completed().filter(c=>c.story?.deep?.key===key||(!c.story?.deep&&c.legal===key)).slice(-8).at(-1)}
 /* News is exceptional, not the default case-intake path. */
 function shouldPreReport(bp,roll){return Number(bp?.importance)>=4&&roll<.45}
-function createGeneratedCase(selectedCandidate=null,planning=null){
+function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){   // forced: an earlier case whose accused must be the accused again (career_run.js)
  if(age()>=75||openCases().length>=12)return null;
  const serial=++S.caseSerial;
  const candidate=selectedCandidate||(CasePackEngine.pool(S).length&&(window.VerdictCurated?.active||rand()<.82)?CasePackEngine.choose(S,rand):null);
@@ -269,7 +269,7 @@ function createGeneratedCase(selectedCandidate=null,planning=null){
    &&LifeJustice.repeatDefendant(c,S.cases[c.id],NPC[c.who[0]],S.week)
    &&year()-(NPC[c.who[0]].bornYear||year())<83).slice(-60);
  // Keep recurrence uncommon, but when chosen it must actually use that same person.
- const recidivist=bp.kind==='criminal'&&previous.length&&rand()<.18?choose(previous):null;
+ const recidivist=forced&&bp.kind==='criminal'?forced:bp.kind==='criminal'&&previous.length&&rand()<.18?choose(previous):null;
  const prior=getPriorByKey(bp.key),caseId=`proc-${year()}-${String(serial).padStart(6,'0')}`;
  const lifePool=(S.lifeTriggers||[]).filter(x=>LifeJustice.eligibleLifeTrigger(x,NPC[x.id],S.week));
  const appropriate=lifePool.filter(x=>(x.type==='이혼'&&['affair','inherit','contract','defamation'].includes(bp.key))||(x.type==='재산'&&['fraud','rent','contract','embezzle'].includes(bp.key))||(x.type==='직업'&&['harassment','contract','privacy','celebrity'].includes(bp.key)));
@@ -818,7 +818,7 @@ function conclude(id){
  if(c.importance>=4&&rand()<.45)message('reporter',`${c.name} 판결에 대한 시민들의 관심이 큽니다. 공식적으로 공개된 판결 이유를 중심으로 보도하겠습니다.`);
 
  if(completed().length===3){message('senior','벌써 중요한 재판을 여럿 맡았군요. 근거를 잘 정리하는 습관을 유지하세요.');log('커리어','초임 판사 경험 축적','주요 판결 3건을 완료했습니다.');}
- save();render();toast('판결이 기록되었습니다. 태블릿에서 다시 열람할 수 있습니다.');
+ save();render();
 }
 function proposeSettlement(){
  const c=CASES.find(x=>x.id===ui.caseId);if(!c||!c.story?.deep||S.cases[c.id].verdict)return;

@@ -3,6 +3,7 @@
  *    hearing as scenes; the card stays, as "이어서 재판하기", until the first verdict and then goes away
  *  - the verdict card is a picture of the player's decision: no hidden truth or score, none for sexual offences
  *  - after a verdict the next open case is one tap away; offer cards show the authored cover line once */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -12,7 +13,7 @@ const base=process.cwd(),SHOT=process.env.SHOT||'',W=Number(process.env.W||390);
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const page=await browser.newPage({viewport:{width:W,height:W>600?1004:844},deviceScaleFactor:SHOT?2:1});page.setDefaultTimeout(15000);
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 const shot=async n=>{if(SHOT){await page.waitForTimeout(700);await page.screenshot({path:`${SHOT}/loop-${W}-${n}.png`})}};
@@ -44,6 +45,7 @@ try{
  // sentence it (a sexual-offence case has no card to share, so then a killing is sentenced instead)
  await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);if(!/추행|강간|성폭력|촬영|스토킹|sexual/.test([c.tag,c.name,c.contentPack.category].join(' ')))return;S.cases[c.id].referred=true;
   const n=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-028'));S.cases[n.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};n.week=S.week;ui.modal=null;ui.tab='court';ui.caseId=n.id;save();render()});
+ await page.waitForFunction(()=>!!S.cases[ui.caseId].trial4);
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.recapSeen=true;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});
  await page.locator('[data-action="t4verdict"]').first().click();
  for(let k=0;k<6&&!(await page.locator('[data-action="t4confirm"]').count());k++){if(await page.locator('.t4-cite').count())await page.locator('.t4-cite').first().click();await page.locator('.t4-sheet-foot [data-action="t4sheet"]').last().click()}
@@ -57,7 +59,7 @@ try{
  await page.locator('#modal-root [data-action="dismiss"]').click();
  assert.equal(await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId),k=c.contentPack.category;c.contentPack.category='sexual';const r=VerdictPlayLoop.shareButton(c);c.contentPack.category=k;return r}),'','no card for a sexual offence');
  console.log('  ✓ verdict card: 1080×1350, the decision only, not for sexual offences');
- const next=page.locator('.pl-after [data-action="openCase"]');await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
+ await page.locator('.pl-after [data-action="nextCase"]').click();const next=page.locator('#modal-root [data-action="openCase"]').first();await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
  assert.equal(await page.evaluate(()=>ui.caseId),to);assert.notEqual(to,pick.id);
  await page.evaluate(()=>changeTab('courtList'));assert.equal(await page.locator('.pl-first').count(),0,'gone after the first verdict');await shot('7-home');
  console.log('  ✓ after a verdict: the next case is one tap away');

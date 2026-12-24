@@ -17,8 +17,8 @@
 const TEMPERS=Object.freeze([
  {id:'t-principle',title:'원칙형',line:'법과 절차를 먼저 따져요. 청탁은 잘 오지 않지만, 엄숙한 법정에서 겁먹은 증인은 말을 더디게 열어요.',mood:'법정이 조용하고 엄숙해요.',fx:{integ:6,pub:-3},knobs:{pressure:-0.06,vague:1}},
  {id:'t-empathy',title:'공감형',line:'당사자의 사정을 끝까지 들어요. 증인이 빨리 마음을 열지만, 부탁이 더 자주 닿아요.',mood:'법정이 한결 부드러워요.',fx:{rel:{soo:6},prof:-3},knobs:{pressure:0.04,vague:-1}},
- {id:'t-careful',title:'신중형',line:'기록을 두 번 읽어요. 하루에 한 번 더 물을 수 있지만, 다음 기일이 늦게 열려요.',mood:'법정이 차분하게 가라앉아 있어요.',fx:{prof:5,pub:-3},knobs:{qpd:1,wait:1.5}},
- {id:'t-swift',title:'신속형',line:'재판을 빠르게 이끌어요. 다음 기일이 일찍 열리지만, 하루에 물을 수 있는 횟수가 줄어요.',mood:'법정이 빠르게 돌아가요.',fx:{pub:5,integ:-2},knobs:{qpd:-1,wait:0.6}},
+ {id:'t-careful',title:'신중형',line:'기록을 두 번 읽어요. 하루에 한 번 더 물을 수 있지만, 신뢰는 천천히 쌓여요.',mood:'법정이 차분하게 가라앉아 있어요.',fx:{prof:5,pub:-3},knobs:{qpd:1,rate:.85}},
+ {id:'t-swift',title:'신속형',line:'재판을 빠르게 이끌어요. 신뢰가 빨리 쌓이지만, 하루에 물을 수 있는 횟수가 줄어요.',mood:'법정이 빠르게 돌아가요.',fx:{pub:5,integ:-2},knobs:{qpd:-1,rate:1.25}},
  {id:'t-conviction',title:'소신형',line:'압박에 쉽게 흔들리지 않아요. 판결이 더 널리 알려지지만, 윗사람과는 조금 멀어요.',mood:'법정에 팽팽한 긴장이 있어요.',fx:{integ:4,pub:3,rel:{senior:-3}},knobs:{pressure:-0.03,visibility:1.4}}
 ]);
 return Object.freeze({TEMPERS});

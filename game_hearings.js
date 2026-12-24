@@ -143,13 +143,9 @@ const st=document.createElement('style');st.textContent='.live-hearing-panel{bor
 /* THE VERDICT v1.8 — offline real-time docket and case offers */
 'use strict';
 (()=>{
-const DAY=86400000,HOUR=3600000,START_H=10,END_H=22,OFFER_LIFE=3*HOUR,MAX_ACTIVE=5;
-/* Two clocks.
- * Real time brings opportunities: every hour 10:00–22:00 two cases are offered; pick one within 3 hours or both go to
- * another court. The game calendar tells the story: it only moves when a trial session opens (see VerdictCalendar),
- * so the world waits while the player is away.
- * Server-ready: offers come from offerPair(slot), a pure function of the slot and the case pool. A future server can
- * return the same {slot, options[]} shape (or AI-written cases) and the rest of the game does not change. */
+const DAY=86400000,HOUR=3600000,OFFER_LIFE=3*HOUR,MAX_ACTIVE=5;
+/* Cases come when the judge is ready for them (v14.0); the game calendar moves only when a trial session opens
+ * (VerdictCalendar). Server-ready: offers come from offerPair(slot), a pure function of the slot and the case pool. */
 const dateKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=v=>h(String(v??''));
 function initClock(){
@@ -210,6 +206,9 @@ function offerPair(slot){
  let p2=(hashOf(slot+'b')%Math.ceil(sum2*2))/2,b=pool2[0];for(let i=0;i<pool2.length;i++){if(p2<w2[i]){b=pool2[i];break}p2-=w2[i]}
  return [preview(a),preview(b)];
 }
+/* the pair that comes with a step of trust: the heaviest cases not yet seen */
+function bigPair(slot){const L=freshPool(slot).filter(x=>heat(x.a)>=3).sort((x,y)=>(y.a.importance||3)*10+heat(y.a)-(x.a.importance||3)*10-heat(x.a)||hashOf(slot+x.a.id)-hashOf(slot+y.a.id)).slice(0,6);
+ const a=L[hashOf(slot)%Math.max(1,Math.min(3,L.length))],b=L.find(x=>x!==a&&x.a.category!==a?.a.category)||L.find(x=>x!==a);return [a,b].filter(Boolean).map(preview)}
 /* the case generator's own random pick (used when no offer is given) follows the same checks */
 if(window.CasePackEngine){const choose0=CasePackEngine.choose;CasePackEngine.choose=(save,random)=>{if(save!==S)return choose0(save,random);const L=freshPool();return L.length?L[Math.floor(random()*L.length)]:null}}
 /* a save from before v8.5.1 can hold the same case twice in progress: the later copy that was never opened goes to
@@ -237,17 +236,15 @@ function sync(){
  const db=initClock();if(!db)return;
  const now=Date.now(),last=Math.max(db.startedAt,Math.min(now,db.lastSync||now));
  // the game calendar no longer follows real time; it moves when trial sessions open (VerdictCalendar)
- const since=Math.max(last,now-7*DAY);
- const cursor=new Date(since);cursor.setMinutes(0,0,0);
- let transferred=0;
- for(let t=cursor.getTime();t<=now;t+=HOUR){
-   const d=new Date(t),hour=d.getHours();if(hour<START_H||hour>END_H)continue;
-   const slot=dateKey(t)+'T'+String(hour).padStart(2,'0'),day=dateKey(t);
-   if(db.processedSlots[slot])continue;db.processedSlots[slot]=true;
-   const entry={slot,day,created:t,expires:t+OFFER_LIFE,status:'available',options:null};
-   if(t+OFFER_LIFE<=now){entry.options=offerPair(slot);entry.status='transferred';transferred+=entry.options.length;transfer(db,entry)}else{db.offers.push(entry);entry.options=offerPair(slot)}
- }
- for(const o of db.offers){if(o.status==='available'&&now>=o.expires){o.status='transferred';transferred+=(o.options||[]).length;transfer(db,o)}}
+ /* v14.0 (planner): cases no longer come by the hour. Two pairs are always on the table; taking one puts the next pair
+  * there at once. Only a colleague's linked case keeps its own deadline. A step of trust brings a pair of big cases. */
+ const KEEP=3650*DAY;
+ for(const o of db.offers)if(o.status==='available'&&!o.linked)o.expires=now+KEEP;
+ let transferred=0;for(const o of db.offers){if(o.status==='available'&&now>=o.expires){o.status='transferred';transferred+=(o.options||[]).length;transfer(db,o)}}
+ const put=special=>{db.serial=(db.serial||0)+1;const slot='N'+db.serial+'-'+(S.generatedCases||[]).length+(special?'-big':''),e={slot,day:dateKey(now),created:now+db.serial,expires:now+KEEP,status:'available',options:null,...(special?{special:true}:{})};
+  db.offers.push(e);const opt=special?bigPair(slot):offerPair(slot);if(opt?.length&&opt[0].archetypeId){e.options=opt;return true}db.offers.pop();return false};
+ if(S.bigCase>0&&!db.offers.some(o=>o.special&&o.status==='available')&&put(true))S.bigCase--;
+ for(let n=0;n<2&&db.offers.filter(o=>o.status==='available'&&!o.linked&&!o.special).length<2;n++)if(!put(false))break;
  db.offers=db.offers.filter(o=>o.status==='available'||o.status==='accepted').slice(-180);
  revalidate(db);
  if(dedupeOpen())news('같은 사건이 겹쳐 배당돼 한 건을 다른 재판부로 넘겼어요','같은 사건이 두 번 배당된 것을 법원 사무국이 확인했습니다.');
@@ -267,7 +264,7 @@ window.VerdictCalendar={
  label(day){const d=new Date(CAL0+Math.floor(day)*DAY);return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일(${'일월화수목금토'[d.getUTCDay()]})`},
  full(day){const d=new Date(CAL0+Math.floor(day)*DAY);return `${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}`}
 };
-window.VerdictDocket={offerPair,freshPool,sync,MAX_ACTIVE,OFFER_LIFE,nextSlot(){const d=new Date();const h0=d.getHours();if(h0<START_H){d.setHours(START_H,0,0,0)}else if(h0>=END_H){d.setDate(d.getDate()+1);d.setHours(START_H,0,0,0)}else d.setHours(h0+1,0,0,0);return d.getTime()},missedToday(){const db=S.realtimeInbox;return db?.missedDay===dateKey(Date.now())?db.missed||0:0}};
+window.VerdictDocket={offerPair,freshPool,sync,MAX_ACTIVE,OFFER_LIFE};
 const baseHome=home;
 function inbox(){return ''} // the docket is shown by the home screen (game_ui.js priority())
 home=function(){return inbox()+baseHome()};
@@ -285,9 +282,9 @@ clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
    if(!c)return toast('현재 사건을 배당할 수 없습니다.');
    if(pickd.link){c.linkedWorld=pickd.link.world;c.link={from:pickd.link.from,judge:pickd.link.judge,parent:pickd.link.parent};c.week=Math.min(c.week,S.week);
     if(pickd.link.appeal)c.appeal={judge:pickd.link.judge,from:pickd.link.from,by:pickd.link.appeal.by,first:pickd.link.appeal.first||{},judgeName:pickd.link.appeal.judgeName||''}}   // an appellate hearing of a colleague's verdict   // (2026-11-08) a witness's own trial, from a colleague's case
-   o.status='accepted';o.caseId=c.id;o.picked=which;(o.options||[]).forEach((x,i)=>{if(i!==which)transfer(db,{...o,options:o.options},i)});
+   if(o.special)c.special=true;o.status='accepted';o.caseId=c.id;o.picked=which;(o.options||[]).forEach((x,i)=>{if(i!==which)transfer(db,{...o,options:o.options},i)});
    const today=dateKey(Date.now());db.acceptedByDay[today]=(db.acceptedByDay[today]||0)+1;
-   remember(c.who[0],'배당 수락',c.name+'의 재판이 시작됨',c.id);save();ui.caseId=c.id;changeTab('court');toast('사건을 맡았어요 · '+c.name);return;
+   remember(c.who[0],'배당 수락',c.name+'의 재판이 시작됨',c.id);sync();save();ui.caseId=c.id;changeTab('court');toast('사건을 맡았어요 · '+c.name);return;
  }
  if(['nextWeek','skip'].includes(b.dataset.action)){toast('실시간 커리어 모드에서는 주간 스킵이 비활성화됩니다.');return;}
  return baseClick(e);

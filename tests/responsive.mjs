@@ -4,6 +4,7 @@
  * first screen's start button can be reached; the verdict window fits. Also: folding/unfolding (resizing the same page)
  * keeps the game; the gap rule for Android home-screen launches lifts the bar and the dock by exactly the gap and
  * ignores the keyboard; pure rules of viewport_fix.js. Screenshots go to qa-visuals/responsive-*.png. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import http from 'node:http';
@@ -26,7 +27,7 @@ await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
 await mkdir(path.join(base,'qa-visuals'),{recursive:true});
 const VIEWS=[['iphone',390,844],['android',360,780],['fold-folded',412,915],['fold-open',884,1004],['fold-open-landscape',1004,884],['tablet',1024,1366],['short-phone',390,640],['desktop',1280,800]];
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const report=[];let docksLifted=0;
 try{
  for(const [name,w,h] of VIEWS){

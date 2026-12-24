@@ -8,6 +8,7 @@
  * C. Every sheet case × 3 seeds: created, trial state built, questions answered, orders resolved — no errors, no raw
  *    name tokens or [object Object] in what the screen would show.
  * D. A v8.0 save with a match-screen trial in progress restarts in the normal courtroom; a finished one stays readable. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import http from 'node:http';
@@ -19,7 +20,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
 const shot=async n=>{if(process.env.SHOTS){await mkdir('qa-visuals',{recursive:true});await page.screenshot({path:`qa-visuals/sheet-${n}.png`})}};

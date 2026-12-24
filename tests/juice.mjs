@@ -2,6 +2,7 @@
  * - a scene shows the witness's face; a testimony arrives in words but its full text is there at once; a tap finishes it
  * - an effect plays once per scene (redraws do not replay it), then everything stops and rests exactly where it was
  * - particles never exceed the pool; a double tap cannot answer the next scene; off means off (chip, reduced motion) */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -10,7 +11,7 @@ import assert from 'node:assert/strict';
 const base=process.cwd(),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const boot=async opt=>{const ctx=await browser.newContext({viewport:{width:390,height:844},...opt}),page=await ctx.newPage();page.setDefaultTimeout(15000);page.errs=[];page.on('pageerror',e=>page.errs.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});await page.locator('#profile-continue').click();await page.locator('#playerName').fill('손맛');await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true);await page.evaluate(()=>VerdictCurated.loadAll());

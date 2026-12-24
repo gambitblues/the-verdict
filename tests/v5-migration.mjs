@@ -2,6 +2,7 @@
  * v5.7.0 build with tests/fixtures/make-v5-fixture.mjs). Runs twice: plain JSON and Z1-compressed main save.
  * Checks: load → resume the trial in progress → verdict → reload → read the old record, while NPC IDs, relations,
  * family links, past news and the finished verdict stay unchanged, and the second player slot survives. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import http from 'node:http';
@@ -14,13 +15,13 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const old=JSON.parse(fixture.localStorage.the_verdict_alpha_1);
 const {finished,inProgress}=fixture.meta;
 try{
  for(const mode of ['plain','compressed']){
   const ctx=await browser.newContext({viewport:{width:390,height:844}});
-  await ctx.addInitScript(({store,mode})=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();
+  await ctx.addInitScript(({store,mode})=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('court_deep','1');
    for(const [k,v] of Object.entries(store))localStorage.setItem(k,v);
    if(mode==='compressed')localStorage.setItem('v5-compress-pending','1')},{store:fixture.localStorage,mode});
   const page=await ctx.newPage();await page.addInitScript(()=>{try{localStorage.setItem('verdict_match_off','1')}catch{}});   /* this test covers the scripted trial; match trials: tests/match-play.mjs */const errs=[];page.on('pageerror',e=>errs.push(e.message));
@@ -64,6 +65,10 @@ try{
   assert.equal(resumed.asked,oldT.heard.length,mode+': testimony heard before the update was lost');
   assert.equal(resumed.decided,oldT.evidence.filter(e=>e.decision).length,mode+': evidence decisions lost');
   assert.ok(resumed.synced,mode+': written-case flaws were not checked on load');
+  /* v14.1: a trial saved half-way can also go on as the light trial, from the same record */
+  const light=await page.evaluate(async id=>{const keep=JSON.stringify(S),t=S.cases[id].trial4,n=t.heard.length;localStorage.removeItem('court_deep');const c=CASES.find(x=>x.id===id);await VerdictQuick.go(c);const shown=!!document.querySelector('[data-action="qkBegin"]');document.querySelector('[data-action="qkBegin"]')?.click();
+   const r=[shown,document.querySelectorAll('.qk-opt').length>0,t.heard.length>=n];localStorage.setItem('court_deep','1');const back=JSON.parse(keep).cases[id].trial4;delete t.quick;for(const k of Object.keys(t))if(!(k in back))delete t[k];Object.assign(t,back);ui.modal=null;render();return r},inProgress);
+  assert.deepEqual(light,[true,true,true],mode+': an old trial goes on as a light one');
   const min=await page.evaluate(id=>S.cases[id].trial4.minDays,inProgress);
   for(let d=0;d<min+1;d++){
    if(await page.evaluate(id=>S.cases[id].trial4.daysDone>=S.cases[id].trial4.minDays,inProgress))break;

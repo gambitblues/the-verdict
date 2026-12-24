@@ -1,6 +1,7 @@
 /* Party materials on the hearing page (hearing_events.js) through the real screen, 390px and 412px (Fold folded).
  * The defendant question opens the case's own written questions (no stock dialogue); a reflection letter is recorded
  * once; civil cases see only the settlement material. Screenshots: qa-visuals/hearing-events-*.png */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import http from 'node:http';
@@ -13,7 +14,7 @@ const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decode
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
 await mkdir(path.join(base,'qa-visuals'),{recursive:true});
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 try{
  for(const [name,w,h] of [['iphone',390,844],['fold-folded',412,915]]){
   const page=await browser.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true});

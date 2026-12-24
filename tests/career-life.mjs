@@ -7,6 +7,7 @@
  * D. 5년 회고 once at five years, kept in the career screen; 판결 뒤 이야기 only where something really happened.
  * E. 쟁점 태그: a new case recalls an old one judged a year before with the same issue, without its outcome.
  * Screens at 390px are saved under qa-visuals/ for a look. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -17,7 +18,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const url='http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const page=await browser.newPage({viewport:{width:390,height:844}});
 async function shots(name,opts={}){for(const [w,h] of [[390,844],[412,915],[884,1104]]){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>render());await page.waitForTimeout(150);await page.screenshot({path:`qa-visuals/${name}-${w}.png`,...opts})}await page.setViewportSize({width:390,height:844});await page.evaluate(()=>render())}
 const errs=[];page.on('pageerror',e=>errs.push(e.message));

@@ -7,6 +7,7 @@
  * 6 expert witnesses return: a registered expert is called again for a matching role
  * 7 pressure messages: refuse / report / ignore, and an ignored request surfacing months after the verdict
  * 8 personnel season: February yearbook + department choice that makes those cases come more often */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
 import http from 'node:http';
@@ -17,7 +18,7 @@ const base=process.cwd();
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
 await new Promise(o=>server.listen(0,'127.0.0.1',o));
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const page=await browser.newPage({viewport:{width:390,height:844}});
 await page.addInitScript(()=>{try{localStorage.setItem('verdict_match_off','1')}catch{}});   // this test covers the scripted trial; match trials: tests/match-play.mjs
 const errs=[];page.on('pageerror',e=>errs.push(e.message));
@@ -108,7 +109,8 @@ try{
  assert.ok((await page.locator('.pm-row').allInnerTexts()).some(t=>t.includes('전 배석판사')),'former associate shown as a colleague');
  ok('재판부: 판결 뒤 실력 상승, 3년·4건 뒤 단독판사로 이동, 인맥에 법원 동료로 표시');
 
- // 5 years later: truth told by a person
+ // 5 years later: truth told by a person — only for a verdict from before v14.0 (now it is told at the verdict)
+ assert.equal(await page.evaluate(i=>{const t=S.cases[i].trial4,was=[!!t.final.run,t.truthShown];t.truthShown=false;t.final.run=null;return was.join()},cid),'true,true');
  const truthRes=await page.evaluate(i=>{const t=S.cases[i].trial4,skill=t.final.skill;t.revealAt=1;t.final.gameDay=VerdictCalendar.today()-400;VerdictTrialPlay.tick();
   return {told:t.truthTold,thread:(S.threads||[]).find(x=>x.id==='truth:'+i),skill:t.final.skill,was:skill}},cid);
  assert.ok(truthRes.told&&truthRes.thread,'a person tells the truth by message');assert.equal(truthRes.skill,truthRes.was,'scores never change');

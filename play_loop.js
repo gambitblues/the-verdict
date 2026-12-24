@@ -33,7 +33,7 @@ function firstCard(){
  return `<section class="pl-first" aria-label="첫 재판"><img src="./art/hero-studio.jpg" alt="" width="640" height="400"><div class="pl-first-body">
   <p class="pl-eyebrow">${going?'나의 첫 재판 · 진행 중':'나의 첫 재판'}</p><h2>${esc(plain(c.name))}</h2>${hook?`<p class="pl-hook">${esc(hook)}</p>`:''}
   <button class="btn primary full" data-action="firstTrial" data-id="${esc(c.id)}">${wait?'사건 기록 다시 보기':going?'이어서 재판하기':'첫 재판 시작하기'}</button>
-  <p class="pl-note">${wait?'다음 기일이 열리면 알려 드려요. 그동안 다른 사건을 봐도 좋아요.':'장면을 하나씩 따라가며 고르면 돼요. 언제든 멈췄다 이어서 할 수 있어요.'}</p></div></section>`;
+  <p class="pl-note">${wait?'다음 기일이 열리면 알려 드려요. 그동안 다른 사건을 봐도 좋아요.':'셋 중 하나씩 고르면 돼요. 3분이면 판결까지 가요.'}</p></div></section>`;
 }
 async function startFirst(el){
  const c=CASES.find(x=>x.id===el.dataset.id);if(!c||el.disabled)return;
@@ -106,6 +106,7 @@ function saveCard(){if(!card)return;const a=document.createElement('a');a.href=c
 /* ---------- 다음 사건 ---------- */
 /* after a verdict: straight on to a case that can be heard right now, or the list when there is none */
 function nextButton(c,look='primary'){
+ if(window.VerdictSeason&&S.run?.n)return window.VerdictSeason.nextButton();   // v14.2: one way on, everywhere
  const now=Date.now(),n=CASES.find(x=>{const st=S.cases[x.id];if(x.id===c.id||!x.generated||!st||st.verdict||st.referred||(x.week??0)>S.week)return false;const t=st.trial4;return !t||!((t.nextAt||0)>now&&t.dates?.[t.day]==null)});
  return n?`<button class="btn ${look} full" data-action="openCase" data-id="${esc(n.id)}">다음 재판으로 · ${esc(plain(n.name))}</button>`
   :`<button class="btn ${look} full" data-action="tab" data-tab="courtList">새 사건 고르기</button>`;

@@ -7,6 +7,7 @@
  *     the other world's names, no comments thread).
  *  4. If both took the same case at once, the one who has not opened it yet hands it over, with a news line.
  *  5. No hidden truth, record or save data is sent to the server. */
+import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -49,12 +50,13 @@ async function routes(ctx){
   return j({},404)});
 }
 const W=Number(process.env.VIEW_W||390);   // VIEW_W=412 / 884 for the other screen checks
-const browser=await chromium.launch({headless:true});
+const browser=deep(await chromium.launch({headless:true}));
 const loaded=(p,name)=>p.waitForFunction(n=>typeof S!=='undefined'&&(n==null||S.name===n),name??null,{timeout:30000});
 async function career(p,name){await p.locator('#profile-continue').click();await p.locator('#playerName').fill(name);await p.locator('[data-action="start"]').last().click();
  await p.waitForFunction(n=>typeof S!=='undefined'&&S.name===n&&S.legalWorld?.firstFour===true,name,{timeout:30000});await p.evaluate(()=>VerdictCurated.loadAll())}
 /* take a case into my bench by its case id (as accepting an offer does) */
-const take=(p,key)=>p.evaluate(k=>{const cand=CasePackEngine.pool(S).find(x=>x.a.id===k);if(!cand)return null;
+const take=(p,key)=>p.evaluate(k=>{for(const x of CASES)if(x.contentPack?.archetypeId===k&&!S.cases[x.id]?.verdict)S.cases[x.id].referred=true;   // the first four may hold it already
+ const cand=CasePackEngine.pool(S).find(x=>x.a.id===k);if(!cand)return null;
  const c=createGeneratedCase(cand);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};c.week=Math.min(c.week,S.week);
  VerdictTrialPlay.ensure(c,S.cases[c.id]);return c.id},key);
 /* deliver a verdict without the 5-step window (the verdict path itself is covered by verdict-v82/v83) */
