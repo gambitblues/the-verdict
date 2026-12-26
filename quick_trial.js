@@ -67,7 +67,7 @@ function perform(c,t,o){
 }
 /* v15: what this judge can do that another could not, once a trial each (month.js: 통찰·공감·법리 50) */
 function ability(c,t,k){
- const M=window.VerdictMonth,u=t.used??={},A=M?.ABILITY.find(x=>x[0]===k);if(!A||u[k]||M.turn().st[A[1]]<M.NEED)return null;u[k]=true;t.qLeft=99;
+ const M=window.VerdictMonth,u=t.used??={},A=M?.ABILITY.find(x=>x[0]===k);if(!A||u[k]||M.turn().st[A[1]]<M.needOf(k))return null;u[k]=true;t.qLeft=99;
  const hide=t.witnesses.findIndex(w=>['protect','fear','flip'].includes(w.attitude)&&!w.owned&&!w.flipped),card=(i,x)=>({who:t.witnesses[i].id,name:Q().name(t,i),role:Q().role(c,t,i),side:'n',free:true,j:'shift',...x});
  if(k==='read'){if(hide<0)return card(0,{plain:true,text:'증인들의 얼굴을 하나씩 봅니다. 꾸며 낸 기색은 없습니다.',note:'모두 아는 대로 말하고 있어요'});(t.read??=[]).push(hide);return card(hide,{plain:true,text:`${Q().P(Q().name(t,hide),'이')} 자꾸 방청석 쪽을 봅니다. 대답이 한 박자씩 늦습니다.`,note:'말하지 않은 게 있어요'})}
  if(k==='open'){if(hide<0)return card(0,{plain:true,text:'물 한 잔을 건넸습니다. 증인은 괜찮다며 고개를 끄덕입니다.',note:'겁먹은 사람은 없어요'});
@@ -86,7 +86,7 @@ function turnDay(c,st,t){
  if(TP().curOf(c)?.late&&!t.lateDone){Q().addLate(c,t);return '밤사이 새 자료가 들어왔어요.'}
  return null;
 }
-const total=(c,t)=>TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c));
+const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c)));   // one more look in the judge's own field
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
@@ -96,7 +96,7 @@ function open(c,t){
  const [A,B]=Q().voices(c,t),cur=TP().curOf(c),crim=crimOf(c),hook=window.VerdictSheets?.hooks?.[c.contentPack?.archetypeId]||cur?.summary||c.sub||'';
  const row=(id,role,line)=>line?`<div class="qk-voice">${id?avatar(id):'<span class="qk-none" aria-hidden="true">⚖</span>'}<p><small>${esc(role)}</small>“${esc(cut(line,84))}”</p></div>`:'';
  const accuser=crim?[null,'검사']:[c.who?.[0],`${cur?.decision?'신청인':'원고'} ${NPC[c.who?.[0]]?.name||''}`],defend=crim?[c.who?.[0],`피고인 ${NPC[c.who?.[0]]?.name||''}`]:[c.who?.[1],`${cur?.decision?'상대방':'피고'} ${NPC[c.who?.[1]]?.name||''}`];
- modal(plain(c.name),`<i data-juice="witness" hidden></i><p class="qk-tag">${esc(c.tag||'')}</p><p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${row(...accuser,A)}${row(...defend,B)}`,
+ modal(plain(c.name),`<i data-juice="witness" hidden></i><p class="qk-tag">${esc(c.tag||'')}</p>${window.VerdictMonth?.mine(c)?'<p class="qk-tag ca-mine">내 전문분야 · 한 번 더 볼 수 있어요</p>':''}<p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${row(...accuser,A)}${row(...defend,B)}`,
   `<div class="t4-stack"><button class="btn primary full" data-action="qkBegin">재판 시작 ▶</button><button class="btn outline full" data-action="qkLeave">사건 기록 보기</button></div>`);
 }
 function play(c,t){
