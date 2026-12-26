@@ -155,14 +155,14 @@ function month(){const t=T();if(!t||t.pre||S.ended||!S.run?.n)return;const k=K()
  for(let m=k.m+1;m<=t.m;m++){k.m=m;for(const id of drift(k,m))push('drift',id);
   if(k.ag&&k.ag.m<m&&!k.ag.shut){k.ag.shut=1;for(const x of k.ag.L)if(x.t==='call'&&!x.done&&!hab('pardon')){k.v[x.id]=cap(k.v[x.id]-9,0,100);k.miss=[m,x.id,CALLS[x.n][0]]}}
   for(const l of k.leads)if(l.due<=m&&!l.up){l.up=1;push('lead',l.id)}
-  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);bills(k);debtMonth(k);let s=HOUSES[k.house][3]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0);if(m>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
+  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();bills(k);debtMonth(k);let s=HOUSES[k.house][3]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0);if(m>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
   if(k.mom<3&&m>=MOM[k.mom][0]){push('mom',k.mom);k.mom++}
   if(!k.pet&&m>=PET[0][0]&&!k.petAsk){k.petAsk=1;push('stray')}else if(k.pet&&!k.pet.gone&&k.pet.n<PET.length&&m-k.pet.m>=PET[k.pet.n][0]-PET[0][0]){push('pet',k.pet.n);k.pet.n++}
   if(f.married&&!S.couple&&!k.child&&!k.childAsk&&m>=16){k.childAsk=1;push('baby')}else if(k.child&&k.child.n<CHILD.length&&m-k.child.m>=CHILD[k.child.n][0]*12){push('child',k.child.n);k.child.n++}
   if(m%12===10)push('album',2027+Math.floor((m+2)/12))}
  for(const [s,tiers] of Object.entries(HABITS)){const i=[50,75].findIndex((v,i)=>t.st[s]>=v&&!(k.hd??={})[s+i]);if(i>=0){k.hd[s+i]=1;push('habit',s,i);break}}}
 const TITLE={drift:q=>PEOPLE[q[2]][0],lead:()=>'소스의 결과',mom:q=>MOM[q[2]][1],stray:()=>PET[0][1],pet:q=>PET[q[2]][1],baby:()=>'둘이 앉은 식탁',child:q=>CHILD[q[2]][1],album:q=>`${q[2]}년 사진첩`,habit:()=>'몸에 밴 버릇',sold:()=>'집을 내놓은 날',broke:()=>'접수 번호 41번',clear:()=>'빚을 다 갚은 날',tip:q=>LEADS[q[2]][1]};
-const far=q=>/^mk/.test(q[1])?root.VerdictMarket:/^lv/.test(q[1])?root.VerdictLove:null;
+const far=q=>/^mk/.test(q[1])?root.VerdictMarket:/^lv/.test(q[1])?root.VerdictLove:/^wg/.test(q[1])?root.VerdictWager:null;
 const title=q=>far(q)?far(q).title(q):TITLE[q[1]]?.(q)||'소식',sub=q=>far(q)?far(q).sub(q):({lead:'돈이 돌아왔을까',album:'한 해의 끝',habit:'하나를 골라요',tip:'소스',sold:'빚',broke:'빚',clear:'빚',drift:'멀어지는 사람'}[q[1]]||'집');
 const top=()=>{const q=Ds().state().q[0];return q?.[0]==='c'?q:null},shift=()=>Ds().state().q.shift();
 function show(q){if(far(q))return far(q).show(q);const k=K(),fn={

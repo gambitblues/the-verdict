@@ -496,6 +496,12 @@ body:has(.mo-hub.pre) .main{padding-bottom:16px!important;margin-left:0!importan
 .mo-left .lv-dot{box-shadow:0 0 0 2px #ff9fb3,0 3px 8px #0008}.mo-left .lv-dot img{border-radius:50%}
 :is(.mk-row,.mk-st,.mk-glass,.mk-tabs,.mk-give,.mk-korea,.lv-acts) button:focus-visible,.mk-firm:focus-visible{outline:3px solid #2f6ea8;outline-offset:2px}
 
+/* ---------- v15.7 the card that comes once ---------- */
+.wg-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(100deg,#143a2a,#0d2419);color:#fff8e8}.wg-top.pat{background:linear-gradient(100deg,#4a2342,#25121f)}.wg-top b{font-size:22px;font-variant-numeric:tabular-nums}.wg-top span{color:#cfe0d4}.wg-top .wg-once{margin-left:auto;padding:5px 10px;border-radius:8px;background:#f0c869;color:#3a2806;font-size:12px;font-weight:800;transform:rotate(-3deg)}
+.wg-hint{padding:10px 14px;border-left:4px solid #d9b36a;border-radius:0 12px 12px 0;background:var(--a-fill);word-break:keep-all}
+.wg-odds{display:grid;gap:8px}.wg-odds button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 16px;border:0;border-radius:14px;background:#182130;box-shadow:0 4px 0 #0b111b;color:#fff8e8;font:inherit;font-weight:700;text-align:left;touch-action:manipulation}.wg-odds b{color:#f0c869;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.wg-odds button:active{transform:translateY(3px);box-shadow:none}.wg-odds button:focus-visible{outline:3px solid #2f6ea8;outline-offset:2px}
+.wg-res{display:grid;justify-items:center;gap:2px;padding:18px;border-radius:18px;background:#e2d9c6;text-align:center}.wg-res.hit{background:radial-gradient(circle at 50% 0,#fff0b8,#e9bd55)}.wg-res b{font-size:26px;word-break:keep-all}.wg-res em{font-size:20px;font-style:normal;font-weight:800;color:#8d2a22;font-variant-numeric:tabular-nums}.wg-res.hit em{color:#1f6b3c}
+
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}

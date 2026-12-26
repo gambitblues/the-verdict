@@ -111,7 +111,7 @@ function nextMonth(){
  if(t.cold){delete t.cold;save();return modal('몸살','<i data-juice="flip" hidden></i><p class="cr-result">이불을 세 장 덮었는데 춥습니다. 며칠이 뭉텅 사라졌습니다. 배석이 문고리에 죽을 걸어 놓고 갔습니다.</p>',btn('hubGo','일어난다 ▶'))}
  if(root.VerdictSeason.due())return root.VerdictSeason.openSeason();
  if(DS()?.pending())return DS().next();
- if(tale())return openTale();hub()}
+ if(tale())return openTale();if(root.VerdictWager?.pop())return;hub()}
 /* one month of the calendar with nothing asked (a year outside is twelve of these) */
 function step(){const t=turn();cal().advanceTo(dayOf(t.m+1));const m=ym(cal().today());if(m>t.m)roll(m);delete t.fell;delete t.cold}
 const btn=(a,l,c='primary')=>`<button class="btn ${c} full" data-action="${a}">${l}</button>`;
@@ -248,7 +248,7 @@ function homePre(){const t=turn(),s=t.st,q=pre(),f=t.f,ta=tale(),g=S.judgeAvatar
 function nextTerm(){const t=turn(),q=pre();if(tale())return openTale();if(needReg())return openReg();if(q.t>=PR().TURNS-1)return robe();
  q.t++;t.done={};t.won=(t.won||0)+(q.t<16?8:40);ui.reg=null;const hard=t.st.stress>=90||hpOf(t)<=15,did=t.did;D().wear(t.st,(t.acc??={}),t.did,20,{},.5);t.did=[];t.st.stress=clamp(t.st.stress+(hard?-30:6));if(hard)t.hp=Math.max(45,hpOf(t));fresh(hard?.5:1);save();
  if(hard)return modal('일주일을 앓았습니다','<i data-juice="flip" hidden></i><p class="cr-result">눈을 뜨니 머리맡에 죽 두 그릇이 있었습니다. 하나는 재하, 하나는 하늘이. 둘 다 탔습니다.</p>',btn(tale()?'taleOpen':'hubGo','일어난다 ▶'));
- const bye=root.VerdictLove?.term(did);save();if(bye)return;if(tale())return openTale();if(needReg())return openReg();hub()}
+ const bye=root.VerdictLove?.term(did);save();if(bye)return;if(root.VerdictWager?.pop())return;if(tale())return openTale();if(needReg())return openReg();hub()}
 function robe(){const s=turn().st,f=turn().f;modal('임용장',`<i data-juice="verdict" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><p class="se-head fi-center">${esc(S.name)} 판사</p><p class="fi-lead fi-center">열여섯 해가 걸렸습니다. 엄마는 임용장을 분식집 벽, 장학금 종이 옆에 붙이겠다고 합니다.${f.dad?' 지갑 속 영수증을 한 번 만졌습니다.':''}</p>${stats(s)}<p class="small ca-tip">이제 판결을 내릴 때마다 ‘법관 포인트’가 쌓여요. 법정에서만 배울 수 있는 것들에 써요.</p>`,btn('robe','2027년 3월, 첫 출근 ▶'))}
 /* what was lived goes on: the numbers, the people, the choices */
 function putOn(){const t=turn();if(!pre())return;delete t.pre;t.major=CA().major(t.fields);for(const k of ['insight','law','heart','body'])t.st[k]=Math.max(25,t.st[k]);t.st.fame=Math.max(5,t.st.fame);t.st.stress=Math.min(30,t.st.stress);t.m=ym(cal()?.today()||0);t.done={};t.log={};t.did=[];t.sleep=1;fresh();save();hub()}
