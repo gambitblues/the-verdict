@@ -61,7 +61,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 /* ================= state ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const cal=()=>root.VerdictCalendar,Q=()=>root.VerdictTrialPlay.quick,ST=()=>root.VerdictStory,PR=()=>root.VerdictPrologue,CA=()=>root.VerdictCampus,pre=()=>S.turn?.pre||null;
+const cal=()=>root.VerdictCalendar,Q=()=>root.VerdictTrialPlay.quick,ST=()=>root.VerdictStory,PR=()=>root.VerdictPrologue,CA=()=>root.VerdictCampus,DS=()=>root.VerdictDestiny,pre=()=>S.turn?.pre||null;
 const ctx=()=>{const t=turn();return Object.assign(Object.create(null),t.f,{_:t.st})},gr=()=>{const p=PR().phase(pre().t,turn().f);return p==='univ'?'u':p==='work'?'w':'p'};
 /* the card a press means: a judge's, or the younger self's */
 const cards=()=>pre()?PR().CARDS.map(c=>({...c,n:c.n[gr()],s:c.s?.[gr()]||[]})).filter(c=>(!c.love||turn().f.lover)&&!c.hidden):ACTS,actOf=id=>cards().find(x=>x.id===id)||(pre()&&id==='friend'?PR().CARDS.filter(c=>c.id==='friend').map(c=>({...c,n:'친구',s:c.s[gr()]}))[0]:null);
@@ -86,11 +86,14 @@ function sync(){if(pre())return;const t=turn(),m=ym(cal()?.today()||0);if(m>t.m)
 function roll(m){const t=turn();const hard=t.st.stress>=90;t.m=m;t.done={};t.st.stress=clamp(t.st.stress+(hard?-30:2));if(t.st.fame>20)t.st.fame--;t.ap=apMax(t.st);if(hard){t.ap=Math.ceil(t.ap/2);t.fell=true}}
 function nextMonth(){
  if(pre())return nextTerm();
- if(S.ended)return root.VerdictFinale.open();const t=turn();cal().advanceTo(dayOf(t.m+1));sync();check();save();
+ if(S.ended)return root.VerdictFinale.open();if(DS()?.pending())return DS().next();const t=turn();cal().advanceTo(dayOf(t.m+1));sync();check();DS()?.tick();save();
  if(S.ended)return root.VerdictFinale.open();
  if(t.fell){delete t.fell;save();return modal('쓰러졌습니다','<i data-juice="flip" hidden></i><p class="cr-result">눈을 뜨니 응급실 천장이었습니다. 의사가 링거를 가리키며 말합니다. “판사님, 이건 판결 못 뒤집습니다.”</p><p class="small">이번 달 행동력이 절반이에요. 스트레스가 많이 내려갔어요.</p>',btn('hubGo','집무실로 ▶'))}
  if(root.VerdictSeason.due())return root.VerdictSeason.openSeason();
+ if(DS()?.pending())return DS().next();
  if(tale())return openTale();hub()}
+/* one month of the calendar with nothing asked (a year outside is twelve of these) */
+function step(){const t=turn();cal().advanceTo(dayOf(t.m+1));const m=ym(cal().today());if(m>t.m)roll(m);if(t.fell)delete t.fell}
 const btn=(a,l,c='primary')=>`<button class="btn ${c} full" data-action="${a}">${l}</button>`;
 function hub(){ui.modal=null;if(ui.tab!=='courtList')changeTab('courtList');else render();window.scrollTo({top:0,behavior:'instant'})}
 
@@ -99,15 +102,15 @@ const stats=s=>`<div class="mo-stats">${Object.entries(STAT).map(([k,[n,col]])=>
 const age_=()=>age(),face=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',b=age_()<45?0:age_()<60?1:2;return `./art/judge/${g}${b}.webp`};
 const tale=()=>pre()?PR().next(pre().t,turn().tale,ctx()):ST().next(turn().m,turn().tale);
 function home(){
- if(pre())return homePre();if(!S.run?.n||S.ended)return '';sync();const t=turn(),s=t.st,R=root.VerdictRun,due=R.due(),ta=tale(),mx=apMax(s),c=trialCost(s),bench=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]);
+ if(pre())return homePre();if(!S.run?.n||S.ended)return '';if(DS()?.out())return DS().homeOut();sync();const t=turn(),s=t.st,R=root.VerdictRun,due=R.due(),ta=tale(),mx=apMax(s),c=trialCost(s),bench=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]);
  const left=(()=>{const k=S.half?.k??0;return Math.max(1,ym(root.VerdictSeason.startDay(k+1))-t.m)})(),go=root.VerdictSeason.due()?['seasonOpen','결산 보기']:R.choices().length?['powerOpen','특기 고르기']:null,open=openCases().filter(x=>x.generated).length;
  const latest=(S.news||[]).slice(0,12).find(x=>x.category!=='시민광장')||(S.news||[])[0]||{};
  return `<section class="mo-hub" aria-label="집무실">
- <div class="mo-top"><div><small>${esc(R.stepName(S.run.step))}</small><b class="mo-trust"><i style="transform:scaleX(${(S.run.xp/R.need(S.run.step)).toFixed(3)})"></i></b></div><div><small>판결</small><b>${S.run.n}번</b></div><div><small>결산까지</small><b>${left}달</b></div><button data-action="bookOpen"><small>인물 도감 ›</small><b>${(S.fates||[]).length}명</b></button></div>
+ <div class="mo-top"><button data-action="dsLife"><small>${esc(DS()?.post()||'지방법원 판사')} ›</small><b class="mo-trust"><i style="transform:scaleX(${(S.run.xp/R.need(S.run.step)).toFixed(3)})"></i></b></button><div><small>판결</small><b>${S.run.n}번</b></div><div><small>결산까지</small><b>${left}달</b></div><button data-action="bookOpen"><small>인물 도감 ›</small><b>${(S.fates||[]).length}명</b></button></div>
  <div class="mo-scene"><img class="bg" src="./art/courtroom.jpg" alt=""><img class="me" src="${face()}" alt="${esc(S.name)} 판사">
   <div class="mo-date"><b>${label(t.m)}</b><span>${age_()}세</span></div>
   <div class="mo-left">${due?`<button data-action="echoOpen" aria-label="누가 찾아왔어요">${avatar(CASES.find(x=>x.id===due.caseId).who[0])}<em>!</em></button>`:''}${bench.map(id=>`<button data-action="npc" data-id="${esc(id)}" aria-label="${esc(NPC[id].name)}">${avatar(id)}</button>`).join('')}</div>
-  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:''}${due?`<button data-action="echoOpen">문 앞에 누가 와 있어요</button>`:''}${go?`<button data-action="${go[0]}">${go[1]}</button>`:''}<button data-action="achOpen">업적 ${t.ach.length}/${ACH.length}</button></div>
+  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:''}${DS()?.chip()||''}${due?`<button data-action="echoOpen">문 앞에 누가 와 있어요</button>`:''}${go?`<button data-action="${go[0]}">${go[1]}</button>`:''}<button data-action="achOpen">업적 ${t.ach.length}/${ACH.length}</button></div>
   <div class="mo-news"><small>${esc(latest.category||'법조일보')} · ${label(t.m).replace('년 ','.').replace('월','')}</small><b>${esc(String(latest.title||'조용한 달입니다').slice(0,46))}</b></div></div>
  ${stats(s)}
  <div class="mo-ap"><small>행동력</small><span>${Array.from({length:Math.max(mx,t.ap)},(_,i)=>`<i class="${i<t.ap?'on':''}"></i>`).join('')}</span><b>${t.ap}/${mx}</b></div>
@@ -134,11 +137,11 @@ const back_=()=>pre()?'돌아가기 ▶':'집무실로 ▶';
 const guard=id=>{const t=turn(),a=actOf(id);return a&&t.ap>=a.cost&&!t.done[id]};
 function openTale(){const s=tale();if(!s){hub();return}const f=ctx(),V=ST().val,w=V(s.who,f),img=w[2].startsWith('img:')?`<img class="mo-art wide" src="./art/${w[2].slice(4)}.jpg" alt="">`:`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${w[2]}.webp" alt=""></span><div><b>${esc(w[0])}</b><small>${esc(w[1])}</small></div></div>`;
  modal(s.title,`<i data-juice="witness" hidden></i><p class="qk-tag mo-tale">이야기 ${turn().tale.length+1}</p>${img}<p class="fi-lead">${esc(V(s.t,f))}</p><div class="qk-opts">${s.a.map((c,i)=>opt('talePick',i,V(c[0],f),c[3]?.need)).join('')}</div>`,'<p class="se-note">이야기는 여기서 고른 대로 이어져요</p>')}
-function pickTale(i){const s=tale(),t=turn(),c=s?.a[i];if(!c||locked(c[3]?.need))return;const V=ST().val,cx=ctx(),fx=V(c[2],cx),text=V(c[1],cx);t.tale.push(s.id);(t.book??=[]).push([s.id,i,pre()?-1-pre().t:t.m,V(c[0],cx)]);const d=change(t.st,fx,pre()?YOUNG.tale:1);ST().flags(t.f,fx);check();save();
+function pickTale(i){const s=tale(),t=turn(),c=s?.a[i];if(!c||locked(c[3]?.need))return;const V=ST().val,cx=ctx(),fx=V(c[2],cx),text=V(c[1],cx);t.tale.push(s.id);(t.book??=[]).push([s.id,i,pre()?-1-pre().t:t.m,V(c[0],cx)]);const d=change(t.st,fx,pre()?YOUNG.tale:1);ST().flags(t.f,fx);if(c[3]?.seed&&DS())DS().plant(DS().state(),c[3].seed,pre()?2011+Math.floor(pre().t/2):DS().yr());check();save();
  modal(s.title,`<i data-juice="echo" hidden></i><blockquote class="t4-excerpt t4-reveal-a">${esc(text)}</blockquote>${Object.keys(d).length?`<p class="mo-fx">${FX(d)}</p>`:''}`,btn('hubGo',back_()))}
 /* the people whose lives turned, and the story so far */
 function book(){if(pre())return bookPre();const L=(S.fates||[]).filter(f=>NPC[f.id]).slice().reverse(),t=turn();
- modal('인물 도감',`<div class="mo-book">${L.slice(0,60).map(f=>`<button data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></button>`).join('')||'<p>아직 비어 있어요.</p>'}</div>${t.book?.length?`<h4>지나온 이야기</h4><ol class="mo-past">${t.book.map(([id,,m,l])=>`<li><small>${m<0?PR().term(-1-m):label(m)}</small><b>${esc([...ST().STORY,...PR().PRE].find(s=>s.id===id)?.title||'')}</b><span>${esc(l)}</span></li>`).join('')}</ol>`:''}`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
+ modal('인물 도감',`<div class="mo-book">${L.slice(0,60).map(f=>`<button data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></button>`).join('')||'<p>아직 비어 있어요.</p>'}</div>${t.book?.length?`<h4>지나온 이야기</h4><ol class="mo-past">${t.book.map(([id,,m,l])=>`<li><small>${m<0?PR().term(-1-m):label(m)}</small><b>${esc([...ST().STORY,...PR().PRE,...(DS()?.TEMPT||[])].find(s=>s.id===id.replace('d:',''))?.title||'')}</b><span>${esc(l)}</span></li>`).join('')}</ol>`:''}`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
 function ach(){const t=turn();modal('업적',`<p class="small">업적은 다음 판사에게 이어져요. 하나마다 기본 능력치가 1씩 높게 시작해요.</p><div class="mo-ach">${ACH.map(([id,n,d])=>`<div class="${t.ach.includes(id)?'on':''}"><b>${n}</b><small>${d}</small></div>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
 function tired(){const t=turn();modal('오늘은 여기까지',`<p class="fi-lead">재판을 열 힘이 남지 않았어요. 행동력이 ${trialCost(t.st)} 필요한데 ${t.ap} 남았어요.</p>`,`<div class="t4-stack">${btn('monthNext','다음 달 ▶')}<button class="qk-close" data-action="hubGo">집무실로</button></div>`)}
 
@@ -242,5 +245,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
    done('meet',p.name,fill(s[1],p.name),s[2],`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(p.name)}</b></div></div><p class="fi-lead">${esc(fill(s[0],p.name))}</p>`)}}[a];
  if(go){e.preventDefault();go();return}
  const fresh=a==='start'&&!S.name,out=before(e);if(fresh&&S.name&&!S.run?.n&&startWay()==='school'){begin();}return out};
-root.VerdictMonth={...api,pre,startCards,turn,home,verdict,pay,canTry,tired,passiveOf,abilities,nextMonth,hub,tale,needOf,mine,FXhtml:FX,label};
+root.VerdictMonth={...api,stats,step,pre,startCards,turn,home,verdict,pay,canTry,tired,passiveOf,abilities,nextMonth,hub,tale,needOf,mine,FXhtml:FX,label};
 })(typeof window!=='undefined'?window:globalThis);

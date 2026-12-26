@@ -55,7 +55,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const T=()=>root.VerdictTrialCore,TP=()=>root.VerdictTrialPlay;
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const run=()=>{S.run??=fresh();S.echoes??=[];S.fates??=[];S.powers??={};return S.run};
-const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0)+(root.VerdictMonth?.passiveOf(k)||0);   // what was chosen for good, and for this half-year
+const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0)+(root.VerdictMonth?.passiveOf(k)||0)+(root.VerdictDestiny?.power?.(k)||0);   // what was chosen for good, and for this half-year
 const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.picks||0)+n};
 const choices=()=>S.picks>0?draw(S.powers||{},S.run.step*31+S.run.n+S.picks):[];
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');

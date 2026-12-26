@@ -2524,7 +2524,7 @@ function boardRow(c,st){
   ${t?`<span class="t4-lite" style="--f:${(at/(n+1)).toFixed(3)}" aria-hidden="true">${dots}</span>`:''}</button>`;
 }
 function landing(html){
- if(window.VerdictMonth?.pre?.())return `<div class="t4-landing">${window.VerdictMonth.home()}</div>`;
+ if(window.VerdictMonth?.pre?.()||!S.ended&&window.VerdictDestiny?.out?.())return `<div class="t4-landing">${window.VerdictMonth.home()}</div>`;
  const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),over=S.ended&&!!S.run?.n,inbox=over?['']:html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
  if(!inbox)return html;
  const open=openCases().filter(c=>S.cases[c.id]&&!S.cases[c.id].verdict);
