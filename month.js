@@ -11,8 +11,9 @@ const STAT={insight:['통찰','#6fa8ff'],law:['법리','#d9b36a'],heart:['공감
 const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
 const TEMPER={'t-principle':{law:10},'t-empathy':{heart:10},'t-careful':{insight:10},'t-swift':{body:10},'t-conviction':{fame:5,law:5}};
 const start=(temper,bonus=0)=>{const b={insight:30,law:35,heart:30,body:45,fame:10,stress:10};for(const [k,v] of Object.entries(TEMPER[temper]||{}))b[k]+=v;for(const k of ['insight','law','heart','body'])b[k]+=bonus;return b};
-const apMax=s=>6+Math.floor(s.body/20)-(s.stress>=70?2:0);
-const trialCost=s=>s.body>=70?3:4;
+const hab=h=>!!root.VerdictCircle?.hab?.(h);   // a habit chosen for life (circle.js)
+const apMax=s=>6+Math.floor(s.body/20)-(s.stress>=70?2:0)+(hab('early')?1:0)+(hab('run')?1:0);
+const trialCost=s=>(s.body>=70?3:4)-(hab('brief')?1:0);
 const gain=(v,n,r=1)=>n<=0?n:r<1?Math.max(v<52?1:0,Math.round(n*.75*r*(1-v/80))):Math.max(1,Math.round(n*.75*(1-v/112)));   // the young slow down near fifty: nothing is taken back at the robe       // the higher, the slower
 const change=(s,fx,r=1)=>{const out={};for(const k of [...Object.keys(STAT),'stress'])if(fx[k]){const was=s[k];s[k]=clamp(was+(k==='stress'?fx[k]:gain(was,fx[k],r)));if(s[k]!==was)out[k]=s[k]-was}return out};
 const AFTER={S:{fame:5,insight:2,stress:5},A:{fame:4,insight:1,stress:6},B:{fame:1,law:1,stress:7},C:{stress:9},F:{fame:-4,stress:14}};
@@ -83,7 +84,7 @@ function check(){const t=turn(),r=S.run||{},x={n:r.n||0,best:r.best||0,top:Math.
  toast(`업적 · ${fresh[0][1]}${fresh.length>1?` 외 ${fresh.length-1}개`:''}`)}
 /* trials in the full courtroom still move the calendar; a new month found that way is a month all the same */
 function sync(){if(pre())return;const t=turn(),m=ym(cal()?.today()||0);if(m>t.m)roll(m)}
-function roll(m){const t=turn();const hard=t.st.stress>=90;t.m=m;t.done={};t.st.stress=clamp(t.st.stress+(hard?-30:2));if(t.st.fame>20)t.st.fame--;t.ap=apMax(t.st);if(hard){t.ap=Math.ceil(t.ap/2);t.fell=true}}
+function roll(m){const t=turn();const hard=t.st.stress>=90&&!hab('iron');t.m=m;t.done={};t.st.stress=clamp(t.st.stress+(hard?-30:2));if(t.st.fame>20&&!hab('guard'))t.st.fame--;t.ap=apMax(t.st);if(hard){t.ap=Math.ceil(t.ap/2);t.fell=true}}
 function nextMonth(){
  if(pre())return nextTerm();
  if(S.ended)return root.VerdictFinale.open();if(DS()?.pending())return DS().next();const t=turn();cal().advanceTo(dayOf(t.m+1));sync();check();DS()?.tick();save();
@@ -110,7 +111,7 @@ function home(){
  <div class="mo-scene"><img class="bg" src="./art/courtroom.jpg" alt=""><img class="me" src="${face()}" alt="${esc(S.name)} 판사">
   <div class="mo-date"><b>${label(t.m)}</b><span>${age_()}세</span></div>
   <div class="mo-left">${due?`<button data-action="echoOpen" aria-label="누가 찾아왔어요">${avatar(CASES.find(x=>x.id===due.caseId).who[0])}<em>!</em></button>`:''}${bench.map(id=>`<button data-action="npc" data-id="${esc(id)}" aria-label="${esc(NPC[id].name)}">${avatar(id)}</button>`).join('')}</div>
-  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:''}${DS()?.chip()||''}${due?`<button data-action="echoOpen">문 앞에 누가 와 있어요</button>`:''}${go?`<button data-action="${go[0]}">${go[1]}</button>`:''}<button data-action="achOpen">업적 ${t.ach.length}/${ACH.length}</button></div>
+  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:''}${DS()?.chip()||''}${due?`<button data-action="echoOpen">문 앞에 누가 와 있어요</button>`:''}${go?`<button data-action="${go[0]}">${go[1]}</button>`:''}<button data-action="roomOpen">내 방</button></div>
   <div class="mo-news"><small>${esc(latest.category||'법조일보')} · ${label(t.m).replace('년 ','.').replace('월','')}</small><b>${esc(String(latest.title||'조용한 달입니다').slice(0,46))}</b></div></div>
  ${stats(s)}
  <div class="mo-ap"><small>행동력</small><span>${Array.from({length:Math.max(mx,t.ap)},(_,i)=>`<i class="${i<t.ap?'on':''}"></i>`).join('')}</span><b>${t.ap}/${mx}</b></div>
@@ -123,15 +124,16 @@ const fill=(x,n)=>x.replace(/\{N(?:\|([^}]+))?\}/g,(_,j)=>j?Q().P(n,j):n);
 const locked=need=>need&&Object.entries(need).find(([k,v])=>turn().st[k]<v);
 const opt=(a,i,l,need,sub='')=>{const lk=locked(need);return `<button class="qk-opt ${need?'gate':''}" style="--i:${i}" data-action="${a}" data-i="${i}" ${lk?'disabled':''}><span><span>${esc(l)}</span>${need?`<b>${STAT[Object.keys(need)[0]][0]} ${Object.values(need)[0]}${lk?` 필요 · 지금 ${turn().st[lk[0]]}`:''}</b>`:sub?`<b>${sub}</b>`:''}</span></button>`};
 const HOME2=[['{N|이} 먼저 잠들어 있습니다. 식탁에 쪽지와 식은 찌개가 있습니다. ‘데워 먹어. 또 그냥 먹지 말고.’',['데워 먹는다','시키는 대로 했습니다. 쪽지는 모아 둔 상자에 넣었습니다. 백 장이 넘었습니다.',{stress:-16,heart:3}],['깨운다','{N|이} 눈도 못 뜨고 말했습니다. “이겼어, 졌어?” 판사는 이기고 지지 않는다고 백 번째 말했습니다.',{stress:-14,heart:4}]],['{N|이} 사건을 묻습니다. 말할 수 없는 게 더 많습니다.',['날씨 얘기를 한다','“그 정도로 힘들었구나.” {N|은} 다 알아들었습니다.',{stress:-15,heart:3}],['손만 잡는다','둘이 텔레비전을 껐습니다. 냉장고 소리가 들렸습니다.',{stress:-18}]]];
-const scene=a=>{const n=turn().log[a.id]||0,L=a.id==='home'&&!pre()&&turn().f.married&&!S.couple?[...HOME2,...a.s]:a.s;return at(L,n+(pre()||L!==a.s?0:a.id.length))};
+const scene=a=>{const n=turn().log[a.id]||0,L=a.id==='home'&&!pre()&&turn().f.married&&!S.couple?[...HOME2,...a.s]:a.s;const M=root.VerdictCircle?.state()?.momGone&&!pre()?L.filter(x=>!/엄마|어머니/.test(x[0]+x[1]+x[2])):L;return at(M.length?M:L,n+(pre()||L!==a.s?0:a.id.length))};
 const people=()=>{const L=[],pal=Object.entries(turn().aff||{}).filter(([,n])=>n>=3).map(([id])=>({id:'pal:'+id,k:'pal',s:CA().PEOPLE[id][3],p:id})),mine=pal.length?[at(pal,turn().m)]:[];for(const f of (S.fates||[]).slice(-12).reverse())if(NPC[f.id]&&NPC[f.id].alive!==false&&!/교도소/.test(f.text)&&!L.some(x=>x.id===f.id))L.push({id:f.id,k:f.tone==='bad'?'bad':'good',s:f.text});const m=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]).map(id=>({id,k:'mate',s:NPC[id].role||'재판부'}));return [...mine,...L.slice(0,2),...m].slice(0,4)};
 function openAct(id){const t=turn(),a=actOf(id);if(!a||t.ap<a.cost||t.done[id])return;const J='<i data-juice="echo" hidden></i>',back='<button class="qk-close" data-action="dismiss">그만두기</button>';
  if(a.map)return openMap();if(a.trip)return openTrip(back);
  if(a.talk){const c=talkCase();return modal('친구들과 사건 이야기',`${J}${t.pre.end?`<p class="small mo-end"><b>지난번 그 사건</b> ${esc(t.pre.end)}</p>`:''}<p class="qk-tag">뉴스</p><p class="se-head">${esc(c[0])}</p><p class="fi-lead">${esc(c[1])}</p><div class="qk-opts">${[c[2],c[3]].map((l,i)=>opt('talkPick',i,l)).join('')}</div>`,back)}
  if(id==='trip')return modal('어디로 갈까요?',`${J}<div class="qk-opts">${TRIPS.map(([n,d,c,fx],i)=>`<button class="qk-opt" style="--i:${i}" data-action="tripGo" data-i="${i}" ${S.cash<c?'disabled':''}><span><span>${n}</span><small class="mo-sub">${d}</small><b>${c}만 원 · ${Object.entries(fx).filter(([k])=>k!=='stress').map(([k])=>STAT[k][0]).join(', ')} 오름</b></span></button>`).join('')}</div>`,back);
+ if(id==='meet'&&root.VerdictCircle){const o=people().filter(p=>p.k!=='pal')[0];return root.VerdictCircle.openAgenda(o?`<button class="qk-opt ci-in" data-action="meetGo" data-id="${esc(o.id)}" data-k="${o.k}">${avatar(o.id)}<span><span>${esc(NPC[o.id].name)}</span><b>${esc(o.s)}</b></span></button>`:'')}
  if(id==='meet'){const L=people();if(!L.length)return toast('아직 만날 사람이 없어요.');return modal('누구를 만날까요?',`${J}<div class="qk-opts">${L.map((p,i)=>`<button class="qk-opt" style="--i:${i}" data-action="meetGo" data-id="${esc(p.id)}" data-k="${p.k}">${p.p?`<img class="avatar" src="./art/people/${CA().PEOPLE[p.p][2]}.webp" alt="">`:avatar(p.id)}<span><span>${esc(p.p?CA().PEOPLE[p.p][0]:NPC[p.id].name)}</span><b>${esc(p.s)}</b></span></button>`).join('')}</div>`,back)}
  const s=scene(a);modal(a.n,`${J}<img class="mo-art" src="./art/${a.img}.jpg" alt=""><p class="fi-lead">${esc(fill(s[0],heartName()))}</p><div class="qk-opts">${s.slice(1).map((c,i)=>opt('actPick',i,c[0],c[3])).join('')}</div>`,back);ui.act=id}
-function done(id,title,text,fx,extra=''){const t=turn(),a=actOf(id);t.ap-=a.cost;t.done[id]=1;t.log[id]=(t.log[id]||0)+1;if(a.pay){const w=a.pay[gr()];t.won=(t.won||0)+w;extra+=`<p class="small mo-pay">+${w}만 원</p>`}const d=change(t.st,fx,pre()?YOUNG.card:1);ST().flags(t.f,fx);ui.act=null;check();save();
+function done(id,title,text,fx,extra=''){const t=turn(),a=actOf(id);t.ap-=a.cost;t.done[id]=1;t.log[id]=(t.log[id]||0)+1;if(a.pay){const w=a.pay[gr()];t.won=(t.won||0)+w;extra+=`<p class="small mo-pay">+${w}만 원</p>`}if(id==='trip'&&!pre()){root.VerdictCircle?.note(`${title}에 다녀온 날`);root.VerdictCircle?.tripTip()}const d=change(t.st,id==='study'&&hab('memo')?{...fx,law:(fx.law||0)+4}:fx,pre()?YOUNG.card:1);ST().flags(t.f,fx);ui.act=null;check();save();
  modal(title,`<i data-juice="witness" hidden></i>${extra}<blockquote class="t4-excerpt t4-reveal-a">${esc(text)}</blockquote><p class="mo-fx">${FX(d)}</p>`,btn('hubGo',back_()))}
 const back_=()=>pre()?'돌아가기 ▶':'집무실로 ▶';
 const guard=id=>{const t=turn(),a=actOf(id);return a&&t.ap>=a.cost&&!t.done[id]};
@@ -141,7 +143,7 @@ function pickTale(i){const s=tale(),t=turn(),c=s?.a[i];if(!c||locked(c[3]?.need)
  modal(s.title,`<i data-juice="echo" hidden></i><blockquote class="t4-excerpt t4-reveal-a">${esc(text)}</blockquote>${Object.keys(d).length?`<p class="mo-fx">${FX(d)}</p>`:''}`,btn('hubGo',back_()))}
 /* the people whose lives turned, and the story so far */
 function book(){if(pre())return bookPre();const L=(S.fates||[]).filter(f=>NPC[f.id]).slice().reverse(),t=turn();
- modal('인물 도감',`<div class="mo-book">${L.slice(0,60).map(f=>`<button data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></button>`).join('')||'<p>아직 비어 있어요.</p>'}</div>${t.book?.length?`<h4>지나온 이야기</h4><ol class="mo-past">${t.book.map(([id,,m,l])=>`<li><small>${m<0?PR().term(-1-m):label(m)}</small><b>${esc([...ST().STORY,...PR().PRE,...(DS()?.TEMPT||[])].find(s=>s.id===id.replace('d:',''))?.title||'')}</b><span>${esc(l)}</span></li>`).join('')}</ol>`:''}`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
+ modal('인물 도감',`${root.VerdictCircle?`<h4>내 사람들</h4>${root.VerdictCircle.people()}<h4>내 판결이 바꾼 사람</h4>`:''}<div class="mo-book">${L.slice(0,60).map(f=>`<button data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></button>`).join('')||'<p>아직 비어 있어요.</p>'}</div>${t.book?.length?`<h4>지나온 이야기</h4><ol class="mo-past">${t.book.map(([id,,m,l])=>`<li><small>${m<0?PR().term(-1-m):label(m)}</small><b>${esc([...ST().STORY,...PR().PRE,...(DS()?.TEMPT||[])].find(s=>s.id===id.replace('d:',''))?.title||'')}</b><span>${esc(l)}</span></li>`).join('')}</ol>`:''}`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
 function ach(){const t=turn();modal('업적',`<p class="small">업적은 다음 판사에게 이어져요. 하나마다 기본 능력치가 1씩 높게 시작해요.</p><div class="mo-ach">${ACH.map(([id,n,d])=>`<div class="${t.ach.includes(id)?'on':''}"><b>${n}</b><small>${d}</small></div>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">닫기</button>')}
 function tired(){const t=turn();modal('오늘은 여기까지',`<p class="fi-lead">재판을 열 힘이 남지 않았어요. 행동력이 ${trialCost(t.st)} 필요한데 ${t.ap} 남았어요.</p>`,`<div class="t4-stack">${btn('monthNext','다음 달 ▶')}<button class="qk-close" data-action="hubGo">집무실로</button></div>`)}
 

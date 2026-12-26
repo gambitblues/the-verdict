@@ -65,6 +65,7 @@ node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
 node tests/career-run.test.cjs      # 등급·연속·신뢰 막대·누가 돌아오는지
 node tests/prologue.test.cjs        # 졸업식부터 임용까지 모든 갈래, 공부하면 붙는지
 node tests/destiny.test.cjs         # 실제 인원·인사 확률·유혹이 돌아오는지·인생 분포
+node tests/circle.test.cjs          # 인맥이 멀어지는 속도·소스 기댓값·버릇이 모두 쓰이는지
 node tests/precedents.test.cjs      # 양형기준·판결이 맞는 사건에 붙는지, 출처 문서와 같은지
 node tests/law-api.test.cjs         # 법제처 API 도구 (가짜 서버)
 node tests/month.test.cjs           # 능력치·행동력·카드·긴 이야기의 모든 갈래
@@ -72,7 +73,7 @@ node tests/season.test.cjs          # 반기 결산·갈림길 효과·사람들
 node tests/finale.test.cjs          # 은퇴: 이름·한마디·바로잡을 수 있는 판결
 node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/month.mjs; node tests/prologue.mjs; node tests/destiny.mjs; node tests/real-law.mjs; node tests/finale.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/month.mjs; node tests/prologue.mjs; node tests/destiny.mjs; node tests/real-law.mjs; node tests/circle.mjs; node tests/finale.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -131,5 +132,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v15.0.0 캠퍼스(기획자: "수강신청도 하고 전문분야도 정해지고, 만나는 사람들, 여행"): `campus.js` 순수 데이터·규칙(강의 `COURSES`, 분야 `FIELD`→사건 `contentPack.category`, 사람 `PEOPLE` 셋째 장면까지, 지도 `PLACES`, 여행 `TRIPS`), 화면은 `month.js`(지도는 `mapSvg`가 그림 파일 없이 그린다). 저장은 `S.turn.fields·aff·met·won·been`, 판사가 되면 `S.turn.major`(그 분야 사건은 카드 한 장 더: `quick_trial.js` total)와 옛 친구 `PAL`. 새 사람은 장면 셋과 `PAL` 한 줄이 다 있어야 한다.
 - v15.1.0(기획자: "인생이 어떻게 풀릴지 선택한 확률에 의해 — 대통령부터 지방 판사까지, 실제 비율을 가져와서, 유혹 하나가 영향"): `destiny.js` — 자리 `BENCH`·`OUT`(base·w·top), 이유 `reasons`, 유혹 `TEMPT`, 묻힌 일 `SEED`(w 0 좋은 일 ~ 4 수사), 인생 미리보기 `forecast`. 저장은 `S.turn.d`(할 일은 `d.q`에 줄 서고 `next()`가 하나씩 보여 준다). 법원을 떠나면 `d.out`, 홈은 `homeOut`, 새 사건은 안 나온다. **확률은 숫자로 보여 준다.** 유혹을 새로 쓰면 하나는 깨끗한 길, 받는 쪽은 `seed`를 단다. 실존 인물 이름은 쓰지 않는다. 숫자를 고치면 `tests/destiny.test.cjs`가 찍는 인생 분포(위로 갈수록 좁게)를 본다.
 - v15.2.0(기획자: "사건도 그렇게 보강해봐, 실제 api나 이런 걸로"): `precedents.js` — 양형기준 `GUIDE`(개월, `sentenceSpec`의 참고 범위가 됨), 대법원 판결 `RULES`(쉬운 말, 어느 쪽이 맞는지 말하지 않는다), 통계 `STAT`. **확인한 숫자·사건번호만 넣고** `docs/REAL_LAW.md`에 출처를 적는다(테스트가 둘을 맞춰 봄). 판결문 원문·실명은 싣지 않는다. 법제처 API는 `tests/law-api.cjs`(환경 변수 `LAW_OC`)로 작업할 때만 부르고 게임에서는 부르지 않는다.
+- v15.3.0(기획자: "재판만으로는 금방 안 한다. 캐릭터를 키우는 맛, 인생에 빠져들 요소. 인맥은 좋은 선택을 해야 유지되고, 동창회·골프·여행의 소스는 망할 수도 대박 날 수도"): `circle.js` — 사람 `PEOPLE`(성격 넷 `NATURE`), 모임 `GROUPS`, 경조사 `CALLS`, 소스 `LEADS`(확률·배수·남는 몫, 깨끗한 소스는 기댓값 0.75~1.5배), 버릇 `HABITS`(모두 실제 효과가 있어야 함), 아이·엄마·개, 사진첩, 내 방. 저장은 `S.turn.k`, 보여 줄 일은 `S.turn.d.q`에 `['c', 종류, …]`로 줄 선다. 돈은 `S.cash`(만 원). `tests/circle.test.cjs`가 40년 돈 분포를 찍는다. **주식 화면이나 미니게임은 넣지 않는다.**
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.
