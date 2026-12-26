@@ -65,6 +65,18 @@ function perform(c,t,o){
   return {doc:o.text,text:cut(r.result||'낼 수 있는 자료가 없다고 해요.',130),side:'n',note:'받지 못했어요',j:'order'}}
  return null;
 }
+/* v15: what this judge can do that another could not, once a trial each (month.js: 통찰·공감·법리 50) */
+function ability(c,t,k){
+ const M=window.VerdictMonth,u=t.used??={},A=M?.ABILITY.find(x=>x[0]===k);if(!A||u[k]||M.turn().st[A[1]]<M.needOf(k))return null;u[k]=true;t.qLeft=99;
+ const hide=t.witnesses.findIndex(w=>['protect','fear','flip'].includes(w.attitude)&&!w.owned&&!w.flipped),card=(i,x)=>({who:t.witnesses[i].id,name:Q().name(t,i),role:Q().role(c,t,i),side:'n',free:true,j:'shift',...x});
+ if(k==='read'){if(hide<0)return card(0,{plain:true,text:'증인들의 얼굴을 하나씩 봅니다. 꾸며 낸 기색은 없습니다.',note:'모두 아는 대로 말하고 있어요'});(t.read??=[]).push(hide);return card(hide,{plain:true,text:`${Q().P(Q().name(t,hide),'이')} 자꾸 방청석 쪽을 봅니다. 대답이 한 박자씩 늦습니다.`,note:'말하지 않은 게 있어요'})}
+ if(k==='open'){if(hide<0)return card(0,{plain:true,text:'물 한 잔을 건넸습니다. 증인은 괜찮다며 고개를 끄덕입니다.',note:'겁먹은 사람은 없어요'});
+  const w=t.witnesses[hide];w.owned=true;w.nerve={vague:0,slip:0};for(const h of t.heard)if(h.w===hide&&(h.mode==='cover'||h.mode==='vague'))h.struck=true;
+  const q=TP().questions(c,t,hide).filter(v=>!(w.askedIds||[]).includes(v.id)).sort((a,b)=>!!a.auto-!!b.auto)[0];if(q&&TP().ask(c,t,hide,q.id))return {...said(c,t,hide,lastHeard(t)),free:true,note:'마음을 열었어요',j:'flip'};
+  return card(hide,{text:'아까 한 말, 다 맞는 건 아니에요. 빼 주세요.',note:'앞서 한 말을 거뒀어요'})}
+ const o=TP().orders.available(c,t).find(o=>Q().exists(c,t,o));if(!o)return {doc:'기록 전체',text:'처음부터 끝까지 다시 넘겨 봤습니다. 빠진 장은 없습니다.',side:'n',free:true,note:'지금 더 찾을 자료는 없어요',j:'order'};
+ const r=perform(c,t,{k:'order',id:o.key,text:'빠진 자료'});return r&&{...r,free:true,got:'기록에서 찾아낸 자료'};
+}
 /* the trial day turns over between picks; what arrives overnight is shown with the next answer */
 function turnDay(c,st,t){
  if(t.daysDone+1>=t.minDays)return null;
@@ -74,7 +86,7 @@ function turnDay(c,st,t){
  if(TP().curOf(c)?.late&&!t.lateDone){Q().addLate(c,t);return '밤사이 새 자료가 들어왔어요.'}
  return null;
 }
-const total=(c,t)=>TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c));
+const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c)));   // one more look in the judge's own field
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
@@ -84,18 +96,18 @@ function open(c,t){
  const [A,B]=Q().voices(c,t),cur=TP().curOf(c),crim=crimOf(c),hook=window.VerdictSheets?.hooks?.[c.contentPack?.archetypeId]||cur?.summary||c.sub||'';
  const row=(id,role,line)=>line?`<div class="qk-voice">${id?avatar(id):'<span class="qk-none" aria-hidden="true">⚖</span>'}<p><small>${esc(role)}</small>“${esc(cut(line,84))}”</p></div>`:'';
  const accuser=crim?[null,'검사']:[c.who?.[0],`${cur?.decision?'신청인':'원고'} ${NPC[c.who?.[0]]?.name||''}`],defend=crim?[c.who?.[0],`피고인 ${NPC[c.who?.[0]]?.name||''}`]:[c.who?.[1],`${cur?.decision?'상대방':'피고'} ${NPC[c.who?.[1]]?.name||''}`];
- modal(plain(c.name),`<i data-juice="witness" hidden></i><p class="qk-tag">${esc(c.tag||'')}</p><p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${row(...accuser,A)}${row(...defend,B)}`,
+ modal(plain(c.name),`<i data-juice="witness" hidden></i><p class="qk-tag">${esc(c.tag||'')}</p>${window.VerdictMonth?.mine(c)?'<p class="qk-tag ca-mine">내 전문분야 · 한 번 더 볼 수 있어요</p>':''}<p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${row(...accuser,A)}${row(...defend,B)}`,
   `<div class="t4-stack"><button class="btn primary full" data-action="qkBegin">재판 시작 ▶</button><button class="btn outline full" data-action="qkLeave">사건 기록 보기</button></div>`);
 }
 function play(c,t){
  const s=t.quick,l=s.last;
  const said=l?`<div class="qk-said">${l.day?`<p class="qk-day">${esc(l.day)}</p>`:''}${l.who?face(l.who,l.name,l.role):`<p class="qk-doc"><b>${esc(l.doc)}</b>${l.got?`<small>${esc(l.got)}</small>`:''}</p>`}
-  <blockquote class="t4-excerpt t4-reveal-a">${l.who?'“':''}${esc(l.who?String(l.text).replace(/["“]([^"”]*)["”]/g,'‘$1’'):l.text)}${l.who?'”':''}</blockquote>${l.note||l.side==='p'||l.side==='d'?`<p class="qk-note">${lean(c,l.side)}${l.note?`<span>${esc(l.note)}</span>`:''}</p>`:''}</div>`:'<p class="qk-ask">무엇부터 확인할까요?</p>';
+  <blockquote class="t4-excerpt t4-reveal-a">${l.who&&!l.plain?'“':''}${esc(l.who&&!l.plain?String(l.text).replace(/["“]([^"”]*)["”]/g,'‘$1’'):l.text)}${l.who&&!l.plain?'”':''}</blockquote>${l.note||l.side==='p'||l.side==='d'?`<p class="qk-note">${lean(c,l.side)}${l.note?`<span>${esc(l.note)}</span>`:''}</p>`:''}</div>`:'<p class="qk-ask">무엇부터 확인할까요?</p>';
  let opts;
  if(s.illegal)opts=`<p class="qk-ask">몰래, 법을 어기고 얻은 자료예요. 써도 될까요?</p><button class="qk-opt" data-action="qkIllegal" data-v="use"><b>쓴다</b><span>진실이 먼저다</span></button><button class="qk-opt" data-action="qkIllegal" data-v="exclude"><b>뺀다</b><span>법원은 불법으로 얻은 자료를 쓰지 않는다</span></button>`;
  else if(s.n>=s.max||!s.offer.length)opts='<button class="btn primary full qk-go" data-action="qkJudge">판결하러 가기 ▶</button>';
  else opts=s.offer.map((o,i)=>`<button class="qk-opt ${o.top?'top':''}" style="--i:${i}" data-action="qkPick" data-i="${i}">${o.who?avatar(o.who):''}<span><b>${esc(o.tag)}</b><span>${esc(o.text)}</span>${o.sense?'<small>말하지 않은 게 있는 눈치예요</small>':o.worth?'<small>꼭 봐야 할 자료 같아요</small>':''}</span></button>`).join('');
- modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<button class="qk-deep" data-action="qkDeep">자세히 심리하기</button></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>`,'<button class="qk-close" data-action="qkLeave">잠시 멈추기</button>');
+ modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<button class="qk-deep" data-action="qkDeep">자세히 심리하기</button></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>${!s.illegal&&s.n<s.max&&window.VerdictMonth?window.VerdictMonth.abilities(t):''}`,'<button class="qk-close" data-action="qkLeave">잠시 멈추기</button>');
 }
 function judge(c,t){
  const L=TP().citables(c,t).filter(i=>!i.illegal),[a,b]=words(c),col=(side,w,k)=>{const xs=L.filter(i=>i.side===side).filter((i,n,all)=>all.findIndex(v=>(v.name||v.label)===(i.name||i.label))===n);return `<div class="${k}"><b>${w} 쪽</b>${xs.slice(-4).map(i=>`<p>${esc(cut(i.kind==='evidence'?i.label:i.name||i.label,22))}</p>`).join('')||'<p class="none">없음</p>'}</div>`};
@@ -133,16 +145,18 @@ async function go(c){
  if(id&&V?.cases?.[id]&&!V.isLoaded(id)){try{await V.load(id)}catch{toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.');return false}}
  if(!TP().curOf(c))return false;
  ui.caseId=c.id;ui.tab='court';ui.vsheet=null;ui.sceneFlow=false;const t=TP().ensure(c,st);if(!on(t))return false;
- const s=t.quick;if(!s)open(c,t);else if(s.offer)play(c,t);else judge(c,t);return true;
+ const s=t.quick;if(!s&&!t.daysDone&&!t.heard.length&&window.VerdictMonth&&!window.VerdictMonth.canTry()){window.VerdictMonth.tired();return true}if(!s)open(c,t);else if(s.offer)play(c,t);else judge(c,t);return true;
 }
 function begin(c,st,t){
+ if(!t.daysDone&&t.dates?.[t.day]==null)window.VerdictMonth?.pay();t.still=true;
+ if((window.VerdictMonth?.turn().st.heart||0)>=70)t.witnesses.forEach((w,i)=>{if(w.attitude==='fear')w.nerve={vague:0,slip:0}});   // people speak more easily to this judge
  if(t.dates?.[t.day]==null){TP().openSession(c,st);TP().orders.resolve(c,t);window.VerdictV6?.onSessionOpen?.(c,t)}
  t.cards=[];t.storySeen=true;t.qLeft=t.qpd;t.quick={n:0,max:total(c,t),last:null};t.quick.offer=draw(c,t);save();play(c,t);
 }
 function step(c,st,t,r){
  t.qLeft=t.qpd;   // picks are counted by t.quick, not by the day's questions
- const s=t.quick,per=Math.ceil(s.max/t.minDays);s.last=r;if(!r.ask)s.n++;
- if(!s.illegal&&s.n%per===0&&s.n<s.max){const day=turnDay(c,st,t);if(day)s.last={...r,day}}
+ const s=t.quick,per=Math.ceil(s.max/t.minDays);s.last=r;if(!r.ask&&!r.free)s.n++;
+ if(!s.illegal&&!r.free&&s.n%per===0&&s.n<s.max){const day=turnDay(c,st,t);if(day)s.last={...r,day}}
  s.offer=draw(c,t);save();play(c,t);
 }
 const before=clicker;
@@ -152,10 +166,11 @@ clicker=function(e){
   if(a==='qkGo')return void go(c);
   if(a==='qkBegin')return begin(c,st,t);
   if(a==='qkLeave'){ui.modal=null;save();render();return}
-  if(a==='qkDeep'){t.deep=true;t.qLeft=Math.max(1,(t.qpd||6)-t.heard.filter(h=>h.day===t.day).length);ui.modal=null;ui.t4tab='case';save();render();toast('증거와 증인을 하나씩 직접 살펴볼 수 있어요.');return}
+  if(a==='qkDeep'){t.deep=true;delete t.still;t.qLeft=Math.max(1,(t.qpd||6)-t.heard.filter(h=>h.day===t.day).length);ui.modal=null;ui.t4tab='case';save();render();toast('증거와 증인을 하나씩 직접 살펴볼 수 있어요.');return}
   if(!s)return;
   if(a==='qkPick'){const o=s.offer?.[+el.dataset.i];if(!o||s.n>=s.max)return;s.from=weigh(c,t).tilt;const r=perform(c,t,o);if(!r){s.offer=draw(c,t).filter(v=>v.id!==o.id);save();return play(c,t)}return step(c,st,t,r)}
   if(a==='qkIllegal'){const e2=t.evidence.find(v=>v.id===s.illegal);s.from=weigh(c,t).tilt;delete s.illegal;if(!e2)return play(c,t);Q().decide(c,t,e2,el.dataset.v==='use'?'use':'exclude');return step(c,st,t,el.dataset.v==='use'?{...show(c,t,e2),note:'나중에 문제가 될 수 있어요',j:'evidence'}:{doc:e2.title,text:'이 자료는 없는 것으로 하고 판단합니다.',side:'n',j:'order'})}
+  if(a==='qkAbil'){if(s.illegal||s.n>=s.max)return;s.from=weigh(c,t).tilt;const r=ability(c,t,el.dataset.k);if(r)step(c,st,t,r);return}
   if(a==='qkBack'){s.offer??=[];return play(c,t)}
   if(a==='qkJudge')return judge(c,t);
   if(a==='qkVerdict'){const L=sentences(c,el.dataset.id);if(L.length>1)return sentenceScreen(c,t,L);if(L.length)return deliver(c,st,t,L[0].v);Q().setOption(c,el.dataset.id);return deliver(c,st,t,Q().state(c))}

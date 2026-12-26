@@ -55,7 +55,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const T=()=>root.VerdictTrialCore,TP=()=>root.VerdictTrialPlay;
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const run=()=>{S.run??=fresh();S.echoes??=[];S.fates??=[];S.powers??={};return S.run};
-const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0);   // what was chosen for good, and for this half-year
+const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0)+(root.VerdictMonth?.passiveOf(k)||0);   // what was chosen for good, and for this half-year
 const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.picks||0)+n};
 const choices=()=>S.picks>0?draw(S.powers||{},S.run.step*31+S.run.n+S.picks):[];
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
@@ -76,7 +76,7 @@ function onVerdict(c,t,dir,skill){
  if(kind)S.echoes.push({id:c.id+':'+kind,kind,caseId:c.id,due:r.n+1+(T().unit(t.seed+':due')<.5?0:1),v:Math.floor(T().unit(t.seed+':v')*3)});
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
- return {...res,truth:TP().truthText(c,t),missed};
+ return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
 
@@ -97,7 +97,7 @@ const brief=x=>{const s=String(x).split(/(?<=[.다요])\s+/).filter(Boolean),hea
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
  modal('그날, 실제로는',`${t.quick?`<p class="cr-order"><small>당신의 판결</small>${esc(t.final.sentence||t.final.label)}</p>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
-    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${fateHtml(c)}
+    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
   ${missedHtml(f.missed)}`,
   root.VerdictSeason.foot());
@@ -109,7 +109,7 @@ function takePower(k){if(!choices().includes(k))return;S.powers[k]=(S.powers[k]|
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
  if(!S.run?.n)return '';if(S.ended)return root.VerdictFinale?.endedCard()||'';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
- return `${e?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 능력을 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">능력 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
+ return `${e&&!root.VerdictMonth?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 특기를 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">특기 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
 }
 
 /* ---------- the people who come back ---------- */
