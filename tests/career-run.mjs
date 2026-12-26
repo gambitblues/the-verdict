@@ -28,8 +28,8 @@ await open('adv-cr-020','did');await judge('yes');await p.evaluate(()=>{ui.modal
 assert.equal(await p.evaluate(()=>S.run.streak),2);
 // 3) somebody is at the door; the answer changes what comes after
 await p.evaluate(()=>{for(const e of S.echoes)e.due=1;S.bigCase=1;VerdictDocket.sync();ui.modal=null;changeTab('courtList')});await s('4-home');
-assert.equal(await p.locator('.cr-door').count(),1);assert.equal(await p.locator('.cr-lives button').count(),3);assert.equal(await p.locator('.tv-pair.big').count(),1,'a step brings a big case');
-await p.locator('.cr-door').click();m=await modal();clean(m);assert.match(m,/편지/);await s('5-letter');await p.locator('[data-k="help"]').click();clean(await modal());
+assert.equal(await p.locator('.mo-right [data-action="echoOpen"]').count(),1);assert.equal(await p.locator('.cr-lives button').count(),3);assert.equal(await p.locator('.tv-pair.big').count(),1,'a step brings a big case');
+await p.locator('.mo-right [data-action="echoOpen"]').click();m=await modal();clean(m);assert.match(m,/편지/);await s('5-letter');await p.locator('[data-k="help"]').click();clean(await modal());
 await p.evaluate(()=>{for(const e of S.echoes)if(e.kind!=='retrial')e.done=true;else e.due=1;VerdictRun.openEcho()});m=await modal();clean(m);assert.match(m,/재심에서 무죄/);await s('6-retrial');await p.locator('[data-k="ok"]').click();
 assert.match(await p.evaluate(()=>S.fates[0].text),/재심에서 무죄/);
 // a step up: one of three powers, and it works in the very next trial

@@ -1,18 +1,17 @@
 /* THE VERDICT v14.2 — the season (planner, 2026-12-25, from slbcareer.com: 시즌 → 결과 → 사람들 말 → 갈림길 → 다음 시즌).
- *  season   four verdicts make half a year: a result page that counts up, then one fork with its effect said beforehand
+ *  season   half a year of the game calendar (month.js turns the months): a result page that counts up, then one fork with its effect said beforehand
  *  after    the people outside talk about a verdict without knowing what really happened
  *  next     one button always leads on: 결산 → 능력 → 찾아온 사람 → 다음 사건
  * Rules are pure (tests/season.test.cjs). Saved in S.half = {k,from,count,streak,mod,rows,last}. */
 (root=>{
 'use strict';
-const LEN=4;
 const name=k=>`${2027+Math.floor(k/2)}년 ${k%2?'하반기':'상반기'}`;
 /* game-calendar day (0 = 2027-03-01) on which half-year k begins */
 const startDay=k=>Math.round((Date.UTC(2027+Math.floor(k/2),k%2?6:0,1)-Date.UTC(2027,2,1))/864e5);
 const at=day=>{let k=0;while(startDay(k+1)<=day)k++;return k};
 const right=c=>(c.S||0)+(c.A||0);
-function headline(c){const n=LEN,r=right(c),f=c.F||0;
- return r===n?'한 번도 틀리지 않은 반년':f===0&&r>=n-1?'흔들림 없이 지나간 반년':f>=3?'잠이 오지 않는 반년':f===2?'두 번이 마음에 걸리는 반년':r>=2&&f?'잘해 냈지만 한 번이 아픈 반년':r>=2?'제 몫을 해낸 반년':f?'아쉬움이 남은 반년':'진실이 반쯤 가려진 반년'}
+function headline(c){const n=Object.values(c).reduce((a,b)=>a+b,0),r=right(c),f=c.F||0;if(!n)return '법정을 비운 반년';
+ return r===n&&n>1?'한 번도 틀리지 않은 반년':f===0&&r>=n-1?'흔들림 없이 지나간 반년':f>=3?'잠이 오지 않는 반년':f===2?'두 번이 마음에 걸리는 반년':r>=2&&f?'잘해 냈지만 한 번이 아픈 반년':r>=2?'제 몫을 해낸 반년':f?'아쉬움이 남은 반년':'진실이 반쯤 가려진 반년'}
 /* one fork each half-year. fx is in force for the next four verdicts (career_run power(): ask·ear·paper·steady; rate·big·risk) */
 const FORKS=[
  {id:'big',who:'부장판사',t:'큰 사건을 더 맡아 볼 텐가',q:'다들 피하는 사건이 두 건 있네. 자네라면 맡겨도 될 것 같은데.',a:[['맡겠습니다','큰 사건 2건 · 신뢰가 훨씬 빨리 · 틀리면 깎여요',{big:2,rate:1.3,risk:1}],['지금 사건에 집중하겠습니다','틀려도 연속이 한 번 지켜져요',{steady:1}]]},
@@ -37,19 +36,19 @@ const TALK={
 };
 const pool=({crim,side,type,heavy})=>side>0&&side<1?'half':crim?side<=0?'no':['suspend','fine'].includes(type)?'light':['life','death'].includes(type)||heavy?'heavy':'yes':side>0?'civilYes':'civilNo';
 function talk(x,unit){const L=TALK[pool(x)].slice(),out=[];for(let i=0;i<3;i++)out.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return out}
-const api={LEN,name,startDay,at,headline,FORKS,pickFork,TALK,pool,talk,right};
+const api={name,startDay,at,headline,FORKS,pickFork,TALK,pool,talk,right};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 /* ================= screen ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const T=()=>root.VerdictTrialCore,cal=()=>root.VerdictCalendar;
 const season=()=>S.half??={k:at(cal()?.today()||0),from:S.run?.n||0,count:{...(S.run?.count||{})},mod:{},rows:[],last:[]};
-const done=()=>Math.min(LEN,(S.run?.n||0)-season().from),due=()=>!!S.run&&done()>=LEN;
+const done=()=>(S.run?.n||0)-season().from,due=()=>!!S.run?.n&&!S.ended&&season().k<at(cal()?.today()||0);
 const mod=k=>S.half?.mod?.[k]||0;
 const plain=x=>String(x||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 /* the one button that leads on */
 function nextButton(){
- const [a,l]=S.ended?['finaleOpen','마지막 회고 ▶']:due()?['seasonOpen',`${name(season().k)} 결산 ▶`]:root.VerdictRun.choices().length?['powerOpen','한 단계 올랐어요 · 능력 고르기 ▶']:root.VerdictRun.due()?['echoOpen','누가 찾아왔어요 ▶']:['nextCase','다음 사건 ▶'];
+ const [a,l]=S.ended?['finaleOpen','마지막 회고 ▶']:due()?['seasonOpen',`${name(season().k)} 결산 ▶`]:root.VerdictRun.choices().length?['powerOpen','한 단계 올랐어요 · 특기 고르기 ▶']:root.VerdictRun.due()?['echoOpen','누가 찾아왔어요 ▶']:['hubGo','집무실로 ▶'];
  return `<button class="btn primary full" data-action="${a}">${l}</button>`}
 const foot=()=>`<div class="t4-stack">${nextButton()}<button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`;
 
@@ -63,13 +62,13 @@ function outside(id){
 }
 function settle(){
  const s=season(),r=S.run,c={};for(const g of 'SABCF')c[g]=(r.count[g]||0)-(s.count[g]||0);
- const row={k:s.k,n:LEN,right:right(c),wrong:c.F,step:r.step,line:headline(c)};
+ const row={k:s.k,n:done(),right:right(c),wrong:c.F,step:r.step,line:headline(c)};
  if(s.rows.at(-1)?.k!==s.k){s.rows.push(row);s.rows=s.rows.slice(-90)}
  return row;
 }
 const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${l}</small></div>`;
 function openSeason(){
- if(!due())return;const s=season(),row=settle(),r=S.run,total=S.fates?.length||0,ch=S.fates?.slice(-LEN).filter(f=>f.tone==='bad').length||0;save();
+ if(!due())return;const s=season(),row=settle(),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0;save();
  modal(`${name(row.k)} 결산`,`<i data-juice="season" hidden></i><p class="se-head">${esc(row.line)}</p><div class="se-tiles">${tile(row.right,'가려낸 진실','good')}${tile(row.wrong,'오판',row.wrong?'bad':'')}${tile(r.best,'최고 연속')}</div>
   <div class="cr-step"><b>${esc(root.VerdictRun.stepName(r.step))}</b><div class="cr-bar"><b style="--from:0;--to:${(r.xp/root.VerdictRun.need(r.step)).toFixed(3)}"></b></div></div>
   <p class="se-sum">지금까지 판결 <b>${r.n}</b>번, 내 판결이 바꾼 사람 <b>${total}</b>명${ch?`<br>틀린 판결로 인생이 바뀐 사람이 <b class="bad">${ch}</b>명이에요`:''}</p>`,
@@ -78,17 +77,15 @@ function openSeason(){
 const forkNow=()=>{const s=season();return FORKS.find(f=>f.id===s.fork)||pickFork(s.k,s.last)};
 function openFork(){
  if(!due())return;const f=forkNow();S.half.fork=f.id;save();
- modal(f.t,`<i data-juice="echo" hidden></i><p class="qk-tag se-who">${esc(f.who)}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(f.q)}</blockquote><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div>`,'<p class="se-note">다음 판결 네 번 동안 그대로 가요</p>');
+ modal(f.t,`<i data-juice="echo" hidden></i><p class="qk-tag se-who">${esc(f.who)}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(f.q)}</blockquote><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div>`,'<p class="se-note">다음 반년 동안 그대로 가요</p>');
 }
 function pick(i){
  if(!due())return;const s=season(),f=forkNow(),o=f.a[i];if(!o)return;
  S.steadyUsed=Math.min(S.steadyUsed||0,S.powers?.steady||0);   // what the last half-year lent is gone with it
- s.last=[...s.last,f.id].slice(-4);s.mod={...o[2],label:o[0],effect:o[1]};delete s.fork;s.k++;s.from=S.run.n;s.count={...S.run.count};
- const d=cal();if(d)d.advanceTo(Math.max(d.today(),startDay(s.k)));   // the world moves on to the new half-year
+ s.last=[...s.last,f.id].slice(-4);s.mod={...o[2],label:o[0],effect:o[1]};delete s.fork;s.k=at(cal()?.today()||0);s.from=S.run.n;s.count={...S.run.count};
  if(o[2].big)S.bigCase=(S.bigCase||0)+o[2].big;
  root.VerdictDocket?.sync();save();
- if(root.VerdictRun.choices().length||root.VerdictRun.due())return modal(name(s.k),`<p class="cr-result">${esc(o[1])}</p>`,foot());
- nextCase();
+ modal(name(s.k),`<i data-juice="echo" hidden></i><p class="cr-result">${esc(o[1])}</p>`,foot());
 }
 /* the next case, chosen here: a big pair first, then what is already on my desk, then the pair on the table */
 function options(){
@@ -107,7 +104,7 @@ function nextCase(){
 /* on the list: how far into the half-year, what is in force, and the seasons so far */
 function strip(){
  if(!S.run?.n)return '';const s=season(),n=done();
- return `<div class="se-strip"><b>${name(s.k)}</b><span class="qk-pips">${Array.from({length:LEN},(_,i)=>`<i class="${i<n?'':'done'}"></i>`).join('')}</span></div>${s.mod.effect?`<small class="se-mod">이번 반년 · ${esc(s.mod.effect)}</small>`:''}`}
+ return `<div class="se-strip"><b>${name(s.k)}</b><span>판결 ${n}번</span></div>${s.mod.effect?`<small class="se-mod">이번 반년 · ${esc(s.mod.effect)}</small>`:''}`}
 const history=()=>{const L=(S.half?.rows||[]).slice().reverse();return L.length?`<details class="cr-more se-hist"><summary>내 기록</summary><table><thead><tr><th>반기</th><th>진실</th><th>오판</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${name(r.k)}</td><td>${r.right}</td><td>${r.wrong}</td><td>${esc(root.VerdictRun.stepName(r.step))}</td></tr>`).join('')}</tbody></table>${root.VerdictFinale?.leave()||''}</details>`:''};
 
 const before=clicker;
@@ -115,5 +112,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  const go={seasonOpen:openSeason,seasonFork:openFork,seasonPick:()=>pick(+el.dataset.i),nextCase}[a];if(go){e.preventDefault();go();return}
  if(a==='acceptDocket'&&el.closest('#modal-root'))ui.modal=null;
  return before(e)};
-root.VerdictSeason={...api,season,due,done,mod,nextButton,foot,outside,strip,history,nextCase,options};
+root.VerdictSeason={...api,openSeason,season,due,done,mod,nextButton,foot,outside,strip,history,nextCase,options};
 })(typeof window!=='undefined'?window:globalThis);

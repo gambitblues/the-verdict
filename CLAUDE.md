@@ -37,7 +37,7 @@
 
 ## 확정된 설계 결정
 - **기다림 없음(2026-12-25 기획자 확정, 예전 '현실 시간 배당·기일 대기·점수 비공개·몇 년 뒤의 진실'을 뒤집음):** 새 사건은 늘 두 쌍이 놓여 있고(`game_hearings.js` sync, 맡으면 바로 채움) 다음 기일도 바로 열린다. 게임 달력만 `openSession`이 `14일 ÷ 진행 중 재판 수`(2~14일)로 움직인다. 진행 중 최대 5건.
-- **선고 직후에 진실·도장·놓친 것·바뀐 인생을 보여준다(`career_run.js`).** 수치는 여전히 보이지 않는다(막대와 이름만). 여론은 등급에 들어가지 않음. 진실은 기사·공유 카드·AI로 나가지 않는다. 돌아오는 사람 글은 `TEXT` 표에 있고, 새 글은 `tests/career-run.mjs`가 모두 띄워 본다.
+- **선고 직후에 진실·도장·놓친 것·바뀐 인생을 보여준다(`career_run.js`).** 수치는 여전히 보이지 않는다(진실 등급은 막대와 이름만, 능력치는 v15부터 숫자로). 여론은 등급에 들어가지 않음. 진실은 기사·공유 카드·AI로 나가지 않는다. 돌아오는 사람 글은 `TEXT` 표에 있고, 새 글은 `tests/career-run.mjs`가 모두 띄워 본다.
 - 재판일당 증인 신문 4번(민사 6번), 다른 재판부 넘기기 하루 1건.
 - 사건 출제 풀은 집필 사건 60건(`curated/`, v6에서 31~60번 추가 · 같은 유형 비율). 41·42·43·59번은 결정형(심리 1회 뒤 바로 결정, 금액 없음). 이야기가 성별에 기대는 사건만 `curated/registry.js`의 `SEX` 표로 성별 규칙을 둔다. **성범죄·스토킹·부부·연인·이혼·양육·불륜 사건은 항상 두 당사자가 이성**(사용자 확정, `OPPOSITE` 정규식으로 자동 적용). **형사 성범죄는 피고인이 항상 남성**(2026-11-03 확정, `SEXCRIME` 규칙 — 새 시트도 피고인에 `"sex": "남"`). 나머지 성별은 무작위이므로 본문에 성별 단정 단어를 쓰지 않는다.
 - 인물 고증: 당사자는 `PROFILE` 표(직업·나이·학력·혼인), 증인은 `trial_play.js`의 `witnessProfile` 규칙(관계·경력 연수·직함)으로 나이와 직업을 맞춘다. 사건을 새로 쓰면 `PROFILE`에도 추가할 것.
@@ -63,11 +63,13 @@ node tests/build-sheets.cjs --check  # world_sheets.js가 시트와 같은지 (�
 node tests/build-curated.cjs --check # curated_cases.js·curated_index.js·case-data/가 curated/와 같은지
 node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
 node tests/career-run.test.cjs      # 등급·연속·신뢰 막대·누가 돌아오는지
+node tests/prologue.test.cjs        # 졸업식부터 임용까지 모든 갈래, 공부하면 붙는지
+node tests/month.test.cjs           # 능력치·행동력·카드·긴 이야기의 모든 갈래
 node tests/season.test.cjs          # 반기 결산·갈림길 효과·사람들 말
 node tests/finale.test.cjs          # 은퇴: 이름·한마디·바로잡을 수 있는 판결
 node tests/case-from-topic.test.cjs   # 주제→사건 생성기 (가짜 AI)
 node tests/case-data.test.cjs      # 사건 데이터를 필요할 때 불러오기: 색인+case-data = 전체, 오프라인 목록
-ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/season.mjs; node tests/finale.mjs; node tests/long-career.mjs 40; rm node_modules
+ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node tests/v6-flow.mjs; node tests/court-orders.mjs; node tests/visuals.mjs; node tests/responsive.mjs; node tests/hearing-events.mjs; node tests/evidence-moments.mjs; node tests/v5-migration.mjs; node tests/v6-narrative-combos.mjs; node tests/match-play.mjs; node tests/verdict-v82.mjs; node tests/verdict-v83.mjs; node tests/docket-offers.mjs; node tests/family-kin.mjs; node tests/auth-gate.mjs; node tests/clerk-review.mjs; node tests/colleague-court.mjs; node tests/ai-wording.mjs; node tests/career-life.mjs; node tests/judgment-evidence.mjs; node tests/play-loop.mjs; node tests/fold8.mjs; node tests/juice.mjs; node tests/career-run.mjs; node tests/quick-trial.mjs; node tests/month.mjs; node tests/prologue.mjs; node tests/finale.mjs; node tests/long-career.mjs 40; rm node_modules
 (cd server/worker && npm test)   # Worker: 인증·명단·동시 호출 한도·사용량·뜻 검사·되돌림 (가짜 fetch)
 (cd server/supabase && npm i && npm test)   # DB 권한·세이브 버전·공유 세계 쓰기 차단 (PGlite에서 001_init.sql 실행)
 ```
@@ -121,5 +123,7 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v14.1.0(기획자: "사건 쪽이 무겁다, 두 게임처럼 가볍게, 과감히 수정"): **기본 재판은 `quick_trial.js`**(카드 한 장씩, 셋 중 하나). 엔진 규칙을 새로 만들지 않고 `VerdictTrialPlay.quick`으로 같은 질문·증거·주문·대질 함수를 부른다. 상태는 `t.quick`, 자세한 법정은 `t.deep`(사건별) 또는 localStorage `court_deep=1`(테스트는 `tests/lib/deep.mjs`가 켠다). 새 사건은 이 화면에서 한 카드가 짧게 읽히는지부터 본다. 전수 테스트 `tests/quick-trial.mjs`: 모든 사건이 16번 안에 판결까지 가고, 기록을 읽는 판사가 찍는 판사보다 잘 맞혀야 한다.
 - v14.2.0(slbcareer.com에서 배운 것, **미니게임은 넣지 않는다 — 기획자 확정**): `season.js` — 판결 4번 = 반기(`S.half`, `S.season`은 인사철이 씀), 결산 → 갈림길(`FORKS`, 효과 글과 `fx`가 맞는지 `tests/season.test.cjs`가 검사) → 다음 사건. 이어지는 버튼은 `VerdictSeason.nextButton()` 하나만 쓴다(새 화면에도 큰 버튼은 하나). 반기 효과는 `VerdictRun.power(k)`에 더해진다. 사람들 말(`TALK`)은 진실을 모르고, 피해자를 탓하지 않는다.
 - v14.3.0: `finale.js` — 은퇴(`S.ended`, 진행 상태 `S.finale`)와 마지막 회고, 지난 판사 보관함은 세이브 밖 localStorage `court_hall[:uid]`(새로 시작해도 남음, 서버에는 안 올라감), 물려준 능력은 `hall.next` → 새 게임 시작 때 `S.powers`. 은퇴 뒤에는 새 사건·삶의 결정이 나오지 않는다.
+- **v15.0.0(기획자가 「나 혼자만 상한가」 화면 9장으로 방향을 정함 — "회귀가 아니다. 그래픽·카드로 누르는 것·능력치마다 달라지는 것·능력에 따른 턴제·다양한 콘텐츠", "30년 사는데 스토리 탄탄하고 몰입감"):** `month.js`(집무실 홈 `.mo-hub`, `S.turn` = 달·행동력·능력치·이야기·업적, 카드 `ACTS`·`TRIPS`·`MEET`)와 `story.js`(긴 이야기 `STORY`, 순수 데이터, `at` = 첫 달부터 몇 달째). **능력치는 숫자로 보인다**(예전 '수치 비노출'은 진실·증거 저울·인물 속마음에만 남는다). 가벼운 재판은 달력을 움직이지 않고(`t.still`) '다음 달'만 움직인다. 결산은 판결 수가 아니라 여섯 달마다. 홈은 첫 판결 뒤에 열리고 한 화면에 들어가야 한다(`tests/month.mjs`가 검사). 새 카드 글은 두 갈래 이상, 하나는 조건 없이 고를 수 있어야 한다.
+- v15.0.0 앞부분(기획자: "40년 하려면 고등학교 졸업한 후 법학과·사법고시·로스쿨·연수원, 그 과정의 친구·실습·지나가는 사건 이야기·연애·부모님"): `prologue.js`(2011 봄~2026, `S.turn.pre.t` 0~23, 장면 `PRE`·카드 `CARDS`·사건 이야기 `TALKS`). 깃발은 `S.turn.f` 하나로 판사 때 이야기(`story.js`)까지 이어진다. 이때는 게임 달력이 움직이지 않고 아래 메뉴도 숨긴다. 시작 시점은 기기 설정 `court_start`(기본 school, 테스트는 judge). 연애 상대는 플레이어와 다른 성별의 얼굴, 부부 판사(`S.couple`)면 판사 때 집 장면에 쓰지 않는다. `tests/prologue.test.cjs`가 3,000번 살아 본다.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

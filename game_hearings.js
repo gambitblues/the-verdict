@@ -511,7 +511,7 @@ function controls(group,label){
 }
 function drawEditor(editing){
  const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b><small>프로필·법정·홈에 동일하게 반영</small></div></div>'+
- '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictTraits?.cardsHtml?.(S)||''))+
+ '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictMonth?.startCards?.()||'')+(window.VerdictTraits?.cardsHtml?.(S)||''))+
  controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
  modal(editing?'판사 프로필 변경':'나의 판사 만들기',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'법관 커리어 시작하기')+'</button>');
 }

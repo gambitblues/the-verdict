@@ -299,7 +299,7 @@ async function firstFour(){
  if(db?.enabled){db.acceptedByDay??={};db.acceptedByDay[localDate()]=4;}
  ui.tab='home';ui.caseId=S.legalWorld.firstFourCaseIDs[0];
  log('첫 배당','새 법관 커리어 · 4건 자동 배당','100건 사건 원형에서 중복 없이 무작위 선택');
- save();render();toast('첫 사건 4건이 재판부에 배당됐습니다.');
+ save();render();if(!S.turn?.pre)toast('첫 사건 4건이 재판부에 배당됐습니다.');
  }finally{launching=false}
 }
 const formerManifest=loadPackManifest;

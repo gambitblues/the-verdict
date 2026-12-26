@@ -353,6 +353,7 @@ const dlabel=d=>cal()&&d!=null?cal().label(d):'';
 function openSession(c,st){
  const t=st?.trial4;if(!t||st.verdict||waiting(t)||t.dates?.[t.day]!=null)return false;
  t.dates??={};
+ if(t.still){t.dates[t.day]=Math.floor(today())+(t.day-1);t.nextDate=t.dates[t.day];return true}   // the light trial fits inside its month (month.js turns the months)
  const running=Math.max(1,openCases().filter(x=>S.cases[x.id]?.trial4).length);
  const step=Math.max(2,Math.min(14,Math.round(14/running)));
  if(cal())cal().advanceTo(today()+(t.day===1&&!t.daysDone?Math.min(step,7):step));
@@ -913,7 +914,7 @@ function courtFeedback(caseId,kind,say,m){
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
  const {c,st}=x,t=ensure(c,st);
- if(kind==='open'){if(waiting(t)||sessionOpen(t))return;openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
+ if(kind==='open'){if(waiting(t)||sessionOpen(t))return;if(!t.daysDone)window.VerdictMonth?.pay();openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
   if(timelineOn()){ui.sceneFlow=true;t.scenePaused=false}if(!askRequests(true)&&!askNotices(false)&&timelineOn())kickScene();return}
  if(kind==='handoff')return handoff(c,st);
  if(kind==='cond'){const e=t.evidence.find(v=>v.id===id);if(!e||e.decision!=='conditional'||!choice)return;condSet(c,t,e,String(choice));save();render();return}
@@ -1823,10 +1824,11 @@ function condBox(c,t,e,locked){
  <p class="t4-cond-st ${k.rows?'ok':'wait'}">${k.rows?'고른 줄만 판단과 판결문에 들어가요. 뺀 줄은 쓰지 않아요.':'줄을 빼지 않으면 자료 전체를 가볍게 판단에 넣어요.'}</p></div>`;
 }
 /* v14.0 '눈치': who in this trial is hiding something (one of them, then all of them) — never what, or which way */
-function sensed(t,i){const n=t.final?0:window.VerdictRun?.power?.('ear')||0;if(!n)return false;
+function sensed(t,i){if((t.read||[]).includes(i)&&!t.witnesses[i].owned)return true;const n=t.final?0:window.VerdictRun?.power?.('ear')||0;if(!n)return false;
  const L=t.witnesses.map((w,k)=>({w,k})).filter(x=>['protect','fear','flip'].includes(x.w.attitude)&&!x.w.owned&&!x.w.flipped).map(x=>x.k);return (n>1?L:L.slice(0,1)).includes(i)}
 /* '기록 감각': the one paper worth asking for (it exists, and nobody has it yet) */
-function worthAsking(c,t,o){if(!window.VerdictRun?.power?.('paper')||!o.follow)return false;const f=(curOf(c)?.followUps||[]).find(x=>x.id===o.follow);
+function worthAsking(c,t,o){return !!window.VerdictRun?.power?.('paper')&&exists(c,t,o)}
+function exists(c,t,o){if(!o.follow)return false;const f=(curOf(c)?.followUps||[]).find(x=>x.id===o.follow);
  return !!f?.evidence&&pick(f.have,t.truth)!==false&&!(f.result&&['none','declined'].includes(pick(f.result,t.truth)))}
 const worthMark=(c,t,o)=>availableOrders(c,t).find(x=>worthAsking(c,t,x))?.key===o.key?'<i class="cr-worth">꼭 봐야 할 자료 같아요</i>':'';
 function witnessCard(w,t,locked,c){
@@ -2522,13 +2524,14 @@ function boardRow(c,st){
   ${t?`<span class="t4-lite" style="--f:${(at/(n+1)).toFixed(3)}" aria-hidden="true">${dots}</span>`:''}</button>`;
 }
 function landing(html){
+ if(window.VerdictMonth?.pre?.())return `<div class="t4-landing">${window.VerdictMonth.home()}</div>`;
  const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),over=S.ended&&!!S.run?.n,inbox=over?['']:html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
  if(!inbox)return html;
  const open=openCases().filter(c=>S.cases[c.id]&&!S.cases[c.id].verdict);
  const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
  const board=`<section class="t4-board" aria-label="진행 중인 재판"><div class="t4-board-head"><b>진행 중인 재판</b><span>${open.length}건</span></div><div class="t4-bcols" aria-hidden="true"><span>기일</span><span>사건</span><span>상태</span></div>${rows||'<p class="t4-bempty">진행 중인 재판이 없어요. 아래에서 새 사건을 고르세요.</p>'}</section>`;
  const strip=`<p class="t4-strip">${sum?sum[0].replace(/^<p class="t4-sumline">|<\/p>$/g,''):''}</p>`;
- return `<div class="t4-landing">${window.VerdictPlayLoop?.firstCard?.()||''}${window.VerdictRun?.homeCard?.()||''}${over?'':board}${inbox[0]}${over?'':window.VerdictLifeUI?.card?.()||''}${window.VerdictRun?.livesCard?.()||''}${newsCard()}${strip}</div>`;
+ return `<div class="t4-landing">${window.VerdictPlayLoop?.firstCard?.()||''}${window.VerdictMonth?.home()||''}${window.VerdictRun?.homeCard?.()||''}${over?'':board}${inbox[0]}${over?'':window.VerdictLifeUI?.card?.()||''}${window.VerdictRun?.livesCard?.()||''}${newsCard()}${strip}</div>`;
 }
 /* Case list: plain words and the v4 trial-day counter. */
 if(typeof courtList==='function'){
@@ -2642,7 +2645,7 @@ window.VerdictMatchPlay?.bind({namesOf,setSex,setAge,setJob,session,dlabel,dateO
 window.VerdictTrialPlay={
  missedOf,truthText,
  /* what the light trial needs of the courtroom: the same functions, no copies */
- quick:{P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,partyOf,askParty,faceOff,addLate,label:plainLabel,
+ quick:{P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,exists,partyOf,askParty,faceOff,addLate,label:plainLabel,
   decide(c,t,e,choice){e.decision=choice;if(choice==='conditional')condOf(c,t,e);if(choice!=='use'&&e.flawType!=='none')e.publicFlaw=true;addLog(t,'증거',`${e.title}: ${T.LABEL.decision[choice]}`)},
   extra:c=>Math.max(-1,Math.min(2,qpdOf(c)-(isCriminal(c)?QPD:8))),
   voices(c,t){const au=window.VerdictSheets?.story?.[c.contentPack?.archetypeId],b=briefOf(c),cur=curOf(c);return ['A','B'].map((k,i)=>tell(c,t,au?.['claim'+k]||b?.['claim'+k]||cur?.claims?.[i]||''))},

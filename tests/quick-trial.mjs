@@ -4,14 +4,14 @@ import {chromium} from 'playwright';import http from 'node:http';import {readFil
 const base=process.cwd(),O=process.env.SHOT||'',mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
 const srv=http.createServer(async(q,r)=>{const f=path.join(base,decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});await new Promise(o=>srv.listen(0,'127.0.0.1',o));
 const b=await chromium.launch(),errs=[];
-const career=async()=>{const p=await b.newPage({viewport:{width:+(process.env.W||390),height:+(process.env.H||844)},reducedMotion:'reduce'});p.setDefaultTimeout(9000);p.on('pageerror',e=>errs.push(e.stack.slice(0,600)));
+const career=async()=>{const p=await b.newPage({viewport:{width:+(process.env.W||390),height:+(process.env.H||844)},reducedMotion:'reduce'});p.setDefaultTimeout(9000);await p.addInitScript(()=>{try{localStorage.setItem('court_start','judge')}catch{}});p.on('pageerror',e=>errs.push(e.stack.slice(0,600)));
  await p.goto(`http://127.0.0.1:${srv.address().port}/`,{waitUntil:'networkidle'});await p.locator('#profile-continue').click();await p.locator('#playerName').fill('한결');await p.locator('[data-action="start"]').last().click();await p.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true);return p};
 const text=p=>p.evaluate(()=>document.querySelector('#modal-root .modal')?.innerText||''),clean=x=>assert.ok(x&&!/[{}]|undefined|NaN|null/.test(x),x);
 /* every case, part k of n, by the buttons on the screen */
 const sweep=async(k,n,careful=false)=>{const p=await career();await p.evaluate(()=>VerdictCurated.loadAll());
  const r=await p.evaluate(async([k,n,careful])=>{const bad=[],stat={cases:0,taps:0,chars:0,grades:{},kinds:{},long:0};window.save=()=>true;save=()=>true;
   const ids=CasePackEngine.pool(S).map(x=>x.a.id).filter((_,i)=>i%n===k),el=s=>[...document.querySelectorAll('#modal-root '+s)],body=()=>document.querySelector('#modal-root .modal')?.innerText||'';
-  for(const id of ids){for(const c of openCases())S.cases[c.id].referred=true;S.echoes=[];S.picks=0;const c=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id===id));if(!c){bad.push(id+': not made');continue}
+  for(const id of ids){for(const c of openCases())S.cases[c.id].referred=true;S.echoes=[];S.picks=0;if(S.turn)S.turn.ap=99;const c=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id===id));if(!c){bad.push(id+': not made');continue}
    c.week=S.week;ui.modal=null;ui.tab='court';ui.caseId=c.id;await VerdictQuick.go(c);let taps=0,last='',seed=[...id].reduce((a,x)=>a*31+x.charCodeAt(0)>>>0,7);
    while(taps<30&&!S.cases[c.id].verdict){const x=body();if(!x||/[{}]|undefined|NaN/.test(x)){bad.push(id+' @'+taps+': '+x.slice(0,160));break}
     stat.chars+=x.replace(/\s/g,'').length;const q=el('.qk-opt'),go=el('[data-action="qkBegin"],[data-action="qkJudge"].btn')[0];
@@ -41,7 +41,7 @@ const walk=async()=>{const p=await career();let i=0;const shot=async()=>{if(O){a
  clean(await text(p));await p.locator('#modal-root [data-action="truthOpen"]').click();await shot();
  const m=await text(p);clean(m);assert.match(m,/그날, 실제로는/);assert.match(m,/당신의 판결/);assert.ok(taps<=n0+5,'taps '+taps);
  // the next case is taken and begins at once; the full courtroom is one press away and goes on from the same record
- await p.evaluate(()=>{ui.modal=null;S.echoes=[];changeTab('courtList')});await p.locator('[data-action="acceptDocket"]').first().click();await p.locator('[data-action="qkBegin"]').click();await p.locator('.qk-opt').first().click();
+ await p.evaluate(()=>{ui.modal=null;S.echoes=[];changeTab('courtList')});await p.locator('.mo-go .court').click();await p.locator('#modal-root .qk-opt').first().click();await p.locator('[data-action="qkBegin"]').click();await p.locator('.qk-opt').first().click();
  if(await p.locator('[data-action="qkIllegal"]').count())await p.locator('[data-action="qkIllegal"]').last().click();
  await p.locator('#modal-root [data-action="qkDeep"]').click();assert.ok(await p.locator('.t4-dock [data-action="t4end"], .t4-dock-ev').count());assert.ok(await p.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return t.qLeft>0&&t.qLeft<=9&&t.heard.length+t.evidence.filter(e=>e.decision).length>0}));
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await p.close();return taps};

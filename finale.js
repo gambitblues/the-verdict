@@ -72,7 +72,7 @@ function farewell(){
  modal('법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>판결 ${x.n}번.</p><div class="se-tiles">${tile(x.right,'가려낸 진실','good')}${tile(x.wrong,'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div><p class="se-sum">${esc(R().stepName(S.run.step))} · ${x.age}세</p>`,next('finalePeople','그 사람들은 지금 ▶'))}
 function people(){
  const L=lives(),fx=L.find(f=>f.caseId===S.finale.fixed),bad=L.filter(f=>f.tone==='bad'&&f!==fx).slice(-3),good=L.filter(f=>f.tone!=='bad'&&f!==fx).slice(-3-(3-bad.length)-(fx?0:1)),show=[fx,...good,...bad].filter(Boolean).slice(0,6);
- modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
+ modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${root.VerdictStory&&S.turn?.tale?.length&&root.VerdictStory.childNow(S.turn.f,S.turn.tale)?`<div class="good"><img class="avatar" src="./art/people/f1-4.webp" alt=""><span><b>서은결</b><small>${esc(root.VerdictStory.childNow(S.turn.f,S.turn.tale))}</small></span></div>`:''}${S.turn?.f?.married&&!S.couple?`<div class="good"><img class="avatar" src="./art/people/${root.VerdictPrologue.lface(S.turn.f.lover)}.webp" alt=""><span><b>${esc(root.VerdictPrologue.LOVE[S.turn.f.lover][0])}</b><small>아직 같은 집 열쇠를 써요</small></span></div>`:''}${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
 function named(){
  const s=S.finale,v=nameFor(facts());s.name=v.name;s.line=v.line;save();
  modal('세상이 붙인 이름',`<i data-juice="decide" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp exclude fi-stamp" data-c="red">${esc(v.name)}</span></div><p class="cr-line">${esc(S.name)}</p><p class="fi-lead fi-center">${esc(v.line)}</p>`,next('finaleWord'))}
@@ -117,6 +117,6 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  const out=before(e);
  if(a==='start'&&S.name&&!S.run){const h=hall(),n=h.next;if(n){S.heir=n;if(n.k)S.powers={...(S.powers||{}),[n.k]:1};delete h.next;keep(h);save()}}
  return out};
-root.VerdictFinale={...api,leave,open,endedCard,facts,hall,note};
+root.VerdictFinale={...api,leave,open,endedCard,facts,hall,note,keep};
 if(!S.name&&hall().next&&/judge-creator/.test(ui.modal||''))setup();   // the maker was drawn before this file arrived
 })(typeof window!=='undefined'?window:globalThis);
