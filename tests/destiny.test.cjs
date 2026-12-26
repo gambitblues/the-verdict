@@ -3,7 +3,7 @@ const D=require('../destiny.js'),M=require('../month.js'),A=require('node:assert
 A.equal(3122+2124+37368+7878+1250,D.TOTAL);
 const ids=new Set();for(const t of D.TEMPT){A.ok(!ids.has(t.id));ids.add(t.id);const im=t.who[2];A.ok(fs.existsSync(im.startsWith('img:')?`art/${im.slice(4)}.jpg`:`art/people/${im}.webp`),t.id+' '+im);A.ok(t.a.length>=2);for(const o of t.a){A.ok(o[0]&&o[1]&&Object.keys(o[2]).every(k=>M.STAT[k]||k==='stress'||k.startsWith('f_')),t.id);if(o[3]?.seed)A.ok(D.SEED[o[3].seed],o[3].seed);if(o[3]?.go)A.ok(D.OUT[o[3].go])}A.doesNotMatch(t.t+t.a.flat().join(' '),/undefined|—/)}
 for(const s of ['judge','law','prof','pol','pres','any'])A.ok(D.TEMPT.some(t=>t.s===s),s);
-const used=new Set(D.TEMPT.flatMap(t=>t.a.map(o=>o[3]?.seed)).concat(fs.readFileSync('prologue.js','utf8').match(/seed:'(\w+)'/g)?.map(x=>x.slice(6,-1))||[]));for(const k in D.SEED)A.ok(used.has(k),'a seed nobody can plant: '+k);
+const used=new Set(D.TEMPT.flatMap(t=>t.a.map(o=>o[3]?.seed)).concat(fs.readFileSync('prologue.js','utf8').match(/seed:'(\w+)'/g)?.map(x=>x.slice(6,-1))||[]).concat(Object.values(require('../circle.js').LEADS).map(l=>l[9])));for(const k in D.SEED)A.ok(used.has(k),'a seed nobody can plant: '+k);
 /* whole lives: how a player behaves decides where they end */
 function life(seed,how){const u=(...a)=>D.hash('life',seed,...a),d=D.blank(seed),x={d,st:{...M.start(null,0),law:how.law||50,fame:18,heart:how.heart||45},n:8,right:0,wrong:0,step:2,f:{},year:2027,last:2067},got=new Set();
  for(let y=1;y<=40;y++){x.year=2027+y;if(!d.out){for(let k=0;k<6;k++){x.n++;u('v',y,k)<how.acc?x.right++:u('w',y,k)<.5&&x.wrong++}x.step=Math.min(8,2+Math.floor(y/3))}

@@ -20,9 +20,9 @@ try{const p=await career();await p.evaluate(()=>VerdictCurated.loadAll());const 
   return {bad,seen,steps,hubs,m:S.turn.m,cal:VerdictCalendar.today(),tale:S.turn.tale,n:S.run.n,rows:S.half.rows.length,st:S.turn.st,max:Math.max(...st),ach:S.turn.ach,ap:S.turn.ap,half:S.half.k}});
  console.log(`  ${r.m} months in ${r.steps} presses · ${r.n} verdicts · ${r.tale.length} chapters · ${JSON.stringify(r.st)} · ${JSON.stringify(r.seen)}`);
  assert.deepEqual(r.bad,[]);assert.ok(r.m>=27);assert.ok(r.n>=12);assert.ok(r.tale.length>=10,'the story moves: '+r.tale);assert.ok(r.rows>=4&&r.seen.seasonPick>=4);assert.ok(r.ach.length>=2);
- for(const k of ['actPick','meetGo','monthNext','nextCase','qkPick','talePick'])assert.ok(r.seen[k],k);
+ for(const k of ['actPick','ciGo','ciPick','monthNext','nextCase','qkPick','talePick'])assert.ok(r.seen[k],k);
  // the home fits one screen; stats change what can be done
- await p.evaluate(()=>{ui.modal=null;S.turn.ap=8;S.turn.done={};Object.assign(S.turn.st,{insight:40,law:60,heart:60,body:50,stress:20});S.echoes=[];for(const c of openCases())S.cases[c.id].referred=true;changeTab('courtList');window.scrollTo(0,0)});await shot('hub');
+ await p.evaluate(()=>{ui.modal=null;S.turn.ap=8;S.turn.done={};S.turn.k.hab=[];S.turn.k.hd={insight0:1,insight1:1,law0:1,law1:1,heart0:1,heart1:1,body0:1,body1:1,fame0:1,fame1:1};S.turn.d.q=[];Object.assign(S.turn.st,{insight:40,law:60,heart:60,body:50,stress:20});S.echoes=[];for(const c of openCases())S.cases[c.id].referred=true;changeTab('courtList');window.scrollTo(0,0)});await shot('hub');
  const box=await p.evaluate(()=>{const g=document.querySelector('.mo-go').getBoundingClientRect(),n=document.querySelector('.bottom-nav').getBoundingClientRect();return {b:g.bottom,top:n.width<200?innerHeight:n.top,side:document.documentElement.scrollWidth<=innerWidth}});assert.ok(box.b<=box.top+2&&box.side,JSON.stringify(box));
  await p.locator('.mo-go .court').click();await p.locator('#modal-root .qk-opt').first().click();await p.locator('[data-action="qkBegin"]').click();assert.equal(await p.evaluate(()=>S.turn.ap),4,'a trial costs 행동력');
  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.mo-abil button')].map(b=>b.disabled)),[true,false,false]);const n0=await p.evaluate(()=>S.cases[ui.caseId].trial4.quick.n);
@@ -31,7 +31,7 @@ try{const p=await career();await p.evaluate(()=>VerdictCurated.loadAll());const 
  // too tired for a trial; a month later there is strength again; too much and the judge falls
  await p.evaluate(()=>{ui.modal=null;S.turn.ap=1;changeTab('courtList')});assert.equal(await p.locator('.mo-go .court').isDisabled(),true);
  await p.evaluate(()=>{S.turn.st.stress=95;S.turn.tale=VerdictStory.STORY.map(s=>s.id)});await p.locator('.mo-go .next').click();assert.match(await text(p),/쓰러졌습니다/);await p.locator('#modal-root .btn.primary').click();assert.ok(await p.evaluate(()=>S.turn.st.stress<70&&S.turn.ap>0));
- for(const k of ['bookOpen','achOpen']){await p.locator(`.mo-hub [data-action="${k}"]`).click();clean(await text(p));await shot(k);await p.locator('#modal-root .btn').last().click()}
+ for(const k of ['bookOpen','achOpen']){if(k==='achOpen')await p.locator('.mo-hub [data-action="roomOpen"]').click();await p.locator(`:is(.mo-hub,#modal-root) [data-action="${k}"]`).last().click();clean(await text(p));await shot(k);await p.locator('#modal-root .btn').last().click()}
  // a reload keeps the month; the achievements wait for the next judge
  const keep=await p.evaluate(()=>{save();VerdictStore.flush();return [S.turn.m,S.turn.ap,S.turn.ach.length]});await p.reload({waitUntil:'networkidle'});if(await p.locator('#profile-continue').isVisible())await p.locator('#profile-continue').click();await p.waitForFunction(()=>typeof S!=='undefined'&&S.name==='한결');
  assert.deepEqual(await p.evaluate(()=>[S.turn.m,S.turn.ap,S.turn.ach.length]),keep);assert.equal(await p.evaluate(()=>VerdictFinale.hall().ach.length),keep[2]);
