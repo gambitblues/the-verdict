@@ -12,6 +12,8 @@ import {readFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+/* the page draws itself again when a case file arrives: an element caught in between has no box for a moment */
+const box=async(page,sel)=>{for(let i=0;i<20;i++){const b=await page.locator(sel).first().boundingBox().catch(()=>null);if(b)return b;await page.waitForTimeout(50)}return null};
 const require=createRequire(import.meta.url);
 const base=process.cwd();
 const V=require(path.join(base,'viewport_fix.js'));
@@ -70,8 +72,8 @@ try{
   const id=await page.evaluate(()=>{const c=S.generatedCases[0];ui.tab='court';ui.caseId=c.id;render();return c.id});
   await page.locator('.t4-tab[data-tab="case"]').dispatchEvent('click');await answer();await page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]').dispatchEvent('click');await answer();
   for(const t of ['case','witness','evidence','orders']){await page.locator(`.t4-tab[data-tab="${t}"]`).dispatchEvent('click');await answer();await noSideways(t);
-   const db=await page.locator('.t4-dock').boundingBox();assert.ok(db&&db.y+db.height<=h+1,`${name}/${t}: trial dock on screen`);
-   if(w<=1100){const nb=await page.locator('.bottom-nav').boundingBox();assert.ok(db.y+db.height<=nb.y+1,`${name}/${t}: trial dock above the bottom bar`)}
+   const db=await box(page,'.t4-dock');assert.ok(db&&db.y+db.height<=h+1,`${name}/${t}: trial dock on screen`);
+   if(w<=1100){const nb=await box(page,'.bottom-nav');assert.ok(db.y+db.height<=nb.y+1,`${name}/${t}: trial dock above the bottom bar`)}
    if(t==='case'||t==='witness')await page.screenshot({path:`qa-visuals/responsive-${name}-3-${t}.png`})}
   await page.evaluate(i=>{const t=S.cases[i].trial4;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');render()},id);
   await page.locator('.t4-tab[data-tab="verdict"]').dispatchEvent('click');await answer();await page.locator('[data-action="t4sheet"][data-v="open"]').dispatchEvent('click');await page.waitForTimeout(150);

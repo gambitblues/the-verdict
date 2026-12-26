@@ -20,7 +20,7 @@ function ensurePack(){
  if(typeof S==='undefined'||!S)return Promise.resolve();
  if((S.casePacks||[]).some(p=>p.packId===PACK_ID))return Promise.resolve();
  packing??=fetch(new URL(PACK,location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
-  if(!p)return;const res=CasePackEngine.install(S,p);if(!res.ok)console.warn('v6 사건팩 설치 실패',res.errors);else if(typeof save==='function')save();
+  if(!p)return;const res=CasePackEngine.install(S,p);if(!res.ok)console.warn('v6 사건팩 설치 실패',res.errors);else{if(S.name&&S.legalWorld&&!S.bench?.assoc)try{bench()}catch(e){console.warn('v6 재판부',e)}if(typeof save==='function')save()}   // the bench does not wait for the next page
  }).catch(e=>console.warn('v6 사건팩',e)).finally(()=>{packing=null});
  return packing;
 }
