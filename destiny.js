@@ -11,7 +11,7 @@
 const SEATS=[['pres','대통령',4,'법조인 출신, 지금까지'],['chief','대법원장',1,''],['supreme','대법관',12,''],['member','국회의원',61,'법조인 출신'],['head','법원장',37,'어림수'],['judge','판사',3122,'부장판사·고법판사 포함'],['pros','검사',2124,''],['law','변호사',37368,''],['etc','법무사·법학 교수',9128,'']];
 const TOTAL=51742;
 /* rungs. need: years on the rung below. base: the chance before anything is counted. w: how much a reason weighs there. top: never surer than this */
-const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:4,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:4,w:.42,top:28},{n:'대법관',s:'supreme',need:3,base:1,w:.32,top:18,hear:1},{n:'대법원장',s:'chief',need:3,base:0,w:.25,top:14,hear:1}];
+const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:4,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:0,w:.36,top:19},{n:'대법관',s:'supreme',need:3,base:-2,w:.28,top:11,hear:1},{n:'대법원장',s:'chief',need:3,base:-1,w:.25,top:10,hear:1}];
 const OUT={law:[{n:'로펌 변호사',s:'law'},{n:'파트너 변호사',s:'law',need:2,base:22,w:.9,top:80},{n:'대표변호사',s:'law',need:4,base:4,w:.45,top:30}],
  prof:[{n:'로스쿨 교수',s:'etc'},{n:'로스쿨 원장',s:'etc',need:4,base:12,w:.6,top:50}],
  pol:[{n:'정치 신인',s:'law'},{n:'국회의원',s:'member',need:0,base:14,w:.75,top:62,vote:4},{n:'법무부 장관',s:'member',need:1,base:2,w:.3,top:16,hear:1},{n:'대통령 후보',s:'member',need:0,base:5,w:.5,top:36,vote:5},{n:'대통령',s:'pres',need:0,base:12,w:.5,top:46,vote:5}]};
@@ -202,8 +202,8 @@ function leave(k,r=0){const d=state();d.out={k,r,since:yr(),lost:0};d.left={rank
 /* ---- what lay in the ground */
 function showBloom(q){const s=SEED[q[1]],d=state(),y=d.seeds.find(v=>v.id===q[1])?.y,good=s.w===0;
  if(s.w===4)return modal('일곱 시 초인종',`${J('exclude')}<p class="qk-tag bad">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="fi-lead">수사관이 묻습니다. “같이 가시겠습니까.”</p><div class="qk-opts"><button class="qk-opt" data-action="dsOwn" data-v="own"><span><span>있었던 일을 다 말한다</span><b>징계 기록이 남아요. 자리는 지킬 수 있어요</b></span></button><button class="qk-opt" style="--i:1" data-action="dsOwn" data-v="fight"><span><span>재판에서 다툰다</span><b>이길 확률 ${fightP()}% · 지면 자리를 잃어요</b></span></button></div>`,'<p class="se-note">이번에는 내가 피고인이에요</p>');
- shift();hurt(d,s.w,yr());const ch=Mo().change(T().st,good?{fame:9,heart:3,stress:-6}:s.w===1?{fame:-5,stress:7}:s.w===2?{fame:-8,stress:10}:{fame:-14,stress:16});d.moved=1;save();
- modal(good?'오래전 일':'옛일이 돌아왔습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':s.w===2?'서면 경고를 받았어요. 다음 인사에 따라다녀요.':'정직 처분을 받았어요. 2년 동안 승진이 없어요.'}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
+ shift();hurt(d,s.w,yr());const took=root.VerdictCircle?.seize?.(q[1])||0,ch=Mo().change(T().st,good?{fame:9,heart:3,stress:-6}:s.w===1?{fame:-5,stress:7}:s.w===2?{fame:-8,stress:10}:{fame:-14,stress:16});d.moved=1;save();
+ modal(good?'오래전 일':'옛일이 돌아왔습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':s.w===2?'서면 경고를 받았어요. 다음 인사에 따라다녀요.':'정직 처분을 받았어요. 2년 동안 승진이 없어요.'}${took?`<br>추징금 ${took.toLocaleString()}만 원이 나갔어요. 번 돈보다 많아요.`:''}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 const fightP=()=>cap(Math.round(18+T().st.law*.45),15,60);
 function own(v){const d=state(),q=d.q[0];if(q?.[0]!=='bloom')return;shift();const win=v==='fight'&&u('fight',yr())*100<fightP();
  if(v==='own'){hurt(d,3,yr());d.moved=1;const ch=Mo().change(T().st,{fame:-12,stress:10,heart:4});save();return modal('조서 열두 장',`${J('echo')}${quote('하나도 빼지 않고 말했습니다. 수사관이 도중에 볼펜을 바꿨습니다. 벌금과 정직. 마지막 장에 지장을 찍는데, 내가 받아 온 수많은 지장이 떠올랐습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}

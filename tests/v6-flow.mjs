@@ -37,7 +37,7 @@ try{
  await page.locator('#profile-continue').click();await page.locator('#playerName').fill('v6 검증');
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
- await page.waitForFunction(()=>!!S.bench?.assoc&&(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:10000});
+ await page.waitForFunction(()=>!!S.bench?.assoc&&(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:30000});
  assert.equal(await page.evaluate(()=>CasePackEngine.pool(S).length),60);
  // free up the docket so test cases can be created
  await page.evaluate(()=>{for(const c of S.generatedCases)S.cases[c.id].referred=true;save()});

@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v15.4.0'; // v15.4.0: thirty days in a body (days.js)
+const CACHE='the-verdict-v15.5.0'; // v15.5.0: balance (days.js tops and wear, tests/balance.cjs)
 const PORTRAITS=['f0','f1','f2','m0','m1','m2','f-u','m-u','f-w','m-w'].map(k=>'./art/judge/'+k+'.webp');
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');

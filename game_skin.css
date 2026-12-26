@@ -375,6 +375,7 @@ body:has(.mo-hub) .topbar{display:none!important}
 .mo-stats{display:grid;grid-template-columns:repeat(7,1fr);padding:7px 0;border-radius:14px;background:var(--n1)}
 .mo-stats div{padding:0 4px;text-align:center}.mo-stats div+div{box-shadow:-1px 0 rgba(255,255,255,.07)}
 .mo-stats b{color:var(--c);font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}.mo-stats small{display:block;color:#aab3c2;font-size:11px;letter-spacing:-.04em}.mo-stats i{display:block;height:4px;margin:4px 3px 0;border-radius:3px;background:#0a0f17;overflow:hidden}.mo-stats u{display:block;height:100%;background:var(--c);transform-origin:left;transition:transform .5s var(--ease-out)}
+.mo-stats i{position:relative}.mo-stats i s,.st-list span s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff8e8;opacity:.75}.mo-stats{cursor:pointer;touch-action:manipulation}
 .mo-stats .hot{border-radius:10px;background:rgba(255,90,70,.16)}
 .mo-days{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.mo-days>div{display:grid;grid-template-columns:1fr auto;gap:3px 6px;padding:0 4px;font-size:13px}.mo-days small{color:#aab3c2;font-size:12px}.mo-days>div>b{grid-row:1;grid-column:2;color:#f0c869;font-size:13px;font-variant-numeric:tabular-nums}.mo-days span{grid-column:1/-1;display:flex;gap:2px}.mo-days i{flex:1;height:13px;border-radius:2px;background:#2a3446}
 .mo-days button{display:grid;justify-items:center;min-width:86px;min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:#243044;color:#fff8e8;font:inherit;touch-action:manipulation}.mo-days button b{font-size:14px}.mo-days button small{font-size:11px}.mo-days button:active{transform:scale(.97)}.mo-days button:focus-visible{outline:3px solid #f0c869}
@@ -470,6 +471,10 @@ body:has(.mo-hub.pre) .main{padding-bottom:16px!important;margin-left:0!importan
 .nd-road .own,.nd-road .own:disabled{opacity:1;background:#1d6b45;box-shadow:0 3px 0 #12482e;color:#fff}.nd-road .own :is(small,em){color:#c9f0d9}.nd-road .shut{opacity:.45}.nd-road .open:not(:disabled){background:linear-gradient(#f9d987,#e0a945);box-shadow:0 3px 0 #96671d}
 
 @media(max-height:700px) and (max-width:599px){.mo-hub:not(.pre) .mo-left{display:none}}
+
+/* ---------- v15.5 what a person is made of, and what a month costs ---------- */
+.st-list{display:grid;gap:10px}.st-list div{display:grid;grid-template-columns:78px 1fr 64px;align-items:center;gap:4px 10px}.st-list b{font-size:15px}.st-list em{padding:2px 6px;border-radius:6px;background:#f0c869;color:#3a2806;font-size:11px;font-style:normal}.st-list span{position:relative;height:12px;border-radius:6px;background:#e2d4b4;overflow:hidden}.st-list i{display:block;height:100%;background:color-mix(in srgb,var(--c) 78%,#30240f);transform-origin:left}.st-list span s{background:#182130;opacity:1;width:3px}.st-list u{text-align:right;text-decoration:none;font-weight:800;font-variant-numeric:tabular-nums}.st-list u small{font-weight:500;color:var(--a-muted)}.st-list div>small{grid-column:2/-1;color:var(--a-muted);font-size:13px}
+.ci-cash .wide{grid-column:1/-1}.ci-bill{margin:8px 0!important}
 
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}

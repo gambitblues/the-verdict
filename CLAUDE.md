@@ -65,6 +65,7 @@ node tests/court-press.test.cjs     # 기사: 일어난 일만·짧게
 node tests/career-run.test.cjs      # 등급·연속·신뢰 막대·누가 돌아오는지
 node tests/prologue.test.cjs        # 졸업식부터 임용까지 모든 갈래, 공부하면 붙는지
 node tests/destiny.test.cjs         # 실제 인원·인사 확률·유혹이 돌아오는지·인생 분포
+node tests/balance.cjs               # 여덟 성격의 평생, 능력치가 다 차지 않는지·도박이 위험한지 (열네 선)
 node tests/days.test.cjs            # 한 달 6~15번·건강·40년 성장 속도·법관 포인트
 node tests/circle.test.cjs          # 인맥이 멀어지는 속도·소스 기댓값·버릇이 모두 쓰이는지
 node tests/precedents.test.cjs      # 양형기준·판결이 맞는 사건에 붙는지, 출처 문서와 같은지
@@ -135,5 +136,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
 - v15.2.0(기획자: "사건도 그렇게 보강해봐, 실제 api나 이런 걸로"): `precedents.js` — 양형기준 `GUIDE`(개월, `sentenceSpec`의 참고 범위가 됨), 대법원 판결 `RULES`(쉬운 말, 어느 쪽이 맞는지 말하지 않는다), 통계 `STAT`. **확인한 숫자·사건번호만 넣고** `docs/REAL_LAW.md`에 출처를 적는다(테스트가 둘을 맞춰 봄). 판결문 원문·실명은 싣지 않는다. 법제처 API는 `tests/law-api.cjs`(환경 변수 `LAW_OC`)로 작업할 때만 부르고 게임에서는 부르지 않는다.
 - v15.3.0(기획자: "재판만으로는 금방 안 한다. 캐릭터를 키우는 맛, 인생에 빠져들 요소. 인맥은 좋은 선택을 해야 유지되고, 동창회·골프·여행의 소스는 망할 수도 대박 날 수도"): `circle.js` — 사람 `PEOPLE`(성격 넷 `NATURE`), 모임 `GROUPS`, 경조사 `CALLS`, 소스 `LEADS`(확률·배수·남는 몫, 깨끗한 소스는 기댓값 0.75~1.5배), 버릇 `HABITS`(모두 실제 효과가 있어야 함), 아이·엄마·개, 사진첩, 내 방. 저장은 `S.turn.k`, 보여 줄 일은 `S.turn.d.q`에 `['c', 종류, …]`로 줄 선다. 돈은 `S.cash`(만 원). `tests/circle.test.cjs`가 40년 돈 분포를 찍는다. **주식 화면이나 미니게임은 넣지 않는다.**
 - v15.4.0(기획자: "잠 안 자고 공부하면 건강이 줄고, 한 달 30일을 2~5일씩(15턴~6턴), 과외·알바, 법관이 되면 새 포인트, 능력치도 돈처럼 현실성 있게", "망하면 가만히 있는 것보다 낮아야 한다"): `days.js` 순수 규칙 — 한 번에 드는 날 `len`, 건강 `tire`·`hpMax`, 성장 `grow`(소수점 `S.turn.acc`)·`RATE`, 닳기 `wear`, 법관 포인트 `NODES`. **`S.turn.ap`은 이제 '이번 달에 남은 횟수'**이고 쓸 때는 `VerdictMonth.spend(횟수, 종류)`만 쓴다(직접 빼지 않는다). 능력치 변화는 `VerdictMonth.change`를 거친다. 숫자를 고치면 `tests/days.test.cjs`(40년 성장)와 `tests/prologue.test.cjs`(합격선)를 본다. 소스는 `tests/circle.test.cjs`가 '크게 거는 사람의 가운데 값 < 안 거는 사람'을 지킨다.
+- **v15.5.0 밸런스 파이프라인(기획자: "저 게임도 능력치는 결국 풀이 된다. 밸런싱을 잘 잡아야 한다, 파이프라인이", "이자도 내야 한다"):** 성장·돈·건강·인사 숫자를 고치면 **반드시 `node tests/balance.cjs`**를 돌린다. 여덟 성격(그중 '다 채우려는'은 허점 찾는 플레이어)이 평생을 살고 열네 선 가운데 하나라도 ✗면 배포하지 않는다. 통과하면 `--write`로 `docs/BALANCE.md`를 새로 쓴다. 새 규칙을 넣으면 `life()`에도 넣어 같이 재게 한다. 능력 한도 `S.turn.top`(`D.tops`), 닳기 `wearOf`(쓴 횟수 `S.turn.did`), 살림 `keep`·이자 `interest`, 집 대출 `k.loan`, 빚 `k.debt`, 추징 `seize`.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.
