@@ -1,0 +1,14 @@
+/* v15.7 the card that comes once: every year has one, what happened is written down, the later ones are fair. Run: node tests/wager.test.cjs */
+const W=require('../wager.js'),Mo=require('../month.js'),A=require('node:assert/strict'),fs=require('fs');
+const ok=(x,w)=>{A.ok(typeof x==='string'&&x.length>1,w);A.doesNotMatch(x,/[{}]|undefined|—/,w)},mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const doc=fs.readFileSync(require('path').join(__dirname,'../docs/REAL_EVENTS.md'),'utf8');
+for(const p of W.PAST){A.equal(p.length,9,p[0]);A.ok(p[1]>=2005&&p[1]<=2026&&p[2]>=1&&p[2]<=12,p[0]);[p[4],p[5],p[8]].forEach(x=>ok(x,p[0]));A.ok(p[6].length>=2&&p[6][p[7]],p[0]);for(const [l,o] of p[6]){ok(l,p[0]);A.ok(o>=1.1&&o<=50,p[0])}A.ok(doc.includes('`'+p[0]+'`'),p[0]+' is written down in docs/REAL_EVENTS.md')}
+A.equal(new Set(W.PAST.map(p=>p[0])).size,W.PAST.length);const fields=new Set(W.PAST.map(p=>p[3]));A.ok(fields.size>=8,[...fields].join());for(let y=2005;y<2053;y++)A.ok(y<2027?W.PAST.some(p=>p[1]===y):[0,2,4,6,8,10].some(m=>W.pool(y,0,[],m).some(x=>x[0]==='bet')),'a card in '+y);
+/* youth sees its half-year, the bench its month */
+A.ok(W.pool(2008,1,[]).some(x=>x[1]==='bank08')&&!W.pool(2008,0,[]).some(x=>x[1]==='bank08'));A.ok(W.pool(2016,0,[],2).some(x=>x[1]==='go16')&&!W.pool(2016,0,[],3).some(x=>x[1]==='go16'));A.ok(!W.pool(2016,0,['go16'],2).some(x=>x[1]==='go16'));
+/* the later ones: a stranger to the table loses a little, a good ear wins a little */
+{const run=(ins,follow)=>{const r=[];for(let s=0;s<700;s++)for(const n of W.NEXT){const b=W.later(s,n[0],n[1],ins);[b.title,b.talk,b.seen,b.hint].forEach(x=>ok(x,n[0]));let i=follow?b.ans.findIndex(a=>b.hint.includes(a[0])):Math.floor(W.hash(s,n[0],'g')*b.ans.length);if(i<0)i=0;r.push(i===b.win?b.ans[i][1]:0)}return mean(r)};const blind=run(50,false),lo=run(35,true),hi=run(85,true);console.log(`one put on a later bet comes back as ${blind.toFixed(2)} blind · ${lo.toFixed(2)} by the talk (통찰 35) · ${hi.toFixed(2)} (통찰 85)`);A.ok(blind>.8&&blind<1.05);A.ok(hi>lo&&hi>1.2&&hi<2.4)}
+/* the unknown: told by what they do */
+for(const p of W.PATRON){ok(p[2],p[0]);ok(p[3],p[0]);if(!p[5])ok(W.GOOD[p[0]],p[0])}{const back=[],read=[];for(let s=0;s<900;s++)for(const p of W.PATRON.filter(p=>!p[5])){const v=W.payBack(s,p[0],100)/100;back.push(v);if(W.heard(s,p[0],80).every(x=>W.SAY.some(y=>y[0]===x)))read.push(v)}console.log(`help comes back ×${mean(back).toFixed(2)} blind · ×${mean(read).toFixed(2)} when all three things said were good`);A.ok(mean(back)>1.2&&mean(back)<3.2&&mean(read)>mean(back)*1.5)}
+A.deepEqual([1,7].map(i=>W.heard(3,'walk',i?40:0).length),[1,1]);A.equal(W.heard(3,'walk',90).length,3);
+console.log(`wager tests passed · ${W.PAST.length} that happened in ${fields.size} fields · ${W.NEXT.length} to come · ${W.PATRON.length} unknown people`);

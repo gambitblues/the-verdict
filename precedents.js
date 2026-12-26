@@ -82,7 +82,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const TP=()=>root.VerdictTrialPlay,idOf=c=>String(c?.contentPack?.archetypeId||'').replace(/^sheet-/,'');
 const ctx=c=>{const cur=TP().curOf(c)||{},crim=c.kind==='criminal'&&!cur.decision;return {id:idOf(c),category:c.contentPack?.category||'',crim,charge:crim?String(cur.charge?.name||'').replace(/^성폭력처벌법위반\((.+)\)$/,'$1'):''}};
 const when=d=>{const [y,m]=d.split('-');return `${y}년 ${+m}월`};
-function card(c){const r=ruleFor(ctx(c));return r?`<details class="pr-card"><summary><small>실제 대법원 판결 · ${r.no}</small><b>${esc(r.q)}</b></summary><p>${esc(r.a)}</p><p class="pr-look"><b>이 사건에서는</b> ${esc(r.look)}</p><small>${when(r.date)} 선고. 쉬운 말로 줄였어요.</small></details>`:''}
+function card(c){const x=ctx(c),y=typeof year==='function'?year():9999,r=RULES.find(r=>r.when(x)&&+r.date.slice(0,4)<=y);return r?`<details class="pr-card"><summary><small>실제 대법원 판결 · ${r.no}</small><b>${esc(r.q)}</b></summary><p>${esc(r.a)}</p><p class="pr-look"><b>이 사건에서는</b> ${esc(r.look)}</p><small>${when(r.date)} 선고. 쉬운 말로 줄였어요.</small></details>`:''}
 const illegal=()=>`<p class="small pr-ill">실제 대법원 ${ILLEGAL.no} · ${ILLEGAL.a}</p>`;
 const mo=m=>{const y=Math.floor(m/12),r=m%12;return y&&r?`${y}년 ${r}개월`:y?`${y}년`:`${r}개월`};
 const span=(lo,hi)=>lo?`${mo(lo)}~${mo(hi)}`:`${mo(hi)}까지`;

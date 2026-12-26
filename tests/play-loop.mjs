@@ -61,8 +61,8 @@ try{
  console.log('  ✓ verdict card: 1080×1350, the decision only, not for sexual offences');
  if(process.env.CLIMB)await page.evaluate(()=>{S.picks=1;render()});const nx=await page.locator('.pl-after .btn.primary').getAttribute('data-action');assert.ok(['hubGo','powerOpen','echoOpen'].includes(nx),nx);   // a first verdict may already lift the judge a step
  if(nx!=='hubGo')await page.evaluate(()=>{S.picks=0;S.echoes=[];render()});
- await page.locator('.pl-after [data-action="hubGo"]').click();await page.locator('.mo-go .court').click();const next=page.locator('#modal-root [data-action="openCase"]').first();await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
- assert.equal(await page.evaluate(()=>ui.caseId),to);assert.notEqual(to,pick.id);
+ await page.locator('.pl-after [data-action="hubGo"]').click();await page.locator('.mo-go .court').click();const next=page.locator('#modal-root :is([data-action="openCase"],[data-action="acceptDocket"])').first();await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();if(!to)await page.waitForFunction(id=>ui.caseId!==id,pick.id);
+ const now=await page.evaluate(()=>ui.caseId);if(to)assert.equal(now,to);assert.notEqual(now,pick.id);
  await page.evaluate(()=>changeTab('courtList'));assert.equal(await page.locator('.pl-first').count(),0,'gone after the first verdict');await shot('7-home');
  console.log('  ✓ after a verdict: the next case is one tap away');
  // a claim that names the parties shows names, never the authoring tokens (v13.3)

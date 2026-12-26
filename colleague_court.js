@@ -205,9 +205,9 @@ function applyCouple(rows,me){
    * the day the couple was set, and age with my calendar after that (v10.10.1 — the card showed 66) */
   /* a judge like me: law school, a judge's pay and home, our own children — not the random profile of a made-up colleague */
   Object.assign(p,{coupleOwned:true,career:'판사',degree:'법학전문대학원 졸업',educationField:'법학',residence:'자가 아파트',children:S.couple.kids||0});
-  p.wealth=Math.max(Number(p.wealth)||0,60);p.jobHistory=[{year:Number(String(since).slice(0,4))||2027,job:'판사',reason:'같은 법원 판사'}];
+  p.wealth=Math.max(Number(p.wealth)||0,60);p.jobHistory=[{year:Number(String(since).slice(0,4))||2012,job:'판사',reason:'같은 법원 판사'}];
   if(p.life)Object.assign(p.life,{marital:'기혼',career:'판사',partner:'self',children:S.couple.kids||0});
-  if(other&&p.coupleAgeSince!==since){p.bornYear=(typeof year==='function'?year():2027)-Number(other.age);p.ageAtStart=Number(other.age);p.coupleAgeSince=since;changed=true}
+  if(other&&p.coupleAgeSince!==since){p.bornYear=(typeof year==='function'?year():2012)-Number(other.age);p.ageAtStart=Number(other.age);p.coupleAgeSince=since;changed=true}
   if((S.relations[id]??0)<80){S.relations[id]=85;changed=true}
   if(!S.couple.told){S.couple.told=true;changed=true;
    if(typeof log==='function')log('가족',`${j.judge_name} 판사와 부부`,'배우자와 같은 법원에서 일한다. 서로의 판결 소식을 가장 먼저 듣는다.');}
@@ -218,8 +218,8 @@ function applyCouple(rows,me){
  * from the pair of accounts alone (so both games hold the same children: name, sex, birth date), and each game meets
  * a child only when its own calendar reaches that date — a judge who plays faster never sees the other's future, a
  * long break moves nothing, and neither game decides anything on its own. Day 0 is the first day on the bench
- * (2027-03-01), when both judges are 35 and already married. */
-const DAY0=Date.UTC(2027,2,1);
+ * (2012-03-01), when both judges are 35 and already married. */
+const DAY0=Date.UTC(2012,2,1);
 function familyPlan(pair){
  const h=k=>hashOf(pair+':plan:'+k),first=420+h(1)%300,second=first+700+h(2)%400;
  return [first,second].map((day,k)=>({k,day,year:new Date(DAY0+day*86400000).getUTCFullYear(),sex:hashOf(pair+':kid:'+k)%2?'남성':'여성'}));

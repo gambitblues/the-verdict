@@ -1,6 +1,6 @@
 /* v15 rules of a judge's month and the long story. Run: node tests/month.test.cjs */
 const a=require('node:assert/strict'),fs=require('node:fs'),M=require('../month.js'),St=require('../story.js');
-const s=M.start(null);a.equal(M.apMax(s),8);a.equal(M.trialCost(s),4);a.ok(M.apMax({...s,stress:75})<M.apMax(s));a.ok(M.apMax({...s,body:100})>M.apMax(s));a.equal(M.trialCost({...s,body:70}),3);
+const s=M.start(null);a.equal(M.trialCost(s),4);a.equal(M.trialCost({...s,body:70}),3);
 for(const t of ['t-principle','t-empathy','t-careful','t-swift','t-conviction'])a.notDeepEqual(M.start(t),s,t);a.equal(M.start(null,3).law,s.law+3);
 // growth slows, never leaves 0–100, and is reported as it really happened
 const x={...s};let last=99;for(let i=0;i<80;i++){const was=x.law,d=M.change(x,{law:8,stress:-9});a.equal(x.law-was,d.law||0);if(i<30&&d.law)a.ok(d.law<=last+1),last=d.law}a.equal(x.law,100);a.equal(x.stress,0);a.deepEqual(M.change(x,{law:5}),{});

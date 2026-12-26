@@ -35,7 +35,7 @@ window.LifeJustice=(()=>{
  function hydrate(S,NPC){for(const [id,p] of Object.entries(NPC)){
   if(id==='self'||p.biographyVersion)continue;
   let n=2166136261;for(const c of id)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;
-  const r=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};enrich(p,r,2027);
+  const r=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};enrich(p,r,2012);
   if(S.npcDB?.[id])S.npcDB[id]=p;
  }}
  /* where someone lives follows what they have (v8.2: judgments move both) */
@@ -120,7 +120,7 @@ window.LifeJustice=(()=>{
  /* A dated, idempotent life event from a real sentence transition.
   * Reuses the biography history rather than creating a second parallel timeline. */
  function recordCustodyMilestone(p,caseId,week,type,change,career,wealth){
-  const yr=2027+Math.floor(week/52);
+  const yr=2012+Math.floor(week/52);
   const event={week,type,change,sourceCaseId:caseId,career:career||p.career,wealth:Number.isFinite(wealth)?wealth:p.wealth};
   if(!recordAnnualEvent(p,event,yr))return false;
   return true;
@@ -130,7 +130,7 @@ window.LifeJustice=(()=>{
    if(!p.custodyHistory)continue;
    for(const sentence of p.custodyHistory){if(sentence.kind!=='징역형'||sentence.releasedWeek||w<sentence.releaseWeek)continue;
     sentence.releasedWeek=w;p.legalStatus='출소 · 사회 복귀';
-    p.career='구직·사회 복귀 준비';if(p.residence==='교정시설'){p.residenceHistory??=[];p.residenceHistory.push({year:2027+Math.floor(w/52),from:'교정시설',to:'출소자 임시 거처',reason:'출소'});p.residence='출소자 임시 거처'}p.reentry={startWeek:w,stage:'구직 중',priorCareer:sentence.originalCareer,completed:false};
+    p.career='구직·사회 복귀 준비';if(p.residence==='교정시설'){p.residenceHistory??=[];p.residenceHistory.push({year:2012+Math.floor(w/52),from:'교정시설',to:'출소자 임시 거처',reason:'출소'});p.residence='출소자 임시 거처'}p.reentry={startWeek:w,stage:'구직 중',priorCareer:sentence.originalCareer,completed:false};
     p.wealth=limit(Math.round((p.wealth||25)*.9),0,100);
     recordCustodyMilestone(p,sentence.caseId,w,'출소',`${sentence.caseId} 형기 종료 후 사회 복귀 시작`,p.career,p.wealth);
     remember(id,'출소',`${sentence.caseId}에 따른 형기 종료. 거주·구직·가족관계 재정비 시작`,sentence.caseId);

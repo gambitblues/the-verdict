@@ -5,9 +5,9 @@
  * Rules are pure (tests/season.test.cjs). Saved in S.half = {k,from,count,streak,mod,rows,last}. */
 (root=>{
 'use strict';
-const name=k=>`${2027+Math.floor(k/2)}년 ${k%2?'하반기':'상반기'}`;
-/* game-calendar day (0 = 2027-03-01) on which half-year k begins */
-const startDay=k=>Math.round((Date.UTC(2027+Math.floor(k/2),k%2?6:0,1)-Date.UTC(2027,2,1))/864e5);
+const name=k=>`${2012+Math.floor(k/2)}년 ${k%2?'하반기':'상반기'}`;
+/* game-calendar day (0 = 2012-03-01) on which half-year k begins */
+const startDay=k=>Math.round((Date.UTC(2012+Math.floor(k/2),k%2?6:0,1)-Date.UTC(2012,2,1))/864e5);
 const at=day=>{let k=0;while(startDay(k+1)<=day)k++;return k};
 const right=c=>(c.S||0)+(c.A||0);
 function headline(c){const n=Object.values(c).reduce((a,b)=>a+b,0),r=right(c),f=c.F||0;if(!n)return '법정을 비운 반년';

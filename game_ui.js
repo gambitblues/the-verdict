@@ -118,7 +118,7 @@ function clockData(){
  const d=new Date(),sharedDay=window.VERDICT_CONFIG?.p4SharedWorld===true?Number(window.VerdictSharedWorld?.clock?.game_day):NaN;
  const isSharedClock=Number.isSafeInteger(sharedDay)&&sharedDay>=0;
  const worldDays=isSharedClock?sharedDay:Math.max(0,S.week*7+(S.realtimeInbox?.dayProgress||0));
- const gameDay=new Date(Date.UTC(2027,2,1)+worldDays*86400000);
+ const gameDay=new Date(Date.UTC(2012,2,1)+worldDays*86400000);
  const gameDate=[gameDay.getUTCFullYear(),String(gameDay.getUTCMonth()+1).padStart(2,'0'),String(gameDay.getUTCDate()).padStart(2,'0')].join('.');
  const format=()=>d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
  const hour=d.getHours(),candidate=new Date(d);candidate.setMinutes(0,0,0);

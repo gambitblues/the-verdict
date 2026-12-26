@@ -231,7 +231,7 @@ try{
  Object.assign(ca,{kid:ka.kid});
  assert.ok(ca.list>0,'my spouse\'s verdicts are on their card');
  await a.evaluate(()=>VerdictColleagues.sync());assert.equal((await cp(a)).kids,1,'no second child before its time');
- assert.equal(await a.evaluate(()=>age()-35),await a.evaluate(()=>year()-2027),'my age moves with my calendar');
+ assert.equal(await a.evaluate(()=>age()-35),await a.evaluate(()=>year()-2012),'my age moves with my calendar');
  await a.evaluate(()=>{const sp=VerdictColleagues.people()[0];popupNPC(sp.id)});
  assert.match(await a.locator('#modal-root').innerText(),/배우자 · 같은 법원 판사[\s\S]*판결 기록 \d+건/);
  await a.screenshot({path:'qa-visuals/couple-card-'+W+'.png'});console.log('    card: '+(await a.locator('#modal-root').innerText()).replace(/\s+/g,' ').slice(0,700));

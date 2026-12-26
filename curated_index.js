@@ -16,7 +16,7 @@ const loaded=new Set(INDEX?[]:Object.keys(cases)),pending={},also=[],loaders={};
 function load(id){
  if(!cases[id]||loaded.has(id))return Promise.resolve(cases[id]||null);
  return pending[id]??=Promise.all([loaders[id]?loaders[id]():fetch(`./case-data/${id}.json`).then(r=>{if(!r.ok)throw new Error('case-data '+id+' '+r.status);return r.json()}),...also.map(f=>f(id))])
-  .then(([d])=>{Object.assign(cases[id],d);loaded.add(id);return cases[id]})
+  .then(([d])=>{Object.assign(cases[id],window.VerdictEra?window.VerdictEra.shift(id,d):d);loaded.add(id);return cases[id]})
   .finally(()=>{delete pending[id]});
 }
 const isLoaded=id=>loaded.has(id);

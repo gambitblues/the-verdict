@@ -11,13 +11,13 @@
 const SEATS=[['pres','대통령',4,'법조인 출신, 지금까지'],['chief','대법원장',1,''],['supreme','대법관',12,''],['member','국회의원',61,'법조인 출신'],['head','법원장',37,'어림수'],['judge','판사',3122,'부장판사·고법판사 포함'],['pros','검사',2124,''],['law','변호사',37368,''],['etc','법무사·법학 교수',9128,'']];
 const TOTAL=51742;
 /* rungs. need: years on the rung below. base: the chance before anything is counted. w: how much a reason weighs there. top: never surer than this */
-const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:4,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:4,w:.42,top:28},{n:'대법관',s:'supreme',need:3,base:1,w:.32,top:18,hear:1},{n:'대법원장',s:'chief',need:3,base:0,w:.25,top:14,hear:1}];
+const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:12,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:0,w:.36,top:19},{n:'대법관',s:'supreme',need:3,base:-2,w:.28,top:11,hear:1},{n:'대법원장',s:'chief',need:3,base:-1,w:.25,top:10,hear:1}];
 const OUT={law:[{n:'로펌 변호사',s:'law'},{n:'파트너 변호사',s:'law',need:2,base:22,w:.9,top:80},{n:'대표변호사',s:'law',need:4,base:4,w:.45,top:30}],
  prof:[{n:'로스쿨 교수',s:'etc'},{n:'로스쿨 원장',s:'etc',need:4,base:12,w:.6,top:50}],
  pol:[{n:'정치 신인',s:'law'},{n:'국회의원',s:'member',need:0,base:14,w:.75,top:62,vote:4},{n:'법무부 장관',s:'member',need:1,base:2,w:.3,top:16,hear:1},{n:'대통령 후보',s:'member',need:0,base:5,w:.5,top:36,vote:5},{n:'대통령',s:'pres',need:0,base:12,w:.5,top:46,vote:5}]};
 const GOALS=[['r1','부장판사'],['r2','고등법원 판사'],['r3','법원장'],['r4','대법관'],['r5','대법원장'],['l2','로펌 대표'],['p1','국회의원'],['p2','장관'],['p4','대통령'],['fall','징계나 수사']];
 const LEAVE=.026;      // 571 judges left in seven and a half years: about 80 of 3,100 a year
-const general=y=>y>=2028&&(y-2028)%4===0,presidential=y=>y>=2030&&(y-2030)%5===0;
+const general=y=>y>=2012&&(y-2012)%4===0,presidential=y=>[2012,2017,2022,2025].includes(y)||y>=2030&&(y-2030)%5===0;
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 const track=d=>d.out?OUT[d.out.k]:BENCH,rungOf=d=>d.out?d.out.r:d.rank,postOf=d=>track(d)[rungOf(d)].n;
@@ -28,6 +28,7 @@ const SEED={
  paper:{n:'미리 본 시험지',w:2,p:.02,b:'그해 시험지를 빼돌린 조교가 다른 일로 붙잡혔습니다. 명단에 이름이 여섯 개 있었습니다. 넷째 줄이 나였습니다.'},
  camp:{n:'선거 캠프에서 받은 봉투',w:2,p:.025,b:'그때 후보의 회계 장부가 공개됐습니다. ‘학생 아르바이트, 현금’ 옆에 내 이름이 연필로 적혀 있습니다.'},
  hide:{n:'상대편에 알리지 않은 자료',w:3,p:.03,b:'변호사 시절 진 쪽이 재심을 청구했습니다. 그때 내 서류함에 있던 자료 한 장이 이유였습니다.'},
+ glass:{n:'윗사람에게 간 비싼 술',w:2,p:.04,b:'그 방 책장에 있던 빈 병이 감사 사진에 찍혔습니다. 병마다 누가 가져왔는지 적은 쪽지가 붙어 있었습니다. 내 이름은 위에서 둘째 칸이었습니다.'},
  golf:{n:'골프장 단체 사진',w:2,p:.05,b:'사진 한 장이 기사에 실렸습니다. 다섯 명 가운데 한 명은 어제 구속된 건설사 회장이고, 그 옆에서 웃는 사람이 나입니다.'},
  box:{n:'과일 상자 밑 봉투',w:4,p:.045,b:'심부름한 운전기사가 입을 열었습니다. 날짜, 시간, 아파트 동 호수까지 맞습니다. 아침 일곱 시에 초인종이 울렸습니다.'},
  call:{n:'선배에게 알려 준 재판 일정',w:3,p:.04,b:'통화 녹음이 나왔습니다. “다음 주에 결론 날 겁니다.” 내 목소리입니다.'},
@@ -137,7 +138,7 @@ function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Mat
  if(k==='law'){add('법리 실력',(st.law-50)*.35);add('이름값',(st.fame-20)*.3);if(f.job===3)add('로펌에서 시작한 경험',8);if((d.rank||0)>=2)add(`${BENCH[d.rank].n} 출신`,8)}
  if(k==='prof'){add('법리 실력',(st.law-50)*.4);add('학생들이 따름',(st.heart-45)*.25)}
  if(k==='pol'){add('이름이 알려진 정도',(st.fame-40)*.6);add(st.heart>=45?'사람들 말을 들음':'차갑다는 평',(st.heart-45)*.25);if(f.job===1&&rung===1)add('국선변호인 시절',6);if(f.job===2&&rung===2)add('검사 시절',8);if((f.jaeha||0)>=2)add('재하가 밀어 줌',4);if(m.alone)add('당에 맞선 적 있음',rung===4?8:-5);if(f.won)add('오병수의 무죄를 받아 냄',8);if(d.out?.lost)add('떨어져도 다시 나옴',d.out.lost*4)}
- if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);
+ if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.flash)add(x.flash>1?'주차장에서 도는 말':'값비싼 손목',x.flash>1?-9:-3);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('집에서 밀어 주는 힘',4);if(x.toast&&rung<=3)add('윗자리와 나눈 잔',x.toast);
  add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
  return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,miss=(x.d.out||x.d).miss||0;if(miss&&!T.vote)why.push(['후배들이 먼저 올라감',-Math.min(18,miss*3)/w]);const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,T.top)}}
@@ -146,9 +147,9 @@ function due(x){const d=x.d,T=track(d)[rungOf(d)+1];if(!T)return false;if(d.froz
 /* what a hearing digs up: everything still in the ground, more often than not */
 const dig=(d,u)=>d.seeds.filter((s,i)=>!s.up&&SEED[s.id].w>0&&u('dig',s.id,i)<.65).slice(0,3);
 /* what comes up this year by itself; after a dozen years people forget (a hearing does not) */
-const bloom=(d,year,u)=>d.seeds.find((s,i)=>!s.up&&year>s.y&&year-s.y<=(s.y<2027?30:12)&&u('bloom',s.id,i,year)<SEED[s.id].p*(d.nose&&SEED[s.id].w>0?.5:1))||null;
+const bloom=(d,year,u)=>d.seeds.find((s,i)=>!s.up&&year>s.y&&year-s.y<=(s.y<2012?30:12)&&u('bloom',s.id,i,year)<SEED[s.id].p*(d.nose&&SEED[s.id].w>0?.5:1))||null;
 function hurt(d,w,year){d.marks??={};if(w===2)d.marks.warn=(d.marks.warn||0)+1;if(w>=3){d.marks.disc=(d.marks.disc||0)+1;d.frozen=Math.max(d.frozen||0,year+(w===3?2:3))}}
-const blank=(seed=1,year=2027)=>({seed,rank:0,since:year,y:year,seeds:[],marks:{},done:[],at:0,q:[],peak:'judge',best:0,out:null});
+const blank=(seed=1,year=2012)=>({seed,rank:0,since:year,y:year,seeds:[],marks:{},done:[],at:0,q:[],peak:'judge',best:0,out:null});
 /* the rest of this life many times over, everything else going on as it is. Common random numbers: a change is a real change */
 function forecast(x,runs=400){const hit={},end=Math.max(1,x.last-x.year);for(let r=0;r<runs;r++){const d={...x.d,seeds:x.d.seeds.map(s=>({...s})),marks:{...x.d.marks},out:x.d.out?{...x.d.out}:null},st={...x.st},y={...x,d,st},got=new Set(),u=(...a)=>hash(x.d.seed,'f',r,...a);
   for(let k=1;k<=end;k++){y.year=x.year+k;const e=bloom(d,y.year,u);if(e){e.up=1;const w=SEED[e.id].w;if(w>=2)hurt(d,w,y.year);if(w>=3)got.add('fall');if(w===4&&!d.out&&u('quit',k)<.4)d.out={k:'law',r:0,since:y.year}}
@@ -159,7 +160,7 @@ function forecast(x,runs=400){const hit={},end=Math.max(1,x.last-x.year);for(let
  return Object.fromEntries(GOALS.map(([k])=>[k,(hit[k]||0)/runs*100]))}
 /* a hundred who put the robe on the same year, by the real numbers */
 const cohort=(seed,years)=>Array.from({length:99},(_,i)=>{const go=hash(seed,'c',i),left=1-(1-LEAVE)**years,q=hash(seed,'q',i);if(go<left)return hash(seed,'o',i)<.05&&years>6?'member':'law';return q<.006&&years>=20?'supreme':q<.05&&years>=16?'head':q<.24&&years>=9?'high':years>=5&&q<.24+(years-4)*.12?'lead':'judge'});
-const meets=(t,x)=>{const o=x.d.out;return (o?t.s===o.k&&!(o.r===4)||t.s==='any'&&o.r!==4||t.s==='pres'&&o.k==='pol'&&o.r===4:t.s==='judge')&&(!t.if||t.if({...x,...x.st,y:x.year-2027,rank:x.d.rank,r:o?.r||0}))};
+const meets=(t,x)=>{const o=x.d.out;return (o?t.s===o.k&&!(o.r===4)||t.s==='any'&&o.r!==4||t.s==='pres'&&o.k==='pol'&&o.r===4:t.s==='judge')&&(!t.if||t.if({...x,...x.st,y:x.year-(x.y0||2012),rank:x.d.rank,r:o?.r||0}))};
 function tempt(x){const L=TEMPT.filter(t=>meets(t,x)&&!x.d.done.includes(t.id));if(x.d.out?.r===4&&x.d.out.k==='pol')return L[0]||null;if(L.length)return L[Math.floor(hash(x.d.seed,'t',x.d.done.length)*L.length)];const old=TEMPT.filter(t=>meets(t,x)&&!x.d.done.slice(-6).includes(t.id));return old.length?old[Math.floor(hash(x.d.seed,'again',x.d.done.length)*old.length)]:null}
 const plant=(d,id,year)=>{if(SEED[id]&&!d.seeds.some(s=>s.id===id&&!s.up))d.seeds.push({id,y:year})};
 const api={SEATS,TOTAL,BENCH,OUT,GOALS,SEED,TEMPT,LEAVE,general,presidential,hash,track,rungOf,postOf,reasons,odds,due,dig,bloom,hurt,blank,forecast,cohort,meets,tempt,plant,cap};
@@ -168,10 +169,10 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 /* ================= screen ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const T=()=>S.turn,Mo=()=>root.VerdictMonth,P=(n,j)=>root.VerdictTrialPlay.quick.P(n,j);
-const yr=()=>2027+Math.floor(((T()?.m||0)+2)/12);
+const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 const state=()=>T().d??=blank(Math.floor(Math.random()*1e9),yr());
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)),year:yr(),last:2027+75-35-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:root.VerdictCircle?.debt?.()||0,flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
@@ -181,7 +182,7 @@ function reach(){const d=state(),s=track(d)[rungOf(d)].s;if(RANKED.indexOf(s)>RA
 /* a new month: what has come up, what is decided, who is at the door. One thing after another, kept in d.q */
 function tick(){const t=T();if(!t||t.pre||S.ended||!S.run?.n)return;root.VerdictCircle?.month();const d=state(),x=xNow();reach();
  if(x.year>d.y){d.y=x.year;const b=bloom(d,x.year,u);if(b){b.up=x.year;d.q.push(['bloom',b.id])}if(due(x))d.q.push(['odds']);if(d.out?.k==='pol'&&d.out.r===4&&x.year-d.out.since>=5)d.q.push(['term'])}
- const gap=d.out?0:t.m<30?4:t.m<120?7:11;if(t.m-d.at>=gap&&!d.q.some(q=>q[0]==='tempt')&&t.m>=2){const c=tempt(x);if(c&&!d.q.some(q=>q[0]==='term')){d.q.push(['tempt',c.id]);d.at=t.m}}}
+ const gap=d.out?0:t.m-(t.m0||0)<30?4:t.m-(t.m0||0)<120?7:11;if(t.m-d.at>=gap&&!d.q.some(q=>q[0]==='tempt')&&t.m>=2){const c=tempt(x);if(c&&!d.q.some(q=>q[0]==='term')){d.q.push(['tempt',c.id]);d.at=t.m}}}
 const pending=()=>!S.ended&&!T()?.pre&&!!T()?.d?.q.length;
 const NAME={bloom:'옛일이 돌아왔어요',odds:'인사 발표',tempt:'누가 부탁해요',hear:'인사청문회',term:'임기 마지막 날'};
 const chip=()=>{const q=T()?.d?.q[0];if(!q||S.ended)return '';const v=q[0]==='odds'&&out()&&track(state())[rungOf(state())+1]?.vote?'선거 날':q[0]==='tempt'?TEMPT.find(t=>t.id===q[1])?.title:NAME[q[0]];if(q[0]==='c')return `<button class="tale" data-action="dsNext"><small>${esc(root.VerdictCircle.sub(q))}</small>${esc(root.VerdictCircle.title(q))}</button>`;return `<button class="tale" data-action="dsNext"><small>${q[0]==='tempt'?'누가 찾아왔어요':'인생'}</small>${esc(v)}</button>`};
@@ -197,13 +198,13 @@ function pick(i){const d=state(),q=d.q[0],t=q?.[0]==='tempt'&&TEMPT.find(t=>t.id
  modal(t.title,`${J(x.go?'season':'echo')}${quote(fill(o[1]))}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,x.go?go('새 명함을 받는다 ▶'):stack())}
 const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아가기 ▶':'집무실로 ▶')}<button class="qk-close" data-action="dsLife">내 인생이 어디로 가고 있을까</button></div>`;
 /* ---- the robe comes off */
-function leave(k,r=0){const d=state();d.out={k,r,since:yr(),lost:0};d.left={rank:d.rank,year:yr()};d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');T().done={};T().ap=apOut();for(const c of openCases())S.cases[c.id].referred=true;reach();
+function leave(k,r=0){const d=state();d.out={k,r,since:yr(),lost:0};d.left={rank:d.rank,year:yr()};d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');T().done={};Mo().fresh();for(const c of openCases())S.cases[c.id].referred=true;reach();
  if(typeof news==='function')news(`${S.name} ${BENCH[d.rank].n.replace(/^.* /,'')} 퇴직`,`${P(postOf(d).replace('정치 신인','정치'),'로')} 새 출발.`,'법조일보')}
 /* ---- what lay in the ground */
 function showBloom(q){const s=SEED[q[1]],d=state(),y=d.seeds.find(v=>v.id===q[1])?.y,good=s.w===0;
  if(s.w===4)return modal('일곱 시 초인종',`${J('exclude')}<p class="qk-tag bad">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="fi-lead">수사관이 묻습니다. “같이 가시겠습니까.”</p><div class="qk-opts"><button class="qk-opt" data-action="dsOwn" data-v="own"><span><span>있었던 일을 다 말한다</span><b>징계 기록이 남아요. 자리는 지킬 수 있어요</b></span></button><button class="qk-opt" style="--i:1" data-action="dsOwn" data-v="fight"><span><span>재판에서 다툰다</span><b>이길 확률 ${fightP()}% · 지면 자리를 잃어요</b></span></button></div>`,'<p class="se-note">이번에는 내가 피고인이에요</p>');
- shift();hurt(d,s.w,yr());const ch=Mo().change(T().st,good?{fame:9,heart:3,stress:-6}:s.w===1?{fame:-5,stress:7}:s.w===2?{fame:-8,stress:10}:{fame:-14,stress:16});d.moved=1;save();
- modal(good?'오래전 일':'옛일이 돌아왔습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':s.w===2?'서면 경고를 받았어요. 다음 인사에 따라다녀요.':'정직 처분을 받았어요. 2년 동안 승진이 없어요.'}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
+ shift();hurt(d,s.w,yr());const took=root.VerdictCircle?.seize?.(q[1])||0,ch=Mo().change(T().st,good?{fame:9,heart:3,stress:-6}:s.w===1?{fame:-5,stress:7}:s.w===2?{fame:-8,stress:10}:{fame:-14,stress:16});d.moved=1;save();
+ modal(good?'오래전 일':'옛일이 돌아왔습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':s.w===2?'서면 경고를 받았어요. 다음 인사에 따라다녀요.':'정직 처분을 받았어요. 2년 동안 승진이 없어요.'}${took?`<br>추징금 ${took.toLocaleString()}만 원이 나갔어요. 번 돈보다 많아요.`:''}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 const fightP=()=>cap(Math.round(18+T().st.law*.45),15,60);
 function own(v){const d=state(),q=d.q[0];if(q?.[0]!=='bloom')return;shift();const win=v==='fight'&&u('fight',yr())*100<fightP();
  if(v==='own'){hurt(d,3,yr());d.moved=1;const ch=Mo().change(T().st,{fame:-12,stress:10,heart:4});save();return modal('조서 열두 장',`${J('echo')}${quote('하나도 빼지 않고 말했습니다. 수사관이 도중에 볼펜을 바꿨습니다. 벌금과 정직. 마지막 장에 지장을 찍는데, 내가 받아 온 수많은 지장이 떠올랐습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
@@ -237,7 +238,7 @@ function voted(){const d=state(),q=d.q[0];if(q?.[0]!=='hear'||q[2]<q[1].length)r
  modal('부결',`${J('flip')}<p class="qk-tag bad">${Math.round(p)}% 가능성 · 부결</p>${quote('전광판에 반대가 더 많았습니다. 차에 타자 기사님이 라디오를 껐습니다. 집까지 아무 말도 하지 않았습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 function showTerm(){modal('임기 마지막 날',`${J('season')}<div class="fi-self">${avatar('self',S.style)}</div>${quote('다섯 해가 끝났습니다. 관저 문 앞에서 돌아봤습니다. 다음 사람의 차가 들어오고 있었습니다.')}`,btn('dsEnd','집으로 간다 ▶'))}
 /* ---- 51,742 people */
-function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),was=d.seen||{},o=odds(x),on=due({...x,year:x.year+1}),mx=Math.log10(40000),c=cohort(d.seed,Math.max(0,x.year-2027)),cnt=k=>c.filter(v=>k.includes(v)).length;d.seen=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v.toFixed(2)]));d.moved=0;save();
+function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),was=d.seen||{},o=odds(x),on=due({...x,year:x.year+1}),mx=Math.log10(40000),c=cohort(d.seed,Math.max(0,x.year-(x.y0||2012))),cnt=k=>c.filter(v=>k.includes(v)).length;d.seen=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v.toFixed(2)]));d.moved=0;save();
  const pc=v=>v<=0?'0%':v<1?'1% 아래':Math.round(v)+'%',goals=GOALS.filter(([k])=>!(d.out&&/^r/.test(k))&&!(k[0]==='r'&&+k[1]<=d.rank)&&!(d.out&&k==='p1'&&d.out.k==='pol'&&d.out.r>0)&&!(d.out?.k==='pol'&&(k==='p2'&&d.out.r>1||k==='p4'&&d.out.r>3)));
  modal('법조인 5만 명',`<p class="small ca-tip">지금 우리나라에서 법으로 먹고사는 사람 51,742명. 내 자리는 여기예요.</p><div class="ds-pyr">${SEATS.map(([k,n,v,s])=>`<div class="${k===me?'me':''}" title="${esc(s)}"><i style="--w:${Math.max(3,Math.log10(v+1)/mx*100).toFixed(1)}%"></i><b>${n}</b><span>${v.toLocaleString()}${k==='pres'?'명 (역대)':k==='head'?'명쯤':'명'}</span>${k===me?`<em>${esc(S.name)}</em>`:''}</div>`).join('')}</div>
   ${o?`<h4>다음 자리 · ${esc(o.to.n)}</h4><div class="ds-goal"><div><small>${o.to.vote===4?'다음 총선 때':o.to.vote===5?'다음 대선 때':on?'다음 인사 때':`${Math.max(1,(d.frozen>x.year?d.frozen:(d.out?d.out.since:d.since)+(o.to.need||0))-x.year)}년 뒤부터`}</small><b>지금이라면</b></div>${dial(o.p)}</div>${why(o.why)}`:''}
@@ -245,7 +246,6 @@ function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),
   <h4>같은 해 법복을 입은 동기 100명</h4><div class="ds-dots" aria-hidden="true"><i class="me"></i>${c.map(v=>`<i class="${v}"></i>`).join('')}</div><p class="small ds-key"><i class="judge"></i>판사 ${cnt(['judge','lead','high'])} <i class="head"></i>법원장 ${cnt(['head'])} <i class="supreme"></i>대법관 ${cnt(['supreme'])} <i class="law"></i>변호사 ${cnt(['law'])} <i class="member"></i>국회의원 ${cnt(['member'])} <i class="me"></i>나</p>`,'<button class="btn outline full" data-action="hubGo">닫기</button>')}
 
 /* ================= outside the court: a year a turn ================= */
-const apOut=()=>4+Math.floor(T().st.body/30)-(T().st.stress>=70?1:0);
 const OUTACTS=[
  {id:'work',n:{law:'사건 맡기',prof:'강의',pol:'법안 쓰기'},img:'ic-archive',cost:2,s:{
   law:[['의뢰인이 말합니다. “판사님이셨다면서요. 판사들은 뭘 제일 싫어합니까?”',['거짓말이라고 한다','의뢰인이 서류 하나를 도로 가방에 넣었습니다. 그 뒤 재판은 깨끗했습니다.',{law:5,heart:3}],['긴 말이라고 한다','변론서가 40쪽에서 9쪽이 됐습니다. 이겼습니다.',{law:7}]],['법정에서 습관처럼 가운데 자리로 걸어갔습니다. 다들 봤습니다.',['웃고 돌아선다','재판장도 웃었습니다. 상대편 변호사까지요.',{fame:5,stress:-4}],['고개를 숙인다','의자가 이쪽이 훨씬 딱딱합니다.',{heart:5,insight:2}]]],
@@ -259,17 +259,18 @@ const OUTACTS=[
  {id:'home2',n:{law:'집에서',prof:'집에서',pol:'집에서'},img:'tile-family',cost:1,any:[['엄마가 분식집을 닫는다고 합니다. 벽에 붙은 종이들을 떼야 합니다.',['같이 뗀다','장학금 종이 뒤에 연필 글씨가 있었습니다. ‘우리 애.’ 날짜도 있었습니다.',{heart:7,stress:-8}],['사진으로 남긴다','엄마가 가운데 서고 나는 앞치마를 둘렀습니다. 간판이 여전히 너무 컸습니다.',{heart:5,stress:-10}]],['평일 낮에 집에 있습니다. 햇빛이 거실 어디까지 들어오는지 처음 알았습니다.',['햇빛을 따라 앉는다','세 번 자리를 옮겼습니다. 하루가 갔습니다.',{stress:-20}],['화분에 물을 준다','은결이가 보낸 화분입니다. 잎이 새로 났습니다.',{stress:-15,heart:3}]]]},
  {id:'body2',n:{law:'운동',prof:'운동',pol:'운동'},img:'ic-career',cost:1,any:[['의사가 하루 만 걸음을 걸으랍니다. 휴대폰이 숫자를 셉니다.',['다 걷는다','9,998에서 집에 도착했습니다. 현관에서 두 걸음 더 걸었습니다.',{body:7,stress:-5}],['반만 걷고 붕어빵을 산다','의사가 알면 안 됩니다. 팥이 뜨거웠습니다.',{body:3,stress:-9}]]]}
 ];
+const KD={work:'work',street:'street',home2:'home',body2:'body',meet2:'meet'};
 const act=id=>OUTACTS.find(a=>a.id===id),scene=a=>{const L=a.any||a.s[out().k];return (l=>l[(T().log['o_'+a.id]||0)%l.length])(root.VerdictCircle?.state()?.momGone?L.filter(x=>!/엄마/.test(x[0])):L)};
-function homeOut(){const t=T(),d=state(),s=t.st,k=d.out.k,mx=apOut(),M=Mo(),q=pending(),pres=k==='pol'&&d.out.r===4,sites={law:'hero-studio',prof:'evidence-docs',pol:'courtroom'},line=(S.news||[])[0]?.title||'조용한 해입니다',g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age(),nx=track(d)[d.out.r+1];
+function homeOut(){const t=T(),d=state(),s=t.st,k=d.out.k,M=Mo(),q=pending(),pres=k==='pol'&&d.out.r===4,sites={law:'hero-studio',prof:'evidence-docs',pol:'courtroom'},line=(S.news||[])[0]?.title||'조용한 해입니다',g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age(),nx=track(d)[d.out.r+1];
  return `<section class="mo-hub pre out ${k}" aria-label="법정 밖의 인생"><div class="mo-top"><button data-action="dsLife"><small>${esc(S.name)} ›</small><b>${esc(postOf(d))}</b></button><div><small>나이</small><b>${a}세</b></div><div><small>${pres?'임기':'다음 자리'}</small><b>${pres?`${Math.min(5,yr()-d.out.since+1)}년째`:nx?esc(nx.n.replace('법무부 ','').replace(' 변호사','').replace('로스쿨 ','')):'정상'}</b></div><button data-action="bookOpen"><small>인물 도감 ›</small><b>${(S.fates||[]).length}명</b></button></div>
  <div class="mo-scene"><img class="bg" src="./art/${sites[k]}.jpg" alt=""><img class="me" src="./art/judge/${a<45?g+'-w':g+(a<60?1:2)}.webp" alt="${esc(S.name)}"><div class="mo-date"><b>${yr()}년</b><span>${yr()-d.left.year+1}년째</span></div>
-  <div class="mo-right">${chip()}<button data-action="dsLife" class="${d.moved?'on':''}">인생 확률${d.moved?' ●':''}</button><button data-action="roomOpen">내 방</button><button data-action="retireAsk">그만 쉬고 싶다</button></div><div class="mo-news"><small>${yr()}년</small><b>${esc(String(line).slice(0,46))}</b></div></div>
- ${M.stats(s)}<div class="mo-ap"><small>행동력</small><span>${Array.from({length:Math.max(mx,t.ap)},(_,i)=>`<i class="${i<t.ap?'on':''}"></i>`).join('')}</span><b>${t.ap}/${mx}</b></div>
- <div class="mo-acts five">${OUTACTS.map(a=>`<button data-action="dsAct" data-k="${a.id}" ${t.ap<a.cost||t.done[a.id]?'disabled':''}><img src="./art/${a.img}.jpg" alt=""><b>${a.n[k]}</b><small>${t.done[a.id]?'했어요':`행동력 ${a.cost}`}</small></button>`).join('')}</div>
+  <div class="mo-right">${chip()}<button data-action="dsLife" class="${d.moved?'on':''}">인생 확률${d.moved?' ●':''}</button><button data-action="roomOpen">내 방</button><button data-action="retireAsk">그만 쉬고 싶다</button></div>${M.pop()}<div class="mo-news"><small>${yr()}년</small><b>${esc(String(line).slice(0,46))}</b></div></div>
+ ${M.stats(s)}${M.strip(t)}
+ <div class="mo-acts five">${OUTACTS.map(a=>`<button data-action="dsAct" data-k="${a.id}" ${t.ap<1||t.done[a.id]&&(!KD[a.id]||a.id==='meet2')?'disabled':''}><img src="./art/${a.img}.jpg" alt=""><b>${a.n[k]}</b><small>${t.done[a.id]?(a.id==='meet2'?'했어요':'한 번 더'):`${t.len||3}일`}</small></button>`).join('')}</div>
  <div class="mo-go one"><button class="next" data-action="${q?'dsNext':'dsYear'}">${q?'이야기 보기 ▶':'다음 해 ▶'}</button></div></section>`}
-function openAct(id){if(id==='meet2'&&out()&&root.VerdictCircle&&T().ap>=1)return root.VerdictCircle.openAgenda();const a=act(id),t=T();if(!a||!out()||t.ap<a.cost||t.done[id])return;ui.act=id;const s=scene(a);modal(a.n[out().k],`${J('echo')}<p class="fi-lead">${esc(s[0])}</p><div class="qk-opts">${s.slice(1).map((c,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsDo" data-i="${i}"><span><span>${esc(c[0])}</span></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">그만두기</button>')}
-function doAct(i){const id=ui.act,a=act(id),t=T();if(!a||!out()||t.ap<a.cost||t.done[id])return;const c=scene(a)[i+1];if(!c)return;t.ap-=a.cost;t.done[id]=1;t.log['o_'+id]=(t.log['o_'+id]||0)+1;ui.act=null;const ch=Mo().change(t.st,c[2]);save();modal(a.n[out().k],`${J('echo')}${quote(c[1])}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,btn('hubGo','돌아가기 ▶'))}
-function nextYear(){if(pending())return next();const t=T();for(let i=0;i<12&&!S.ended;i++)Mo().step();t.done={};t.st.stress=Math.max(0,t.st.stress-6);t.ap=apOut();if(S.ended)return root.VerdictFinale.open();if(!state().q.length)tick();save();pending()?next():Mo().hub()}
+function openAct(id){if(id==='meet2'&&out()&&root.VerdictCircle&&T().ap>=1&&!T().done.meet2)return root.VerdictCircle.openAgenda();const a=act(id),t=T();if(a&&out()&&t.done[id]&&t.ap>0&&id!=='meet2'){const R=root.VerdictDays,h=t.hp;Mo().spend(1,KD[id]);const x=Mo().change(t.st,id==='work'?{law:4,fame:2,stress:4}:R.REP[KD[id]],R.RATE.judge*R.RATE.again*2);x.hp=Math.round(t.hp-h);ui.fl=Mo().FXhtml(x);save();render();return}if(!a||!out()||t.ap<1||t.done[id])return;ui.act=id;const s=scene(a);modal(a.n[out().k],`${J('echo')}<p class="fi-lead">${esc(s[0])}</p><div class="qk-opts">${s.slice(1).map((c,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsDo" data-i="${i}"><span><span>${esc(c[0])}</span></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">그만두기</button>')}
+function doAct(i){const id=ui.act,a=act(id),t=T();if(!a||!out()||t.ap<1||t.done[id])return;const c=scene(a)[i+1];if(!c)return;Mo().spend(1,KD[id]);t.done[id]=1;t.log['o_'+id]=(t.log['o_'+id]||0)+1;ui.act=null;const ch=Mo().change(t.st,c[2]);save();modal(a.n[out().k],`${J('echo')}${quote(c[1])}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,btn('hubGo','돌아가기 ▶'))}
+function nextYear(){if(pending())return next();const t=T();for(let i=0;i<12&&!S.ended;i++)Mo().step();t.done={};t.st.stress=Math.max(0,t.st.stress-6);Mo().fresh();delete t.cold;if(S.ended)return root.VerdictFinale.open();if(!state().q.length)tick();save();pending()?next():Mo().hub()}
 
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,f={dsNext:next,dsPick:()=>pick(+el.dataset.i),dsOwn:()=>own(el.dataset.v),dsRoll:roll,dsAns:()=>answer(el.dataset.v),dsVote:voted,dsLife:life,dsAct:()=>openAct(el.dataset.k),dsDo:()=>doAct(+el.dataset.i),dsYear:nextYear,dsEnd:()=>{state().q=[];root.VerdictFinale.retire()}}[a];if(f){e.preventDefault();f();return}return before(e)};

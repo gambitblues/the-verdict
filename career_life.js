@@ -125,7 +125,7 @@ function retroTick(){
  const done=mine(),p=judgeProfile(),field={};for(const c of done){const f=c.kind==='criminal'?'형사':c.category==='family'?'가사':'민사';field[f]=(field[f]||0)+1}
  const rep=done.slice().sort((a,b)=>(b.importance||3)-(a.importance||3)||(S.cases[b.id].closedWeek||0)-(S.cases[a.id].closedWeek||0))[0];
  const people=(window.VerdictPeopleMap?.circles?.()?.court||[]).length;
- S.retros[k]={years:k,year:typeof year==='function'?year():2027+k,verdicts:done.length,fields:Object.entries(field).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`${f} ${n}건`).join(' · '),
+ S.retros[k]={years:k,year:typeof year==='function'?year():2012+k,verdicts:done.length,fields:Object.entries(field).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`${f} ${n}건`).join(' · '),
   rep:rep?shortName(rep):'',title:p.title||'',post:S.post||'판사',court:people,line:p.title?`지난 ${k}년 동안 ${done.length}건을 판결하며 ${p.title.replace(/ 법관$/,'')} 법관으로 일해 왔습니다.`:`지난 ${k}년 동안 ${done.length}건을 판결했습니다.`};
  if(typeof log==='function')log('커리어',`법관 ${k}년 차 회고`,S.retros[k].line);
  if(typeof toast==='function')toast(`🎖 법관 ${k}년 차 회고가 '나의 커리어'에 추가됐어요`);

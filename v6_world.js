@@ -20,7 +20,7 @@ function ensurePack(){
  if(typeof S==='undefined'||!S)return Promise.resolve();
  if((S.casePacks||[]).some(p=>p.packId===PACK_ID))return Promise.resolve();
  packing??=fetch(new URL(PACK,location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
-  if(!p)return;const res=CasePackEngine.install(S,p);if(!res.ok)console.warn('v6 사건팩 설치 실패',res.errors);else if(typeof save==='function')save();
+  if(!p)return;const res=CasePackEngine.install(S,p);if(!res.ok)console.warn('v6 사건팩 설치 실패',res.errors);else{if(S.name&&S.legalWorld&&!S.bench?.assoc)try{bench()}catch(e){console.warn('v6 재판부',e)}if(typeof save==='function')save()}   // the bench does not wait for the next page
  }).catch(e=>console.warn('v6 사건팩',e)).finally(()=>{packing=null});
  return packing;
 }
@@ -217,8 +217,8 @@ const DEPTS=[
  ['public','행정부','공공기관과 시민 사이의 다툼이 자주 와요',a=>a.category==='public']];
 const SEASON=()=>{S.season??={asked:{},dept:null,books:{}};return S.season};
 function deptWeight(a){const d=DEPTS.find(x=>x[0]===SEASON().dept);return d&&d[3](a)?3:1}
-const dateOf=day=>new Date(Date.UTC(2027,2,1)+Math.floor(day)*86400000);
-function seasonDue(){const d=dateOf(today()),y=d.getUTCFullYear(),m=d.getUTCMonth();return y>=2028&&m>=1&&!SEASON().asked[y]?y:null}
+const dateOf=day=>new Date(Date.UTC(2012,2,1)+Math.floor(day)*86400000);
+function seasonDue(){const d=dateOf(today()),y=d.getUTCFullYear(),m=d.getUTCMonth();return y>=2013&&m>=1&&!SEASON().asked[y]?y:null}
 function yearbook(y){
  const done=CASES.filter(c=>{const t=S.cases[c.id]?.trial4;return t?.final&&t.final.gameDay!=null&&dateOf(t.final.gameDay).getUTCFullYear()===y-1});
  if(!done.length)return {y:y-1,n:0};

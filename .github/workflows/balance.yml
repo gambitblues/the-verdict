@@ -1,0 +1,21 @@
+name: Balance gates
+on:
+  push:
+    branches: [develop]
+    paths: ['days.js', 'month.js', 'prologue.js', 'campus.js', 'story.js', 'circle.js', 'market.js', 'love.js', 'wager.js', 'destiny.js', 'tests/balance.cjs', '.github/workflows/balance.yml']
+  workflow_dispatch:
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ten kinds of player live whole lives
+        run: |
+          set -o pipefail
+          node tests/balance.cjs --lives 200 | tee -a "$GITHUB_STEP_SUMMARY"

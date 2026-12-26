@@ -82,7 +82,7 @@ const StoryEngine = (()=>{
   const lawyerA={id:ca,years:between(1,26,r),quality:criminal?prosecutor.trialSkill:cap(between(30,80,r)+Math.round(wealthA/8),25,95),funding:criminal?'공적 소추':wealthA>65?'사선 소송대리인':'일반 소송대리인'};
   const lawyerB={id:cb,years:between(1,26,r),quality:cap(between(29,77,r)+Math.round(wealthB/9),25,95),funding:wealthB<30&&criminal?'국선변호인 선임 가능성 검토':wealthB>70?'사선 변호인':'법률 지원·사선 혼재'};
   const eventWeek=Number.isInteger(incidentWeekOverride)?incidentWeekOverride:week-between(7,22,r),investigationWeek=week-between(4,6,r),claimWeek=week-between(1,2,r);
-  const d=new Date(Date.UTC(2027,2,1)+eventWeek*604800000);const dateText=`${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}`;
+  const d=new Date(Date.UTC(2012,2,1)+eventWeek*604800000);const dateText=`${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}`;
   // Separate facts (never edited after creation) from assertions and what the player may read.
   const timeline=[
    {week:eventWeek-5,kind:'배경',fact:`${pa.name}·${pb.name} 사이의 연락·거래 관계가 형성됨`},
