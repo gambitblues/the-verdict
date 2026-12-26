@@ -19,7 +19,7 @@
   { "key": "A", "name": "{A}", "role": "피고인 (체육관 시설 관리 직원)", "sex": "남", "age": 39, "job": "체육관 시설 관리 직원 (근무 2년)", "edu": "고졸", "family": "미혼", "state": "문 닫은 뒤 청소·수리를 위해 탈의실에 들어갈 수 있음. 배관 점검용으로 작은 카메라를 써 옴.", "traits": { "composure": "보통", "honesty": "보통", "legalStance": "부인" } },
   { "key": "B", "name": "{B}", "role": "피해자 (카메라를 처음 발견한 회원)", "sex": "여", "age": 33, "job": "간호사", "edu": "학사", "family": "기혼", "state": "새벽 운동을 다니는 회원. 발견한 뒤 체육관에 나가지 못함.", "traits": { "memoryAccuracy": "높음", "confidence": "보통", "honesty": "높음" } },
   { "key": "W1", "name": "{W1}", "role": "체육관 관장", "age": 45, "job": "체육관 운영 8년", "stake": "체육관 평판과 회원 이탈이 걸려 있음", "leans": "B", "traits": { "honesty": "보통", "pressure": "보통", "memoryAccuracy": "보통" } },
-  { "key": "W2", "name": "{W2}", "role": "같은 체육관 청소 직원", "age": 61, "job": "청소 용역 직원", "stake": "{A}와 같은 시간대에 일함", "leans": "A", "traits": { "honesty": "높음", "pressure": "약함", "memoryAccuracy": "낮음" } },
+  { "key": "W2", "name": "{W2}", "role": "같은 체육관 청소 직원", "age": 61, "job": "청소 용역 직원", "stake": "{A|과} 같은 시간대에 일함", "leans": "A", "traits": { "honesty": "높음", "pressure": "약함", "memoryAccuracy": "낮음" } },
   { "key": "W3", "name": "{W3}", "role": "경찰 디지털 포렌식 수사관", "age": 38, "job": "사이버수사대 경사", "stake": "없음", "traits": { "honesty": "높음", "pressure": "강함", "memoryAccuracy": "높음" } }
  ],
  "places": [

@@ -46,7 +46,7 @@
  "records": [
   { "id": "r-ct", "title": "발치 전 CT 판독지", "kind": "의료 영상 기록", "device": "d-ct", "by": "검찰", "how": "하늘치과 진료 기록 압수", "first": true },
   { "id": "r-form", "title": "사랑니 발치 수술 동의서", "kind": "동의서", "by": "검찰", "how": "하늘치과 진료 기록 압수", "first": true },
-  { "id": "r-nerve", "title": "대학병원 신경 감각 검사 결과", "kind": "진료 기록", "by": "검찰", "how": "{B}가 제출", "first": true },
+  { "id": "r-nerve", "title": "대학병원 신경 감각 검사 결과", "kind": "진료 기록", "by": "검찰", "how": "{B|이} 제출", "first": true },
   { "id": "r-engine", "title": "핸드피스 제어기 사용 기록", "kind": "기기 기록", "device": "d-engine", "by": "검찰", "how": "제어기 메모리를 제조사에서 추출. 기기 시계가 5분 늦음", "first": false, "unlock": "핸드피스 기록 추출 주문" },
   { "id": "r-room", "title": "상담실 CCTV 음성 (4월 2일·9일)", "kind": "영상", "device": "d-roomcam", "by": "변호인", "how": "치과 보관분", "first": false, "unlock": "상담실 영상 제출 주문" },
   { "id": "r-post", "title": "발치 직후 촬영한 엑스레이와 진료 메모", "kind": "진료 기록", "by": "변호인", "how": "하늘치과 전자 차트. 처음엔 요약본만 제출", "first": false, "unlock": "발치 직후 엑스레이 원본 제출 주문" }
