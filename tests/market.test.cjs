@@ -1,0 +1,24 @@
+/* v15.6 money out: prices by year, firms under false names, flats, auctions, giving. Run: node tests/market.test.cjs */
+const M=require('../market.js'),Mo=require('../month.js'),C=require('../circle.js'),A=require('node:assert/strict');
+const ok=(x,w)=>{A.ok(typeof x==='string'&&x.length>1,w);A.doesNotMatch(x,/[{}]|undefined|—/,w)},fx=(o,w)=>A.ok(Object.keys(o).every(k=>Mo.STAT[k]||['stress','hp'].includes(k)),w),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+for(const g of M.GOODS){ok(g[2],g[0]);ok(g[7],g[0]);A.ok(g[3]>0&&g[4]>0&&/^#[0-9a-f]{6}$/.test(g[6]),g[0])}
+for(const L of [M.GOODS,M.DAYS,M.GIVE,M.PAST,M.NEXT,M.ESTATE,M.ART,M.WINES])A.equal(new Set(L.map(x=>x[0])).size,L.length);A.equal(new Set([...M.PAST,...M.NEXT].map(f=>f[0])).size,M.PAST.length+M.NEXT.length);
+for(const d of M.DAYS){[d[2],d[3],d[7]].forEach(x=>ok(x,d[0]));fx(d[5],d[0])}for(const g of M.GIVE)[g[1],g[2],g[5]].forEach(x=>ok(x,g[0]));for(const f of [...M.PAST,...M.NEXT])[f[1],f[3]].forEach(x=>ok(x,f[0]));for(const e of M.ESTATE)ok(e[10],e[0]);
+/* prices follow the year; a car only loses; nothing is sold for more than it costs that day */
+for(const k in M.GROW)for(let y=2011;y<2066;y++)A.ok(M.index(k,y+1)>M.index(k,y),k);
+for(const g of M.GOODS)for(const y of [2027,2040,2060]){A.ok(M.resale(g,y,y)<M.price(g[1],g[3],y),g[0]);if(g[1]==='car')A.ok(M.resale(g,y,y+5)<M.resale(g,y,y)*.6,g[0])}
+A.equal(M.flash([['avante',2027]],340),0);A.equal(M.flash([['roma',2027]],340),2);A.ok(M.wineUp(13,12)>M.wineUp(13,0));A.ok(M.wineWorth(13,2027,2047)*.6<M.price('wine',13,2047)*2);
+/* the old firms: the clue is only the text. Some died, some made fortunes; never a jump to money after death */
+{const end=id=>M.worth(id,2026,1);A.ok(end('berry')>20&&end('chip')>60&&end('half')===0&&end('mini')===0&&end('moonc')===0);A.ok(M.PAST.filter(f=>end(f[0])<1).length>=5,'a third of them lose');for(const f of M.PAST)for(const s of [1,2,3]){let dead=false;for(let y=f[2];y<2067;y+=.25){const v=M.worth(f[0],y,s);A.ok(Number.isFinite(v)&&v>=0,f[0]);if(dead)A.equal(v,0,f[0]+y);if(y>f[2]&&v===0)dead=true}}}
+/* the new ones: blind money earns a little, listening earns a lot, and most of them still fail */
+{const all=[],read=[],bad=[];for(let s=0;s<500;s++)for(const f of M.NEXT){const v=M.worth(f[0],f[2]+8,s)/M.worth(f[0],f[2]+.1,s);A.ok(Number.isFinite(v)&&v>=0);all.push(v);const n=M.says(s,f[0]).filter(x=>x.good).length;if(n===4)read.push(v);if(n<=1)bad.push(v)}
+ console.log(`firms after 8 years: blind ×${mean(all).toFixed(2)} · all four notes good ×${mean(read).toFixed(2)} · one or none ×${mean(bad).toFixed(2)} · lost everything ${(all.filter(v=>v<.1).length/all.length*100).toFixed(0)}%`);A.ok(mean(all)>.95&&mean(all)<1.7);A.ok(mean(read)>3);A.ok(mean(bad)<.7);A.ok(all.filter(v=>v<.1).length/all.length>.4)}
+A.deepEqual([30,45,60,80].map(i=>M.hears(i)),[1,2,3,4]);A.equal(M.hears(30,true),2);for(let y=2011;y<2055;y++)A.ok(M.list(y).length>=1,'somebody asks for money in '+y);
+/* flats: they climb and they sink. A loan the salary carries. Bought and sold at once is a loss */
+{const down=[];for(const e of M.ESTATE)for(let s=0;s<60;s++){for(let y=2027;y<2066;y+=3){const v=M.homeWorth(e[0],y,s);A.ok(v>0&&Number.isFinite(v));down.push(M.homeWorth(e[0],y+3,s)<v)}}const d=mean(down.map(Number));console.log('flats: three years later cheaper in '+(d*100).toFixed(0)+'% of cases');A.ok(d>.22&&d<.55);
+ for(const e of M.ESTATE){const v=M.homeWorth(e[0],2030,5),l=M.lend(e[0],v,340);A.ok(l<=v*.5&&l*(.0035+1/360)<=340*.4+1,e[0]);A.ok(M.netSale(v,v,0)<v);A.ok(M.lend(e[0],v,340,99999)===0)}
+ /* a rich loan does not make money by itself: ten years, all in, minus what it cost */
+ const net=[];for(const e of M.ESTATE.filter(e=>e[4]<100000))for(let s=0;s<80;s++){const v=M.homeWorth(e[0],2030,s),w=M.homeWorth(e[0],2040,s),l=v*(e[3]==='땅'?.4:.5);let rent=0;for(let y=0;y<10;y++)rent+=12*M.rentOf(e[0],M.homeWorth(e[0],2030+y,s))-l*(1-y/30)*.042;const put=v-l+v*M.FEE.buy;net.push((M.netSale(w,v,l*(2/3))-l/3+rent)/put)}net.sort((a,b)=>a-b);console.log('own money after ten years with a loan: '+[.1,.5,.9].map(q=>'×'+net[Math.floor(net.length*q)].toFixed(2)).join(' · '));A.ok(net[Math.floor(net.length*.1)]<1,'one in ten loses');A.ok(net[Math.floor(net.length*.5)]>1&&net[Math.floor(net.length*.5)]<2.2);A.ok(net[Math.floor(net.length*.9)]<3.4)}
+/* the auction: one lot a season until nothing is left, the rival is somebody */
+{const had=[];for(let q=0;q<20;q++){const L=M.lot(q*3,9,had);if(!L){A.equal(had.length,M.ART.length);break}A.ok(C.PEOPLE[L.who]&&!had.includes(L.id)&&L.max>.6&&L.max<1.35);A.deepEqual(M.lot(q*3+2,9,had),L);had.push(L.id)}A.equal(had.length,M.ART.length)}
+console.log(`market tests passed · ${M.GOODS.length} goods · ${M.DAYS.length} days · ${M.PAST.length+M.NEXT.length} firms · ${M.ESTATE.length} places`);
