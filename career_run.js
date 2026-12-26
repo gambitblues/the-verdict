@@ -99,7 +99,7 @@ function reveal(id){
  modal('그날, 실제로는',`${t.quick?`<p class="cr-order"><small>당신의 판결</small>${esc(t.final.sentence||t.final.label)}</p>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
     <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
-  ${missedHtml(f.missed)}`,
+  ${missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
   root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;

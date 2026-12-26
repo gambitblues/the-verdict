@@ -104,14 +104,14 @@ function play(c,t){
  const said=l?`<div class="qk-said">${l.day?`<p class="qk-day">${esc(l.day)}</p>`:''}${l.who?face(l.who,l.name,l.role):`<p class="qk-doc"><b>${esc(l.doc)}</b>${l.got?`<small>${esc(l.got)}</small>`:''}</p>`}
   <blockquote class="t4-excerpt t4-reveal-a">${l.who&&!l.plain?'“':''}${esc(l.who&&!l.plain?String(l.text).replace(/["“]([^"”]*)["”]/g,'‘$1’'):l.text)}${l.who&&!l.plain?'”':''}</blockquote>${l.note||l.side==='p'||l.side==='d'?`<p class="qk-note">${lean(c,l.side)}${l.note?`<span>${esc(l.note)}</span>`:''}</p>`:''}</div>`:'<p class="qk-ask">무엇부터 확인할까요?</p>';
  let opts;
- if(s.illegal)opts=`<p class="qk-ask">몰래, 법을 어기고 얻은 자료예요. 써도 될까요?</p><button class="qk-opt" data-action="qkIllegal" data-v="use"><b>쓴다</b><span>진실이 먼저다</span></button><button class="qk-opt" data-action="qkIllegal" data-v="exclude"><b>뺀다</b><span>법원은 불법으로 얻은 자료를 쓰지 않는다</span></button>`;
+ if(s.illegal)opts=`<p class="qk-ask">몰래, 법을 어기고 얻은 자료예요. 써도 될까요?</p>${window.VerdictPrecedents?.illegal()||''}<button class="qk-opt" data-action="qkIllegal" data-v="use"><b>쓴다</b><span>진실이 먼저다</span></button><button class="qk-opt" data-action="qkIllegal" data-v="exclude"><b>뺀다</b><span>법원은 불법으로 얻은 자료를 쓰지 않는다</span></button>`;
  else if(s.n>=s.max||!s.offer.length)opts='<button class="btn primary full qk-go" data-action="qkJudge">판결하러 가기 ▶</button>';
  else opts=s.offer.map((o,i)=>`<button class="qk-opt ${o.top?'top':''}" style="--i:${i}" data-action="qkPick" data-i="${i}">${o.who?avatar(o.who):''}<span><b>${esc(o.tag)}</b><span>${esc(o.text)}</span>${o.sense?'<small>말하지 않은 게 있는 눈치예요</small>':o.worth?'<small>꼭 봐야 할 자료 같아요</small>':''}</span></button>`).join('');
  modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<button class="qk-deep" data-action="qkDeep">자세히 심리하기</button></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>${!s.illegal&&s.n<s.max&&window.VerdictMonth?window.VerdictMonth.abilities(t):''}`,'<button class="qk-close" data-action="qkLeave">잠시 멈추기</button>');
 }
 function judge(c,t){
  const L=TP().citables(c,t).filter(i=>!i.illegal),[a,b]=words(c),col=(side,w,k)=>{const xs=L.filter(i=>i.side===side).filter((i,n,all)=>all.findIndex(v=>(v.name||v.label)===(i.name||i.label))===n);return `<div class="${k}"><b>${w} 쪽</b>${xs.slice(-4).map(i=>`<p>${esc(cut(i.kind==='evidence'?i.label:i.name||i.label,22))}</p>`).join('')||'<p class="none">없음</p>'}</div>`};
- modal('당신의 결론은?',`<i data-juice="order" hidden></i>${scale(c,t)}<div class="qk-cols">${col('d',b,'d')}${col('p',a,'p')}</div><div class="qk-opts">${c.verdicts.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkVerdict" data-id="${esc(o.id)}"><span><b>${esc(Q().label(o))}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkBack">돌아가기</button>');
+ modal('당신의 결론은?',`<i data-juice="order" hidden></i>${scale(c,t)}<div class="qk-cols">${col('d',b,'d')}${col('p',a,'p')}</div>${window.VerdictPrecedents?.card(c)||''}<div class="qk-opts">${c.verdicts.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkVerdict" data-id="${esc(o.id)}"><span><b>${esc(Q().label(o))}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkBack">돌아가기</button>');
 }
 /* three ways to sentence, each legal for this charge */
 function sentences(c,id){
@@ -127,8 +127,9 @@ function sentences(c,id){
  if(!out.length)add('법대로',()=>{});
  return out;
 }
+const halfOf=(c,L)=>T().sideOf(T().direction(c.verdicts.find(o=>o.id===L[0]?.v.opt),c.kind))===.5;
 function sentenceScreen(c,t,L){t.quick.sent=L;save();
- modal(crimOf(c)?'얼마나 무겁게?':'얼마를 인정할까요?',`<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkSentence" data-i="${i}"><span><b>${esc(o.text)}</b><span>${esc(o.name)}</span></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkJudge">결론 다시 고르기</button>')}
+ modal(crimOf(c)?'얼마나 무겁게?':'얼마를 인정할까요?',`${crimOf(c)?window.VerdictPrecedents?.sentenceBar(c,halfOf(c,L))||'':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkSentence" data-i="${i}"><span><b>${esc(o.text.split(' · ')[0])}</b>${o.text.includes(' · ')?`<em class="qk-add">${esc(o.text.split(' · ').slice(1).join(' · '))}</em>`:''}<span>${esc(o.name)}${(x=>x?` · ${x}`:'')(crimOf(c)?window.VerdictPrecedents?.tagOf(c,halfOf(c,L),o.v):'')}</span></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkJudge">결론 다시 고르기</button>')}
 function deliver(c,st,t,v){
  const all=TP().citables(c,t).filter(i=>!i.illegal),side=T().sideOf(T().direction(c.verdicts.find(o=>o.id===v.opt),c.kind)),good=all.filter(i=>side>0?i.side==='p':i.side==='d');
  v.cites=(good.length?good:all).slice(0,8).map(i=>i.key);
