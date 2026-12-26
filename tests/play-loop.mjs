@@ -59,6 +59,8 @@ try{
  await page.locator('#modal-root [data-action="dismiss"]').click();
  assert.equal(await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId),k=c.contentPack.category;c.contentPack.category='sexual';const r=VerdictPlayLoop.shareButton(c);c.contentPack.category=k;return r}),'','no card for a sexual offence');
  console.log('  ✓ verdict card: 1080×1350, the decision only, not for sexual offences');
+ if(process.env.CLIMB)await page.evaluate(()=>{S.picks=1;render()});const nx=await page.locator('.pl-after .btn.primary').getAttribute('data-action');assert.ok(['hubGo','powerOpen','echoOpen'].includes(nx),nx);   // a first verdict may already lift the judge a step
+ if(nx!=='hubGo')await page.evaluate(()=>{S.picks=0;S.echoes=[];render()});
  await page.locator('.pl-after [data-action="hubGo"]').click();await page.locator('.mo-go .court').click();const next=page.locator('#modal-root [data-action="openCase"]').first();await next.waitFor();await shot('6-after');const to=await next.getAttribute('data-id');await next.click();
  assert.equal(await page.evaluate(()=>ui.caseId),to);assert.notEqual(to,pick.id);
  await page.evaluate(()=>changeTab('courtList'));assert.equal(await page.locator('.pl-first').count(),0,'gone after the first verdict');await shot('7-home');

@@ -1423,6 +1423,7 @@ function sentenceSpec(c,dir){
   const ch=chargeOf(c);if(!ch)return null;const pen=penaltyOf(ch);
   const dm=curOf(c).demand,k=partial?0.6:1;
   if(typeof dm==='object'&&dm.fine){const f=dm.fine*k;return {mode:'crim',ch,pen,demand:dm,ref:{kind:'fine',lo:Math.round(f*0.8/10)*10,hi:Math.round(f*1.2/10)*10}}}
+  const real=window.VerdictPrecedents?.rangeOf?.(c,partial);if(real)return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:real.lo,hi:real.hi,label:real.label}};   // the courts' own table (precedents.js)
   const d=Math.round(dm*12*k),lo=Math.max(Math.round(ch.min*12),Math.round(d*0.8)),hi=Math.min(ch.max*12,Math.round(d*1.2));
   return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:Math.min(lo,hi),hi}};
  }
@@ -1683,7 +1684,7 @@ function writeJudgment(c,t,opt,dir,cites,sp,sent,fs){
  });
  let conclusion,sentencing=[];
  if(sp?.mode==='crim'&&sent){
-  const ref=sp.ref.kind==='fine'?`벌금 ${won(sp.ref.lo)}~${won(sp.ref.hi)}`:`징역 ${ym(sp.ref.lo)}~${ym(sp.ref.hi)}`;
+  const ref=sp.ref.kind==='fine'?`벌금 ${won(sp.ref.lo)}~${won(sp.ref.hi)}`:`징역 ${sp.ref.lo?ym(sp.ref.lo)+'~':''}${ym(sp.ref.hi)}${sp.ref.lo?'':' 이하'}${sp.ref.label?` (양형기준 · ${sp.ref.label})`:''}`;
   const that=x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는';const mit=fs.filter(f=>f[2]<0).map(f=>that(f[1])),agg=fs.filter(f=>f[2]>0).map(f=>that(f[1]));
   sentencing=[`${sp.ch.name}(${sp.ch.law})의 법정형은 ${lawText(sp)}이다.`,
    `${accuser}는 ${demandText(c)}을 구형했고, 구형을 기준으로 본 참고 범위는 ${ref}이다.`,
@@ -2179,7 +2180,7 @@ function verdictPage(c,st){
   const types=[['prison','징역(실형)'],...(L.min<=36?[['suspend','징역(집행유예)']]:[]),...(ch.fine&&pen.both!=='must'?[['fine','벌금']]:[]),...(pen.life?[['life','무기징역']]:[]),...(pen.death?[['death','사형']]:[])];
   if(!types.some(x=>x[0]===v.type))v.type=types[0][0];
   const cant=[L.min>36?'집행유예: 징역 3년 이하를 선고할 때만 가능해요':'',!ch.fine?'벌금: 이 죄의 법정형에는 벌금이 없어요':'',pen.both==='must'?'벌금만 선고: 이 죄는 징역과 벌금을 함께 선고해야 해요':''].filter(Boolean);
-  const ref=sp.ref.kind==='fine'?`벌금 ${won(sp.ref.lo)}~${won(sp.ref.hi)}`:`징역 ${ym(sp.ref.lo)}~${ym(sp.ref.hi)}`;
+  const ref=sp.ref.kind==='fine'?`벌금 ${won(sp.ref.lo)}~${won(sp.ref.hi)}`:`징역 ${sp.ref.lo?ym(sp.ref.lo)+'~':''}${ym(sp.ref.hi)}${sp.ref.lo?'':' 이하'}${sp.ref.label?` (양형기준 · ${sp.ref.label})`:''}`;
   const fineCtl=`<div class="t4-step"><span>벌금</span><button class="t4-chip" data-action="t4v" data-k="fine" data-v="-5">−${won(unit*5).replace(' 원','')}</button><button class="t4-chip" data-action="t4v" data-k="fine" data-v="-1">−${won(unit).replace(' 원','')}</button><b>${won(v.fine||unit)}</b><button class="t4-chip" data-action="t4v" data-k="fine" data-v="1">+${won(unit).replace(' 원','')}</button><button class="t4-chip" data-action="t4v" data-k="fine" data-v="5">+${won(unit*5).replace(' 원','')}</button></div>
    <label class="t4-direct">직접 입력 <input type="text" inputmode="numeric" data-t4input="setFine" value="${v.fine||unit}"> 만 원 <small class="muted">(${won(unit)} 단위, 최대 ${won(fineMax)})</small></label>`;
   const jail=v.type==='prison'||v.type==='suspend';

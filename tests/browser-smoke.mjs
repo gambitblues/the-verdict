@@ -39,7 +39,8 @@ try{
  assert.notEqual(await page.evaluate(()=>S.rng),3268412851,'new career used the fixed legacy seed');
  assert.equal(state.outlets,20,'expected 20 fictional media sources');
  assert.equal(state.oldWeekControls,0,'legacy week controls visible');
- assert.ok(state.size<190000,'static pack may still be duplicated in save');
+ assert.ok(state.size<215000,   /* 28 to 37 people in the first four cases move it by 14 KB; the pack alone is 188 KB */
+ 'static pack may still be duplicated in save');
  await page.evaluate(()=>{ui.tab='courtList';ui.caseId=null;render()});await page.locator('.t4-brow').first().click();   // the court tab lists the trials as board rows
  await page.locator('.t4-tabs').waitFor();
  assert.equal(await page.locator('.t4-tab').count(),5,'expected 5 courtroom pages');
