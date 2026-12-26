@@ -62,7 +62,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 /* ================= state ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const cal=()=>root.VerdictCalendar,Q=()=>root.VerdictTrialPlay.quick,ST=()=>root.VerdictStory,PR=()=>root.VerdictPrologue,CA=()=>root.VerdictCampus,DS=()=>root.VerdictDestiny,pre=()=>S.turn?.pre||null;
-const ctx=()=>{const t=turn();return Object.assign(Object.create(null),t.f,{_:t.st,_d:pre()?.seed})},gr=()=>{const p=PR().phase(pre().t,turn().f);return p==='univ'?'u':p==='work'?'w':'p'};
+const ctx=()=>{const t=turn();return Object.assign(Object.create(null),t.f,{_:t.st,_d:pre()?.seed,_y:2012+Math.floor(((t.m0||0)+2)/12),_m:t.m-(t.m0||0),_end:Math.max(120,480-(Number(S.ageShift)||0)*12-(t.m0||0))})},gr=()=>{const p=PR().phase(pre().t,turn().f);return p==='univ'?'u':p==='work'?'w':'p'};
 /* the card a press means: a judge's, or the younger self's */
 const cards=()=>pre()?PR().CARDS.map(c=>({...c,n:c.n[gr()],s:c.s?.[gr()]||[]})).filter(c=>(!c.love||turn().f.lover)&&!c.hidden):ACTS,actOf=id=>cards().find(x=>x.id===id)||(pre()&&id==='friend'?PR().CARDS.filter(c=>c.id==='friend').map(c=>({...c,n:'친구',s:c.s[gr()]}))[0]:null);
 const heartName=()=>PR().LOVE[turn().f.lover]?.[0]||'';
@@ -120,7 +120,7 @@ function hub(){ui.modal=null;if(ui.tab!=='courtList')changeTab('courtList');else
 /* ================= the home screen ================= */
 const stats=s=>`<div class="mo-stats" role="button" tabindex="0" data-action="statOpen" aria-label="능력치 자세히 보기">${Object.entries(STAT).map(([k,[n,col]])=>`<div style="--c:${col}"><b>${s[k]}</b><small>${n}</small><i><u style="transform:scaleX(${s[k]/100})"></u><s style="left:${topOf(turn())[k]}%"></s></i></div>`).join('')}${(h=>`<div class="${h<35?'hot':''}" style="--c:#7fe3d0"><b>${Math.round(h)}</b><small>건강</small><i><u style="transform:scaleX(${h/100})"></u></i></div>`)(hpOf(turn()))}<div class="${s.stress>=70?'hot':''}" style="--c:#ff7a66"><b>${s.stress}</b><small>스트레스</small><i><u style="transform:scaleX(${s.stress/100})"></u></i></div></div>`;
 const age_=()=>age(),face=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age_(),b=a<33?'-w':a<45?0:a<57?1:2;return `./art/judge/${g}${b}.webp`};
-const tale=()=>pre()?PR().next(pre().t,turn().tale,ctx()):ST().next(turn().m-(turn().m0||0),turn().tale);
+const tale=()=>pre()?PR().next(pre().t,turn().tale,ctx()):ST().next(turn().m-(turn().m0||0),turn().tale,ctx(),!!DS()?.out());
 function home(){
  if(pre())return homePre();if(!S.run?.n||S.ended)return '';if(DS()?.out())return DS().homeOut();sync();const t=turn(),s=t.st,R=root.VerdictRun,due=R.due(),ta=tale(),c=trialCost(s),bench=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]);
  const left=(()=>{const k=S.half?.k??0;return Math.max(1,ym(root.VerdictSeason.startDay(k+1))-t.m)})(),go=root.VerdictSeason.due()?['seasonOpen','결산 보기']:R.choices().length?['powerOpen','특기 고르기']:null,open=openCases().filter(x=>x.generated).length;
@@ -271,5 +271,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
    done('meet',p.name,fill(s[1],p.name),s[2],`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(p.name)}</b></div></div><p class="fi-lead">${esc(fill(s[0],p.name))}</p>`)}}[a];
  if(go){e.preventDefault();go();return}
  const fresh=a==='start'&&!S.name,out=before(e);if(fresh&&S.name&&!S.run?.n&&startWay()==='school'){begin();}return out};
-root.VerdictMonth={...api,change:(st,fx,r)=>up(st,fx,r??D().RATE.judgeTale),spend,fresh,strip,pop,tile,again,canAgain,node,stats,step,pre,startCards,turn,home,verdict,pay,canTry,tired,passiveOf,abilities,nextMonth,hub,tale,needOf,mine,FXhtml:FX,label};
+root.VerdictMonth={...api,change:(st,fx,r)=>up(st,fx,r??D().RATE.judgeTale),spend,fresh,strip,pop,tile,again,canAgain,node,stats,step,pre,startCards,turn,home,verdict,pay,canTry,tired,passiveOf,abilities,nextMonth,hub,tale,openTale,needOf,mine,FXhtml:FX,label};
 })(typeof window!=='undefined'?window:globalThis);
