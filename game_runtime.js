@@ -326,6 +326,7 @@ function openCases(){return CASES.filter(c=>c.week<=S.week&&!S.cases[c.id]?.verd
 function age(){return 35+year()-2027-(month()<2?1:0)+(Number(S?.ageShift)||0)}   // ageShift: an age set from the server (부부 판사, DB 040)
 function yearsServed(){return year()-2027}
 function currentPost(){
+ if(typeof window!=='undefined'&&window.VerdictDestiny?.post?.())return window.VerdictDestiny.post();   // the ladder of destiny.js, once a life has one
  const y=yearsServed();const p=S.professional;
  if(y>=26&&p>=75)return '상급법원 원로 법관';
  if(y>=19&&p>=70)return '고등법원 부장판사';

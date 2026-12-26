@@ -43,7 +43,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const T=()=>root.VerdictTrialCore,cal=()=>root.VerdictCalendar;
 const season=()=>S.half??={k:at(cal()?.today()||0),from:S.run?.n||0,count:{...(S.run?.count||{})},mod:{},rows:[],last:[]};
-const done=()=>(S.run?.n||0)-season().from,due=()=>!!S.run?.n&&!S.ended&&season().k<at(cal()?.today()||0);
+const done=()=>(S.run?.n||0)-season().from,due=()=>!!S.run?.n&&!S.ended&&!S.turn?.d?.out&&season().k<at(cal()?.today()||0);
 const mod=k=>S.half?.mod?.[k]||0;
 const plain=x=>String(x||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 /* the one button that leads on */
@@ -96,7 +96,7 @@ function options(){
  if(mine.length>=2||full)return mine;const pr=off.find(o=>!o.linked);return [...mine,...(pr?pr.options.map((x,i)=>card(pr,x,i)):[])];
 }
 function nextCase(){
- if(S.ended)return root.VerdictFinale.open();
+ if(S.ended)return root.VerdictFinale.open();if(S.turn?.d?.out)return root.VerdictMonth.hub();
  root.VerdictDocket?.sync();const L=options();if(!L.length){ui.modal=null;changeTab('courtList');return}
  const fill=x=>root.VerdictCurated?.fill?.(x,{A:'피고인',B:'상대방'})||x;
  modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">맞히면 신뢰가 크게 올라요. 틀리면 깎여요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
