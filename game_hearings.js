@@ -168,8 +168,13 @@ const normTitle=s=>String(s||'').replace(/\s+/g,'');
 const titleOf=id=>{const x=candidates().find(y=>y.a.id===id);return normTitle(x?.a.title||'')};
 function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});return {ids,titles}}
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
+/* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
+ * this bench (kept in S.caseYear, so a reload reads the same), and what did not exist yet is not offered yet. */
+const SINCE=[[2022,/스토킹처벌|스토킹범죄|AI |인공지능|챗봇|생성형/],[2020,/딥페이크|음성 ?복제|전세 ?사기|중대재해/],[2019,/전동 ?킥보드|라이브 ?커머스|공유 ?숙박|직장 내 괴롭힘|구독 서비스/],[2017,/코인|가상자산|드론|스트리밍|배달 ?앱|배달 플랫폼|라이더|중고 ?거래 앱/],[2014,/블랙박스 클라우드|메신저|단체 ?대화방|단톡|SNS|유튜브|스마트폰/]];
+const sinceOf={},sinceYear=a=>sinceOf[a.id]??=(t=>(SINCE.find(([,re])=>re.test(t))||[0])[0])([a.title,a.tag,a.legal,a.premise,a.motive,a.trigger,window.VerdictCurated?.cases[a.id]?.logline].join(' '));
+window.VerdictEra={sinceYear,shift(id,d){const S_=typeof S!=='undefined'&&S,y=S_?((S_.caseYear??={})[id]??=typeof year==='function'?year():2012):2012,by=y-2027;return by?JSON.parse(JSON.stringify(d).replace(/(^|[^\d])(20[12]\d)(?=년|-\d\d|\. ?\d{1,2}\. ?\d)/g,(m,a,n)=>a+(+n+by))):d}};
 function freshPool(exceptSlot){
- const all=candidates(),taken=busy(),on=offered(exceptSlot),past=seen();
+ const ever=candidates(),now_=typeof year==='function'?year():2012,all=ever,taken=busy(),on=offered(exceptSlot),past=seen();
  /* (2026-11-08) colleague judges: a case on another player's bench is never offered; one they already judged is
   * treated like a case I have seen (it can come back only after the fresh ones run out) */
  const held=window.VerdictColleagues?.taken?.()||new Set(),done=window.VerdictColleagues?.judged?.()||new Set();
@@ -177,6 +182,8 @@ function freshPool(exceptSlot){
  /* cases that recently went to another bench are not offered again soon either */
  const gone=new Map();(S.realtimeInbox?.otherCourt||[]).slice(-60).forEach((x,i)=>gone.set(normTitle(x.title),CASES.length+i));
  const fresh=all.filter(x=>!blocked(x)&&!past.ids.has(x.a.id)&&!done.has(x.a.id)&&!past.titles.has(normTitle(x.a.title))&&!gone.has(normTitle(x.a.title)));
+ /* what the year already knows comes first; an unseen case from a little later is still better than one heard before */
+ const known=fresh.filter(x=>sinceYear(x.a)<=now_);if(known.length>=2)return known;
  if(fresh.length>=2)return fresh;
  /* everything has been seen: reuse the cases heard (or passed on) longest ago — the oldest third */
  const rank=x=>Math.max(past.ids.get(x.a.id)??-1,gone.get(normTitle(x.a.title))??-1);
@@ -254,8 +261,8 @@ function sync(){
   news('다른 재판부로 간 사건 '+transferred+'건','고르지 않은 사건이 다른 재판부에 배당됐습니다. 결과는 며칠 뒤 법조 뉴스로 전해집니다.');}
  db.lastSync=now;save();
 }
-/* The game calendar. Day 0 = 2027-03-01. It only moves forward, and only when a session opens or time is spent on purpose. */
-const CAL0=Date.UTC(2027,2,1);
+/* The game calendar. Day 0 = 2012-03-01. It only moves forward, and only when a session opens or time is spent on purpose. */
+const CAL0=Date.UTC(2012,2,1);
 window.VerdictCalendar={
  today(){return (S.week||0)*7+(S.realtimeInbox?.dayProgress||0)},
  advanceTo(target){const db=initClock();if(!db)return 0;const diff=target-this.today();if(!(diff>0))return 0;
@@ -400,7 +407,7 @@ const oldSetup=setup;
 setup=function(){
  const chosen=Number.isInteger(S.style)?S.style:0;
  modal('새 커리어 시작',`
- <div class="onboard-head"><div class="onboard-seal">⚖</div><div class="onboard-kicker">THE VERDICT · CAREER 01</div><h3>당신의 판결이<br>한 사람의 인생을 바꿉니다.</h3><p>2027년 · 신임 판사 35세 · 40년의 기록</p></div>
+ <div class="onboard-head"><div class="onboard-seal">⚖</div><div class="onboard-kicker">THE VERDICT · CAREER 01</div><h3>당신의 판결이<br>한 사람의 인생을 바꿉니다.</h3><p>2012년 · 신임 판사 26세 · 40년의 기록</p></div>
  <div class="onboard-field"><label for="playerName">판사 이름</label><input id="playerName" class="control" maxlength="16" placeholder="이름을 입력하세요" autocomplete="off"></div>
  <div class="onboard-choice-head"><strong>프로필 스타일</strong><small>시작 후 변경 가능 · 외형은 판결에 영향 없음</small></div>
  <div class="onboard-portrait-grid">${[0,1,2,3,4].map(i=>`<button type="button" class="onboard-portrait ${i===chosen?'selected':''}" data-action="style" data-i="${i}" aria-label="스타일 ${i+1}" aria-pressed="${i===chosen}"><div class="onboard-face">${avatar('self',i)}</div><span>STYLE ${String(i+1).padStart(2,'0')}</span></button>`).join('')}</div>

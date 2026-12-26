@@ -13,6 +13,6 @@ A.ok(L.giftUp('letter',0,'noeul','warm')>L.giftUp('bag',2600,'noeul','steady'));
 const years=(nat,every,y=10)=>{let end=0;for(let s=0;s<150;s++){let v=78,last=0;for(let m=1;m<=y*12;m++){if(L.hash(s,m)<1/every){last=m;v=Math.min(100,v+7*(v>75?.6:1))}v-=L.fade(nat,m-last,true);if(m===9||m===30)v+=L.HOUSE[nat][m===9?0:1][1+(L.hash(s,'h',m)<.5?0:1)][2];v=Math.max(0,Math.min(100,v));if(v<=18){end++;break}}}return end/150};
 {const care=Object.keys(L.NAT).map(n=>[n,years(n,2.5),years(n,6),years(n,60)]);console.log('broken in ten years (자주 · 가끔 · 거의 안 봄): '+care.map(([n,a,b,c])=>`${L.NAT[n][0]} ${[a,b,c].map(x=>Math.round(x*100)+'%').join('·')}`).join(' / '));const g=k=>care.find(x=>x[0]===k);for(const n of L.GOOD){A.ok(g(n)[1]<.05,n);A.ok(g(n)[2]<.25,n)}A.ok(g('cool')[2]>.5);A.ok(g('cool')[1]<.6,'even that one can be kept');for(const c of care)A.ok(c[3]>.85,c[0]+' left alone ends')}
 /* the question itself */
-A.ok(L.yes(95,24,'tiff','warm')>.9);A.ok(L.yes(70,4,'wedding','proud')<.15);A.ok(L.yes(80,20,'wedding','steady')>L.yes(80,20,'wedding','spend'));for(const r of L.RINGS)A.equal(M.goods(r)[1],'ring');
+A.ok(L.yes(95,24,'gold','warm')>.9);A.ok(L.yes(70,4,'silver','proud')<.15);A.ok(L.yes(80,20,'silver','steady')>L.yes(80,20,'silver','spend'));for(const r of L.RINGS)A.equal(M.goods(r)[1],'ring');
 A.deepEqual([90,50,20].map(v=>L.wedGrade(v)[0]),['good','ok','bad']);
 console.log('love tests passed · 7 people · 7 natures · 21 signs');

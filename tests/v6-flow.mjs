@@ -147,7 +147,7 @@ try{
  ok('청탁 문자: 전관 변호사 보고→징계 회부, 동기 거절→관계 하락, 지역 유력자 무시→판결 뒤 기사 여부 판정('+kinds.local.surfaced+')');
 
  // 8 personnel season
- await answer();await page.evaluate(()=>{S.week=Math.max(S.week,Math.ceil((Date.UTC(2028,1,3)-Date.UTC(2027,2,1))/604800000));S.realtimeInbox.dayProgress=0;render();VerdictV6.seasonTick()});
+ await answer();await page.evaluate(()=>{S.week=Math.max(S.week,Math.ceil((Date.UTC(2013,1,3)-Date.UTC(2012,2,1))/604800000));S.realtimeInbox.dayProgress=0;render();VerdictV6.seasonTick()});
  await page.locator('#modal-root [data-action="v6dept"][data-dept="family"]').waitFor();
  assert.ok(await page.locator('#modal-root .v6-book').count(),'yearbook shown in the season');
  await page.locator('#modal-root [data-action="v6dept"][data-dept="family"]').click();

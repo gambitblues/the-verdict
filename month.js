@@ -66,8 +66,8 @@ const ctx=()=>{const t=turn();return Object.assign(Object.create(null),t.f,{_:t.
 /* the card a press means: a judge's, or the younger self's */
 const cards=()=>pre()?PR().CARDS.map(c=>({...c,n:c.n[gr()],s:c.s?.[gr()]||[]})).filter(c=>(!c.love||turn().f.lover)&&!c.hidden):ACTS,actOf=id=>cards().find(x=>x.id===id)||(pre()&&id==='friend'?PR().CARDS.filter(c=>c.id==='friend').map(c=>({...c,n:'친구',s:c.s[gr()]}))[0]:null);
 const heartName=()=>PR().LOVE[turn().f.lover]?.[0]||'';
-const ym=d=>{const t=new Date(Date.UTC(2027,2,1)+Math.floor(d)*864e5);return (t.getUTCFullYear()-2027)*12+t.getUTCMonth()-2};
-const dayOf=m=>Math.round((Date.UTC(2027,2+m,1)-Date.UTC(2027,2,1))/864e5);
+const ym=d=>{const t=new Date(Date.UTC(2012,2,1)+Math.floor(d)*864e5);return (t.getUTCFullYear()-2012)*12+t.getUTCMonth()-2};
+const dayOf=m=>Math.round((Date.UTC(2012,2+m,1)-Date.UTC(2012,2,1))/864e5);
 const hallAch=()=>root.VerdictFinale?.hall?.().ach||[];
 function turn(){if(!S.turn){const st=start(S.temper?.applied?S.temper.picked:null,bonus(hallAch().length));S.turn={m:ym(cal()?.today()||0),st,done:{},f:{},tale:[],ach:[],trips:0,log:{},hp:80,sleep:1};fresh()}if(S.turn.len===undefined&&D()){S.turn.len=3;S.turn.cal??=[]}return S.turn}
 /* ---- thirty days (days.js) */
@@ -76,20 +76,20 @@ const D=()=>root.VerdictDays,ageNow=()=>pre()?PR().ageAt(pre().t):age(),sleepOf=
 const GIFT={'t-principle':'law','t-empathy':'heart','t-careful':'insight','t-swift':'body','t-conviction':'fame'},topOf=t=>t.top??=D().tops(Math.floor(Math.random()*1e9),GIFT[S.temper?.picked]);
 const extra=()=>(hab('early')?1:0)+(hab('run')?1:0)+(node('o3')?1:0);
 /* a new month, a new term, a new year outside: how many things fit */
-function fresh(cut=1){const t=turn();t.hp=Math.min(maxOf(t),hpOf(t)+(pre()?8:3));t.len=D().len(t.st.body,t.hp,sleepOf(t));t.cal=[];t.ap=Math.max(3,Math.floor((D().turns(t.len)+extra())*cut));if(!pre()&&hpOf(t)<35&&t.hp>15&&Math.random()<.35){t.ap=Math.max(2,t.ap-2);t.cold=1;for(let i=0;i<2;i++)t.cal.push(['sick',t.len])}}
+function fresh(cut=1){const t=turn();t.hp=Math.min(maxOf(t),hpOf(t)+(pre()?8:3));t.len=D().len(t.st.body,t.hp,sleepOf(t));t.cal=[];t.ap=Math.max(3,Math.floor((D().turns(t.len)+extra())*cut));const way=root.VerdictMarket?.commute?.()||0;t.road=0;if(way){const n=Math.min(way,Math.max(0,t.ap-4));t.road=n;t.ap-=n;for(let i=0;i<n;i++)t.cal.push(['road',t.len]);t.hp=D().tire(t.hp,'road',n,1,maxOf(t))}if(!pre()&&hpOf(t)<35&&t.hp>15&&Math.random()<.35){t.ap=Math.max(2,t.ap-2);t.cold=1;for(let i=0;i<2;i++)t.cal.push(['sick',t.len])}}
 /* n things of a kind: days pass, the body pays */
 function spend(n,kind){const t=turn();t.ap=Math.max(0,t.ap-n);for(let i=0;i<n;i++)(t.cal??=[]).push([kind,t.len||3]);t.hp=D().tire(hpOf(t),kind,n,sleepOf(t),maxOf(t),node('p2')?1.5:1);(t.did??=[]).push(kind);t.did=t.did.slice(-40)}
 const used=t=>Math.min(30,(t.cal||[]).reduce((a,c)=>a+c[1],0));
 function sleep(){const t=turn();t.sleep={1:2,2:0,0:1}[sleepOf(t)];const l=D().len(t.st.body,hpOf(t),t.sleep);t.ap=(t.cal||[]).length?Math.min(Math.floor((30-used(t))/l),D().turns(l)):D().turns(l)+extra();t.len=l;save();render()}
 /* every gain goes through here: by fractions, slower the higher, the body with the years */
 const up=(st,fx,r)=>{const t=turn(),o=D().grow(st,(t.acc??={}),fx||{},r??(pre()?D().RATE.card:D().RATE.judge),ageNow(),topOf(t));if(fx?.hp){const w=hpOf(t);t.hp=Math.max(0,Math.min(maxOf(t),w+fx.hp));if(t.hp!==w)o.hp=Math.round(t.hp-w)}return o};
-const strip=t=>{const c=(t.cal||[]).flatMap(([k,n])=>Array(n).fill(k)).slice(0,30);return `<div class="mo-days"><div><small>${Math.min(30,used(t)+1)}일째 · 한 번에 ${t.len||3}일</small><span role="img" aria-label="30일 가운데 ${used(t)}일 지남">${Array.from({length:30},(_,i)=>`<i class="${c[i]||''}"></i>`).join('')}</span><b>${t.ap}번 남음</b></div><button type="button" data-action="sleepSet" aria-label="잠자는 시간 바꾸기"><small>${sleepOf(t)===2?'건강이 깎여요':sleepOf(t)?'보통':'건강이 차요'}</small><b>${D().SLEEP[sleepOf(t)][0]}</b></button></div>`};
+const strip=t=>{const c=(t.cal||[]).flatMap(([k,n])=>Array(n).fill(k)).slice(0,30);return `<div class="mo-days"><div><small>${Math.min(30,used(t)+1)}일째 · 한 번에 ${t.len||3}일${t.road?` · 출퇴근 ${t.road}번`:''}</small><span role="img" aria-label="30일 가운데 ${used(t)}일 지남">${Array.from({length:30},(_,i)=>`<i class="${c[i]||''}"></i>`).join('')}</span><b>${t.ap}번 남음</b></div><button type="button" data-action="sleepSet" aria-label="잠자는 시간 바꾸기"><small>${sleepOf(t)===2?'건강이 깎여요':sleepOf(t)?'보통':'건강이 차요'}</small><b>${D().SLEEP[sleepOf(t)][0]}</b></button></div>`};
 /* the same thing again this month: no scene, a little more */
 const canAgain=(t,id)=>t.done[id]&&!!D().REP[id]&&t.ap>=1;
 function again(id){const t=turn();if(!canAgain(t,id))return;const a=actOf(id),fx={...D().REP[id]};if((id==='study'||id==='field')&&node('o2'))for(const k of ['law','insight'])if(fx[k])fx[k]*=1.3;if(id==='study'&&hab('memo'))fx.law+=2;const h=hpOf(t);spend(1,id);const d=up(t.st,fx,(pre()?D().RATE.card:D().RATE.judge)*D().RATE.again);if(a?.pay){const w=Math.round(a.pay[gr()]*.8);t.won=(t.won||0)+w;d.won=w}d.hp=Math.round(t.hp-h);ui.fl=FX(d);save();render()}
 const tile=(t,a,no)=>{const rep=t.done[a.id]&&D().REP[a.id];return [no||t.ap<a.cost||t.done[a.id]&&!rep,rep?'한 번 더':t.done[a.id]?'했어요':`${a.cost*(t.len||3)}일`]};
 const pop=()=>{const x=ui.fl;ui.fl=null;return x?`<p class="mo-float" role="status">${x}</p>`:''};
-const label=m=>`${2027+Math.floor((m+2)/12)}년 ${(m+2)%12+1}월`;
+const label=m=>`${2012+Math.floor((m+2)/12)}년 ${(m+2)%12+1}월`;
 const passiveOf=k=>S.turn?passive(S.turn.st,k)+(k==='ear'&&node('c1')||k==='ask'&&node('c2')||k==='steady'&&node('c3')?1:0)-(k==='ask'&&hpOf(S.turn)<30?1:0):0;
 const FX=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>`<i class="${k==='stress'?(v>0?'bad':'good'):v>0?'good':'bad'}">${k==='won'?`+${v}만 원`:`${k==='stress'?'스트레스':k==='hp'?'건강':STAT[k][0]} ${v>0?'+':''}${Number.isInteger(v)?v:v.toFixed(1)}`}</i>`).join('');
 const canTry=()=>!S.run?.n||turn().ap>=trialCost(turn().st);
@@ -119,8 +119,8 @@ function hub(){ui.modal=null;if(ui.tab!=='courtList')changeTab('courtList');else
 
 /* ================= the home screen ================= */
 const stats=s=>`<div class="mo-stats" role="button" tabindex="0" data-action="statOpen" aria-label="능력치 자세히 보기">${Object.entries(STAT).map(([k,[n,col]])=>`<div style="--c:${col}"><b>${s[k]}</b><small>${n}</small><i><u style="transform:scaleX(${s[k]/100})"></u><s style="left:${topOf(turn())[k]}%"></s></i></div>`).join('')}${(h=>`<div class="${h<35?'hot':''}" style="--c:#7fe3d0"><b>${Math.round(h)}</b><small>건강</small><i><u style="transform:scaleX(${h/100})"></u></i></div>`)(hpOf(turn()))}<div class="${s.stress>=70?'hot':''}" style="--c:#ff7a66"><b>${s.stress}</b><small>스트레스</small><i><u style="transform:scaleX(${s.stress/100})"></u></i></div></div>`;
-const age_=()=>age(),face=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',b=age_()<45?0:age_()<60?1:2;return `./art/judge/${g}${b}.webp`};
-const tale=()=>pre()?PR().next(pre().t,turn().tale,ctx()):ST().next(turn().m,turn().tale);
+const age_=()=>age(),face=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age_(),b=a<33?'-w':a<45?0:a<57?1:2;return `./art/judge/${g}${b}.webp`};
+const tale=()=>pre()?PR().next(pre().t,turn().tale,ctx()):ST().next(turn().m-(turn().m0||0),turn().tale);
 function home(){
  if(pre())return homePre();if(!S.run?.n||S.ended)return '';if(DS()?.out())return DS().homeOut();sync();const t=turn(),s=t.st,R=root.VerdictRun,due=R.due(),ta=tale(),c=trialCost(s),bench=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]);
  const left=(()=>{const k=S.half?.k??0;return Math.max(1,ym(root.VerdictSeason.startDay(k+1))-t.m)})(),go=root.VerdictSeason.due()?['seasonOpen','결산 보기']:R.choices().length?['powerOpen','특기 고르기']:null,open=openCases().filter(x=>x.generated).length;
@@ -158,7 +158,7 @@ const back_=()=>pre()?'돌아가기 ▶':'집무실로 ▶';
 const guard=id=>{const t=turn(),a=actOf(id);return a&&t.ap>=a.cost&&!t.done[id]};
 function openTale(){const s=tale();if(!s){hub();return}const f=ctx(),V=ST().val,w=V(s.who,f),img=w[2].startsWith('img:')?`<img class="mo-art wide" src="./art/${w[2].slice(4)}.jpg" alt="">`:`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${w[2]}.webp" alt=""></span><div><b>${esc(w[0])}</b><small>${esc(w[1])}</small></div></div>`;
  modal(s.title,`<i data-juice="witness" hidden></i><p class="qk-tag mo-tale">이야기 ${turn().tale.length+1}</p>${img}<p class="fi-lead">${esc(V(s.t,f))}</p><div class="qk-opts">${s.a.map((c,i)=>opt('talePick',i,V(c[0],f),c[3]?.need)).join('')}</div>`,'<p class="se-note">이야기는 여기서 고른 대로 이어져요</p>')}
-function pickTale(i){const s=tale(),t=turn(),c=s?.a[i];if(!c||locked(c[3]?.need))return;const V=ST().val,cx=ctx(),fx=V(c[2],cx),text=V(c[1],cx);t.tale.push(s.id);(t.book??=[]).push([s.id,i,pre()?-1-pre().t:t.m,V(c[0],cx)]);const d=up(t.st,fx,pre()?D().RATE.tale:D().RATE.judgeTale);ST().flags(t.f,fx);if(c[3]?.seed&&DS())DS().plant(DS().state(),c[3].seed,pre()?2011+Math.floor(pre().t/2):DS().yr());check();save();
+function pickTale(i){const s=tale(),t=turn(),c=s?.a[i];if(!c||locked(c[3]?.need))return;const V=ST().val,cx=ctx(),fx=V(c[2],cx),text=V(c[1],cx);t.tale.push(s.id);(t.book??=[]).push([s.id,i,pre()?-1-pre().t:t.m,V(c[0],cx)]);const d=up(t.st,fx,pre()?D().RATE.tale:D().RATE.judgeTale);ST().flags(t.f,fx);if(c[3]?.seed&&DS())DS().plant(DS().state(),c[3].seed,pre()?2005+Math.floor(pre().t/2):DS().yr());check();save();
  modal(s.title,`<i data-juice="echo" hidden></i><blockquote class="t4-excerpt t4-reveal-a">${esc(text)}</blockquote>${Object.keys(d).length?`<p class="mo-fx">${FX(d)}</p>`:''}`,btn('hubGo',back_()))}
 /* the people whose lives turned, and the story so far */
 function book(){if(pre())return bookPre();const L=(S.fates||[]).filter(f=>NPC[f.id]).slice().reverse(),t=turn();
@@ -176,7 +176,7 @@ function tired(){const t=turn();modal('오늘은 여기까지',`<p class="fi-lea
 const PAL={sechan:['세찬이는 강력계 형사가 됐습니다. 신발 끈은 여전히 두 번 묶습니다. “판사님, 저 어제 그 가방 도둑 잡았습니다.”','22년 만이었습니다. 누나 가방은 아니었습니다. 둘이 국밥을 두 그릇씩 먹었습니다.',{insight:6,body:3,stress:-5}],narae:['나래가 국과수 견학을 시켜 줍니다. “여기 있는 하드디스크들, 다 누가 지운 거야.”','나래가 화면을 짚었습니다. 지운 사람은 꼭 한 번 더 열어 본다고 했습니다.',{insight:8}],eunyul:['은율이가 학생식당에서 보잡니다. 경호원 둘이 식판을 들고 줄을 섰습니다.','“나 아직 돈가스 다 먹어.” 은율이 회사 얘기는 묻지 않았습니다. 은율이도 재판 얘기는 묻지 않았습니다.',{heart:4,fame:3,stress:-6}],jinsol:['진솔이네 보호소 벽에 짝짝이 양말이 백 켤레를 넘었습니다.','스무 살이 된 아이가 찾아왔습니다. 내 왼손을 기억한다고 했습니다.',{heart:9}],dohyeong:['도형 선배가 전세 계약서 서른 장을 들고 왔습니다. “이 동네, 이상해.”','도장이 전부 같은 각도였습니다. 선배가 경찰에 넘겼습니다. 서른 집이 이사를 멈췄습니다.',{insight:5,law:4}],sori:['소리가 법원 앞에서 기다립니다. 보드에 별 다섯 개가 그려져 있습니다.','‘어제 재판 봤어. 통역사 기다려 준 거.’ 하나는 나중에, 라더니 정말 나중에 줬습니다.',{heart:8,fame:2,stress:-6}],danbi:['단비가 분장실로 부릅니다. 이번에는 거짓말하는 증인 역할이랍니다. “봐 줘. 어디서 들켜?”','왼쪽 어깨였습니다. 단비가 손뼉을 쳤습니다. “판사님, 이제 나보다 잘 보네.”',{insight:9}],oh:['순금 할머니 댁에 들렀습니다. 냉장고에 삐뚤빼뚤한 식단표가 붙어 있습니다.','계란밥이 나왔습니다. 계란은 밥 밑에 있었습니다.',{heart:6,stress:-14}]};
 /* ================= a place to study in (campus.js) ================= */
 const seedOf=()=>pre()?.seed||0,phNow=()=>PR().phase(pre().t,turn().f);
-const needReg=()=>!!pre()&&pre().t<16&&pre().reg!==pre().t,regName=()=>['univ','school'].includes(phNow())?'수강신청':'연구반 고르기';
+const needReg=()=>!!pre()&&phNow()!=='work'&&pre().reg!==pre().t,regName=()=>['univ','school'].includes(phNow())?'수강신청':'연구반 고르기';
 const chip=f=>f?`<i class="ca-f" style="--c:${CA().FIELD[f][1]}">${CA().FIELD[f][0]}</i>`:'<i class="ca-f">교양</i>';
 const grid=L=>`<div class="ca-grid" aria-hidden="true">${['월','화','수','목','금'].map(d=>`<b>${d}</b>`).join('')}${[1,2].map(r=>['월','화','수','목','금'].map(d=>{const c=L.find(x=>x.slot===d+' '+r);return `<span ${c?`class="on" style="--c:${c.f?CA().FIELD[c.f][1]:'#cbb98f'}"`:''}>${c?esc(c.n.slice(0,6)):''}</span>`}).join('')).join('')}</div>`;
 function openReg(){if(!needReg()){hub();return}const C=CA(),ph=phNow(),L=C.offer(pre().t,ph,seedOf()),pk=(ui.reg??=[]).map(i=>L.find(c=>c.id===i)).filter(Boolean),max=C.limit(ph),big=max>1;
@@ -229,11 +229,11 @@ function bookPre(){const t=turn(),C=CA(),ids=Object.keys(C.PEOPLE);modal('인물
 
 /* ================= before the robe (prologue.js) ================= */
 const startWay=()=>{try{return localStorage.getItem('court_start')||'school'}catch{return 'school'}};
-const startCards=()=>{const w=startWay(),b=(v,n,d)=>`<button type="button" class="mo-start" data-action="startAt" data-v="${v}" aria-pressed="${w===v}"><b>${n}</b><small>${d}</small></button>`;return `<div class="mo-starts"><strong>어디서부터 살까요?</strong>${b('school','열아홉, 졸업식부터','법대, 고시촌과 로스쿨, 친구, 첫사랑, 부모님을 지나 판사가 돼요')}${b('judge','서른다섯, 첫 출근 날부터','바로 재판을 시작해요')}</div>`};
+const startCards=()=>{const w=startWay(),b=(v,n,d)=>`<button type="button" class="mo-start" data-action="startAt" data-v="${v}" aria-pressed="${w===v}"><b>${n}</b><small>${d}</small></button>`;return `<div class="mo-starts"><strong>어디서부터 살까요?</strong>${b('school','열아홉, 졸업식부터','2005년 법대 입학. 사법시험, 연수원, 친구, 첫사랑, 부모님을 지나 판사가 돼요')}${b('judge','스물여섯, 첫 출근 날부터','2012년 봄, 바로 재판을 시작해요')}</div>`};
 function begin(){const st=PR().start(),b=bonus(hallAch().length);for(const k of ['insight','law','heart','body'])st[k]+=b;for(const [k,v] of Object.entries(TEMPER[S.temper?.picked]||{}))st[k]=clamp(st[k]+Math.round(v/2));
  S.turn={m:0,st,done:{},f:{},tale:[],ach:[],trips:0,log:{},pre:{t:0,seed:Math.floor(Math.random()*1e6)},fields:{},aff:{},met:{},won:20,been:[],hp:85,sleep:1};fresh();save();ui.modal=null;changeTab('courtList');openTale()}
 const talkCase=()=>at(PR().TALKS,turn().log.case||0);
-const goal=()=>{const t=pre().t,f=turn().f,p=PR().phase(t,f);return p==='univ'?['졸업까지',`${8-t}학기`]:p==='exam'?['사법시험',f.retry?(t>=13?'이번':`${13-t}학기`):t>=11?'이번':`${11-t}학기`]:p==='school'?['변호사시험',`${Math.max(1,(f.late?17:14)-t)}${f.late&&t>=15?'년':'학기'}`]:p==='work'?['법관 임용',`${24-t}년`]:['수료까지',`${Math.max(1,16-t)}학기`]};
+const goal=()=>{const t=pre().t,f=turn().f,p=PR().phase(t,f);return p==='univ'?['졸업까지',`${8-t}학기`]:p==='exam'?['사법시험',t%2?'이번':'다음 학기']:p==='school'?['변호사시험',t>=PR().way(f).w-1?'이번':`${PR().way(f).w-1-t}학기`]:p==='work'?['판사 지원',`${Math.max(1,(PR().way(f).end-t)/2)}년`]:['수료까지',`${PR().way(f).w-t}학기`]};
 const FR=()=>{const f=turn().f,o=[];if(turn().tale.includes('room'))o.push(['윤재하','m1-7'],['오하늘','m1-2']);if(f.lover)o.unshift([heartName(),PR().lface(f.lover)]);return o};
 function homePre(){const t=turn(),s=t.st,q=pre(),f=t.f,ta=tale(),g=S.judgeAvatar?.gender==='feminine'?'f':'m',ph=PR().phase(q.t,f),[gl,gv]=goal(),bg={univ:'hero-studio',exam:'evidence-docs',school:'hero-studio'}[ph]||'courtroom';
  return `<section class="mo-hub pre ${ph}" aria-label="판사가 되기까지">
@@ -244,14 +244,14 @@ function homePre(){const t=turn(),s=t.st,q=pre(),f=t.f,ta=tale(),g=S.judgeAvatar
   ${pop()}<div class="mo-news"><small>${q.end?'지난번 그 사건':'요즘'}</small><b class="wrap">${esc(q.end||{univ:'강의실 맨 뒷자리는 늘 먼저 찬다',exam:'고시촌 식당 메뉴가 또 하나 줄었다',school:'복도에서 다들 같은 책을 들고 걷는다',inst:'양복이 아직 어깨에 안 맞는다',new:'명함에서 잉크 냄새가 난다',work:'사무실 불이 제일 늦게 꺼진다'}[ph])}</b></div></div>
  ${stats(s)}${strip(t)}
  <div class="mo-acts ${cards().length>8?'five':''}">${cards().map(a=>`<button data-action="actOpen" data-k="${a.id}" ${tile(t,a,locked(a.need))[0]?'disabled':''}><img src="./art/${a.img}.jpg" alt=""><b>${esc(a.n)}</b><small>${locked(a.need)?`${STAT[Object.keys(a.need)[0]][0]} ${Object.values(a.need)[0]}부터`:a.map?`${mapPeople()}명 있어요`:tile(t,a)[1]}</small></button>`).join('')}</div>
- <div class="mo-go one"><button class="next" data-action="monthNext">${ta?'이야기 보기 ▶':needReg()?`${regName()} ▶`:q.t>=PR().TURNS-1?'첫 출근 ▶':q.t<15?'다음 학기 ▶':'다음 해 ▶'}</button></div></section>`}
-function nextTerm(){const t=turn(),q=pre();if(tale())return openTale();if(needReg())return openReg();if(q.t>=PR().TURNS-1)return robe();
- q.t++;t.done={};t.won=(t.won||0)+(q.t<16?8:40);ui.reg=null;const hard=t.st.stress>=90||hpOf(t)<=15,did=t.did;D().wear(t.st,(t.acc??={}),t.did,20,{},.5);t.did=[];t.st.stress=clamp(t.st.stress+(hard?-30:6));if(hard)t.hp=Math.max(45,hpOf(t));fresh(hard?.5:1);save();
+ <div class="mo-go one"><button class="next" data-action="monthNext">${ta?'이야기 보기 ▶':needReg()?`${regName()} ▶`:PR().isLast(q.t,f)?'첫 출근 ▶':(PR().stepOf(q.t,f)===2?'다음 해 ▶':'다음 학기 ▶')}</button></div></section>`}
+function nextTerm(){const t=turn(),q=pre();if(tale())return openTale();if(needReg())return openReg();if(PR().isLast(q.t,t.f))return robe();
+ const st_=PR().stepOf(q.t,t.f);q.t+=st_;t.done={};t.won=(t.won||0)+(st_===2?90:8);ui.reg=null;const hard=t.st.stress>=90||hpOf(t)<=15,did=t.did;D().wear(t.st,(t.acc??={}),t.did,20,{},.5);t.did=[];t.st.stress=clamp(t.st.stress+(hard?-30:6));if(hard)t.hp=Math.max(45,hpOf(t));fresh(hard?.5:1);save();
  if(hard)return modal('일주일을 앓았습니다','<i data-juice="flip" hidden></i><p class="cr-result">눈을 뜨니 머리맡에 죽 두 그릇이 있었습니다. 하나는 재하, 하나는 하늘이. 둘 다 탔습니다.</p>',btn(tale()?'taleOpen':'hubGo','일어난다 ▶'));
  const bye=root.VerdictLove?.term(did);save();if(bye)return;if(root.VerdictWager?.pop())return;if(tale())return openTale();if(needReg())return openReg();hub()}
-function robe(){const s=turn().st,f=turn().f;modal('임용장',`<i data-juice="verdict" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><p class="se-head fi-center">${esc(S.name)} 판사</p><p class="fi-lead fi-center">열여섯 해가 걸렸습니다. 엄마는 임용장을 분식집 벽, 장학금 종이 옆에 붙이겠다고 합니다.${f.dad?' 지갑 속 영수증을 한 번 만졌습니다.':''}</p>${stats(s)}<p class="small ca-tip">이제 판결을 내릴 때마다 ‘법관 포인트’가 쌓여요. 법정에서만 배울 수 있는 것들에 써요.</p>`,btn('robe','2027년 3월, 첫 출근 ▶'))}
+function robe(){const s=turn().st,f=turn().f;modal('임용장',`<i data-juice="verdict" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><p class="se-head fi-center">${esc(S.name)} 판사</p><p class="fi-lead fi-center">${esc(['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두','열세','열네','열다섯'][PR().way(f).end/2])} 해가 걸렸습니다. 엄마는 임용장을 분식집 벽, 장학금 종이 옆에 붙이겠다고 합니다.${f.dad?' 지갑 속 영수증을 한 번 만졌습니다.':''}</p>${stats(s)}<p class="small ca-tip">이제 판결을 내릴 때마다 ‘법관 포인트’가 쌓여요. 법정에서만 배울 수 있는 것들에 써요.</p>`,btn('robe',`${2005+PR().way(f).end/2}년 3월, 첫 출근 ▶`))}
 /* what was lived goes on: the numbers, the people, the choices */
-function putOn(){const t=turn();if(!pre())return;delete t.pre;t.major=CA().major(t.fields);for(const k of ['insight','law','heart','body'])t.st[k]=Math.max(25,t.st[k]);t.st.fame=Math.max(5,t.st.fame);t.st.stress=Math.min(30,t.st.stress);t.m=ym(cal()?.today()||0);t.done={};t.log={};t.did=[];t.sleep=1;fresh();save();hub()}
+function putOn(){const t=turn();if(!pre())return;delete t.pre;t.major=CA().major(t.fields);for(const k of ['insight','law','heart','body'])t.st[k]=Math.max(25,t.st[k]);t.st.fame=Math.max(5,t.st.fame);t.st.stress=Math.min(30,t.st.stress);const late=(PR().way(t.f)?.end||14)-14;if(late>0){const c=S.cash,sal=S.salary;for(let i=6;i<=late*6;i+=6)cal().advanceTo(dayOf(i)+6);S.cash=c+Math.min(6000,late*180);S.salary=sal+late*9}t.m=t.m0=ym(cal()?.today()||0);if(t.d){t.d.since=t.d.y=2012+Math.floor((t.m+2)/12);t.d.at=t.m-2}S.half=undefined;t.done={};t.log={};t.did=[];t.sleep=1;fresh();save();hub()}
 
 /* ================= in court ================= */
 /* a friend who taught it makes it come sooner */

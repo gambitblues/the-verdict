@@ -13,7 +13,7 @@ const len=(body,hp,sleep=1)=>cap((body<35?5:body<55?4:3)+SLEEP[sleep][1]+(hp<35?
 const turns=l=>Math.floor(30/l);                 // 5일 6번 · 4일 7번 · 3일 10번 · 2일 15번
 const hpMax=(age,body,scar=0)=>Math.round(cap(100-Math.max(0,age-35)*.9+(body-50)*.35-Math.min(30,scar*3),35,100));   // a collapse leaves something behind
 /* what each kind of day does to the body, a turn */
-const HP={study:-2.2,work:-3,tutor:-1.2,field:-2,trial:-1.6,meet:-.8,talk:-1,body:1.5,rest:7,home:6,trip:4,date:2.5,news:-.4,map:-.4,street:-1.5};
+const HP={study:-2.2,work:-3,tutor:-1.2,road:-1.8,field:-2,trial:-1.6,meet:-.8,talk:-1,body:1.5,rest:7,home:6,trip:4,date:2.5,news:-.4,map:-.4,street:-1.5};
 const tire=(hp,kind,n,sleep,max,rest=1)=>cap(hp+n*((HP[kind]||0)*(HP[kind]>3?rest:1)+SLEEP[sleep][2]),0,max);
 /* the same thing once more this month: less than the first time, no new scene */
 const REP={study:{law:6,stress:4},field:{insight:6,stress:3},body:{body:6,stress:-5},rest:{stress:-9},home:{stress:-8,heart:1},work:{body:2,insight:1,stress:4},tutor:{law:2,heart:2,stress:2},date:{stress:-7,heart:1},street:{heart:4,fame:3,stress:3}};

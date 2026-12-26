@@ -37,6 +37,6 @@ try{const p=await career();let i=0;const shot=async n=>{if(O){await p.waitForTim
  await p.locator('#playerName').fill('다음');await p.locator('[data-action="start"]').last().click();await p.waitForFunction(()=>S.name==='다음'&&S.legalWorld?.firstFour===true);
  assert.deepEqual(await p.evaluate(()=>[S.powers,S.ended,S.run?.n||0,VerdictRun.power('ear'),VerdictFinale.hall().judges.length,VerdictFinale.hall().next??null]),[{ear:1},false,0,1,1,null]);
  // at 75 the same end comes by itself, even with nothing to mend
- await live(p,1,['did']);await p.evaluate(()=>{S.fates=S.fates.filter(f=>f.tone!=='bad');S.week=52*41;advanceWeek(true)});assert.equal(await p.evaluate(()=>S.ended),true);await p.evaluate(()=>{ui.modal=null;changeTab('courtList')});await p.locator('.fi-home [data-action="finaleOpen"]').click();clean(await text(p));assert.match(await text(p),/75세/);
+ await live(p,1,['did']);await p.evaluate(()=>{S.fates=S.fates.filter(f=>f.tone!=='bad');S.week=52*41;advanceWeek(true)});assert.equal(await p.evaluate(()=>S.ended),true);await p.evaluate(()=>{ui.modal=null;changeTab('courtList')});await p.locator('.fi-home [data-action="finaleOpen"]').click();clean(await text(p));assert.match(await text(p),/66세/);
  assert.deepEqual(errs,[]);console.log('PASS: leaving the bench — one last case put right, the look back, a name, a word, a card, and the next judge');
 }catch(e){console.error(String(e.message).slice(0,1500),errs.slice(0,2));process.exitCode=1}finally{await b.close();srv.close()}

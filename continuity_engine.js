@@ -9,7 +9,7 @@ const ContinuityEngine=(()=>{
   for(const id of unique([...(c.who||[]),...(c.side||[]),story.witness,story.investigator?.detective])){
    const p=people[id]; if(!p){errors.push('등록되지 않은 NPC '+id);continue;}
    if(p.alive===false && !(story.criminal && id===c.who?.[1]))errors.push('사망한 NPC가 현재 활동 인물로 배정 '+id);
-   const y=Number(p.bornYear);if(Number.isFinite(y)&&y>2027+Math.floor(week/52.18))errors.push('출생 전 활동 '+id);
+   const y=Number(p.bornYear);if(Number.isFinite(y)&&y>2012+Math.floor(week/52.18))errors.push('출생 전 활동 '+id);
   }
   const events=story.timeline||[];
   for(let i=1;i<events.length;i++)if(Number.isFinite(events[i].week)&&Number.isFinite(events[i-1].week)&&events[i].week<events[i-1].week)errors.push('사건 연표 역순');

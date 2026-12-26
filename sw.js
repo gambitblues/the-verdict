@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v15.6.0'; // v15.6.0: the street and somebody (market.js, love.js)
+const CACHE='the-verdict-v15.7.0'; // v15.7.0: 2005 to 2012, homes in ten provinces, the card that comes once (wager.js)
 const PORTRAITS=['f0','f1','f2','m0','m1','m2','f-u','m-u','f-w','m-w'].map(k=>'./art/judge/'+k+'.webp');
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');

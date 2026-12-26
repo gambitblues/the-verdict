@@ -254,7 +254,7 @@ function getPriorByKey(key){return completed().filter(c=>c.story?.deep?.key===ke
 /* News is exceptional, not the default case-intake path. */
 function shouldPreReport(bp,roll){return Number(bp?.importance)>=4&&roll<.45}
 function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){   // forced: an earlier case whose accused must be the accused again (career_run.js)
- if(age()>=75||openCases().length>=12)return null;
+ if(age()>=66||openCases().length>=12)return null;
  const serial=++S.caseSerial;
  const candidate=selectedCandidate||(CasePackEngine.pool(S).length&&(window.VerdictCurated?.active||rand()<.82)?CasePackEngine.choose(S,rand):null);
  const bp=candidate?CasePackEngine.blueprint(candidate.pack,candidate.a):choose(CASE_BLUEPRINTS);
@@ -323,8 +323,8 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
  return c;
 }
 function openCases(){return CASES.filter(c=>c.week<=S.week&&!S.cases[c.id]?.verdict&&!S.cases[c.id]?.referred)}
-function age(){return 35+year()-2027-(month()<2?1:0)+(Number(S?.ageShift)||0)}   // ageShift: an age set from the server (부부 판사, DB 040)
-function yearsServed(){return year()-2027}
+function age(){return 26+year()-2012-(month()<2?1:0)+(Number(S?.ageShift)||0)}   // ageShift: an age set from the server (부부 판사, DB 040)
+function yearsServed(){return year()-2012}
 function currentPost(){
  if(typeof window!=='undefined'&&window.VerdictDestiny?.post?.())return window.VerdictDestiny.post();   // the ladder of destiny.js, once a life has one
  const y=yearsServed();const p=S.professional;
@@ -467,7 +467,7 @@ function ensureGeneratedCases(){
  if(S.realtimeInbox?.enabled)return;
  moveOldCasesToOtherCourt();
  // Existing queued case must reach filing before the next incident is prepared.
- if(S.week<14||age()>=75)return;
+ if(S.week<14||age()>=66)return;
  if(openCases().length>=4||(S.pendingCases||[]).length)return;
  if(S.week>=S.nextCaseWeek){
   const c=createGeneratedCase(null,'auto');
@@ -475,10 +475,10 @@ function ensureGeneratedCases(){
  }
 }
 function finalizeCareer(){if(S.ended)return;
- S.ended=true;const count=completed().length;log('은퇴','75세 · 법관 커리어 종료',`총 ${count}건 판결 · 최종 직위 ${currentPost()} · 판결은 기록으로 남습니다.`);
- news('한 법조인의 40년',`${S.name||'법관'}이 75세를 맞아 커리어를 마무리했다. 판결과 인연의 기록이 남았다.`);}
+ S.ended=true;const count=completed().length;log('은퇴','정년 · 법관 커리어 종료',`총 ${count}건 판결 · 최종 직위 ${currentPost()} · 판결은 기록으로 남습니다.`);
+ news('한 법조인의 40년',`${S.name||'법관'}이 정년을 맞아 법복을 벗었다. 판결과 인연의 기록이 남았다.`);}
 function worldTick(){
- if(age()>=75){finalizeCareer();return;}
+ if(age()>=66){finalizeCareer();return;}
  ensureGeneratedCases();
  if(year()!==S.lastYear){S.lastYear=year();makeAnnualEvent();}
  // Once every 9 months, background court decisions also occur without player involvement.
@@ -486,10 +486,10 @@ function worldTick(){
    news('다른 법원의 판결 소식',`${title}. 게임 세계의 다른 법원에서도 사건이 진행 중이다.`,'사법 동향');}
 }
 
-const START=new Date(Date.UTC(2027,2,1));
+const START=new Date(Date.UTC(2012,2,1));
 // Every new career gets its own world: cases, people and their lives start from a random seed.
 const freshSeed=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return (a[0]>>>0)||37519}catch{return (Date.now()^Math.floor(Math.random()*4294967296))>>>0||37519}};
-const newState=()=>({version:5,casePacks:[],removedPackIds:[],lifeTriggers:[],qaLog:[],generatedCases:[],pendingCases:[],worldIncidents:[],npcDB:{},memories:{},caseSerial:0,nextCaseWeek:14,lastYear:2027,post:'지방법원 판사',milestones:[],ended:false,name:'',style:0,week:0,actions:0,cash:1250,salary:340,notes:'',owned:[],equipped:{},romance:{person:null,stage:'single',lastYear:-1},market:Object.fromEntries(SECTORS.map(x=>[x.id,100])),holdings:{},traded:-1,rng:freshSeed(),relations:{hyun:66,senior:48,jiyu:39,seon:32,soo:39,jun:35,reporter:25,tenant:20,owner:18,builder:20,actor:10,singer:10,ceo:10},professional:50,publicity:12,integrity:50,cases:Object.fromEntries(CASES.map(c=>[c.id,{phase:0,actions:[],clues:[],flags:[],verdict:null,grade:null,closedWeek:null}])),journal:[{week:0,type:'커리어',title:'신임 판사 발령',body:'법조인으로서 첫 커리어가 시작되었습니다.'}],news:[{week:0,title:'신임 법관 인사 발령 발표',body:'전국 각급 법원에서 신임 법관이 새로운 업무를 시작했다.',category:'법조일보'}],msgs:[{week:0,from:'hyun',body:'첫 발령 축하해! 서로 잘 버텨보자. 시간 나면 연락해.'}],events:[]});
+const newState=()=>({version:5,casePacks:[],removedPackIds:[],lifeTriggers:[],qaLog:[],generatedCases:[],pendingCases:[],worldIncidents:[],npcDB:{},memories:{},caseSerial:0,nextCaseWeek:14,lastYear:2012,post:'지방법원 판사',milestones:[],ended:false,name:'',style:0,week:0,actions:0,cash:700,salary:260,notes:'',owned:[],equipped:{},romance:{person:null,stage:'single',lastYear:-1},market:Object.fromEntries(SECTORS.map(x=>[x.id,100])),holdings:{},traded:-1,rng:freshSeed(),relations:{hyun:66,senior:48,jiyu:39,seon:32,soo:39,jun:35,reporter:25,tenant:20,owner:18,builder:20,actor:10,singer:10,ceo:10},professional:50,publicity:12,integrity:50,cases:Object.fromEntries(CASES.map(c=>[c.id,{phase:0,actions:[],clues:[],flags:[],verdict:null,grade:null,closedWeek:null}])),journal:[{week:0,type:'커리어',title:'신임 판사 발령',body:'법조인으로서 첫 커리어가 시작되었습니다.'}],news:[{week:0,title:'신임 법관 인사 발령 발표',body:'전국 각급 법원에서 신임 법관이 새로운 업무를 시작했다.',category:'법조일보'}],msgs:[{week:0,from:'hyun',body:'첫 발령 축하해! 서로 잘 버텨보자. 시간 나면 연락해.'}],events:[]});
 let S;
 try{
  const loaded=VerdictStore.read(KEY);
@@ -500,7 +500,7 @@ if(S.version===1){
  S.nextCaseWeek=Math.max(14,S.week+1);S.lastYear=yearFromWeek(S.week);
  S.post='지방법원 판사';S.milestones=[];S.ended=false;
 }
-function yearFromWeek(w){return new Date(Date.UTC(2027,2,1)+w*604800000).getUTCFullYear()}
+function yearFromWeek(w){return new Date(Date.UTC(2012,2,1)+w*604800000).getUTCFullYear()}
 for(const [id,profile] of Object.entries(S.npcDB||{}))NPC[id]=profile;
 LifeJustice.hydrate(S,NPC);
 FamilyEngine.hydrate(S,NPC);
@@ -521,7 +521,7 @@ const month=(w=S.week)=>new Date(START.getTime()+w*604800000).getUTCMonth();
 const actualCases=()=>CASES.filter(c=>c.week<=S.week);
 const caseOpen=c=>c.week<=S.week;
 const completed=()=>CASES.filter(c=>S.cases[c.id]?.verdict);
-const lvl=()=>1+Math.max(0,year()-2027);
+const lvl=()=>1+Math.max(0,year()-2012);
 const equippedItem=cat=>ITEMS.find(i=>i.id===S.equipped?.[cat]);
 const mainResidence=()=>equippedItem('집');
 const mainCar=()=>equippedItem('차량');
@@ -624,7 +624,7 @@ function home(){const open=openCases();const mainCase=open[0];const prof=Math.ro
  ${officeScene()}
  <div class="row between" style="flex-wrap:wrap;gap:8px"><span class="small muted">소유한 집기와 착용한 옷·가방·시계·구두가 반영됩니다.</span><button class="btn outline mini" data-action="tab" data-tab="assets">사무실·캐릭터 꾸미기 →</button></div>
  <div class="grid four"><div class="stat-card"><label>현재 경력</label><strong>${age()}세</strong><small>${h(S.post)}</small></div><div class="stat-card"><label>보유 현금</label><strong>${abbr(S.cash)}만</strong><small>월 급여 ${money(S.salary)}</small></div><div class="stat-card"><label>법률 전문성</label><strong>${prof}<span class="small"> / 100</span></strong><small>판결과 연구 활동으로 성장</small></div><div class="stat-card"><label>진행 중 사건</label><strong>${open.length}건</strong><small>완료 ${completed().length}건</small></div></div>
- <div class="weekly-banner"><div><strong>◷ 가상 시간 · ${age()}세 / 75세</strong><p>심리 기회 ${actionsLeft()}/${actionMax()} · 미완료 사건 ${open.length}건 · 새로운 사건은 계속 생성</p><div class="mini-track">${Array.from({length:actionMax()},(_,i)=>`<span class="${i<actionsLeft()?'on':''}"></span>`).join('')}</div></div><div class="time-controls"><button class="btn primary" data-action="nextWeek" ${S.ended?'disabled':''}>+1주</button><button class="btn outline" data-action="skip" data-n="4" ${S.ended?'disabled':''}>+4주</button><button class="btn outline" data-action="skip" data-n="13" ${S.ended?'disabled':''}>다음 사건까지</button></div></div>
+ <div class="weekly-banner"><div><strong>◷ 가상 시간 · ${age()}세 / 정년 66세</strong><p>심리 기회 ${actionsLeft()}/${actionMax()} · 미완료 사건 ${open.length}건 · 새로운 사건은 계속 생성</p><div class="mini-track">${Array.from({length:actionMax()},(_,i)=>`<span class="${i<actionsLeft()?'on':''}"></span>`).join('')}</div></div><div class="time-controls"><button class="btn primary" data-action="nextWeek" ${S.ended?'disabled':''}>+1주</button><button class="btn outline" data-action="skip" data-n="4" ${S.ended?'disabled':''}>+4주</button><button class="btn outline" data-action="skip" data-n="13" ${S.ended?'disabled':''}>다음 사건까지</button></div></div>
  ${WEEK_EVENTS[S.week]&&!S.events.includes(WEEK_EVENTS[S.week].id)?`<div class="panel row between"><div><div class="eyebrow">RELATIONSHIP EVENT</div><strong>${h(WEEK_EVENTS[S.week].title)}</strong><div class="small muted">인물과의 관계에 영향을 주는 이벤트</div></div><button class="btn gold mini" data-action="event">확인</button></div>`:''}
  ${section('나의 사건함',`미완료 ${open.length}건`)}<div class="case-list">${open.length?open.slice(0,3).map(caseCard).join(''):'<div class="panel"><b>현재 진행 중인 재판이 없습니다.</b><p class="muted small">다음 주로 이동하면 새 사건이 배당될 수 있습니다.</p></div>'}</div>
  <div class="grid two"><div class="panel"><div class="row between"><b>📰 오늘의 뉴스</b><button class="btn ghost mini" data-action="tablet" data-sub="news">더 보기</button></div>${S.news.slice(0,2).map(n=>`<div class="news-card"><div class="news-icon">▤</div><div><b>${h(n.title)}</b><p>${h(day(n.week))} · ${h(n.category)}</p></div></div>`).join('')}</div>
@@ -688,8 +688,8 @@ function tabletInner(){switch(ui.tabletTab){
  return `<h3 class="no-margin">⚖ 나의 판결·판례 기록</h3><p class="muted small">모든 판결은 다시 접수되지 않고 기록으로 남습니다. 비슷한 새 사건에는 선례로 참조될 수 있어요.</p><div class="form-grid mt"><input id="archiveQuery" class="control" value="${h(ui.archiveQuery)}" placeholder="사건명 · 사건 ID · 법률 쟁점 검색"><button class="btn primary" data-action="archiveSearch">검색</button></div><p class="small muted">검색 결과 ${matched.length}건 · 최근 30건까지 표시</p>${matched.length?`<div class="case-list mt">${matched.slice(0,30).map(caseCard).join('')}</div>`:'<div class="empty"><i>⚖</i><strong>해당하는 판결 기록이 없습니다.</strong></div>'}`;
  }
  case 'notes':return `<h3 class="no-margin">📝 개인 메모</h3><p class="muted small">직접 적은 생각은 자동 저장됩니다. 기기 내에만 저장되므로 백업을 권장합니다.</p><textarea class="control" id="personalNotes" style="min-height:170px;resize:vertical;line-height:1.7" placeholder="잊고 싶지 않은 사건, 인물, 나만의 판단 기준…">${h(S.notes)}</textarea><button class="btn primary mt" data-action="saveNotes">메모 저장</button>`;
- case 'photos':return `<h3 class="no-margin">🖼 사진첩 · 삶의 기록</h3><div class="grid two mt"><div class="good-card"><div class="item-visual"><span>🏛️</span></div><b>첫 발령 기념</b><small>2027.03.01 · 신임 법관</small></div>${S.romance.stage==='married'?`<div class="good-card"><div class="item-visual">💍</div><b>${h(NPC[S.romance.person]?.name||'배우자')}과 결혼</b><small>${day(S.week)} 이전 · 개인 기록</small></div>`:''}${S.owned.map(id=>{const item=ITEMS.find(x=>x.id===id);return item?`<div class="good-card"><div class="item-visual"><span>${item.icon}</span></div><b>${h(item.name)}</b><small>${h(item.brand)} · 구매 기록</small></div>`:''}).join('')}</div>`;
- case 'career':return `<h3 class="no-margin">🎖 35세 → 75세 커리어 · 현재 ${age()}세</h3><p class="muted small">${h(S.post)} · 누적 생성 사건 ${S.generatedCases.length}건 · 최종 엔딩 75세 ${S.ended?'(완료)':''}</p><div class="grid three mt"><div class="stat-card"><label>완료 판결</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>법률 전문성</label><strong>${Math.round(S.professional)}</strong></div><div class="stat-card"><label>사회적 인지도</label><strong>${Math.round(S.publicity)}</strong></div></div><div class="timeline mt2">${S.journal.map(e=>`<div class="timeline-item"><small>${day(e.week)} · ${h(e.type)}</small><b>${h(e.title)}</b><p>${h(e.body)}</p></div>`).join('')}</div>`;
+ case 'photos':return `<h3 class="no-margin">🖼 사진첩 · 삶의 기록</h3><div class="grid two mt"><div class="good-card"><div class="item-visual"><span>🏛️</span></div><b>첫 발령 기념</b><small>2012.03.01 · 신임 법관</small></div>${S.romance.stage==='married'?`<div class="good-card"><div class="item-visual">💍</div><b>${h(NPC[S.romance.person]?.name||'배우자')}과 결혼</b><small>${day(S.week)} 이전 · 개인 기록</small></div>`:''}${S.owned.map(id=>{const item=ITEMS.find(x=>x.id===id);return item?`<div class="good-card"><div class="item-visual"><span>${item.icon}</span></div><b>${h(item.name)}</b><small>${h(item.brand)} · 구매 기록</small></div>`:''}).join('')}</div>`;
+ case 'career':return `<h3 class="no-margin">🎖 26세 → 66세 커리어 · 현재 ${age()}세</h3><p class="muted small">${h(S.post)} · 누적 생성 사건 ${S.generatedCases.length}건 · 최종 엔딩 75세 ${S.ended?'(완료)':''}</p><div class="grid three mt"><div class="stat-card"><label>완료 판결</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>법률 전문성</label><strong>${Math.round(S.professional)}</strong></div><div class="stat-card"><label>사회적 인지도</label><strong>${Math.round(S.publicity)}</strong></div></div><div class="timeline mt2">${S.journal.map(e=>`<div class="timeline-item"><small>${day(e.week)} · ${h(e.type)}</small><b>${h(e.title)}</b><p>${h(e.body)}</p></div>`).join('')}</div>`;
  case 'packs':{
  const stats=CasePackEngine.stats(S),labels={'homicide':'살인·치사·연쇄범죄','sexual':'성범죄·성적 자기결정권','violence':'폭행·상해·스토킹','financial':'사기·횡령·배임','property':'절도·재산·교통·방화','reputation':'명예훼손·디지털·연예','civil':'계약·임대차·손해배상','family':'이혼·양육·상속','professional':'기업·노동·의료','public':'정치·부패·행정·헌법'};
  const list=(S.casePacks||[]).map(p=>`<div class="feed"><div class="row between"><b>${h(p.title)}</b><span class="chip">v${h(p.version)}</span></div><small>${h(p.packId)} · ${(p.archetypes||[]).length}개 원형 · ${p.enabled!==false?'활성':'비활성'}</small><p class="small muted">${h(p.description||'직접 추가한 사건 콘텐츠')}</p><div class="row" style="gap:7px;flex-wrap:wrap"><button class="btn outline mini" data-action="packToggle" data-id="${h(p.packId)}">${p.enabled!==false?'비활성화':'활성화'}</button><button class="btn outline mini" data-action="packExport" data-id="${h(p.packId)}">JSON 저장</button><button class="btn outline mini" data-action="packRemove" data-id="${h(p.packId)}">삭제</button></div></div>`).join('');
@@ -840,7 +840,7 @@ function advanceWeek(silent=false){
  if(month()!==oldMonth){
   S.cash+=S.salary;
   const carCost=(mainCar()?.monthly||0)+(mainResidence()?.monthly||0);
-  const living=145+carCost;S.cash-=living;
+  const living=(root0=>root0?root0.living(year()):145)(window.VerdictMarket)+carCost;S.cash-=living;
   if(S.cash<0){S.cash=Math.max(-5000,S.cash);if(S.week%26===0)news('가계 지출 부담',`${S.name||'법관'}의 소득과 지출 균형을 다시 검토할 필요가 있다.`,'개인 기록');}
   if(!silent||S.week%13===0)log('재정',`${day()} 월 급여`,`${money(S.salary)} 지급 · 생활비 ${money(living)} 지출`);
  }
@@ -864,7 +864,7 @@ function advanceWeek(silent=false){
  return true;
 }
 function fastForward(n){
- if(S.ended)return toast('75세 커리어 엔딩에 도달했습니다. 태블릿에서 기록을 확인하세요.');
+ if(S.ended)return toast('정년이 되어 커리어가 끝났습니다. 태블릿에서 기록을 확인하세요.');
  const until=Math.min(52,Math.max(1,n));let moved=0;
  const before=S.generatedCases.length;
  for(let i=0;i<until;i++){
@@ -875,7 +875,7 @@ function fastForward(n){
  }
  save();render();toast(`${moved}주 진행 · 현재 ${age()}세 / ${day()}`);
  if(!S.ended&&WEEK_EVENTS[S.week]&&!S.events.includes(WEEK_EVENTS[S.week].id)){popupEvent();return;}
- if(S.ended)modal('75세 · THE VERDICT 커리어 엔딩',`<p><b>${h(S.name||'판사')}</b>의 40년 법조 인생이 기록으로 남았습니다.</p><div class="grid two"><div class="stat-card"><label>완료 판결</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>생성 사건</label><strong>${S.generatedCases.length}건</strong></div></div><p>최종 보직: ${h(S.post)} · 남겨진 사건과 인물 기억은 태블릿에서 볼 수 있습니다.</p>`,null);
+ if(S.ended)modal('정년 · THE VERDICT 커리어 엔딩',`<p><b>${h(S.name||'판사')}</b>의 40년 법조 인생이 기록으로 남았습니다.</p><div class="grid two"><div class="stat-card"><label>완료 판결</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>생성 사건</label><strong>${S.generatedCases.length}건</strong></div></div><p>최종 보직: ${h(S.post)} · 남겨진 사건과 인물 기억은 태블릿에서 볼 수 있습니다.</p>`,null);
 }
 function eventChoose(i){const evt=WEEK_EVENTS[S.week],o=evt?.opts[i];if(!o)return;
  Object.entries(o.rel||{}).forEach(([id,v])=>modifyRel(id,v));S.professional=clamp(S.professional+(o.prof||0),0,100);
@@ -1070,7 +1070,7 @@ function kinLabel(x,k){const r=x.relationships?.[k]?.kind,o=NPC[k];if(!r||!o)ret
 function npcModal(id){const x=NPC[id];if(!x)return;FamilyEngine.ensure(S,NPC,id,year());ui.npcId=id;const life=(LifeJustice.summary(x,year(),S.week)),custody=LifeJustice.custodySummary(x,S.week),fam=(x.familyIds||[]).filter(k=>NPC[k]).slice(0,12);const history=(x.jobHistory||[]).slice(-4).reverse();const trust=S.relations[id]??20;
   modal(`${x.name} · 인물 기록`, `<div class="beta-person-modal"><div class="person-top">${photo(id)}<div><b>${h(x.role||'관계인')}</b><p>${h(x.gender||'성별 미상')} · ${x.bornYear?year()-x.bornYear+'세':'나이 미상'} · ${h(x.maritalStatus||'혼인 미상')}</p><div class="chip">판사와의 관계 ${trust}/100</div></div></div><div class="profile-data"><div><small>성향·성격</small><p>${h(x.personality||'성격 정보는 조사 기록 참조')} · MBTI ${h(x.mbti||'-')}</p></div><div><small>성장·가정</small><p>${h(x.parentsOrigin||x.origin||'미기록')} · 부모 재력 ${x.parentWealth??'미상'}/100</p></div><div><small>학력·직업</small><p>${h(x.degree||x.education||'-')} · ${h(x.educationField||'')} / ${h(x.career||x.role||'')}</p></div><div><small>개인 경제·가족</small><p>재력 ${x.wealth??'미상'}/100${x.residence?` · 사는 곳 ${h(x.residence)}`:''}${x.legalStatus&&x.legalStatus!=='일반 생활'?` · ${h(x.legalStatus)}`:''} · ${h(LifeJustice.sibText(x))} · 자녀 ${x.children??0}명</p></div></div><div class="detail"><b>현재 생애 상태</b><p>${h(life)}</p><b>형 집행 기록</b><p>${h(custody)}</p></div>${fam.length?`<h4>가족·직접 관계</h4><div class="family-cards">${fam.map(k=>`<button class="family-card" data-action="npc" data-id="${h(k)}">${avatar(k)}<span><small>${h(kinLabel(x,k))}</small><b>${h(NPC[k].name)}</b><em>${NPC[k].alive===false?'고인':h(NPC[k].career||NPC[k].role||'')}${NPC[k].bornYear?` · ${year()-NPC[k].bornYear}세`:''}</em></span></button>`).join('')}</div>`:''}${history.length?`<h4>직업 변천</h4>${history.map(j=>`<p class="muted small">${j.year} · ${h(j.job)} — ${h(j.reason)}</p>`).join('')}`:''}<h4>기억과 사건 이력</h4>${(S.memories[id]||[]).slice(-6).reverse().map(m=>`<p class="muted small">${h(day(m.week))} · ${h(m.type)} · ${h(m.body)}</p>`).join('')||'<p class="muted small">기록된 접점 없음</p>'}</div>`);
  }
- function sessionSetup(){modal('THE VERDICT · 새 커리어',`<p>당신이 내린 판결은 NPC의 생애와 사회에 영향을 줍니다. 2027년, 35세 신임 판사로 시작합니다.</p><div class="control-wrap mt"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" placeholder="예: 정우진" autocomplete="off"></div><p class="muted small">인물 증명사진과 복장은 성별·나이·직업에 따라 자동 생성됩니다. 꾸미기는 베타에서 숨겨졌습니다.</p>`,`<button class="btn primary full" data-action="start">재판 경력 시작하기 →</button>`);}
+ function sessionSetup(){modal('THE VERDICT · 새 커리어',`<p>당신이 내린 판결은 NPC의 생애와 사회에 영향을 줍니다. 2012년, 26세 신임 판사로 시작합니다.</p><div class="control-wrap mt"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" placeholder="예: 정우진" autocomplete="off"></div><p class="muted small">인물 증명사진과 복장은 성별·나이·직업에 따라 자동 생성됩니다. 꾸미기는 베타에서 숨겨졌습니다.</p>`,`<button class="btn primary full" data-action="start">재판 경력 시작하기 →</button>`);}
  function scheduleCase(weeks){const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||st.verdict||busy(st))return;st.nextHearingWeek=S.week+weeks;st.hearingHistory??=[];st.hearingHistory.push({week:S.week,kind:'scheduled',text:`${weeks}주 후(${day(st.nextHearingWeek)}) 기일 지정 · 서면/증인/자료 보완 검토`});st.pendingResearch={requestedWeek:S.week,dueWeek:st.nextHearingWeek,kind:'추가 자료 확인',caseId:c.id};log('재판 일정',`${c.name} 기일 연기`,`${day(st.nextHearingWeek)} 재개 예약`);save();render();toast(`다음 재판 ${day(st.nextHearingWeek)} · ${weeks}주 후`);}
  function settleDueHearing(){let count=0;for(const c of CASES){const st=S.cases[c.id];if(!st||st.verdict||!st.nextHearingWeek||st.nextHearingWeek>S.week||st.hearingReturnedWeek===st.nextHearingWeek)continue;
   st.hearingReturnedWeek=st.nextHearingWeek;st.hearingHistory??=[];const details=c.story?.evidenceDetails||[],delivered=new Set(st.deliveredEvidence||[]);const index=details.findIndex((d,i)=>d&&!d.available&&!delivered.has(i));let desc='기존 제출 자료에 관한 추가 검토가 끝났습니다. 새로운 사실이 자동으로 인정되지는 않습니다.';

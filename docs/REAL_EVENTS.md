@@ -1,0 +1,68 @@
+# 내기 카드에 나오는 실제 사건
+
+`wager.js`의 PAST와 같아야 한다(`tests/wager.test.cjs`가 빠진 것을 잡는다). 결과는 고치지 않는다. 실존 인물 이름은 쓰지 않는다.
+확인 칸이 비어 있는 것은 널리 알려진 결과지만 이번 검색에서 출처를 직접 보지 못한 것이다. 배당은 실제 배당이 아니라 게임용이다.
+
+| 이름 | 때 | 분야 | 물음 | 결과 | 확인 |
+|---|---|---|---|---|---|
+| `cl05` | 2005.5 | 축구 | 챔피언스리그 결승 | 지고 있는 리버풀 | [출처](https://www.uefa.com/uefachampionsleague/news/027d-170bbd0694d7-c536aaa6e387-1000/) |
+| `stem05` | 2005.11 | 과학 | 세계가 놀란 세포 | 가짜다 | [출처](https://pressian.com/pages/articles/31950) |
+| `wbc06` | 2006.3 | 야구 | 한국 대 미국 | 한국 | [출처](https://osen.co.kr/article/G0603140068) |
+| `wc06` | 2006.7 | 축구 | 독일 월드컵 우승 | 이탈리아 | [출처](https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final) |
+| `cl07` | 2007.5 | 축구 | 챔피언스리그 결승 | AC 밀란 | [출처](https://www.uefa.com/uefachampionsleague/news/027d-170bbd0694d7-c536aaa6e387-1000/) |
+| `oly07` | 2007.7 | 나라 | 2014년 동계올림픽은 어디로 | 소치 | [출처](https://olympics.com/ioc/2014-host-city-election) |
+| `pr07` | 2007.12 | 나라 | 17대 대통령 선거 | 그때 야당이던 쪽 | [출처](https://theme.archives.go.kr/next/vote/info/electInfo.do) |
+| `base08` | 2008.8 | 야구 | 베이징올림픽 야구 결승 | 한국이 막는다 | [출처](https://www.khan.co.kr/article/200808232218242) |
+| `bank08` | 2008.9 | 경제 | 미국 4위 증권사 | 망한다 | [출처](https://www.pewresearch.org/short-reads/2013/09/19/how-the-lehman-bros-crisis-impacted-the-2008-presidential-race/) |
+| `us08` | 2008.11 | 나라 | 미국 대통령 선거 | 민주당 후보 | [출처](https://www.pewresearch.org/short-reads/2013/09/19/how-the-lehman-bros-crisis-impacted-the-2008-presidential-race/) |
+| `wbc09` | 2009.3 | 야구 | 세계 야구 결승 | 일본 | [출처](https://wikipedia.com/wiki/2009_World_Baseball_Classic_championship) |
+| `ks09` | 2009.10 | 야구 | 2009년 한국시리즈 7차전 | KIA | [출처](https://en.wikipedia.org/wiki/Na_Ji-wan) |
+| `sk10` | 2010.2 | 겨울 | 밴쿠버 피겨 여자 싱글 | 한국 선수 | [출처](https://m.seoul.co.kr/news/2010/02/26/20100226500003) |
+| `wc10` | 2010.7 | 축구 | 남아공 월드컵 우승 | 스페인 | [출처](https://www.espn.com/espn/wire/_/section/soccer/id/5372949) |
+| `pyeong` | 2011.7 | 나라 | 동계올림픽은 어디로 | 평창 | [출처](https://olympics.com/ioc/2018-host-city-election) |
+| `ks11` | 2011.10 | 야구 | 2011년 한국시리즈 | 삼성 | [출처](https://www.baseball-reference.com/bullpen/Korean_Series) |
+| `cl12` | 2012.5 | 축구 | 챔피언스리그 결승 | 첼시 | [출처](https://www.uefa.com/uefachampionsleague/) |
+| `jp12` | 2012.8 | 축구 | 런던올림픽 동메달 결정전 | 한국 | [출처](https://www.koreaherald.com/kh/view.php?ud=20120811000014) |
+| `horse12` | 2012.9 | 노래 | 말춤이 미국 1등을 할까 | 2등에서 멈춘다 | [출처](https://www.billboard.com/articles/news/474276/maroon-5-spends-eighth-week-atop-hot-100) |
+| `pr12` | 2012.12 | 나라 | 18대 대통령 선거 | 여당 후보 | [출처](https://theme.archives.go.kr/next/vote/info/electInfo.do) |
+| `naro13` | 2013.1 | 과학 | 나로호 세 번째 발사 | 올라간다 | [출처](https://www.dailian.co.kr/news/view/1125296/) |
+| `cl13` | 2013.5 | 축구 | 챔피언스리그 결승 | 바이에른 뮌헨 | [출처](https://www.uefa.com/uefachampionsleague/history/season=2019/) |
+| `ws13` | 2013.10 | 야구 | 월드시리즈 | 보스턴 | [출처](https://www.baseball-reference.com/bullpen/2013_World_Series) |
+| `wc14` | 2014.7 | 축구 | 브라질 월드컵 우승 | 독일 | [출처](https://www.wikipedia.org/wiki/2014_World_Cup_Final) |
+| `ks14` | 2014.11 | 야구 | 2014년 한국시리즈 | 삼성 | [출처](https://www.baseball-reference.com/bullpen/Korean_Series) |
+| `cl15` | 2015.6 | 축구 | 챔피언스리그 결승 | 바르셀로나 | [출처](https://www.uefa.com/uefachampionsleague/history/season=2019/) |
+| `leic` | 2015.8 | 축구 | 영국 축구 우승팀 | 레스터 시티 | [출처](https://en.wikipedia.org/wiki/2015%E2%80%9316_Premier_League) |
+| `p12` | 2015.11 | 야구 | 프리미어12 우승 | 한국 | [출처](https://www.etoday.co.kr/news/view/1239062) |
+| `go16` | 2016.3 | 과학 | 사람과 기계의 바둑 | 기계가 4승 1패 | [출처](https://www.nature.com/doifinder/10.1038/nature.2016.19575) |
+| `ws16` | 2016.11 | 야구 | 월드시리즈 | 시카고 컵스 | [출처](https://www.mlb.com/news/chicago-cubs-win-2016-world-series-c207938228) |
+| `us16` | 2016.11 | 나라 | 미국 대통령 선거 | 공화당 후보 | [출처](https://katu.com/news/nation-world/donald-trumps-swing-state-sweep-raises-more-questions-about-democrats-future-kamala-harris-2024-election-white-house) |
+| `pr17` | 2017.5 | 나라 | 19대 대통령 선거 | 그때 야당이던 쪽 | [출처](https://m.seoul.co.kr/news/2017/05/11/20170511014004) |
+| `ks17` | 2017.10 | 야구 | 2017년 한국시리즈 | KIA | [출처](https://sports.khan.co.kr/article/201710262152003) |
+| `bb18` | 2018.5 | 노래 | 우리말 노래가 미국 앨범 1등 | 한다 | [출처](https://www.koreatimes.co.kr/entertainment/k-pop/20200901/with-dynamite-bts-becomes-first-korean-group-to-top-billboard-hot-100) |
+| `wc18` | 2018.6 | 축구 | 한국 대 독일 | 한국이 이긴다 | [출처](https://mobile.newsis.com/view/NISX20221203_0002110131) |
+| `ks18` | 2018.11 | 야구 | 2018년 한국시리즈 | SK | [출처](https://www.baseball-reference.com/bullpen/Korean_Series) |
+| `cl19` | 2019.6 | 축구 | 챔피언스리그 결승 | 리버풀 | [출처](https://www.uefa.com/uefachampionsleague/history/season=2019/) |
+| `os20` | 2020.2 | 영화 | 아카데미 작품상 | 반지하 영화 | [출처](https://www.aljazeera.com/features/2020/02/10/parasite-makes-history-at-oscars-with-best-picture-win/) |
+| `hot20` | 2020.8 | 노래 | 우리나라 가수가 미국 싱글 1등 | 한다 | [출처](https://www.koreatimes.co.kr/entertainment/k-pop/20200901/with-dynamite-bts-becomes-first-korean-group-to-top-billboard-hot-100) |
+| `ks20` | 2020.11 | 야구 | 2020년 한국시리즈 | NC | [출처](https://www.baseball-reference.com/bullpen/Korean_Series) |
+| `eu21` | 2021.7 | 축구 | 유로 결승 | 이탈리아 | [출처](https://www.cbsnews.com/amp/news/italy-wins-euro-2020-england-penalty-kicks) |
+| `vb21` | 2021.8 | 배구 | 여자 배구 8강 | 한국 | [출처](https://osen.co.kr/article/G1111629546) |
+| `pr22` | 2022.3 | 나라 | 20대 대통령 선거 | 야당 후보 | [출처](https://www.etnews.com/20220412000027) |
+| `nuri22` | 2022.6 | 과학 | 누리호 두 번째 발사 | 올라간다 | [출처](https://www.newsis.com/view/NISX20220621_0001914924) |
+| `kp22` | 2022.12 | 축구 | 한국 대 포르투갈 | 한국 | [출처](https://mobile.newsis.com/view/NISX20221203_0002110131) |
+| `wc22` | 2022.12 | 축구 | 카타르 월드컵 우승 | 아르헨티나 | [출처](https://www.cnbc.com/2022/12/18/argentina-beats-france-4-2-on-penalties-to-win-the-world-cup.html) |
+| `wbc23` | 2023.3 | 야구 | 세계 야구 결승 | 일본 | [출처](https://www.mlb.com/news/japan-wins-world-baseball-classic-2023) |
+| `super23` | 2023.8 | 과학 | 방 안에서 뜨는 돌 | 아니다 | [출처](https://physicsworld.com/?p=109413) |
+| `ks23` | 2023.11 | 야구 | 2023년 한국시리즈 | LG | [출처](https://osen.co.kr/article/G1112211032) |
+| `expo23` | 2023.11 | 나라 | 2030년 엑스포는 어디로 | 리야드 | [출처](https://www.newsis.com/view/NISX20231129_0002538910) |
+| `pa24` | 2024.8 | 올림픽 | 파리올림픽 금메달 | 열셋 이상 | [출처](https://v.daum.net/v/20240812061445302) |
+| `no24` | 2024.10 | 책 | 노벨문학상 | 한국 작가 | [출처](https://mobile.newsis.com/view/NISX20241010_0002915818) |
+| `ks24` | 2024.10 | 야구 | 2024년 한국시리즈 | KIA | [출처](https://www.newsis.com/view/NISX20241023_0002931353) |
+| `us24` | 2024.11 | 나라 | 미국 대통령 선거 | 공화당 후보 | [출처](https://www.axios.com/2024/11/10/trump-sweeps-seven-swing-states) |
+| `cl25` | 2025.5 | 축구 | 챔피언스리그 결승 | 파리 생제르맹 | [출처](https://rsssf.org/ec/ec1stats.html) |
+| `demon25` | 2025.8 | 노래 | 만화 속 가수가 미국 1등 | 한다 | [출처](https://www.hollywoodreporter.com/news/music-news/kpop-demon-hunters-golden-tops-hot-100-1236341491) |
+| `ws25` | 2025.10 | 야구 | 월드시리즈 | 다저스 | [출처](https://www.espn.com/mlb/worldseries/history/winners) |
+| `ks25` | 2025.10 | 야구 | 2025년 한국시리즈 | LG | [출처](https://www.newsis.com/view/NISX20251031_0003385921) |
+| `wbc26` | 2026.3 | 야구 | 세계 야구 결승 | 베네수엘라 | [출처](https://osen.co.kr/article/G1112762730) |
+| `wc26` | 2026.7 | 축구 | 북중미 월드컵 우승 | 스페인 | [출처](https://www.mprnews.org/story/2026/07/19/spain-wins-world-cup-final-against-argentina-ferran-torres-goal) |
+| `ks26` | 2026.11 | 야구 | 2026년 한국시리즈 | 삼성 | [출처](https://osen.co.kr/article/G1112907161) |
