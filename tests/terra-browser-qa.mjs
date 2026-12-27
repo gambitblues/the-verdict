@@ -109,8 +109,7 @@ try{
    }
    assert.ok(observed&&heard,'증거 및 증인신문에 접근해야 합니다');
    await U.tab('verdict');await U.settle();
-   /* a notice (a witness changing their story) may open a moment after the screen is quiet: close it as a player would, press again */
-   for(let k=0;;k++){try{await page.locator('[data-action="t4sheet"][data-v="open"]').click({timeout:4000});break}catch(e){if(k>=4)throw e;await U.settle()}}
+   await U.openSheet();
    await page.locator('.t4-verdict [data-action="t4verdict"]').last().click();
    for(let k=0;k<4&&!(await page.locator('.t4-sheet .t4-cite').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();
    await page.locator('.t4-sheet .t4-cite').first().click();

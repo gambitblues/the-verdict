@@ -8,8 +8,8 @@
  * Pure rules first (tests/folk.test.cjs, tests/balance.cjs). Saved in S.turn.fk */
 (function(root){'use strict';
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)),hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
-/* years older (+) or younger than the judge. Friends of school days are never more than four apart; whom one meets later may be any age */
-const AGE={jaeha:0,haneul:0,sechan:1,narae:0,eunyul:0,jinsol:2,dohyeong:4,sori:1,danbi:-1,oh:31,gyuri:0,seongu:9,myeongsik:28,sera:10,jeongu:7,eunju:12,dusik:26,munjeong:16,sangwoo:8,chaewon:0,eunbyeol:-4,eunchan:0,gicheol:2,taeo:3,yunseul:14,dogyeom:13,boram:11,manseok:22,jihye:12,hyungu:1,sunja:20,minho:15,gyutae:9};
+/* how much older or younger than the judge: people_facts.js */
+const Fc=typeof module!=='undefined'&&module.exports?require('./people_facts.js'):root.VerdictFacts,AGE=Fc.GAP;
 const SCHOOL=['jaeha','haneul','sechan','narae','eunyul','jinsol','dohyeong','sori','danbi','gyuri','eunchan'];
 const ageWord=d=>d===0?'동갑':d<0?`${-d}살 아래`:`${d}살 위`;
 
@@ -104,7 +104,15 @@ const GOLF=.4;
 const gapOf=r=>r<150?46:r<310?28:20;
 /* which of the twelve comes next */
 const nextFolk=(seed,r,met)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
-const api={AGE,SCHOOL,ageWord,FOLK,SEAT,TASTE,nearer,OWED,OWE,SECRET,PAYS,UP,DOWN,susWord,probeP,GOLF,gapOf,nextFolk,hash,cap};
+/* the last time one hears of somebody old. Three ways to go, none of them wrong */
+const BYE={
+ dusik:['오이 두 개','새벽에 정우가 전화했습니다. 두식 어르신이 주무시다가 떠나셨답니다. 배낭은 현관에 싸 둔 그대로였답니다. 안에 오이가 두 개 들어 있었습니다.',['배낭을 메고 정상까지 간다','오이를 반으로 잘라 바위에 놓았습니다. 소리를 질렀습니다. 메아리가 돌아왔고 아무도 시끄럽다고 하지 않았습니다.',{heart:8,body:3}],['빈소를 지킨다','등산복을 입은 사람들이 새벽까지 왔습니다. 다들 어르신에게 졌던 얘기를 했습니다.',{heart:8,stress:3}],['지팡이를 받아 온다','아들이 주었습니다. 손잡이가 닳아서 내 손에 잘 안 맞았습니다. 현관에 세워 뒀습니다.',{heart:7}]],
+ sunja:['출석부','조순자 선생이 떠나셨습니다. 침대 밑에서 출석부가 나왔답니다. 마지막 장에 내 이름이 있습니다.',['한 명씩 이름을 부른다','빈소에 온 제자가 이백 명이었습니다. 이름을 부르면 “네” 하고 대답했습니다. 마지막에 다 같이 선생님 이름을 불렀습니다.',{heart:9}],['책에 줄을 긋는다','선생이 줄 그어 준 책을 폈습니다. 안 그은 데를 읽어 봤습니다. 역시 거기는 넘어가도 됐습니다.',{insight:4,heart:5}],['지우개를 넣어 드린다','반쯤 닳은 지우개였습니다. 제자 이름이 아직 보였습니다. 딸이 손에 쥐여 드렸습니다.',{heart:8,stress:2}]],
+ oh:['밥 냄새','오순금 할머니가 떠나셨습니다. 부엌에 밥이 돼 있었답니다. 평소보다 두 공기 많았답니다.',['그 밥을 먹는다','식어도 맛있었습니다. 상주가 말했습니다. “누가 올 줄 아셨나 봐요.”',{heart:9}],['식단표를 받아 온다','‘월요일, 곱빼기 하나.’ 30년 전 표였습니다. 곱빼기가 누군지는 나만 알았습니다.',{heart:9,stress:2}],['식판을 나른다','장례식장 주방에 사람이 모자랐습니다. 삼백 개를 날랐습니다. 어깨가 그 일을 기억하고 있었습니다.',{heart:7,body:3}]],
+ myeongsik:['건물 일곱 채','노명식 회장이 떠났습니다. 건물이 일곱 채인데 빈소는 조용합니다. 자식 셋은 옆방에서 서류를 보고 있습니다.',['영정 앞에 앉아 있는다','한 시간 동안 온 사람이 넷이었습니다. 넷 다 옛날 공장 사람들이었습니다.',{heart:7,insight:3}],['골프공을 하나 놓는다','주머니에 있던 공입니다. 오래 재지 않고 놓았습니다.',{heart:6,stress:-2}],['옆방 문을 두드린다','“서류는 내일도 있습니다.” 셋이 나를 봤습니다. 막내가 먼저 일어났습니다.',{heart:8,law:2}]],
+ manseok:['육수','황만석 사장이 떠났습니다. 가게 솥은 40년 동안 한 번도 안 꺼졌답니다. 자식이 묻습니다. “오늘은 꺼야 할까요?”',['불을 지켜 준다','장례 사흘 동안 단골들이 돌아가며 불을 봤습니다. 내 차례는 새벽 두 시였습니다. 국자로 한 번씩 저었습니다.',{heart:9,stress:-2}],['끄고 마지막 그릇을 나눈다','스물여섯 그릇이 나왔습니다. 다들 국물까지 비웠습니다. 솥 바닥이 거울 같았습니다.',{heart:8}],['직접 정하라고 한다','한참 보다가 물을 한 바가지 더 부었습니다. 가게는 다음 주에 문을 열었습니다.',{heart:6,insight:4}]]
+};
+const api={BYE,AGE,SCHOOL,ageWord,FOLK,SEAT,TASTE,nearer,OWED,OWE,SECRET,PAYS,UP,DOWN,susWord,probeP,GOLF,gapOf,nextFolk,hash,cap};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 /* ================= state ================= */
@@ -116,7 +124,7 @@ const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-ex
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,quiet=(a,l,x='')=>`<button class="qk-close" data-action="${a}" ${x}>${l}</button>`,NO='<span hidden></span>';
 const opt=(a,i,l,s='',dis)=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${dis?'disabled':''}><span><span>${esc(l)}</span>${s?`<b>${esc(s)}</b>`:''}</span></button>`;
 const nm=id=>PR().LOVE[id]?.[0]||P(id)?.[0]||'',img=id=>P(id)?.[2]||PR().lface(id),money=t=>String(t).replace(/\{\$(\d+)\}/g,(_,n)=>won(price(+n))),sub=(t,k,n)=>money(t).replace(new RegExp(`\\{${k}(?:\\|([^}]+))?\\}`,'g'),(_,j)=>n+(j?Ci().jo(n,j):'')),fill=(t,id,w)=>sub(sub(t,'N',nm(id)),'W',w||'그날');
-const face=(id,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${img(id)}.webp" alt=""></span><div><b>${esc(nm(id))}</b><small>${esc(s??`${P(id)?.[1]||''}${AGE[id]!=null?` · ${ageWord(AGE[id])}`:''}`)}</small></div></div>`;
+const face=(id,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${img(id)}.webp" alt=""></span><div><b>${esc(nm(id))}</b><small>${esc(s??`${P(id)?Ci().job(id):''}${AGE[id]!=null?` · ${ageWord(AGE[id])}`:''}`)}</small></div></div>`;
 const push=(...q)=>Ds().state().q.push(['c',...q]),top=k=>{const q=Ds().state().q[0];return q?.[1]===k?q:null},shift=()=>Ds().state().q.shift(),skip=()=>{shift();save();return Ds().next()},nxt=()=>btn(Ds().pending()?'dsNext':'hubGo',Ds().pending()?'계속 ▶':'집무실로 ▶');
 const plant=id=>Ds().plant(Ds().state(),id,Ds().yr()),sus=n=>{if(on())F().sus=cap(F().sus+n,0,100)},pay=n=>{S.cash-=n;Ci().owe()},tie=(id,n)=>Bd().tie(id,n);
 /* dir 1: they owe me. -1: I owe them */
@@ -152,7 +160,9 @@ function golf(id){if(!on()||hash(seed(),'gf',id,mon())>GOLF)return false;const l
 /* ================= scenes ================= */
 const top1=()=>near()[0];
 const PROBE=['가계부와 계약서를 다 낸다','변호사에게 맡긴다','사실이 아니라고만 한다'],dirtyNow=()=>(K().dirty||0)>0||Ds().state().seeds.some(s=>!s.up&&['insider','leak','inside','land','stake'].includes(s.id));
+function farewell(i){const q=top('fkbye');if(!q)return;const id=q[2],x=BYE[id],o=x?.[2+i];if(!o)return;shift();const d=change({...o[2],stress:5+(o[2].stress||0)});Ci().note(`${nm(id)}${Ci().jo(nm(id),'을')} 보낸 날`);finish(x[0],o[1],d,`${nm(id)}, ${Mk().year()}년에 떠났어요`)}
 function show(q){const [,k,a,b,w]=q,h=have();
+ if(k==='fkbye'){const x=BYE[a];if(!x)return skip();return modal(x[0],`${J('echo')}${face(a,'')}<p class="fi-lead">${esc(x[1])}</p><div class="qk-opts">${x.slice(2).map((o,i)=>opt('fkBye',i,o[0])).join('')}</div>`,NO)}
  if(k==='fkmeet'){const s=FOLK[a];if(!s||K().met[a])return skip();ui.fkFirst=a;return modal(s.at[0],`${J('witness')}${face(a)}<p class="fi-lead">${esc(s.at[1])}</p><div class="qk-opts">${opt('fkMeet',0,'인사만 하고 지나간다')}${opt('fkMeet',1,'커피 한잔하자고 한다',won(price(SEAT.coffee[1])),T().ap<1||h<2)}${opt('fkMeet',2,'밥을 먹자고 한다','',T().ap<1||h<3)}${opt('fkMeet',3,'술 한잔하자고 한다','',T().ap<1||h<5)}</div>`,NO)}
  if(k==='fktwo'||k==='fkthree'){const s=FOLK[a],x=k==='fktwo'?s.two:s.three,bt=F().b[a];if(K().gone[a]||!bt)return skip();const O=k==='fktwo'?x.slice(3):x[3],t=k==='fktwo'?x[2]:x[2][bt.g?0:1];return modal(x[1],`${J('witness')}${face(a)}<p class="fi-lead">${esc(money(t))}</p><div class="qk-opts">${O.map((o,i)=>opt(k==='fktwo'?'fkTwo':'fkThree',i,o[0],o[1]?won(price(o[1])):'',price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
  if(k==='fkowed'||k==='fkowe'){const x=(k==='fkowed'?OWED:OWE).find(o=>o[0]===a);if(!x||K().gone[b])return skip();const d=k==='fkowed',t=d?x[2]:x[1],s=d?x[3]:x[2],O=x.slice(d?4:3);return modal(fill(t,b,w),`${J('witness')}${face(b)}<p class="fi-lead">${esc(fill(s,b,w))}</p><div class="qk-opts">${O.map((o,i)=>opt('fkFav',i,fill(o[0],b,w),!d&&o[1]?won(price(o[1])):'',!d&&price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
@@ -187,7 +197,7 @@ function probe(i){if(!top('fkprobe'))return;const c=i===1?price(1500):0;if(c>hav
 const ledger=()=>{const L=on()?F().fav.filter(x=>!K().gone[x.id]).slice(-6).reverse():[];return L.length?`<h4>고마운 마음</h4><ul class="ci-list">${L.map(x=>`<li><b>${esc(nm(x.id))}</b><span>${x.dir>0?'나에게 고마워해요':'내가 신세를 졌어요'} · ${esc(x.w)}</span></li>`).join('')}</ul>`:''};
 
 const before=clicker;
-clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,k=el?.dataset.k,i=+(el?.dataset.i??0);if(!/^fk/.test(a||'')||el.disabled||!on())return before(e);e.preventDefault();({fkSit:()=>{ui.fkFirst=null;sit(k)},fkSeat:()=>seat(k),fkHome:()=>home(k),fkNod:()=>meet(0),fkMeet:()=>meet(i),fkTwo:()=>two(i),fkThree:()=>three(i),fkFav:()=>favor(i),fkSecret:()=>secret(i),fkOut:()=>outed(i),fkBrag:()=>brag(i),fkProbe:()=>probe(i)})[a]?.()};
+clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,k=el?.dataset.k,i=+(el?.dataset.i??0);if(!/^fk/.test(a||'')||el.disabled||!on())return before(e);e.preventDefault();({fkSit:()=>{ui.fkFirst=null;sit(k)},fkSeat:()=>seat(k),fkHome:()=>home(k),fkNod:()=>meet(0),fkMeet:()=>meet(i),fkTwo:()=>two(i),fkThree:()=>three(i),fkFav:()=>favor(i),fkSecret:()=>secret(i),fkOut:()=>outed(i),fkBrag:()=>brag(i),fkProbe:()=>probe(i),fkBye:()=>farewell(i)})[a]?.()};
 root.VerdictFolk={...api,month,show,button,golf,fav,sus,ledger,state:()=>T()?.fk||null,ageOf:id=>AGE[id]!=null?ageWord(AGE[id]):'',
- title:q=>({fkmeet:()=>FOLK[q[2]].at[0],fktwo:()=>FOLK[q[2]].two[1],fkthree:()=>FOLK[q[2]].three[1],fkowed:()=>fill(OWED.find(o=>o[0]===q[2])[2],q[3],q[4]),fkowe:()=>fill(OWE.find(o=>o[0]===q[2])[1],q[3],q[4]),fksecret:()=>SECRET[q[2]][0],fkout:()=>'그때 그 일',fkbrag:()=>'요즘 좋은 일 있어?',fkprobe:()=>'신문 한 면'}[q[1]]?.()||'소식'),sub:q=>({fkmeet:'처음 보는 사람',fksecret:'기록',fkprobe:'의혹',fkowed:'은혜',fkowe:'은혜'}[q[1]]||'사람')};
+ title:q=>({fkmeet:()=>FOLK[q[2]].at[0],fktwo:()=>FOLK[q[2]].two[1],fkthree:()=>FOLK[q[2]].three[1],fkowed:()=>fill(OWED.find(o=>o[0]===q[2])[2],q[3],q[4]),fkowe:()=>fill(OWE.find(o=>o[0]===q[2])[1],q[3],q[4]),fksecret:()=>SECRET[q[2]][0],fkout:()=>'그때 그 일',fkbrag:()=>'요즘 좋은 일 있어?',fkprobe:()=>'신문 한 면',fkbye:()=>'부고'}[q[1]]?.()||'소식'),sub:q=>({fkmeet:'처음 보는 사람',fksecret:'기록',fkprobe:'의혹',fkowed:'은혜',fkowe:'은혜'}[q[1]]||'사람')};
 })(typeof window!=='undefined'?window:globalThis);

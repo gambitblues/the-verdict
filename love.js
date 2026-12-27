@@ -91,7 +91,7 @@ const Kn=()=>root.VerdictKin;
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ci=()=>root.VerdictCircle,Mk=()=>root.VerdictMarket,pre=()=>T()?.pre||null,on=()=>!!T()&&!T().pre&&!S.couple&&!S.ended;
 const seed=()=>T().lseed??=Math.floor(Math.random()*1e9),mon=()=>T().m;
-const nameOf=id=>PR.LOVE[id][0],img=id=>PR.lface(id),job=id=>WHO[id]?.[3]||{yeoreum:'응급의학과 의사',doyun:'변호사',ideun:'소방관'}[id]||root.VerdictCircle.PEOPLE[id]?.[1]||'';
+const nameOf=id=>PR.LOVE[id][0],img=id=>PR.lface(id),job=id=>{const F=root.VerdictFacts,b=WHO[id]?.[3]||{yeoreum:'응급의학과 의사',doyun:'변호사',ideun:'소방관'}[id]||root.VerdictCircle.PEOPLE[id]?.[1]||'';return F&&!T().pre?F.castJob(id,F.ageAt(id,T().m),b):b};
 /* somebody from the young years comes along as they are */
 function L(){const t=T();if(!on())return null;if(!t.l&&t.f.lover)t.l={id:t.f.lover,v:t.f.married?72:Math.min(66,40+(t.f.love||0)*4),m0:t.m-40,last:t.m,s:[0,1,2],sure:1,g:[],...(t.f.married?{wed:t.m-14}:{})};return t.l||null}
 const nat=(l=L())=>natOf(seed(),l.id),wed=(l=L())=>l?.wed!=null;

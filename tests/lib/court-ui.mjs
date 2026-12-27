@@ -49,7 +49,9 @@ export function courtUI(page,{rule='reject'}={}){
   throw new Error(`${label}: still blocked by popups after 4 tries`);
  }
  const tab=id=>press(page.locator(`.t4-tab[data-tab="${id}"]`),{label:'tab '+id,arg:id,done:i=>ui.t4tab===i});
- async function openSession(){
+ /* open the verdict window; a notice that arrives a moment late is closed and the button pressed again */
+const openSheet=()=>press(page.locator('[data-action="t4sheet"][data-v="open"]'),{label:'verdict window',done:()=>!!ui.vsheet});
+async function openSession(){
   const t0=await trial();if(t0?.open)return false;
   const ob=page.locator(':is(.t4-next,.t4-dock) [data-kind="open"]');if(!(await ob.count()))return false;
   await press(ob,{label:'open session',done:()=>{const t=S.cases[ui.caseId].trial4;return t.dates?.[t.day]!=null}});
@@ -80,5 +82,5 @@ export function courtUI(page,{rule='reject'}={}){
   const ids=(t.courtOrders||[]).map(o=>o.id||o.key+':'+o.day);if(new Set(ids).size!==ids.length)out.push('an order was recorded twice');
   t.witnesses.forEach((w,i)=>{const a=w.askedIds||[];if(new Set(a).size!==a.length)out.push(`witness ${i}: a question was asked twice`)});
   return out});
- return {kind,settle,press,tab,openSession,endSession,ask,order,audit,trial};
+ return {openSheet,kind,settle,press,tab,openSession,endSession,ask,order,audit,trial};
 }

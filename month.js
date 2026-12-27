@@ -7,6 +7,7 @@
  * Pure rules first (tests/month.test.cjs). Saved in S.turn = {m,ap,st,done,f,tale,ach,trip}. */
 (root=>{
 'use strict';
+const XM=typeof module!=='undefined'&&module.exports?require('./more.js'):root.VerdictMore,XH=(typeof module!=='undefined'&&module.exports?require('./people_facts.js'):root.VerdictFacts).hash;
 const STAT={insight:['통찰','#6fa8ff'],law:['법리','#d9b36a'],heart:['공감','#ff8fa3'],body:['체력','#5fd38d'],fame:['평판','#b79cff']};
 const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
 const TEMPER={'t-principle':{law:10},'t-empathy':{heart:10},'t-careful':{insight:10},'t-swift':{body:10},'t-conviction':{fame:5,law:5}};
@@ -55,6 +56,7 @@ const MEET={good:[['“그때 판사님이 제 말을 끝까지 들어 주셨잖
  mate:[['{N|이} 커피 두 잔을 들고 방에 들어옵니다. “판사님, 저 오늘 좀 이상했죠.”','이상했다고 했습니다. 둘이 웃었습니다. 이유는 묻지 않았습니다.',{heart:6,law:3,stress:-4}],['{N|과} 구내식당에 갔습니다. 돈가스 줄이 깁니다.','줄 서는 동안 사건 하나가 풀렸습니다. 돈가스는 식어 있었습니다.',{insight:5,heart:4}]]};
 const ACH=[['first','첫 판결','판결을 한 번 내렸다',x=>x.n>=1],['ten','열 번째 판결','판결 열 번',x=>x.n>=10],['fifty','쉰 번째 판결','판결 쉰 번',x=>x.n>=50],['streak5','다섯 번 연속','진실을 다섯 번 연속으로 가려냈다',x=>x.best>=5],['s80','한 분야의 끝','능력치 하나를 80까지 올렸다',x=>x.top>=80],['tired','버텼다','스트레스 90을 넘겨 봤다',x=>x.stress>=90],['trip3','짐 싸는 데 5분','여행을 세 번 다녀왔다',x=>x.trips>=3],['book20','스무 명의 인생','내 판결로 인생이 바뀐 사람 스무 명',x=>x.people>=20],['drawer','서랍을 열다','저수지 사건을 끝까지 따라갔다',x=>x.tale>=11],['won','얼음의 두께','오병수가 무죄를 받았다',x=>x.won],['tv','8초','평판 60',x=>x.fame>=60],['y10','십 년','판사로 십 년을 살았다',x=>x.months>=120]];
 const bonus=n=>Math.min(10,n);      // every achievement ever earned: +1 to the four basic stats of the next judge
+for(const a of ACTS)a.s.push(...(XM.ACT[a.id]||[]));for(const k in XM.MEET)MEET[k].push(...XM.MEET[k]);
 const api={STAT,start,trialCost,gain,change,AFTER,ABILITY,NEED,passive,ACTS,MEET,ACH,bonus,clamp};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
@@ -139,11 +141,13 @@ function home(){
 
 /* ================= cards ================= */
 const at=(a,i)=>a[i%a.length];
+/* where a life stands this month, for the scenes that belong to a season or an age (more.js) */
+const nowOf=()=>{const t=turn(),k=root.VerdictCircle?.state?.(),c=k?.child;return {mon:(t.m+2)%12+1,y:2012+Math.floor((t.m+2)/12),age:age(),kid:c&&!c.gone?Math.floor((t.m-c.m)/12):null,wed:!!t.f.married&&!S.couple,bench:!DS()?.out?.()}};
 const fill=(x,n)=>x.replace(/\{N(?:\|([^}]+))?\}/g,(_,j)=>j?Q().P(n,j):n);
 const locked=need=>need&&Object.entries(need).find(([k,v])=>turn().st[k]<v);
 const opt=(a,i,l,need,sub='')=>{const lk=locked(need);return `<button class="qk-opt ${need?'gate':''}" style="--i:${i}" data-action="${a}" data-i="${i}" ${lk?'disabled':''}><span><span>${esc(l)}</span>${need?`<b>${STAT[Object.keys(need)[0]][0]} ${Object.values(need)[0]}${lk?` 필요 · 지금 ${turn().st[lk[0]]}`:''}</b>`:sub?`<b>${sub}</b>`:''}</span></button>`};
-const HOME2=[['{N|이} 먼저 잠들어 있습니다. 식탁에 쪽지와 식은 찌개가 있습니다. ‘데워 먹어. 또 그냥 먹지 말고.’',['데워 먹는다','시키는 대로 했습니다. 쪽지는 모아 둔 상자에 넣었습니다. 백 장이 넘었습니다.',{stress:-16,heart:3}],['깨운다','{N|이} 눈도 못 뜨고 말했습니다. “이겼어, 졌어?” 판사는 이기고 지지 않는다고 백 번째 말했습니다.',{stress:-14,heart:4}]],['{N|이} 사건을 묻습니다. 말할 수 없는 게 더 많습니다.',['날씨 얘기를 한다','“그 정도로 힘들었구나.” {N|은} 다 알아들었습니다.',{stress:-15,heart:3}],['손만 잡는다','둘이 텔레비전을 껐습니다. 냉장고 소리가 들렸습니다.',{stress:-18}]]];
-const scene=a=>{const n=turn().log[a.id]||0,L=a.id==='home'&&!pre()&&turn().f.married&&!S.couple?[...HOME2,...a.s]:a.s;const M=root.VerdictCircle?.state()?.momGone&&!pre()?L.filter(x=>!/엄마|어머니/.test(x[0]+x[1]+x[2])):L;return at(M.length?M:L,n+(pre()||L!==a.s?0:a.id.length))};
+const pickOf=a=>{const t=turn(),gone=root.VerdictCircle?.state()?.momGone,L=a.s,seen=(t.sc??={})[a.id]||[],now=nowOf(),ok=L.map((s,i)=>i).filter(i=>!(gone&&/엄마|어머니/.test(L[i][0]+L[i][1]+L[i][2]))),u=XM.next(ok.map(i=>L[i]),seen.map(i=>ok.indexOf(i)).filter(i=>i>=0),now,XH(DS()?.state?.()?.seed??1,'sc',a.id,t.log[a.id]||0));return ok[u]??0};
+const scene=a=>pre()?at(a.s,turn().log[a.id]||0):a.s[pickOf(a)];
 const people=()=>{const L=[],pal=Object.entries(turn().aff||{}).filter(([,n])=>n>=3).map(([id])=>({id:'pal:'+id,k:'pal',s:CA().PEOPLE[id][3],p:id})),mine=pal.length?[at(pal,turn().m)]:[];for(const f of (S.fates||[]).slice(-12).reverse())if(NPC[f.id]&&NPC[f.id].alive!==false&&!/교도소/.test(f.text)&&!L.some(x=>x.id===f.id))L.push({id:f.id,k:f.tone==='bad'?'bad':'good',s:f.text});const m=[S.bench?.assoc?.id,S.bench?.clerk?.id].filter(id=>id&&NPC[id]).map(id=>({id,k:'mate',s:NPC[id].role||'재판부'}));return [...mine,...L.slice(0,2),...m].slice(0,4)};
 function openAct(id){const t=turn(),a=actOf(id);if(a&&canAgain(t,id))return again(id);if(!a||t.ap<a.cost||t.done[id]||locked(a.need))return;const J='<i data-juice="echo" hidden></i>',back='<button class="qk-close" data-action="dismiss">그만두기</button>';
  if(a.map)return openMap();if(a.trip)return openTrip(back);
@@ -151,7 +155,7 @@ function openAct(id){const t=turn(),a=actOf(id);if(a&&canAgain(t,id))return agai
  if(id==='trip')return root.VerdictBook.board('act');
  if(id==='meet'&&root.VerdictCircle){const o=people().filter(p=>p.k!=='pal')[0];return root.VerdictCircle.openAgenda(o?`<button class="qk-opt ci-in" data-action="meetGo" data-id="${esc(o.id)}" data-k="${o.k}">${avatar(o.id)}<span><span>${esc(NPC[o.id].name)}</span><b>${esc(o.s)}</b></span></button>`:'')}
  if(id==='meet'){const L=people();if(!L.length)return toast('아직 만날 사람이 없어요.');return modal('누구를 만날까요?',`${J}<div class="qk-opts">${L.map((p,i)=>`<button class="qk-opt" style="--i:${i}" data-action="meetGo" data-id="${esc(p.id)}" data-k="${p.k}">${p.p?`<img class="avatar" src="./art/people/${CA().PEOPLE[p.p][2]}.webp" alt="">`:avatar(p.id)}<span><span>${esc(p.p?CA().PEOPLE[p.p][0]:NPC[p.id].name)}</span><b>${esc(p.s)}</b></span></button>`).join('')}</div>`,back)}
- const s=scene(a);modal(a.n,`${J}<img class="mo-art" src="./art/${a.img}.jpg" alt=""><p class="fi-lead">${esc(fill(s[0],heartName()))}</p><div class="qk-opts">${s.slice(1).map((c,i)=>opt('actPick',i,c[0],c[3])).join('')}</div>`,back);ui.act=id}
+ const s=scene(a);modal(a.n,`${J}<img class="mo-art" src="./art/${a.img}.jpg" alt=""><p class="fi-lead">${esc(fill(s[0],heartName()))}</p><div class="qk-opts">${XM.opts(s).map((c,i)=>opt('actPick',i,fill(c[0],heartName()),c[3])).join('')}</div>`,back);ui.act=id}
 function done(id,title,text,fx,extra=''){const t=turn(),a=actOf(id);spend(a.cost,id==='case'?'news':id);t.done[id]=1;t.log[id]=(t.log[id]||0)+1;if(a.pay){const w=a.pay[gr()];t.won=(t.won||0)+w;extra+=`<p class="small mo-pay">+${w}만 원</p>`}if(id==='trip'&&!pre()){root.VerdictCircle?.note(`${title}에 다녀온 날`);root.VerdictCircle?.tripTip()}const d=up(t.st,(id==='study'||id==='field')&&(hab('memo')||node('o2'))?{...fx,law:(fx.law||0)*(node('o2')?1.3:1)+(id==='study'&&hab('memo')?4:0),insight:(fx.insight||0)*(node('o2')?1.3:1)}:fx);ST().flags(t.f,fx);if(id==='home'&&!pre())root.VerdictLove?.touch();ui.act=null;check();save();
  modal(title,`<i data-juice="witness" hidden></i>${extra}<blockquote class="t4-excerpt t4-reveal-a">${esc(text)}</blockquote><p class="mo-fx">${FX(d)}</p>`,btn('hubGo',back_()))}
 const back_=()=>pre()?'돌아가기 ▶':'집무실로 ▶';
@@ -265,7 +269,7 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
   startAt:()=>{try{localStorage.setItem('court_start',el.dataset.v)}catch{}document.querySelectorAll('[data-action="startAt"]').forEach(b=>b.setAttribute('aria-pressed',b===el))},
   talkPick:()=>{if(!guard('case'))return;const c=talkCase(),t=turn();t.pre.end=c[5];const i=+el.dataset.i;done('case',c[0],c[4],i===2?{insight:4,law:1}:{insight:3,law:2},`<p class="small">내 생각은 <b>${esc(i===2?'더 들어 봐야 안다':c[2+i])}</b></p>`)},
   robe:putOn,regOpen:openReg,regPick:()=>pickReg(+el.dataset.i),regGo:goReg,mapOpen:openMap,statOpen:openStats,sleepSet:sleep,nodeOpen:openNodes,nodeBuy:()=>buyNode(el.dataset.k),placeOpen:()=>openPlace(+el.dataset.i),withOpen:()=>openWith(el.dataset.id),withPick:()=>pickWith(+el.dataset.i),quietPick:()=>pickQuiet(+el.dataset.i),fieldOpen:openField,preTrip:()=>openMate(+el.dataset.i),preGo:()=>goTrip(el.dataset.k),
-  actPick:()=>{const x=actOf(ui.act);if(!x||!guard(x.id))return;const c=scene(x)[+el.dataset.i+1];if(c&&!locked(c[3]))done(x.id,x.n,fill(c[1],heartName()),c[2])},
+  actPick:()=>{const x=actOf(ui.act);if(!x||!guard(x.id))return;const c=XM.opts(scene(x))[+el.dataset.i];if(c&&!locked(c[3])){if(!pre()){const n=pickOf(x);(turn().sc[x.id]??=[]).push(n);turn().sc[x.id]=turn().sc[x.id].slice(-40)}done(x.id,x.n,fill(c[1],heartName()),c[2])}},
   meetGo:()=>{const id=el.dataset.id,k=el.dataset.k;if(k==='pal'){const q=id.slice(4),P=CA().PEOPLE[q];if(!P||!guard('meet'))return;const s=PAL[q];return done('meet',P[0],s[1],s[2],`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${P[2]}.webp" alt=""></span><div><b>${P[0]}</b><small>${P[3]}</small></div></div><p class="fi-lead">${s[0]}</p>`)}const p=NPC[id];if(!p||!MEET[k]||!guard('meet'))return;const s=at(MEET[k],turn().log.meet||0);S.relations[id]=Math.min(100,(S.relations[id]??20)+4);if(typeof remember==='function')remember(id,'다시 만남',fill(s[1],p.name),null);
    done('meet',p.name,fill(s[1],p.name),s[2],`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(p.name)}</b></div></div><p class="fi-lead">${esc(fill(s[0],p.name))}</p>`)}}[a];
  if(go){e.preventDefault();go();return}

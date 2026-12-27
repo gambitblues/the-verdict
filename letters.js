@@ -58,7 +58,7 @@ const casual=id=>id==='sib'||Fk()?.SCHOOL.includes(id)||T().l?.id===id,tone=id=>
 const alive=id=>id==='mom'?!K().momGone:id==='sib'?true:T().l?.id===id||!!K().met[id]&&!K().gone[id]&&(K().v[id]||0)>=30;
 function sender(m){const l=LE(),A=Object.keys(l.mem).filter(id=>l.mem[id].length&&alive(id)),n=Math.min(3,A.length-1),L=A.filter(id=>!n||!l.who.slice(-n).includes(id));return L.sort((a,b)=>l.mem[b].length+hash(seed(),m,b)*5-l.mem[a].length-hash(seed(),m,a)*5)[0]||null}
 const news1=()=>{const t=T(),k=K();return k.child&&t.m-k.child.m<14?'아이가 태어났다는':t.l?.wed!=null&&t.m-t.l.wed<14?'결혼했다는':t.d?.marks?.disc?'힘든 일이 있었다는':''};
-const facts=id=>{const p=Ci().PEOPLE[id];return {name:nm(id),job:p?.[1]||(id==='mom'?'분식집을 하는 엄마':id==='sib'?'동생':root.VerdictLove?.jobOf(id)||''),speech:id==='mom'?'엄마가 자식에게 쓰는 반말':casual(id)?'친한 사이의 반말':'존댓말',nature:Ci().NATURE[p?.[3]]||''}};
+const facts=id=>{const p=Ci().PEOPLE[id];return {name:nm(id),job:(p&&Ci().job(id))||(id==='mom'?'분식집을 하는 엄마':id==='sib'?'동생':root.VerdictLove?.jobOf(id)||''),speech:id==='mom'?'엄마가 자식에게 쓰는 반말':casual(id)?'친한 사이의 반말':'존댓말',nature:Ci().NATURE[p?.[3]]||''}};
 /* November: who will write, and the asking. January: the letter is on the desk */
 function month(m){if(!on())return;const l=LE();if(m-(T().m0||0)<8)return;
  if(m%12===8&&!l.next){const id=sender(m);if(!id)return;const mem=l.mem[id].slice(),now=news1();l.next={id,y:yearAt(m),m,text:letter({seed:seed(),id,year:yearAt(m),tone:tone(id),mem,now})};

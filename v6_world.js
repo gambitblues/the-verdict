@@ -265,6 +265,8 @@ function fitPeople(){
  fixAge('senior',me+8,me+15);fixAge('hyun',me-1,me+1);
  for(const [id,p] of Object.entries(NPC)){
   if(!p||id==='self')continue;const job=String(p.career||p.role||'');if(!job||p.eduFit===job)continue;
+  const F=window.VerdictFacts,lawful=!!p.legalCareer||/판사|검사|변호사|재판연구원|참여관|법원 동기/.test(job);
+  if(F&&!lawful){F.fit(p,yr);p.eduFit=job;continue}
   const rule=EDU.find(r=>r[0].test(job)),a=yr-(p.bornYear||yr-40),h=T().hash(id+':edu');
   if(rule){const [,field,degs,k]=rule;
    if(field)p.educationField=field;else if(k==='research'&&!p.educationField)p.educationField='인문';
@@ -276,6 +278,9 @@ function fitPeople(){
   if(a<24&&['석사','박사'].includes(p.degree))p.degree='학사';
   if(a<22&&p.degree==='학사')p.degree='재학';
   p.eduFit=job}
+ /* nobody drives a crane at eighty: once a year, those past the age of their trade stop working (people in an open case wait) */
+ const F=window.VerdictFacts;if(F&&S.retiredIn!==yr){S.retiredIn=yr;const busy=new Set(openCases().flatMap(c=>[...(c.who||[]),...(S.cases[c.id]?.trial4?.witnesses||[]).map(w=>w.id)]));
+  for(const [id,p] of Object.entries(NPC)){if(!p?.bornYear||id==='self'||busy.has(id)||p.legalCareer||p.alive===false||p.coupleOwned||id==='senior'||id==='hyun')continue;const j=p.career||'';if(!j||yr-p.bornYear<=F.lastAge(j))continue;p.career=F.retired(j);(p.jobHistory??=[]).push({year:yr,job:p.career,reason:'은퇴'});p.eduFit=p.career}}
 }
 function boot(){
  if(typeof S==='undefined'||!S?.name)return;

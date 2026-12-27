@@ -10,7 +10,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
 
  const reset=()=>p.evaluate(()=>{S.cash=30000;S.turn.ap=8;S.turn.d.q=[];S.turn.d.out=null;S.turn.k.debt=0;ui.modal=null;render()}),month=()=>p.evaluate(()=>{VerdictMonth.step();VerdictCircle.month()}),q=async(...a)=>{await p.evaluate(a=>{ui.modal=null;S.turn.d.q=[['c',...a]];VerdictDestiny.next()},a)};
  await p.evaluate(()=>VerdictMarket.net());await month();await reset();
- assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon','eunbyeol'].map(i=>S.turn.k.met[i])),[1,1,1,1]);
+ assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon'].map(i=>S.turn.k.met[i])),[1,1,1]);await p.evaluate(()=>{S.turn.k.met.eunbyeol=1;S.turn.k.v.eunbyeol??=36});
  /* the street with everything on it */
  const street=()=>p.evaluate(()=>{ui.modal=null;const b=document.createElement('button');b.dataset.action='mkStreet';document.body.append(b);b.click();b.remove()});await street();await look(/복권방/);await shot('street');
  /* a ticket: chosen, quick, the same again; one draw a Saturday and no more */

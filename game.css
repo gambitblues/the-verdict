@@ -917,7 +917,7 @@ body{font-size:15px;line-height:1.58}.small{font-size:13px}.xs{font-size:11px}
 /* case page header: the category still life behind the title */
 .court-play-header.has-art{background:linear-gradient(100deg,rgba(14,25,38,.94) 0%,rgba(14,25,38,.78) 52%,rgba(14,25,38,.34) 100%),var(--hero) center/cover no-repeat!important}
 /* home hero */
-.tv-chambers .tv-welcome{background:linear-gradient(0deg,rgba(11,24,33,.2),rgba(11,24,33,.2)),url(./art/home-chambers.jpg) center/cover no-repeat,#101d2b!important}
+.tv-chambers .tv-welcome{background:linear-gradient(0deg,rgba(11,24,33,.2),rgba(11,24,33,.2)),#101d2b!important}
 .tv-chambers .tv-welcome .chambers-art{display:none}
 /* install card: one slim row until opened */
 .install-card{padding:0;border-radius:14px;overflow:hidden}

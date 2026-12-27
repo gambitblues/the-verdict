@@ -35,6 +35,8 @@ function generate(role){
  profession(id,role);world().people.push(id);
  const p=NPC[id],minAge=role==='judge'?34:role==='prosecutor'?27:26,ageNow=year()-p.bornYear;
  if(ageNow<minAge){p.bornYear=year()-(minAge+Math.floor(rand()*9));p.ageAtStart=year()-p.bornYear;}
+ /* the bench and the prosecution have a last day (65 and 63); a lawyer may go on into the seventies */
+ const top=role==='judge'?62:role==='prosecutor'?59:71;if(year()-p.bornYear>top){p.bornYear=year()-(top-Math.floor(rand()*18));p.ageAtStart=year()-p.bornYear}
  const maxExperience=Math.max(0,year()-p.bornYear-25);
  p.legalCareer.startedYear=year()-Math.min(maxExperience,Math.floor(rand()*20));
  p.legalCareer.years=year()-p.legalCareer.startedYear;

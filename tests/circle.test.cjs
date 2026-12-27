@@ -2,8 +2,8 @@
 const C=require('../circle.js'),M=require('../month.js'),D=require('../destiny.js'),A=require('node:assert/strict'),fs=require('fs');
 const ok=(x,w)=>{A.ok(typeof x==='string'&&x.length>1,w);A.doesNotMatch(x.replace(/\{[NCP](\|[^}]+)?\}/g,''),/[{}]|undefined|—/,w)},fx=(o,w)=>A.ok(Object.keys(o).every(k=>M.STAT[k]||k==='stress'),w);
 for(const [id,p] of Object.entries(C.PEOPLE)){A.ok(fs.existsSync(`art/people/${p[2]}.webp`),id);A.ok(C.NATURE[p[3]],id)}A.equal(new Set(Object.values(C.PEOPLE).map(p=>p[2])).size,Object.keys(C.PEOPLE).length,'nobody shares a face');
-for(const t of C.TALK){A.equal(t.length,5);t.forEach(x=>ok(x,t[0]))}for(const k of C.KIND){C.YES[k].forEach(ok);C.NOPE[k].forEach(ok)}
-for(const [id,g] of Object.entries(C.GROUPS)){g[2].forEach(p=>A.ok(C.PEOPLE[p],p));A.equal(g[4].length,3);for(const s of g[4]){ok(s[0],id);A.equal(s.length,4);for(const c of s.slice(1)){ok(c[0],id);ok(c[1],id);A.ok(c[2]>0);fx(c[3],id);for(const p in c[4]||{})A.ok(g[2].includes(p),p)}}}
+for(const t of C.TALK){A.ok(t.length>=5&&(!t[5]||['peer','old'].includes(t[5])));t.slice(0,5).forEach(x=>ok(x,t[0]))}for(const k of C.KIND){C.YES[k].forEach(ok);C.NOPE[k].forEach(ok)}
+for(const [id,g] of Object.entries(C.GROUPS)){g[2].forEach(p=>A.ok(C.PEOPLE[p],p));A.equal(g[4].length,7);for(const s of g[4]){ok(s[0],id);A.equal(s.length,4);for(const c of s.slice(1)){ok(c[0],id);ok(c[1],id);A.ok(c[2]>0);fx(c[3],id);for(const p in c[4]||{})A.ok(g[2].includes(p),p)}}}
 for(const c of C.CALLS){ok(c[1]);ok(c[4]);fx(c[5])}for(const c of C.CHILD){ok(c[2]);for(const o of [c[3],c[4]]){ok(o[1]);fx(o[3])}}for(const e of C.MOM)for(const o of [e[3],e[4]]){ok(o[1]);fx(o[2])}
 for(const [id,l] of Object.entries(C.LEADS)){A.ok(l[0]==='trip'||C.PEOPLE[l[0]],id);[l[1],l[2],l[7],l[8]].forEach(x=>ok(x,id));A.ok(l[3]>0&&l[3]<1&&l[4]>1&&l[5]<1&&l[5]>=-1&&l[6]>=6,id);if(l[9])A.ok(D.SEED[l[9]],id);
  /* honest odds: a clean tip loses money for a stranger and pays for a close friend with an eye; the dirty ones are too good */

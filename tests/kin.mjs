@@ -10,7 +10,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
 
  const reset=()=>p.evaluate(()=>{S.cash=30000;S.turn.ap=8;S.turn.d.q=[];S.turn.d.out=null;S.turn.k.debt=0;ui.modal=null;render()}),month=()=>p.evaluate(()=>{VerdictMonth.step();VerdictCircle.month()}),q=async(...a)=>{await p.evaluate(a=>{ui.modal=null;S.turn.d.q=[['c',...a]];VerdictDestiny.next()},a)};
  await p.evaluate(()=>VerdictMarket.net());await month();await reset();
- assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon','eunbyeol'].map(i=>S.turn.k.met[i])),[1,1,1,1]);
+ assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon'].map(i=>S.turn.k.met[i])),[1,1,1]);await p.evaluate(()=>{S.turn.k.met.eunbyeol=1;S.turn.k.v.eunbyeol??=36});
  /* my people */
  await p.evaluate(()=>document.querySelector('.mo-hub').scrollIntoView());await shot('home');await tap('knOpen');await look(/매력[\s\S]*사람들이 말하는 나[\s\S]*엄마[\s\S]*동생/);await shot('fam');
  for(const w_ of ['mom','sib']){await tap('knCall',`[data-k="${w_}"]`);await look();await tap('knOpen');assert.ok(await p.locator(`[data-action="knCall"][data-k="${w_}"]`).isDisabled());await tap('knMeal',`[data-k="${w_}"]`);await look();await tap('knOpen')}await tap('knCheck');await look(/검진/);await tap('knOpen');

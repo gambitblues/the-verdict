@@ -19,7 +19,7 @@
 (()=>{
 'use strict';
 const CFG=window.VERDICT_CONFIG||{};
-const GAME=['./names.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js','./save_store.js','./court_visuals.js','./career_balance.js','./start_cards.js','./traits.js','./avatar_system.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./chambers_art.js','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./match_engine.js','./world_sheets_index.js','./match_play.js','./npc_court_memory.js','./court_press.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./colleague_court.js','./career_life.js','./life_decisions.js','./life.js','./life_play.js','./ai_bridge.js','./app_install.js','./shared_world.js','./play_loop.js','./career_run.js','./season.js','./finale.js','./story.js','./days.js','./prologue.js','./destiny.js','./precedents.js','./circle.js','./towns.js','./firms.js','./market.js','./love.js','./wager.js','./growth.js','./crisis.js','./lotto.js','./gear.js','./bond.js','./folk.js','./album.js','./letters.js','./book.js','./kin.js','./campus.js','./month.js','./quick_trial.js','./juice.js'];
+const GAME=['./names.js','./people_facts.js','./more.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js','./save_store.js','./court_visuals.js','./career_balance.js','./start_cards.js','./traits.js','./avatar_system.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./chambers_art.js','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./match_engine.js','./world_sheets_index.js','./match_play.js','./npc_court_memory.js','./court_press.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./colleague_court.js','./career_life.js','./life_decisions.js','./life.js','./life_play.js','./ai_bridge.js','./app_install.js','./shared_world.js','./play_loop.js','./career_run.js','./season.js','./finale.js','./story.js','./days.js','./prologue.js','./destiny.js','./precedents.js','./circle.js','./towns.js','./firms.js','./market.js','./love.js','./wager.js','./growth.js','./crisis.js','./lotto.js','./gear.js','./bond.js','./folk.js','./album.js','./letters.js','./book.js','./kin.js','./campus.js','./month.js','./quick_trial.js','./juice.js'];
 const OFFLINE_DAYS=7;
 const SESSION='vauth_session',OWNER='vauth_owner',LEGACY='vauth_legacy_done',VERIFIED='vauth_verified',DEVICE='vauth_device',GUEST='vauth_guest';
 const REV=(u,s)=>`vauth_rev:${u}:${s}`,PUSHED=(u,s)=>`vauth_fp:${u}:${s}`;
@@ -125,7 +125,7 @@ async function claimDevice(uid){
 }
 
 /* ---------- cloud copy of the two profile slots, with versions ---------- */
-const fp=v=>{if(v==null)return '0';let h=2166136261;const step=Math.max(1,Math.floor(v.length/20000));for(let i=0;i<v.length;i+=step)h=Math.imul(h^v.charCodeAt(i),16777619);return v.length+':'+(h>>>0)};
+const fp=v=>{if(v==null)return '0';let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);return v.length+':'+(h>>>0)};
 const activeSlot=()=>localStorage.getItem(ACTIVE)||'1';
 const slotValue=s=>s===activeSlot()?(localStorage.getItem(KEY)??localStorage.getItem(slotKey(s))):localStorage.getItem(slotKey(s));
 function writeSlot(s,v){localStorage.setItem(slotKey(s),v);if(s===activeSlot())localStorage.setItem(KEY,v)}
@@ -154,10 +154,10 @@ async function pull(uid){
  }
  if(adoptedLive){adoptedLive=false;location.reload()}
 }
-let pushing=false,held=new Set(),resetting=false;
+let pushing=false,sentAt={},held=new Set(),resetting=false;
 async function put(uid,s,force=false){
  const v=slotValue(s);if(v==null)return;
- const r=await rest('rpc/save_put',{method:'POST',body:JSON.stringify({p_slot:s,p_data:v,p_base_rev:Number(localStorage.getItem(REV(uid,s))||0),p_game_ver:window.VERDICT_VERSION||'',p_device:deviceId(),p_force:force})});
+ const r=await rest('rpc/save_put',{method:'POST',body:JSON.stringify({p_slot:s,p_data:window.VerdictStore?.wire?.(v)??v,p_base_rev:Number(localStorage.getItem(REV(uid,s))||0),p_game_ver:window.VERDICT_VERSION||'',p_device:deviceId(),p_force:force})});
  if(r.status===401||r.status===403)throw refused('로그인이 만료됐어요. 다시 로그인해 주세요.');
  if(!r.ok)return;
  const row=(await r.json())?.[0];if(!row)return;
@@ -169,6 +169,8 @@ async function push(uid,{ask:askNow=true}={}){
  try{if(Date.now()-freshSeen>60000){freshSeen=Date.now();if(await freshCheck(uid)){location.reload();return}}   // an open game notices a clean start within a minute
   try{window.VerdictStore?.flush()}catch{}
   for(const s of ['1','2']){if(!dirty(uid,s)||held.has(s)&&!askNow)continue;
+   /* a long career is several hundred kilobytes: while playing it goes up every two minutes, not every twenty seconds; leaving the app always sends it */
+   if(askNow&&(slotValue(s)?.length||0)>100000&&Date.now()-(sentAt[s]||0)<120000)continue;sentAt[s]=Date.now();
    const c=await put(uid,s);
    if(c?.conflict&&askNow){const which=await settle(uid,s,c);if(which==='cloud'){try{window.VerdictStore?.halt()}catch{}location.reload();return}}}
  }catch(e){if(e.refused)signOutNow(e.message)}finally{pushing=false}

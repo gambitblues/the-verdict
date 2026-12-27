@@ -5,7 +5,7 @@ for(const t of ['t-principle','t-empathy','t-careful','t-swift','t-conviction'])
 // growth slows, never leaves 0–100, and is reported as it really happened
 const x={...s};let last=99;for(let i=0;i<80;i++){const was=x.law,d=M.change(x,{law:8,stress:-9});a.equal(x.law-was,d.law||0);if(i<30&&d.law)a.ok(d.law<=last+1),last=d.law}a.equal(x.law,100);a.equal(x.stress,0);a.deepEqual(M.change(x,{law:5}),{});
 // every card: at least two ways, a real effect, a gate only on a stat that exists, and at least one way always open
-for(const A of M.ACTS){a.ok(fs.existsSync('art/'+A.img+'.jpg'),A.img);if(!A.s.length){a.ok(['meet','trip'].includes(A.id));continue}a.ok(A.s.length>=2);for(const [t,...c] of A.s){a.ok(t&&c.length===3);a.ok(c.some(v=>!v[3]));for(const [l,r,fx,need] of c){a.ok(l&&r&&Object.keys(fx).length);for(const k of [...Object.keys(fx),...Object.keys(need||{})])a.ok(k==='stress'||M.STAT[k],k)}}}
+for(const A of M.ACTS){a.ok(fs.existsSync('art/'+A.img+'.jpg'),A.img);if(!A.s.length){a.ok(['meet','trip'].includes(A.id));continue}a.ok(A.s.length>=2);for(const S0 of A.s){const [t]=S0,c=require('../more.js').opts(S0);a.ok(t&&c.length===3);a.ok(c.some(v=>!v[3]));for(const [l,r,fx,need] of c){a.ok(l&&r&&Object.keys(fx).length);for(const k of [...Object.keys(fx),...Object.keys(need||{})])a.ok(k==='stress'||M.STAT[k],k)}}}
 for(const L of Object.values(M.MEET))for(const [t,r] of L)a.ok(/\{N/.test(t)&&!/그녀|그는 /.test(t+r));
 // the story: in order, every branch says something, every chapter has an open way, whatever was chosen before
 let at=-1;for(const c of St.STORY){const w=St.when(c,{});a.ok(w>at,c.id+' '+w);a.ok(at<0||w-at<=36,c.id+' comes after a silence of '+(w-at));at=w;a.ok(c.a.length>=3,c.id)}

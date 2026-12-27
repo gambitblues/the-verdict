@@ -1,0 +1,13 @@
+/* forty years of ordinary months: nothing is read twice before the rest has been, each scene in its season and at its age */
+const A=require('node:assert/strict'),X=require('../more.js'),M=require('../month.js'),C=require('../circle.js'),F=require('../people_facts.js');
+const bad=/undefined|null|NaN|—|다양한|아저씨|아줌마/,all=[];const N=s=>s.replace(/\{N(\|[^}]+)?\}/g,'');
+for(const [k,L] of Object.entries(X.ACT)){A.ok(M.ACTS.find(a=>a.id===k),k);for(const s of L){A.equal(X.opts(s).length,3,s[0]);for(const o of X.opts(s)){A.ok(o[0]&&o[1]&&Object.keys(o[2]).length,s[0]);all.push(o[0],o[1])}all.push(s[0]);const w=X.tag(s);if(!w?.wed)A.doesNotMatch(s[0],/\{N/,s[0])}}
+for(const L of Object.values(X.GROUP))for(const s of L){A.equal(s.length,4);all.push(s[0],...s.slice(1).flatMap(o=>[o[0],o[1]]))}for(const c of X.CALL)all.push(c[1],c[4]);for(const t of X.TALK)all.push(...t.slice(0,5));for(const L of Object.values(X.MEET))for(const m of L)all.push(m[0],m[1]);
+for(const t of all){A.doesNotMatch(t,bad,t);A.doesNotMatch(N(t),/[{}]/,t)}A.equal(new Set(all.filter(t=>t.length>14)).size,all.filter(t=>t.length>14).length,'the same words twice');
+/* the picker: a life with a family from 31, a card pressed six months of twelve */
+const rep={};for(const a of M.ACTS.filter(a=>a.s.length)){const seen=[],at=[];for(let m=0,n=0;m<478;m++){if(F.hash('p',a.id,m)<.5)continue;const age=26+Math.floor(m/12),now={mon:(m+2)%12+1,y:2012+Math.floor((m+2)/12),age,kid:age>=33?age-33:null,wed:age>=31,bench:true},i=X.next(a.s,seen,now,F.hash('s',a.id,n++));A.ok(X.fits(X.tag(a.s[i]),now));seen.push(i);at.push(i)}
+ A.ok(new Set(at).size>=a.s.length-2,a.id+' '+new Set(at).size+'/'+a.s.length);const close=at.filter((x,i)=>at.slice(Math.max(0,i-3),i).includes(x)).length;A.ok(close/at.length<.05,a.id+' too soon '+close);rep[a.id]=`${new Set(at).size}종 · 한 장면 ${(at.length/new Set(at).size).toFixed(1)}번`}
+/* what is asked of a friend fits their age */
+const k=C.blank(0);for(const [id,m,no,yes] of [['sunja',10,/돌잔치|개업|결혼식$/,null],['jaeha',5,/손주|정년|칠순/,null],['oh',60,/돌잔치|결혼식$|승진/,null],['jaeha',430,/돌잔치|이사$|공항/,/정년|손주/]]){const L=C.callsFor(k,id,m).map(i=>C.CALLS[i][0]).filter(x=>x!=='아이 결혼식');A.ok(L.length>=3,id);A.ok(!L.some(x=>no.test(x)),id+' '+L);if(yes)A.ok(L.some(x=>yes.test(x)),id+' '+L)}
+k.cl=['jaeha:0'];A.ok(!C.callsFor(k,'jaeha',100).includes(0),'one father, one funeral');for(const i of C.talksFor(k,'sunja',10))A.notEqual(C.TALK[i][5],'peer');for(const i of C.talksFor(k,'jaeha',10))A.notEqual(C.TALK[i][5],'old');
+console.log('  '+Object.entries(rep).map(([a,b])=>a+' '+b).join(' / '));console.log(`PASS more: ${all.length} lines`);

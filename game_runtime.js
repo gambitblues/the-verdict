@@ -13,34 +13,34 @@ const SECTORS=[
 ];
 const NPC={
  self:{name:'나',role:'판사',hair:2,skin:0,suit:0},
- hyun:{name:'김현우',gender:'남',role:'법원 동기',hair:2,skin:0,suit:0,personality:'차분하고 신중함',origin:'지방 중소도시 출신',bond:'같은 기수로 연수를 받음'},
- senior:{name:'윤태성',role:'선배 판사',hair:1,skin:1,suit:2,personality:'원칙주의, 낮은 표현성',origin:'법조인 집안 출신',bond:'첫 배당 재판부 선배'},
- jiyu:{name:'오지유',role:'원고 측 변호사',hair:4,skin:0,suit:3,personality:'꼼꼼하고 직설적',origin:'대학 시절 장학금으로 공부',bond:'초임 시절 첫 민사사건에서 만남'},
- seon:{name:'백선우',role:'피고 측 변호사',hair:3,skin:1,suit:1,personality:'예리하고 절차를 중시함',origin:'교사 가정 출신',bond:'여러 민사 재판에서 만남'},
- soo:{name:'정수연',role:'검사',hair:4,skin:0,suit:2,personality:'집요하고 논리적',origin:'맞벌이 가정, 자매 두 명',bond:'형사 공판에서 주로 만남'},
- jun:{name:'나준호',role:'검사',hair:1,skin:2,suit:0,personality:'직관적이며 경쟁적',origin:'3남매 중 장남',bond:'동기 검사들과의 모임에서 만남'},
- reporter:{name:'한민지',role:'법조 기자',hair:4,skin:1,suit:4,personality:'외향적이며 취재에 적극적',origin:'지역 신문사 경력',bond:'법원 브리핑에서 처음 만남'},
- tenant:{name:'박지은',role:'임차인·원고',hair:4,skin:0,suit:4,personality:'신중하나 경제 문제에는 단호',origin:'지방 출신 직장인',bond:'전세금 반환 사건 당사자'},
- owner:{name:'이민철',role:'임대인·피고',hair:1,skin:1,suit:1,personality:'방어적, 재정 압박',origin:'자영업 가정 출신',bond:'전세금 반환 사건 당사자'},
- builder:{name:'고명식',role:'공사업자·증인',hair:3,skin:2,suit:5,personality:'낯가림, 실무에는 정확',origin:'가업을 이어 소규모 업체 운영',bond:'수리비 견적 증인'},
- actor:{name:'강하준',role:'배우·피고인',hair:3,skin:0,suit:1,personality:'이미지 관리에 민감',origin:'연극 배우 출신',bond:'폭행 사건 피고인'},
- singer:{name:'차유라',role:'가수·원고',hair:4,skin:0,suit:4,personality:'성실하고 감정 표현에 솔직',origin:'10대 시절부터 연습생',bond:'전속계약 분쟁 당사자'},
- ceo:{name:'허진욱',role:'사업가·피고인',hair:2,skin:1,suit:1,personality:'설득적이지만 위험 감수 성향',origin:'사업을 여러 번 시작함',bond:'투자 사건 피고인'}
+ hyun:{name:'김현우',gender:'남',bornYear:1986,role:'법원 동기',hair:2,skin:0,suit:0,personality:'차분하고 신중함',origin:'지방 중소도시 출신',bond:'같은 기수로 연수를 받음'},
+ senior:{name:'윤태성',gender:'남',bornYear:1975,role:'선배 판사',hair:1,skin:1,suit:2,personality:'원칙주의, 낮은 표현성',origin:'법조인 집안 출신',bond:'첫 배당 재판부 선배'},
+ jiyu:{name:'오지유',gender:'여',bornYear:1980,role:'원고 측 변호사',hair:4,skin:0,suit:3,personality:'꼼꼼하고 직설적',origin:'대학 시절 장학금으로 공부',bond:'초임 시절 첫 민사사건에서 만남'},
+ seon:{name:'백선우',gender:'남',bornYear:1974,role:'피고 측 변호사',hair:3,skin:1,suit:1,personality:'예리하고 절차를 중시함',origin:'교사 가정 출신',bond:'여러 민사 재판에서 만남'},
+ soo:{name:'정수연',gender:'여',bornYear:1977,role:'검사',hair:4,skin:0,suit:2,personality:'집요하고 논리적',origin:'맞벌이 가정, 자매 두 명',bond:'형사 공판에서 주로 만남'},
+ jun:{name:'나준호',gender:'남',bornYear:1981,role:'검사',hair:1,skin:2,suit:0,personality:'직관적이며 경쟁적',origin:'3남매 중 장남',bond:'동기 검사들과의 모임에서 만남'},
+ reporter:{name:'한민지',gender:'여',bornYear:1982,role:'법조 기자',hair:4,skin:1,suit:4,personality:'외향적이며 취재에 적극적',origin:'지역 신문사 경력',bond:'법원 브리핑에서 처음 만남'},
+ tenant:{name:'박지은',gender:'여',bornYear:1981,role:'임차인·원고',career:'회사원',hair:4,skin:0,suit:4,personality:'신중하나 경제 문제에는 단호',origin:'지방 출신 직장인',bond:'전세금 반환 사건 당사자'},
+ owner:{name:'이민철',gender:'남',bornYear:1956,role:'임대인·피고',career:'임대업',hair:1,skin:1,suit:1,personality:'방어적, 재정 압박',origin:'자영업 가정 출신',bond:'전세금 반환 사건 당사자'},
+ builder:{name:'고명식',gender:'남',bornYear:1963,role:'공사업자·증인',career:'인테리어 업체 대표',hair:3,skin:2,suit:5,personality:'낯가림, 실무에는 정확',origin:'가업을 이어 소규모 업체 운영',bond:'수리비 견적 증인'},
+ actor:{name:'강하준',gender:'남',bornYear:1983,role:'배우·피고인',career:'배우',hair:3,skin:0,suit:1,personality:'이미지 관리에 민감',origin:'연극 배우 출신',bond:'폭행 사건 피고인'},
+ singer:{name:'차유라',gender:'여',bornYear:1988,role:'가수·원고',career:'가수',hair:4,skin:0,suit:4,personality:'성실하고 감정 표현에 솔직',origin:'10대 시절부터 연습생',bond:'전속계약 분쟁 당사자'},
+ ceo:{name:'허진욱',gender:'남',bornYear:1968,role:'사업가·피고인',career:'투자회사 대표',hair:2,skin:1,suit:1,personality:'설득적이지만 위험 감수 성향',origin:'사업을 여러 번 시작함',bond:'투자 사건 피고인'}
 };
-NPC.mina={name:'서민아',role:'출판 편집자',career:'출판 편집자',bornYear:1994,hair:4,skin:0,suit:3,personality:'배려 깊지만 자신의 일을 중요하게 여김',origin:'맞벌이 가정 출신',education:'대학 문헌정보학 전공',family:'형제 1명',bond:'친구의 책 모임에서 알게 된 사람'};
-NPC.taeo={name:'최태오',role:'건축 설계자',career:'건축 설계자',bornYear:1992,hair:1,skin:1,suit:2,personality:'차분하며 약속을 중시함',origin:'자영업 가정 출신',education:'대학 건축학 전공',family:'남매 2명',bond:'지인의 전시회에서 만난 사람'};
+NPC.mina={name:'서민아',gender:'여',role:'출판 편집자',career:'출판 편집자',bornYear:1985,hair:4,skin:0,suit:3,personality:'배려 깊지만 자신의 일을 중요하게 여김',origin:'맞벌이 가정 출신',education:'대학 문헌정보학 전공',family:'형제 1명',bond:'친구의 책 모임에서 알게 된 사람'};
+NPC.taeo={name:'최태오',gender:'남',role:'건축 설계자',career:'건축 설계자',bornYear:1984,hair:1,skin:1,suit:2,personality:'차분하며 약속을 중시함',origin:'자영업 가정 출신',education:'대학 건축학 전공',family:'남매 2명',bond:'지인의 전시회에서 만난 사람'};
 // Persistent civic world: jobs, generations and relationships continue beyond any single lawsuit.
 const WORLD_ROSTER={
- chiefJustice:{name:'문지호',role:'고위 법관',career:'법원 고위직',bornYear:1968,hair:2,skin:1,suit:1,personality:'절차와 독립성을 중시함',origin:'교사 가정에서 성장',education:'법학 교육',family:'형제 2명',wealth:78,goals:['사법행정 안정','판결의 일관성'],schedule:'사법행정 및 공적 일정'},
- tribunal:{name:'서혜원',role:'헌법재판소 관계자',career:'헌법 연구 담당',bornYear:1976,hair:4,skin:0,suit:3,personality:'신중하고 논증에 엄격함',origin:'연구자 가정',education:'법학·헌법 연구',family:'형제 1명',wealth:65,goals:['헌법 가치 연구'],schedule:'재판·연구 일정'},
- ministry:{name:'강재혁',role:'법무부 정책 담당자',career:'법무부 공직자',bornYear:1977,hair:1,skin:2,suit:2,personality:'조정과 합의를 선호',origin:'중소도시 공무원 가정',education:'법률·행정',family:'남매 2명',wealth:62,goals:['제도 개선'],schedule:'정부 업무·출장'},
- policeLead:{name:'오성민',role:'형사',career:'경찰 강력팀',bornYear:1982,hair:2,skin:1,suit:5,personality:'현장 증거를 중시함',origin:'소도시 상인 가정',education:'경찰 교육',family:'형제 1명',wealth:42,goals:['사건 해결','동료 신뢰'],schedule:'수사·당직'},
- firmHead:{name:'정연서',role:'로펌 대표 변호사',career:'로펌 대표',bornYear:1978,hair:4,skin:0,suit:3,personality:'분석적이고 경쟁심이 강함',origin:'사업가 가정',education:'법학',family:'외동',wealth:88,goals:['로펌 성장'],schedule:'의뢰인 상담·재판'},
- business:{name:'이강현',role:'기업인',career:'중견기업 대표',bornYear:1980,hair:2,skin:1,suit:0,personality:'위험 감수와 평판 관리',origin:'가업을 승계',education:'경영학',family:'형제 2명',wealth:92,goals:['사업 확장'],schedule:'회사·해외 출장'},
- politician:{name:'배하린',role:'정치인',career:'국회의원',bornYear:1983,hair:4,skin:0,suit:2,personality:'협상력이 높고 대외활동 활발',origin:'노동자 가정',education:'사회과학',family:'남매 2명',wealth:61,goals:['정책 과제','지역구 관리'],schedule:'국회·지역 일정'},
- celebrityHost:{name:'유찬영',role:'연예인',career:'방송인',bornYear:1991,hair:3,skin:0,suit:4,personality:'외향적이지만 사생활에는 신중',origin:'예술가 가정',education:'예술 전공',family:'형제 1명',wealth:73,goals:['활동 지속'],schedule:'촬영·행사'},
- investigativeReporter:{name:'신가온',role:'기자',career:'탐사보도 기자',bornYear:1989,hair:4,skin:1,suit:4,personality:'사실 확인을 반복하고 원칙적',origin:'지역 언론인 가정',education:'언론학',family:'남매 1명',wealth:41,goals:['보도 검증'],schedule:'현장 취재·마감'},
- civicLeader:{name:'양도윤',role:'시민단체 관계자',career:'시민단체 활동가',bornYear:1988,hair:1,skin:2,suit:5,personality:'끈기 있고 갈등을 회피하지 않음',origin:'맞벌이 가정',education:'사회복지학',family:'외동',wealth:27,goals:['사회적 지원'],schedule:'상담·현장 활동'}
+ chiefJustice:{name:'문지호',gender:'남',role:'고위 법관',career:'법원 고위직',bornYear:1954,hair:2,skin:1,suit:1,personality:'절차와 독립성을 중시함',origin:'교사 가정에서 성장',education:'법학 교육',family:'형제 2명',wealth:78,goals:['사법행정 안정','판결의 일관성'],schedule:'사법행정 및 공적 일정'},
+ tribunal:{name:'서혜원',gender:'여',role:'헌법재판소 관계자',career:'헌법 연구 담당',bornYear:1963,hair:4,skin:0,suit:3,personality:'신중하고 논증에 엄격함',origin:'연구자 가정',education:'법학·헌법 연구',family:'형제 1명',wealth:65,goals:['헌법 가치 연구'],schedule:'재판·연구 일정'},
+ ministry:{name:'강재혁',gender:'남',role:'법무부 정책 담당자',career:'법무부 공직자',bornYear:1965,hair:1,skin:2,suit:2,personality:'조정과 합의를 선호',origin:'중소도시 공무원 가정',education:'법률·행정',family:'남매 2명',wealth:62,goals:['제도 개선'],schedule:'정부 업무·출장'},
+ policeLead:{name:'오성민',gender:'남',role:'형사',career:'경찰 강력팀',bornYear:1971,hair:2,skin:1,suit:5,personality:'현장 증거를 중시함',origin:'소도시 상인 가정',education:'경찰 교육',family:'형제 1명',wealth:42,goals:['사건 해결','동료 신뢰'],schedule:'수사·당직'},
+ firmHead:{name:'정연서',gender:'여',role:'로펌 대표 변호사',career:'로펌 대표',bornYear:1959,hair:4,skin:0,suit:3,personality:'분석적이고 경쟁심이 강함',origin:'사업가 가정',education:'법학',family:'외동',wealth:88,goals:['로펌 성장'],schedule:'의뢰인 상담·재판'},
+ business:{name:'이강현',gender:'남',role:'기업인',career:'중견기업 대표',bornYear:1961,hair:2,skin:1,suit:0,personality:'위험 감수와 평판 관리',origin:'가업을 승계',education:'경영학',family:'형제 2명',wealth:92,goals:['사업 확장'],schedule:'회사·해외 출장'},
+ politician:{name:'배하린',gender:'여',role:'정치인',career:'국회의원',bornYear:1962,hair:4,skin:0,suit:2,personality:'협상력이 높고 대외활동 활발',origin:'노동자 가정',education:'사회과학',family:'남매 2명',wealth:61,goals:['정책 과제','지역구 관리'],schedule:'국회·지역 일정'},
+ celebrityHost:{name:'유찬영',gender:'남',role:'연예인',career:'방송인',bornYear:1977,hair:3,skin:0,suit:4,personality:'외향적이지만 사생활에는 신중',origin:'예술가 가정',education:'예술 전공',family:'형제 1명',wealth:73,goals:['활동 지속'],schedule:'촬영·행사'},
+ investigativeReporter:{name:'신가온',gender:'여',role:'기자',career:'탐사보도 기자',bornYear:1976,hair:4,skin:1,suit:4,personality:'사실 확인을 반복하고 원칙적',origin:'지역 언론인 가정',education:'언론학',family:'남매 1명',wealth:41,goals:['보도 검증'],schedule:'현장 취재·마감'},
+ civicLeader:{name:'양도윤',gender:'남',role:'시민단체 관계자',career:'시민단체 활동가',bornYear:1973,hair:1,skin:2,suit:5,personality:'끈기 있고 갈등을 회피하지 않음',origin:'맞벌이 가정',education:'사회복지학',family:'외동',wealth:27,goals:['사회적 지원'],schedule:'상담·현장 활동'}
 };
 Object.assign(NPC,WORLD_ROSTER);
 const CATEGORIES=['집','사무실 집기','옷','시계','차량','가방','액세서리','구두'];
@@ -224,10 +224,10 @@ function freshNPC(role,caseSerial,category){
  const origin=choose(UPBRINGINGS),education=choose(EDUCATIONS),family=choose(['외동','형제 1명','남매 2명','형제자매 3명']);
  const responsibility=Math.round(22+rand()*75),risk=Math.round(12+rand()*80),conflict=Math.round(20+rand()*65);
  const economy=origin.includes('사업 실패')?15+Math.floor(rand()*47):10+Math.floor(rand()*87);
- const data={name:VerdictNames.make({gender,bornYear,rand,people:NPC}),role,ageAtStart:year()-bornYear,bornYear,
+ let general=false;const data={name:VerdictNames.make({gender,bornYear,rand,people:NPC}),role,ageAtStart:year()-bornYear,bornYear,
   gender,hair:Math.floor(rand()*5),skin:Math.floor(rand()*3),suit:Math.floor(rand()*6),
   personality:choose(TEMPERAMENTS),origin,education,relationships:choose(RELATION_STYLES),
-  career:role.includes('변호')?'변호사':role.includes('수사')?'경찰관':category==='celebrity'?(rand()<.5?'연예기획사 관계자':'연예인'):category==='bribe'?'공직·정책 관련 종사자':category==='medical'?'의료기관 종사자':category==='construction'?'건설업 종사자':category==='embezzle'?'법인·단체 회계 관련자':choose(PROFESSIONS),family,
+  career:role.includes('변호')?'변호사':role.includes('수사')?'경찰관':category==='celebrity'?(rand()<.5?'연예기획사 관계자':'연예인'):category==='bribe'?'공직·정책 관련 종사자':category==='medical'?'의료기관 종사자':category==='construction'?'건설업 종사자':category==='embezzle'?'법인·단체 회계 관련자':(general=true,choose(PROFESSIONS)),family,
   mbti:choose(['ISTJ','ISFP','ENFP','ESTJ','INFJ','INTP','ESFJ','ENTJ']),blood:choose(['A','B','AB','O']),
   responsibility,riskTolerance:risk,conflictStyle:conflict,wealth:economy,proficiency:Math.floor(35+rand()*62),
   parents:choose(['부모와 자주 연락','부모와 장기간 소원','한부모 가정 출신','부모 모두 생존, 왕래 드묾']),
@@ -238,6 +238,7 @@ function freshNPC(role,caseSerial,category){
   goals:[choose(['경제적 안정','가족과의 관계 회복','커리어 발전','사회적 평판 유지']),choose(['분쟁의 조기 해결','자기 판단의 정당성 인정','불확실성 감소','생활 유지'])],
   reputation:Math.round(15+rand()*65),debts:Math.max(0,Math.round((65-economy)*rand())),
   socialNetwork:[],historyEvents:[]};
+ if(general&&window.VerdictFacts)data.career=VerdictFacts.livingFor(id,{age:year()-bornYear,female:gender==='여',year:year()});
  LifeJustice.enrich(data,rand,year());
  if(window.VerdictAvatars){
   const assigned=new Set(Object.values(S.npcDB||{}).map(p=>p.avatarSeedId).filter(Boolean));
@@ -350,10 +351,10 @@ function annualNPCLives(){
   p.life.career=p.career||p.life.career;
   p.life.wealth=Number.isFinite(p.wealth)?p.wealth:p.life.wealth;
   const life=p.life,roll=rand();let change='',type='일상';
-  if(roll<.18&&life.marital==='미혼'&&year()-(p.bornYear||year())>=24){life.marital='기혼';life.partner='가상 배우자';type='혼인';change='혼인하여 새로운 가족 관계가 형성됨';}
-  else if(roll<.29&&life.marital==='기혼'){life.marital='이혼';type='이혼';change='별거와 이혼을 경험하며 가족 관계가 변화함';}
-  else if(roll<.42&&life.marital==='기혼'&&life.children<3){life.children++;type='출생';change=`자녀 ${life.children}명과 함께 생활함`;}
-  else if(roll<.66){const sector=p.role.includes('수사')?'수사기관':p.role.includes('변호')?'법률서비스':p.role.includes('검사')?'검찰':null;const next=sector||choose(PROFESSIONS);p.career=next;life.career=next;type='직업';change=`근무·직업 환경이 ${next}(으)로 변경됨`;}
+  if(roll<.18&&life.marital==='미혼'&&year()-(p.bornYear||year())>=26&&year()-(p.bornYear||year())<58){life.marital='기혼';life.partner='가상 배우자';type='혼인';change='혼인하여 새로운 가족 관계가 형성됨';}
+  else if(roll<.24&&life.marital==='기혼'){life.marital='이혼';type='이혼';change='별거와 이혼을 경험하며 가족 관계가 변화함';}
+  else if(roll<.42&&life.marital==='기혼'&&life.children<3&&year()-p.bornYear<43){life.children++;type='출생';change=`자녀 ${life.children}명과 함께 생활함`;}
+  else if(roll<.66){const sector=p.role.includes('수사')?'수사기관':p.role.includes('변호')?'법률서비스':p.role.includes('검사')?'검찰':null;const any=choose(PROFESSIONS),F=window.VerdictFacts,a=year()-p.bornYear,skilled=F?.jobRule(p.career)?.deg?.some(d=>/학사|석사|박사/.test(d))||a>=F?.lastAge(p.career);const next=sector||p.legalCareer&&p.career||(F?skilled?p.career:F.livingFor(id+year(),{age:a,female:/여/.test(p.gender||''),year:year()}):any);type='직업';if(next===p.career)change='하던 일을 다른 곳에서 이어 감';else{p.career=next;life.career=next;change=`새 일을 시작함: ${next}`}}
   else if(roll<.88){const delta=Math.round((rand()-.52)*28);p.wealth=clamp(p.wealth+delta,0,100);life.wealth=p.wealth;type='재산';change=`경제 상황이 ${delta<0?'악화':'변화'}되어 생활 선택이 달라짐`;}
   else{p.relationships=choose(RELATION_STYLES);type='관계';change='교우관계와 가족 교류 방식에 변화가 생김';}
   const event={week:S.week,id,type,change,wealth:p.wealth,career:p.career,marital:life.marital,children:life.children};
@@ -662,17 +663,6 @@ function people(){const contacts=['hyun','senior','jiyu','seon','soo','jun','rep
  </div>
  <div class="panel"><div class="row between"><b>관계 인물</b><span class="chip">확인된 관계 ${ordered.length}명</span></div><div class="stack mt" style="gap:8px">${ordered.map(id=>`<button class="npc-card" data-action="npc" data-id="${id}" style="text-align:left;width:100%;${id===ui.npcId?'border-color:#80b5aa;background:#f1f7f3':''}">${avatar(id)}<span style="flex:1"><b>${h(NPC[id].name)}</b><small>${h(NPC[id].role)} · 신뢰 ${S.relations[id]||0}</small><span class="bar" style="display:block;margin-top:6px"><span style="width:${S.relations[id]||0}%"></span></span></span><span>›</span></button>`).join('')}</div></div></div>
  <div class="panel mt2"><div class="row align-start">${avatar(ui.npcId)}<div><div class="eyebrow">NPC DOSSIER</div><h2 style="margin:3px 0">${h(p.name)}</h2><span class="chip">${h(p.role)}</span></div><div style="margin-left:auto;text-align:right"><span class="muted xs">관계 신뢰</span><div class="big-number">${rel}</div></div></div><div class="grid three mt2"><div class="detail"><b>성향</b><br>${h(p.personality||'관찰 중')}</div><div class="detail"><b>성장 환경</b><br>${h(p.origin||'정보 없음')}</div><div class="detail"><b>플레이어와의 인연</b><br>${h(p.bond||'아직 정보 없음')}</div></div><p class="muted small mt">혈액형이나 MBTI만으로 인물의 행동을 정하지 않습니다. 가족·경제·교육·과거 경험과 실제 사건의 맥락이 함께 영향을 줍니다.</p></div>`}
-function shop(){const arr=ITEMS.filter(x=>x.cat===ui.shopCat);return `<div class="shop-tabs">${CATEGORIES.map(cat=>`<button class="shop-tab ${ui.shopCat===cat?'active':''}" data-action="category" data-cat="${h(cat)}">${h(cat)}</button>`).join('')}</div>
- <div class="goods-grid mt">${arr.map(x=>`<div class="good-card"><div class="item-visual"><span>${x.icon}</span></div><div class="eyebrow">${h(x.brand)}</div><b>${h(x.name)}</b><small>${h(x.desc)}</small><div class="price">${money(x.price)}</div><button class="btn full ${S.owned.includes(x.id)?'outline':'primary'} mini" data-action="purchase" data-id="${x.id}" ${S.owned.includes(x.id)||S.cash<x.price?'disabled':''}>${S.owned.includes(x.id)?'소유 중':S.cash<x.price?'잔액 부족':'구매하기'}</button></div>`).join('')}</div>`}
-function investedValue(){return SECTORS.reduce((sum,x)=>sum+(S.holdings[x.id]||0)*S.market[x.id],0)}
-function portfolio(){const invested=investedValue();return `<div class="grid two"><div class="stat-card"><label>보유 섹터 평가액</label><strong>${money(invested)}</strong><small>가상 시장 지수로 평가</small></div><div class="stat-card"><label>주간 거래</label><strong>${S.traded===S.week?'완료':'가능'}</strong><small>1주일에 주문 1회</small></div></div>
- <div class="panel mt"><div class="row between"><b>10개 산업 섹터</b><span class="chip">주간 시장 자동 변동</span></div>${SECTORS.map(x=>{const own=S.holdings[x.id]||0;const v=own*S.market[x.id];return `<div class="sector-row"><span class="sector-icon">${x.icon}</span><div style="flex:1"><b>${x.name}</b><small>지수 ${S.market[x.id].toFixed(1)} · 보유 ${nice(v)}만 원</small></div><span class="small ${S.market[x.id]>=100?'up':'down'}">${S.market[x.id]>=100?'+':''}${(S.market[x.id]-100).toFixed(1)}%</span></div>`}).join('')}</div>
- <div class="panel mt"><b>📈 이번 주 주문</b><p class="small muted">수익률은 가상 세계의 주간 경제 상황을 따라 변합니다. 한 주에 매수 또는 매도 주문을 한 번만 할 수 있습니다.</p><div class="form-grid mt"><div class="control-wrap"><label>투자 섹터</label><select class="control" id="sectorSelect">${SECTORS.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div><div class="control-wrap"><label>금액 · 만 원</label><input type="number" class="control" id="sectorAmount" min="10" step="10" value="100" inputmode="numeric"></div></div><div class="grid two mt"><button class="btn primary full" data-action="trade" data-side="buy" ${S.traded===S.week?'disabled':''}>선택 섹터 매수</button><button class="btn outline full" data-action="trade" data-side="sell" ${S.traded===S.week?'disabled':''}>선택 섹터 매도</button></div></div>`}
-function ownedItems(){return `<div class="panel"><b>나의 소장품 · ${S.owned.length}개</b><p class="muted small">구매한 모든 물품은 커리어 기록에 남습니다.</p>${S.owned.length?`<div class="grid two mt">${S.owned.map(id=>{const x=ITEMS.find(x=>x.id===id);return x?`<div class="npc-card"><div class="item-visual" style="width:60px;height:60px;margin:0;font-size:31px;flex-shrink:0"><span>${x.icon}</span></div><div><b>${h(x.name)}</b><small>${h(x.brand)} · ${money(x.price)}</small></div></div>`:''}).join('')}</div>`:'<div class="empty"><i>🧳</i><strong>아직 구매한 물건이 없습니다.</strong><span class="small">시간이 지나며 나만의 컬렉션을 만들어보세요.</span></div>'}</div>`}
-function assets(){const total=S.cash+investedValue();return `${heading('자산과 생활','보조 타이쿤 · 돈보다 중요한 것은 당신의 판결과 선택입니다.')}
- <div class="grid three mt2"><div class="stat-card"><label>총 금융자산</label><strong>${money(total)}</strong><small>현금 + 10개 섹터 평가액</small></div><div class="stat-card"><label>가용 현금</label><strong>${money(S.cash)}</strong><small>월 급여 ${money(S.salary)}</small></div><div class="stat-card"><label>생활 편의</label><strong>${comfort()}/3</strong><small>2 이상이면 주간 심리 여력 +1</small></div></div>
- <div class="shop-tabs mt2">${[['shop','🛍 쇼핑'],['stocks','📈 섹터 투자'],['owned','🗃 소장품']].map(([id,t])=>`<button class="shop-tab ${ui.assetTab===id?'active':''}" data-action="assetTab" data-sub="${id}">${t}</button>`).join('')}</div>
- <div class="mt">${ui.assetTab==='shop'?shop():ui.assetTab==='stocks'?portfolio():ownedItems()}</div><div class="notice mt">쇼핑은 8개 분야로 제한됩니다. 고가 소비가 무조건 유리하지 않으며, 일부 소비는 주변 NPC의 사회적 인식에도 영향을 줍니다. 시장 거래는 주간 1회로 제한됩니다.</div>`}
 const APPS=[['news','📰','뉴스','#6589b3'],['messages','💬','문자','#55ac9c'],['archives','⚖','판결 기록','#c8a266'],['social','＃','SNS','#947fc0'],['photos','🖼','사진첩','#c57f91'],['career','🎖','커리어','#759a9c'],['packs','📚','사건팩','#5389a1'],['backup','💾','백업·공유','#747caa']];
 function tablet(){return `${heading('나의 태블릿','문자부터 판결문까지. 법조인으로 살아온 모든 순간이 이곳에 쌓입니다.')}
  <div class="panel mt2" style="background:#e9eee9"><div class="row between"><b>THE VERDICT OS</b><span class="chip">${h(day())}</span></div><p class="muted small" style="margin-bottom:0">보관된 사건 기록 ${completed().length}건 · 메시지 ${S.msgs.length}개 · 뉴스 ${S.news.length}개</p></div>

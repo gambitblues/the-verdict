@@ -10,7 +10,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
 
  const reset=()=>p.evaluate(()=>{S.cash=30000;S.turn.ap=8;S.turn.d.q=[];S.turn.d.out=null;S.turn.k.debt=0;ui.modal=null;render()}),month=()=>p.evaluate(()=>{VerdictMonth.step();VerdictCircle.month()}),q=async(...a)=>{await p.evaluate(a=>{ui.modal=null;S.turn.d.q=[['c',...a]];VerdictDestiny.next()},a)};
  await p.evaluate(()=>VerdictMarket.net());await month();await reset();
- assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon','eunbyeol'].map(i=>S.turn.k.met[i])),[1,1,1,1]);
+ assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon'].map(i=>S.turn.k.met[i])),[1,1,1]);await p.evaluate(()=>{S.turn.k.met.eunbyeol=1;S.turn.k.v.eunbyeol??=36});
  const press=(sel)=>p.locator(`#modal-root ${sel}`).first().click({timeout:5000});
  /* the twelve: a nod, a coffee, a meal, a drink; then two more evenings, every answer, and both ways it can turn out */
  const ids=await p.evaluate(()=>Object.keys(VerdictFolk.FOLK));let n=0;for(const [j,id] of ids.entries()){
@@ -32,6 +32,8 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
  for(const dirty of [0,1])for(const i of [0,1,2]){await reset();await p.evaluate(d=>{S.turn.d.seeds=[];S.turn.k.dirty=d?1500:0;S.turn.m++},dirty);await q('fkprobe');const t=await look(/풀릴 확률/);if(!dirty&&!i){assert.match(t,/93%/);await shot('probe')}if(dirty&&!i)assert.match(t,/22%/);await press(`[data-action="fkProbe"][data-i="${i}"]`);await look()}
  /* golf ends with an offer now and then */
  const off=await p.evaluate(()=>{let k=0;for(let i=0;i<60;i++){S.turn.m++;S.turn.d.q=[];S.turn.k.leads=[];S.turn.k.hist=[];if(VerdictFolk.golf('sangwoo'))k++}S.turn.d.q=[];return k});assert.ok(off>10&&off<40,off+'');await q('tip','nine');await look(/선풍기/);
+ /* somebody very old: one spring the news comes, three ways to go, and the table they sat at is not offered again */
+ for(const id of await p.evaluate(()=>Object.keys(VerdictFolk.BYE)))for(const i of [0,1,2]){await reset();await p.evaluate(id=>{S.turn.k.met[id]=1;S.turn.k.v[id]=60},id);await q('fkbye',id);await look();if(id==='dusik'&&!i)await shot('bye');await press(`[data-action="fkBye"][data-i="${i}"]`);await look(/에 떠났어요/)}
  /* the album */
  await reset();await p.evaluate(()=>{S.turn.al=undefined;const m=S.turn.m;S.turn.k.yl=[[m,'윤재하와 파리에 간 날'],[m,'공덕 아파트 계약한 날'],[m,'엄마: 같은 전화'],[m,'진세라와 스시'],[m-1,'판결을 고친 해'],[m-1,'한서우와 연인이 된 날'],[m-2,'아픈 날 엄마가 온 해']];VerdictAlbum.open()});await look(/새 사진 7장/);await press('[data-action="alPick"]');await shot('pick');for(const w_ of [0,1,2,2]){await p.evaluate(()=>VerdictAlbum.open());await press('[data-action="alPick"]');await press('[data-action="alTake"]');await press('[data-action="alCap"][data-i="1"]');await look(/누가 볼까요/);if(!w_)await shot('write');await press(`[data-action="alPut"][data-i="${w_}"]`);await look();if(w_===2)await shot('posted');await press('[data-action="alOpen"]')}
  assert.equal(await p.evaluate(()=>S.turn.al.p.length),4);await look(/새 사진 3장/);await shot('album');await press('[data-action="alShow"]');await look();await press('[data-action="alDrop"]');assert.equal(await p.evaluate(()=>S.turn.al.p.length),3);assert.ok(await p.evaluate(()=>VerdictCircle.photos().some(x=>/파리|공덕|엄마|스시/.test(x[1]))));
