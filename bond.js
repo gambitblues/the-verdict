@@ -71,7 +71,7 @@ const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-ex
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,opt=(a,i,l)=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}"><span><span>${esc(l)}</span></span></button>`,NO='<span hidden></span>';
 const face=(src,n,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${src}.webp" alt=""></span><div><b>${esc(n)}</b><small>${esc(s)}</small></div></div>`;
 const nm=id=>PR().LOVE[id]?.[0]||P(id)?.[0]||'',img=id=>P(id)?.[2]||PR().lface(id),fill=(t,n)=>Ci().fill(t,n),top=k=>{const q=Ds().state().q[0];return q?.[1]===k?q:null},shift=()=>Ds().state().q.shift(),skip=()=>{shift();save();return Ds().next()},nxt=()=>btn(Ds().pending()?'dsNext':'hubGo',Ds().pending()?'계속 ▶':'집무실로 ▶');
-const loved=()=>S.couple?null:T().l||null,isLove=id=>loved()?.id===id||T().l2?.id===id,cost=h=>HOBBY[h][1]?Mk().price('day',HOBBY[h][1],Mk().year()):0;
+const loved=()=>T().l||null,isLove=id=>loved()?.id===id||T().l2?.id===id,cost=h=>HOBBY[h][1]?Mk().price('day',HOBBY[h][1],Mk().year()):0;
 /* closer or further, whoever it is */
 const tie=(id,n)=>{const l=[T().l,T().l2].find(x=>x?.id===id);if(l){l.v=cap(l.v+n,0,100);if(n>0){l.last=mon();l.n=(l.n||0)+1}}else if(P(id)&&!K().gone[id])Ci().bump(K(),id,n,n>0?mon():undefined)};
 /* ---- side by side */

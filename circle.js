@@ -173,7 +173,7 @@ function month(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return
   root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();root.VerdictPump?.month(m);root.VerdictWave?.month(m);bills(k);debtMonth(k);root.VerdictKin?.month(m);root.VerdictBond?.month(m);root.VerdictFolk?.month(m);root.VerdictLetter?.month(m);root.VerdictAgain?.month(m);if(m%2===0)root.VerdictGear?.rest();root.VerdictBook?.month(m);let s=HOUSES[k.house][2]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0)-(root.VerdictGrowth?.perk()==='calm'?1:0);if(m-(t.m0||0)>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
   if(k.mom<3&&m-(t.m0||0)>=MOM[k.mom][0]+(k.mom===2?root.VerdictKin?.extra()||0:0)){push('mom',k.mom);k.mom++}
   if(!k.pet&&m-(t.m0||0)>=PET[0][0]&&!k.petAsk){k.petAsk=1;push('stray')}else if(k.pet&&!k.pet.gone&&k.pet.n<PET.length&&m-k.pet.m>=PET[k.pet.n][0]-PET[0][0]){push('pet',k.pet.n);k.pet.n++}
-  if(f.married&&!S.couple&&!k.child&&!k.childAsk&&m-(t.m0||0)>=16){k.childAsk=1;push('baby')}else if(k.child&&k.child.n<CHILD.length&&m-k.child.m>=CHILD[k.child.n][0]*12){push('child',k.child.n);k.child.n++}
+  if(f.married&&!k.child&&!k.childAsk&&m-(t.m0||0)>=16){k.childAsk=1;push('baby')}else if(k.child&&k.child.n<CHILD.length&&m-k.child.m>=CHILD[k.child.n][0]*12){push('child',k.child.n);k.child.n++}
   if(m%12===10)push('album',2012+Math.floor((m+2)/12))}
  invites();   // the month's appointments are there from its first day, whether or not anybody opens the list
  for(const [s,tiers] of Object.entries(HABITS)){const i=[50,75].findIndex((v,i)=>t.st[s]>=v&&!(k.hd??={})[s+i]);if(i>=0){k.hd[s+i]=1;push('habit',s,i);break}}}

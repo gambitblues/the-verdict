@@ -272,15 +272,13 @@ async function firstFour(){
  launching=true;
  try{
  await ensurePack();
- try{await window.VerdictColleagues?.ready?.()}catch{}   // (2026-11-08) know the colleagues' benches before picking
  // Preserve existing judge records; suppress only untouched legacy starter cases on a genuinely new game.
  for(const c of CASES){if(c.generated||c.week>0)continue;const st=S.cases[c.id];if(st&&!st.verdict&&!(st.actions||[]).length)st.referred=true;}
  // Replace untouched generic starter cases so all four come from the curated 100-case pack.
  for(const c of CASES){if(c.generated&&!c.contentPack?.archetypeId&&S.cases[c.id]&&!S.cases[c.id].verdict&&!(S.cases[c.id].actions||[]).length)S.cases[c.id].referred=true;}
  const active=CASES.filter(c=>c.generated&&c.contentPack?.archetypeId&&S.cases[c.id]&&!S.cases[c.id].verdict&&!S.cases[c.id].referred&&c.week<=S.week);
  const chosen=new Set(active.map(c=>c.contentPack?.archetypeId).filter(Boolean));
- const held=window.VerdictColleagues?.taken?.()||new Set();   // (2026-11-08) not a case already on a colleague's bench
- const pool=CasePackEngine.pool(S).filter(x=>!chosen.has(x.a.id)&&!held.has(x.a.id));
+ const pool=CasePackEngine.pool(S).filter(x=>!chosen.has(x.a.id));
  const picks=[];
  /* v13.5: drawn by the same weight as the hourly offers, and the first one is always a gripping case */
  const heat=window.VerdictHeat||(()=>1),draw=L=>{let r=rand()*L.reduce((v,x)=>v+heat(x.a),0);for(const x of L){r-=heat(x.a);if(r<0)return x}return L.at(-1)};

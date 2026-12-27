@@ -179,13 +179,10 @@ window.VerdictEra={sinceYear,shift(id,d){const S_=typeof S!=='undefined'&&S,y=S_
  return move(d,by)}};
 function freshPool(exceptSlot){
  const ever=candidates(),now_=typeof year==='function'?year():2012,all=ever,taken=busy(),on=offered(exceptSlot),past=seen();
- /* (2026-11-08) colleague judges: a case on another player's bench is never offered; one they already judged is
-  * treated like a case I have seen (it can come back only after the fresh ones run out) */
- const held=window.VerdictColleagues?.taken?.()||new Set(),done=window.VerdictColleagues?.judged?.()||new Set();
- const blocked=x=>taken.has(x.a.id)||held.has(x.a.id)||on.ids.has(x.a.id)||on.titles.has(normTitle(x.a.title));
+ const blocked=x=>taken.has(x.a.id)||on.ids.has(x.a.id)||on.titles.has(normTitle(x.a.title));
  /* cases that recently went to another bench are not offered again soon either */
  const gone=new Map();(S.realtimeInbox?.otherCourt||[]).slice(-60).forEach((x,i)=>gone.set(normTitle(x.title),CASES.length+i));
- const fresh=all.filter(x=>!blocked(x)&&!past.ids.has(x.a.id)&&!done.has(x.a.id)&&!past.titles.has(normTitle(x.a.title))&&!gone.has(normTitle(x.a.title)));
+ const fresh=all.filter(x=>!blocked(x)&&!past.ids.has(x.a.id)&&!past.titles.has(normTitle(x.a.title))&&!gone.has(normTitle(x.a.title)));
  /* what the year already knows comes first; an unseen case from a little later is still better than one heard before */
  const known=fresh.filter(x=>sinceYear(x.a)<=now_);if(known.length>=2)return known;
  if(fresh.length>=2)return fresh;
@@ -232,13 +229,13 @@ function dedupeOpen(){let n=0;const first=new Map();
  return n}
 /* an open offer made before a case was taken (or by an older version) is re-drawn when it would repeat a case */
 function revalidate(db){
- const past=seen(),taken=busy(),held=window.VerdictColleagues?.taken?.()||new Set();
+ const past=seen(),taken=busy();
  for(const o of db.offers){if(o.status!=='available')continue;
-  const bad=(o.options||[]).some((x,i,arr)=>!x.archetypeId||taken.has(x.archetypeId)||held.has(x.archetypeId)||past.ids.has(x.archetypeId)||arr.findIndex(y=>normTitle(y.title)===normTitle(x.title))!==i||
+  const bad=(o.options||[]).some((x,i,arr)=>!x.archetypeId||taken.has(x.archetypeId)||past.ids.has(x.archetypeId)||arr.findIndex(y=>normTitle(y.title)===normTitle(x.title))!==i||
    db.offers.some(p=>p!==o&&p.status==='available'&&db.offers.indexOf(p)<db.offers.indexOf(o)&&(p.options||[]).some(y=>y.archetypeId===x.archetypeId||normTitle(y.title)===normTitle(x.title))));
   if(!bad)continue;
-  /* late career: an offer of an old, already-seen case may stay — but never one now on a bench (mine or a colleague's) */
-  const onBench=(o.options||[]).some(x=>taken.has(x.archetypeId)||held.has(x.archetypeId));
+  /* late career: an offer of an old, already-seen case may stay — but never one now on a bench*/
+  const onBench=(o.options||[]).some(x=>taken.has(x.archetypeId));
   const fresh=freshPool(o.slot).filter(x=>!past.ids.has(x.a.id));if(fresh.length<1&&!onBench)continue;
   o.options=offerPair(o.slot)}
 }
@@ -287,12 +284,10 @@ clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
    if(openCases().length>=MAX_ACTIVE)return toast(`맡을 수 있는 사건은 ${MAX_ACTIVE}건까지예요. 진행 중인 사건을 먼저 선고하세요.`);
    const pickd=(o.options||[])[which];if(!pickd)return;
    if(openCases().some(c=>c.contentPack?.archetypeId===pickd.archetypeId||titleOf(c.contentPack?.archetypeId)===normTitle(pickd.title))){revalidate(db);save();render();return toast('이미 맡고 있는 사건이에요. 다른 사건으로 바꿔 드렸어요.')}
-   const candidate=candidates().find(x=>x.a.id===pickd.archetypeId&&x.pack.packId===pickd.packId)||(pickd.link?window.VerdictMatchPlay?.linkedCandidate?.(pickd.archetypeId):null);
+   const candidate=candidates().find(x=>x.a.id===pickd.archetypeId&&x.pack.packId===pickd.packId);
    if(!candidate){revalidate(db);save();render();return toast('지금은 이 사건을 배당할 수 없어요. 다른 사건으로 바꿔 드렸어요.')}
    let c;try{c=createGeneratedCase(candidate||null)}catch(err){console.error(err);toast('사건 구성 오류로 배당하지 못했습니다.');return;}
    if(!c)return toast('현재 사건을 배당할 수 없습니다.');
-   if(pickd.link){c.linkedWorld=pickd.link.world;c.link={from:pickd.link.from,judge:pickd.link.judge,parent:pickd.link.parent};c.week=Math.min(c.week,S.week);
-    if(pickd.link.appeal)c.appeal={judge:pickd.link.judge,from:pickd.link.from,by:pickd.link.appeal.by,first:pickd.link.appeal.first||{},judgeName:pickd.link.appeal.judgeName||''}}   // an appellate hearing of a colleague's verdict   // (2026-11-08) a witness's own trial, from a colleague's case
    if(o.special)c.special=true;o.status='accepted';o.caseId=c.id;o.picked=which;(o.options||[]).forEach((x,i)=>{if(i!==which)transfer(db,{...o,options:o.options},i)});
    const today=dateKey(Date.now());db.acceptedByDay[today]=(db.acceptedByDay[today]||0)+1;
    remember(c.who[0],'배당 수락',c.name+'의 재판이 시작됨',c.id);sync();save();ui.caseId=c.id;changeTab('court');toast('사건을 맡았어요 · '+c.name);return;

@@ -2,11 +2,12 @@
  * Run: node tests/colleague-court.mjs
  *  1. No login: a witness who was separately indicted gets a court-news article only after my verdict, a few game
  *     weeks later, with the result written for this case's hidden world. Before the verdict: nothing.
- *  2. Two signed-in players: each appears to the other only as a colleague judge (people map + card).
- *  3. A case on one bench is never offered to the other; a colleague's verdict arrives as court news (title without
- *     the other world's names, no comments thread).
- *  4. If both took the same case at once, the one who has not opened it yet hands it over, with a news line.
- *  5. No hidden truth, record or save data is sent to the server. */
+ *  2. Two signed-in players: each appears to the other only as a colleague judge (people map + card), and a verdict arrives as
+ *     court news (title without the other world's names, no comments thread).
+ *  3. Nothing else is shared (planner, 2026-12-28): a case on one bench may also come to the other, no case is handed over, no appeal
+ *     or witness's trial changes hands, and a career once tied as a couple is untied, so that love and marriage go on.
+ *  4. No hidden truth, record or save data is sent to the server.
+ */
 import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -23,7 +24,7 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 
 /* fake Supabase with 037 semantics */
 const USERS={'a@x.kr':{id:'00000000-0000-0000-0000-00000000000a',pw:'pw-a'},'b@x.kr':{id:'00000000-0000-0000-0000-00000000000b',pw:'pw-b'}};
-const judgesT=new Map(),casesT=[],sent=[],couplesT=[],cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+const judgesT=new Map(),casesT=[],sent=[],cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
 const who=req=>{const t=(req.headers()['authorization']||'').replace('Bearer ','');return Object.values(USERS).find(u=>'tok-'+u.id===t)};
 async function routes(ctx){
  await ctx.route('https://sb.test/**',async route=>{const req=route.request(),u=new URL(req.url()),j=(d,s=200)=>route.fulfill({status:s,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(d)});
@@ -46,7 +47,6 @@ async function routes(ctx){
    if(mine)Object.assign(mine,{state:'judged',judged_at:at,summary:body.p_summary});else casesT.push({case_key:body.p_key,judge_id:uid,state:'judged',judged_at:at,summary:body.p_summary});return j(true)}
   if(u.pathname==='/rest/v1/court_cases'){const not=u.searchParams.get('judge_id')?.replace('neq.','');return j(casesT.filter(r=>r.judge_id!==not))}
   if(u.pathname==='/rest/v1/court_judges')return j([...judgesT.values()]);
-  if(u.pathname==='/rest/v1/court_couples')return j(couplesT.filter(r=>r.user_id===uid||r.spouse===uid));
   return j({},404)});
 }
 const W=Number(process.env.VIEW_W||390);   // VIEW_W=412 / 884 for the other screen checks
@@ -107,11 +107,10 @@ try{
  const free=async()=>{const used=new Set([...(await a.evaluate(()=>CASES.map(c=>c.contentPack?.archetypeId))),...(await b.evaluate(()=>CASES.map(c=>c.contentPack?.archetypeId))),...casesT.map(r=>r.case_key)]);
   return b.evaluate(u=>Object.keys(VerdictSheets.cases).find(k=>/^adv-/.test(k)&&!u.includes(k)&&CasePackEngine.pool(S).some(x=>x.a.id===k)),[...used])};
  const K1=await free(),T1=await b.evaluate(k=>VerdictSheets.cases[k].card.title,K1);
- const caseA=await take(a,K1);await a.evaluate(()=>VerdictColleagues.sync());
- assert.ok(casesT.some(r=>r.case_key===K1&&r.state==='open'),'A holds the case on the server');
- await b.evaluate(()=>VerdictColleagues.sync());
- const seenB=await b.evaluate(k1=>({taken:[...VerdictColleagues.taken()],offered:VerdictDocket.freshPool().some(x=>x.a.id===k1),people:VerdictColleagues.people().map(p=>NPC[p.id].name+'|'+p.role)}),K1);
- assert.ok(seenB.taken.includes(K1),'B knows A holds it (with A\'s first four cases)');assert.equal(seenB.offered,false,'a case on a colleague\'s bench is never offered');
+ const caseA=await take(a,K1);await a.evaluate(()=>VerdictColleagues.sync());await b.evaluate(()=>VerdictColleagues.sync());
+ assert.equal(casesT.filter(r=>r.state==='open').length,0,'no bench is held on the server');assert.ok(sent.filter(s=>s.path.endsWith('court_case_sync')).every(s=>s.body.p_open.length===0),'old holds are let go, nothing new is held');
+ const seenB=await b.evaluate(k1=>({offered:VerdictDocket.freshPool().some(x=>x.a.id===k1),people:VerdictColleagues.people().map(p=>NPC[p.id].name+'|'+p.role)}),K1);
+ assert.equal(seenB.offered,true,'the same case may come to both');
  assert.equal(seenB.people.length,1);assert.match(seenB.people[0],/^김가람\|판사/,'A is a colleague judge in B\'s world');
  await b.evaluate(()=>{ui.tab='people';render()});
  assert.match(await b.locator('main').innerText(),/김가람/,'shown with the court colleagues');
@@ -119,12 +118,10 @@ try{
  // A delivers the verdict → B reads it as court news
  await decide(a,caseA,'유죄');await a.evaluate(()=>VerdictColleagues.sync());
  const judged=casesT.find(r=>r.case_key===K1&&r.state==='judged');assert.ok(judged);
- assert.ok(['days','kind','label','sentence','title'].every(k=>k in judged.summary)&&Object.keys(judged.summary).every(k=>['days','kind','label','sentence','title','appeal'].includes(k)),JSON.stringify(Object.keys(judged.summary)));
+ assert.ok(['days','kind','label','sentence','title'].every(k=>k in judged.summary)&&Object.keys(judged.summary).every(k=>['days','kind','label','sentence','title'].includes(k)),JSON.stringify(Object.keys(judged.summary)));
  const names=await a.evaluate(id=>{const c=CASES.find(x=>x.id===id);return [...(c.who||[]),...S.cases[id].trial4.witnesses.map(w=>w.id)].map(i=>NPC[i]?.name).filter(n=>n&&n!=='김가람'&&n!=='이나래')},caseA);   // a made-up person may share a judge's own name, which is meant to be sent
  assert.ok(names.every(n=>!JSON.stringify(sent).includes(n)),'no names of A\'s world reach the server: '+names.filter(n=>JSON.stringify(sent).includes(n)).map(n=>n+' in …'+JSON.stringify(sent).slice(Math.max(0,JSON.stringify(sent).indexOf(n)-60),JSON.stringify(sent).indexOf(n)+20)).join(' | '));
- // the only world that ever leaves is the one a linked case needs, after the verdict
- const scrub=b=>JSON.parse(JSON.stringify(b),(k,v)=>k==='world'?undefined:v);
- assert.ok(!/truth|did|didnt|reason|worlds|seed|skill/.test(JSON.stringify(sent.map(s=>scrub(s.body)))),'no hidden truth or scores');
+ const clean=()=>assert.ok(!/truth|did|didnt|reason|world|seed|skill|links|appeal/.test(JSON.stringify(sent.map(s=>s.body))),'no hidden truth, no scores, nothing to hand over');clean();
  await b.evaluate(()=>VerdictColleagues.sync());
  const newsB=await b.evaluate(()=>VerdictMedia.articles().filter(x=>x.court&&/ 판사, '/.test(x.title)));   // (a first case that collided is handed over with its own line)
  assert.equal(newsB.length,1,JSON.stringify(newsB.map(x=>x.title)));assert.ok(newsB[0].title.includes(`김가람 판사, '${T1}' 사건 선고`),newsB[0].title);assert.match(newsB[0].body,/"유죄" \(징역 2년\)/);
@@ -132,110 +129,23 @@ try{
  const card=b.locator('.wf-news-compact',{hasText:"김가람 판사, '"});
  assert.equal(await card.count(),1);assert.equal(await card.locator('[data-action="wfopen"]').count(),0,'no comment thread on court news');
  await b.screenshot({path:'qa-visuals/colleague-news-'+W+'.png'});
- assert.equal(await b.evaluate(k1=>VerdictDocket.freshPool().some(x=>x.a.id===k1),K1),false,'a case the colleague judged is not offered while fresh cases remain');
- console.log('  ✓ two players: colleague judge in the people map, held cases never offered, verdicts read as court news');
+ console.log('  ✓ two players: colleague judge in the people map, verdicts read as court news, no case held or handed over');
 
- /* 4. same case taken on both benches at once: the one not yet opened goes over */
- const K2=await free();
- await take(a,K2);await a.evaluate(()=>VerdictColleagues.sync());
- const caseB=await take(b,K2);await b.evaluate(()=>VerdictColleagues.sync());
- const yielded=await b.evaluate(id=>({referred:S.cases[id].referred,news:VerdictMedia.articles().some(x=>/옆 재판부가 맡기로/.test(x.title))}),caseB);
- assert.equal(yielded.referred,true);assert.equal(yielded.news,true);
- console.log('  ✓ same case on two benches at once: the unopened one goes to the colleague, with a news line');
- // a new judge's first four: a case that turns out to be on a colleague's bench is replaced, so four remain
- const zKey=await b.evaluate(()=>{const used=new Set(CASES.map(c=>c.contentPack?.archetypeId));return CasePackEngine.pool(S).map(x=>x.a.id).find(k=>!used.has(k)&&/^[a-z0-9-]+$/.test(k))});
- const z=await take(b,zKey);
- const openBefore=await b.evaluate(id=>{const f=S.legalWorld.firstFourCaseIDs=[...(S.legalWorld.firstFourCaseIDs||[]).slice(0,3),id];return openCases().length},z);
- casesT.push({case_key:zKey,judge_id:USERS['a@x.kr'].id,state:'open',judged_at:null,summary:null});
- await b.evaluate(()=>VerdictColleagues.sync());
- const sw=await b.evaluate(id=>({referred:S.cases[id].referred,first:S.legalWorld.firstFourCaseIDs,open:openCases().length}),z);
- assert.equal(sw.referred,true);assert.ok(!sw.first.includes(z)&&sw.first.length===4,'replaced in the first four');assert.equal(sw.open,openBefore,'still the same number of cases');
- console.log('  ✓ first four: a case already on a colleague\'s bench is replaced by another one');
+ /* 3. an appealed verdict and a witness's own trial stay in my world */
+ for(const [k,label] of [['adv-cr-020','유죄'],[await free(),'유죄']]){const x=await take(a,k);await decide(a,x,label,'convict','d')}
+ await a.evaluate(()=>VerdictColleagues.sync());clean();
+ const off=()=>b.evaluate(()=>{const o=S.realtimeInbox.offers;return o.filter(x=>x.linked).length});
+ await b.evaluate(()=>{S.realtimeInbox.offers.push({slot:'appeal-old',status:'available',linked:true,options:[{title:'옛 항소심',archetypeId:'x',link:{judge:'a'}}],expires:Date.now()+9e6});return VerdictColleagues.sync()});
+ assert.equal(await off(),0,'an offer from before v16.3 is taken off the table, none is added');
+ await a.evaluate(()=>{S.week+=20;return VerdictColleagues.sync()});
+ const mine=await a.evaluate(()=>VerdictMedia.articles().map(x=>x.title));assert.ok(mine.some(x=>/따로 받던 재판/.test(x)),'the witness is judged in my world');assert.ok(mine.some(x=>/항소심 —/.test(x)),'so is the appeal');
+ console.log('  ✓ appeals and witnesses\' own trials are decided in my own world');
 
- /* 5. stage 3 — a witness's own trial goes to the colleague, in the same story, and comes back as my witness's news */
- const parent=await take(a,'adv-cr-020');
- await a.evaluate(id=>{const t=S.cases[id].trial4;t.truth='reason'},parent);
- await decide(a,parent,'일부만 유죄');await a.evaluate(()=>VerdictColleagues.sync());
- const sent5=casesT.find(r=>r.case_key==='adv-cr-020'&&r.state==='judged');
- assert.deepEqual(sent5.summary.links,[{case:'link-cr-020-w1',world:'reason'}],'the linked case and the world that follows from mine');
- await a.evaluate(()=>{S.week+=12;VerdictColleagues.separateTick()});
- assert.equal(await a.evaluate(()=>(S.colleagues.news||[]).filter(x=>/따로 받던 재판/.test(x.title)&&/범인도피/.test(x.body)).length),0,'while a colleague may take it, my world waits');
- assert.equal(await a.evaluate(()=>CasePackEngine.pool(S).some(x=>x.a.id==='link-cr-020-w1')),false,'linked cases never join the open pool');
- await b.evaluate(()=>VerdictColleagues.sync());
- const offer=await b.evaluate(()=>{const o=S.realtimeInbox.offers.find(x=>x.linked&&x.status==='available'&&x.options[0].archetypeId==='link-cr-020-w1');return o&&{slot:o.slot,opt:o.options[0],news:VerdictMedia.articles().some(x=>/우리 법원에 접수/.test(x.title))}});
- assert.ok(offer,'B is offered the witness\'s own trial');assert.equal(offer.opt.archetypeId,'link-cr-020-w1');
- assert.match(offer.opt.logline,/옆 재판부 김가람 판사가 선고한 '운전석 에어백의 다른 DNA' 재판의 증인/);assert.equal(offer.news,true);
- const spin=await b.evaluate(slot=>{while(openCases().length>=VerdictDocket.MAX_ACTIVE)S.cases[openCases()[0].id].referred=true;   // a free seat on B's bench
-  const btn=document.createElement('button');btn.dataset.action='acceptDocket';btn.dataset.slot=slot;btn.dataset.opt='0';document.body.append(btn);btn.click();btn.remove();
-  const c=CASES.find(x=>x.contentPack?.archetypeId==='link-cr-020-w1');if(!c)return null;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};
-  const t=VerdictTrialPlay.ensure(c,S.cases[c.id]);return {id:c.id,truth:t.truth,link:c.link}},offer.slot);
- assert.ok(spin,'accepted from the docket');assert.equal(spin.truth,'reason','the same story: the world follows A\'s case');
- assert.equal(spin.link.judge,USERS['a@x.kr'].id);
- await b.evaluate(id=>{ui.tab='court';ui.caseId=id;ui.t4tab='case';render()},spin.id);await b.locator('.t4-tabs').waitFor();
- const courtText=await b.locator('main').innerText();assert.match(courtText,/범인도피/);assert.ok(!/\{[A-Z]/.test(courtText),'names filled in the linked case');
- await b.screenshot({path:'qa-visuals/colleague-linked-case-'+W+'.png'});
- await decide(b,spin.id,'유죄');await b.evaluate(()=>VerdictColleagues.sync());
- const back=casesT.find(r=>r.case_key==='link-cr-020-w1'&&r.state==='judged');assert.deepEqual(back.summary.from,{judge:USERS['a@x.kr'].id,parent:'adv-cr-020'});
- await a.evaluate(()=>VerdictColleagues.sync());
- const told=await a.evaluate(()=>VerdictMedia.articles().filter(x=>x.court&&((/따로 받던 재판/.test(x.title)&&/범인도피/.test(x.body))||/동승자의 대답/.test(x.title))).map(x=>x.title+' | '+x.body));
- assert.equal(told.length,1,JSON.stringify(told));assert.match(told[0],/이나래 판사가 "유죄"/,'my witness\'s result is the colleague\'s verdict');
- assert.ok(!/벌금 400만 원/.test(told[0]),'not the NPC-judge version');
- console.log('  ✓ stage 3: the witness\'s own trial is offered to the colleague in the same world, and comes back as my witness\'s news');
+ /* a couple from an older save: a colleague again, no made-up children, and somebody to love */
+ const un=await a.evaluate(()=>{const id=VerdictColleagues.people()[0].id,p=NPC[id];S.couple={spouse:'b',since:'2026-11-10',sex:'남',age:35,kids:1};S.selfGender='남';Object.assign(p,{spouseOfPlayer:true,coupleOwned:true,partnerId:'self',maritalStatus:'기혼',role:'배우자 · '+p.role,familyIds:['couple_child_0'],relationships:{couple_child_0:{kind:'child'}}});NPC.self.partnerId=id;NPC.couple_child_0={id:'couple_child_0',name:'김아이',role:'자녀',bornYear:2013};S.relations.couple_child_0=95;
+  VerdictMonth.turn();VerdictDestiny.state();S.turn.pre=null;S.run??=VerdictRun.fresh();S.run.n=5;VerdictMonth.home();ui.modal=null;VerdictCircle.month();S.turn.d.q=[];return VerdictColleagues.sync().then(()=>({couple:S.couple,kid:!!NPC.couple_child_0,role:p.role,wed:p.maritalStatus,self:NPC.self.partnerId,fam:p.familyIds.length,age:typeof age()==='number',again:VerdictColleagues.untie(),tab:(()=>{const e=document.createElement('button');e.dataset.action='knOpen';document.body.append(e);e.click();e.remove();return document.querySelector('#modal-root').innerText})()}))});
+ assert.equal(un.couple,undefined);assert.equal(un.kid,false);assert.doesNotMatch(un.role,/배우자/);assert.equal(un.wed,'미혼');assert.equal(un.self,null);assert.equal(un.fam,0);assert.equal(un.again,false,'once');assert.match(un.tab,/연인/,'love is open to everybody: '+un.tab.slice(0,120));
+ console.log('  ✓ an old couple is untied once; love and marriage are open again');
  assert.deepEqual(eA,[]);assert.deepEqual(eB,[]);
-
- /* 6. appeals between the two judges: A's criminal verdict is appealed, B hears it in the same world, A reads the result */
- const K3=await free();const ac=await take(a,K3);
- await a.evaluate(id=>{S.cases[id].trial4.truth='didnt'},ac);
- await decide(a,ac,'유죄','convict','d');await a.evaluate(()=>VerdictColleagues.sync());
- const sentA=casesT.find(r=>r.case_key===K3&&r.state==='judged');
- assert.deepEqual(sentA.summary.appeal,{by:'d',first:{label:'유죄',sentence:'징역 2년'}},'the appeal goes out with the verdict, without what really happened');
- await b.evaluate(()=>VerdictColleagues.sync());
- const apo=await b.evaluate(k=>{const o=S.realtimeInbox.offers.find(x=>x.linked&&x.status==='available'&&x.options[0].archetypeId===k);return o&&{slot:o.slot,opt:o.options[0]}},K3);
- assert.ok(apo,'B is offered the appeal');assert.match(apo.opt.title,/\(항소심\)$/);assert.match(apo.opt.logline,/김가람 판사가 1심에서 "유죄" \(징역 2년\)을 선고한 사건/);
- const bc=await b.evaluate(({slot,k})=>{for(const c of openCases())if(c.contentPack?.archetypeId===k)S.cases[c.id].referred=true;   // chance may have put the same case on B's own bench, and then it is rightly refused
-  while(openCases().length>=VerdictDocket.MAX_ACTIVE)S.cases[openCases()[0].id].referred=true;
-  const btn=document.createElement('button');btn.dataset.action='acceptDocket';btn.dataset.slot=slot;btn.dataset.opt='0';document.body.append(btn);btn.click();btn.remove();
-  const c=CASES.slice().reverse().find(x=>x.appeal);if(!c)return null;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const t=VerdictTrialPlay.ensure(c,S.cases[c.id]);
-  ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();return {id:c.id,truth:t.truth,appeal:c.appeal}},{slot:apo.slot,k:K3});
- assert.ok(bc,'accepted');assert.ok(['did','didnt','reason'].includes(bc.truth),'the second court has a truth of its own');assert.equal(bc.appeal.by,'d');
- await b.locator('.t4-appeal').waitFor();assert.match(await b.locator('.t4-appeal').innerText(),/1심: 같은 법원 김가람 판사 · "유죄" \(징역 2년\) · 항소한 쪽: 피고인/);
- await b.screenshot({path:'qa-visuals/colleague-appeal-'+W+'.png'});
- await decide(b,bc.id,'무죄','acquit');
- assert.equal(await b.evaluate(id=>{VerdictColleagues.decideAppeals();return S.cases[id].appeal},bc.id),false,'an appellate judgment is never appealed again');
- await b.evaluate(()=>VerdictColleagues.sync());
- assert.deepEqual(casesT.find(r=>r.case_key===K3&&r.judge_id===USERS['b@x.kr'].id&&r.state==='judged').summary.appealOf,{judge:USERS['a@x.kr'].id,parent:K3});
- await a.evaluate(()=>VerdictColleagues.sync());
- const res=await a.evaluate(id=>({st:S.cases[id].appeal,news:VerdictMedia.articles().filter(x=>/항소심 —/.test(x.title)).map(x=>x.title+' | '+x.body),generic:VerdictMedia.articles().some(x=>/이나래 판사, '/.test(x.title)&&x.title.includes(S.cases[id].trial4?'':''))}),ac);
- assert.equal(res.st.status,'decided');assert.ok(res.news.some(n=>/1심 판결 바뀜/.test(n)&&/이나래 판사가 "무죄"/.test(n)),JSON.stringify(res.news));
- console.log('  ✓ appeals between judges: offered to the colleague without the truth, banner in the courtroom, result back as news, never appealed twice');
- /* 7. (2026-11-10) a couple of judges set on the server (DB 040): sex and age, spouse first among colleagues, every
-  *    verdict of the spouse on their card, and a child counted in real days from the same date — the same in both games */
- const ida=USERS['a@x.kr'].id,idb=USERS['b@x.kr'].id,since=new Date(Date.now()-31*86400000).toISOString();
- couplesT.push({user_id:ida,spouse:idb,sex:'남',age:35,since},{user_id:idb,spouse:ida,sex:'여',age:35,since});
- for(const p of [a,b])await p.evaluate(()=>VerdictColleagues.sync());
- const cp=p=>p.evaluate(()=>{const sp=VerdictColleagues.people()[0],kid=NPC.couple_child_0;
-  return {age:age(),spouseAge:sp&&year()-NPC[sp.id].bornYear,sex:NPC.self.gender,spouse:sp&&NPC[sp.id].spouseOfPlayer,role:sp&&NPC[sp.id].role,kid:kid?.name,kids:S.couple.kids,msg:S.msgs.some(m=>/태어났어요/.test(m.body)),list:VerdictColleagues.spouseVerdicts().length}});
- const ca=await cp(a),cb=await cp(b);
- assert.equal(ca.age,35);assert.equal(cb.age,35);assert.equal(ca.spouseAge,35,'the spouse on my card is 35 too');assert.equal(cb.spouseAge,35);assert.equal(ca.sex,'남');assert.equal(cb.sex,'여');
- assert.ok(ca.spouse&&cb.spouse&&/^배우자/.test(ca.role),'the spouse comes first among the court colleagues: '+ca.role);
- /* v11 P0: children follow the game calendar, not the wall clock (the couple was set 31 real days ago: still no child) */
- assert.ok(!ca.kid&&!cb.kid&&!ca.msg,'no child before the game calendar reaches the birth date');
- const plan=await a.evaluate(()=>VerdictColleagues.familyPlan(S.couple.pair||[VerdictAuth.user.id,S.couple.spouse].sort().join(':')));
- assert.equal(JSON.stringify(plan),JSON.stringify(await b.evaluate(()=>VerdictColleagues.familyPlan([VerdictAuth.user.id,S.couple.spouse].sort().join(':')))),'one family plan in both games');
- // A plays far ahead: A meets the first child; B, still at the start, does not see A's future
- await a.evaluate(d=>{S.week=Math.ceil((d+1)/7);VerdictColleagues.familyTick()},plan[0].day);await b.evaluate(()=>VerdictColleagues.familyTick());
- const ka=await cp(a),kb0=await cp(b);assert.ok(ka.kid&&ka.msg,'A\'s calendar reached the birth');assert.ok(!kb0.kid,'B has not reached that date yet');
- await b.evaluate(d=>{S.week=Math.ceil((d+1)/7)+3;VerdictColleagues.familyTick()},plan[0].day);const kb=await cp(b);
- assert.equal(kb.kid,ka.kid,'the same child (name) in both games');
- const born=await Promise.all([a,b].map(p=>p.evaluate(()=>[NPC.couple_child_0.bornDay,NPC.couple_child_0.gender,NPC.couple_child_0.bornYear].join())));assert.equal(born[0],born[1],'same birth date and sex');
- for(const p of [a,b])await p.evaluate(()=>{VerdictColleagues.familyTick();save()});assert.equal((await cp(a)).kids,1,'never born twice');
- Object.assign(ca,{kid:ka.kid});
- assert.ok(ca.list>0,'my spouse\'s verdicts are on their card');
- await a.evaluate(()=>VerdictColleagues.sync());assert.equal((await cp(a)).kids,1,'no second child before its time');
- assert.equal(await a.evaluate(()=>age()-35),await a.evaluate(()=>year()-2012),'my age moves with my calendar');
- await a.evaluate(()=>{const sp=VerdictColleagues.people()[0];popupNPC(sp.id)});
- assert.match(await a.locator('#modal-root').innerText(),/배우자 · 같은 법원 판사[\s\S]*판결 기록 \d+건/);
- await a.screenshot({path:'qa-visuals/couple-card-'+W+'.png'});console.log('    card: '+(await a.locator('#modal-root').innerText()).replace(/\s+/g,' ').slice(0,700));
- console.log(`  ✓ couple of judges: 35 years old, spouse first, ${ca.list} verdicts on the card, child ${ca.kid} in both games`);
- console.log('PASS: colleague court (separate-witness news, colleague judges, no shared cases, verdict news)');
+ console.log('PASS: colleague court (separate-witness news, colleague judges, verdict news, nothing else shared)');
 }finally{await browser.close();server.close()}
