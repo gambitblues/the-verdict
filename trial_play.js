@@ -100,7 +100,9 @@ function evidenceSeeds(c){
  return (c.evidence||['핵심 자료','상대방 제출 자료','현장 기록']).slice(0,3).map((x,i)=>({id:'e'+i,title:String(x).split(' · ')[0],note:String(x).split(' · ')[1]||'',scope:''}));
 }
 /* Written detail for one piece of evidence: e0..e2 from the case, e3 = evidence added between trial days. */
-function evDetail(c,e){if(e?.detail)return e.detail;const cur=curOf(c);if(!cur)return null;const i=Number(String(e.id).slice(1));return e.late?cur.late:cur.evidence?.[i]||null}
+function evDetail(c,e){if(e?.detail)return e.detail;const cur=curOf(c);if(!cur)return null;const i=Number(String(e.id).slice(1)),d=e.late?cur.late:cur.evidence?.[i]||null;
+ if(d?.side&&typeof d.side==='object')return {...d,side:d.side[S.cases[c.id]?.trial4?.truth]||'n'};   // a short record's paper points where the truth of this trial is
+ return d}
 function wDetail(c,i){const tw=S.cases[c.id]?.trial4?.witnesses?.[i];if(tw?.detail)return tw.detail;return curOf(c)?.witnesses?.[i]||null}
 const claimOf=c=>curOf(c)?.claim||null,chargeOf=c=>curOf(c)?.charge||null,issuesOf=c=>curOf(c)?.issues||[];
 const prosName=c=>NPC[c.side?.[0]]?.name||'검사';

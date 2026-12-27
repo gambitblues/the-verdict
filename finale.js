@@ -56,7 +56,7 @@ const lives=()=>(S.fates||[]).filter(f=>NPC[f.id]);
 function facts(){
  const c=S.run.count||{},cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
  const w=S.turn?.wk,B=Object.values(w?.by||{});return {n:(S.run.n||0)+(w?.n||0)-(w?.by?.judge?.n||0),right:(c.S||0)+(c.A||0)+(w?.ok||0),wrong:(c.F||0)+B.reduce((a,b)=>a+b.bad,0),best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
-  gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:(S.finale?.fixed?1:0)+(S.echoes||[]).filter(e=>e.kind==='retrial'&&e.done).length,peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
+  gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:Object.values(S.cases).filter(s=>s?.corrected).length+(w?.mend||0),peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
 const off=()=>!!S.turn?.d?.out,me=()=>off()?root.VerdictWork.JOB[S.turn.d.out.k][1]:'판사',cnt=n=>off()?`사건 ${n}건`:`판결 ${n}번`;
 const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)-(S.turn?.wk?.by?.judge?.n||0)>=MIN;
 const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복을 벗는다</button>':'';
@@ -82,7 +82,7 @@ function last(){
 function mend(i){
  const s=S.finale;if(!s||s.fixed!==undefined)return;const f=mendable()[i];
  if(!f){s.fixed=null;save();return modal('불을 껐습니다','<i data-juice="echo" hidden></i><p class="cr-result">기록은 그 자리에 두고 나왔어요. 복도가 유난히 길었습니다.</p>',next('finaleNext'))}
- const [now,say]=mended(f.text);s.fixed=f.caseId;f.text=now;f.tone='good';if(S.cases[f.caseId])S.cases[f.caseId].corrected=true;
+ const [now,say]=mended(f.text);s.fixed=f.caseId;f.text=now;f.tone='good';R().setRight(f.caseId);
  if(typeof remember==='function')remember(f.id,'다시 만남',`${S.name} 판사가 퇴임하기 전에 기록을 다시 열었다`,f.caseId);save();
  modal(`${P(NPC[f.id].name,'이')} 찾아왔어요`,`<i data-juice="echo" hidden></i><div class="j-face cr-fate good"><span class="cv-portrait">${avatar(f.id)}</span><div><b>${esc(NPC[f.id].name)}</b><p>${esc(now)}</p></div></div><blockquote class="t4-excerpt t4-reveal-a">“${esc(say)}”</blockquote>`,next('finaleNext'))}
 const next=(a,l='다음 ▶')=>`<button class="btn primary full" data-action="${a}">${l}</button>`;

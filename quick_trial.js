@@ -77,7 +77,7 @@ function ability(c,t,k){
  if(k==='read'){if(hide<0)return card(0,{plain:true,text:'증인들의 얼굴을 하나씩 봅니다. 꾸며 낸 기색은 없습니다.',note:'모두 아는 대로 말하고 있어요'});(t.read??=[]).push(hide);return card(hide,{plain:true,text:`${Q().P(Q().name(t,hide),'이')} 자꾸 방청석 쪽을 봅니다. 대답이 한 박자씩 늦습니다.`,note:'말하지 않은 게 있어요'})}
  if(k==='open'){if(hide<0)return card(0,{plain:true,text:'물 한 잔을 건넸습니다. 증인은 괜찮다며 고개를 끄덕입니다.',note:'겁먹은 사람은 없어요'});
   const w=t.witnesses[hide];w.owned=true;w.nerve={vague:0,slip:0};for(const h of t.heard)if(h.w===hide&&(h.mode==='cover'||h.mode==='vague'))h.struck=true;
-  const q=TP().questions(c,t,hide).filter(v=>!(w.askedIds||[]).includes(v.id)).sort((a,b)=>!!a.auto-!!b.auto)[0];if(q&&TP().ask(c,t,hide,q.id))return {...said(c,t,hide,lastHeard(t)),free:true,note:'마음을 열었어요',j:'flip'};
+  const q=TP().questions(c,t,hide).filter(v=>!(w.askedIds||[]).includes(v.id)).sort((a,b)=>!!a.auto-!!b.auto)[0];if(q&&TP().ask(c,t,hide,q.id))return {...jot(t,'h:'+(t.heard.length-1),said(c,t,hide,lastHeard(t))),free:true,note:'마음을 열었어요',j:'flip'};
   return card(hide,{text:'아까 한 말, 다 맞는 건 아니에요. 빼 주세요.',note:'앞서 한 말을 거뒀어요'})}
  const o=TP().orders.available(c,t).find(o=>Q().exists(c,t,o));if(!o)return {doc:'기록 전체',text:'처음부터 끝까지 다시 넘겨 봤습니다. 빠진 장은 없습니다.',side:'n',free:true,note:'지금 더 찾을 자료는 없어요',j:'order'};
  const r=perform(c,t,{k:'order',id:o.key,text:'빠진 자료'});return r&&{...r,free:true,got:'기록에서 찾아낸 자료'};
@@ -92,7 +92,7 @@ function turnDay(c,st,t){
  return null;
 }
 /* three looks at a short record, four at a long one, five when the case is a big one; one more in the judge's own field */
-const total=(c,t)=>Math.max(2,(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.short||TP().curOf(c)?.decision?3:c.special||c.importance>=5?5:4)+Math.max(-1,Math.min(1,Q().extra(c))));
+const total=(c,t)=>Math.max(2,(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.short||TP().curOf(c)?.decision?3:c.special||c.importance>=5?5:4)+Math.max(-1,Math.min(2,Q().extra(c))));
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
@@ -118,16 +118,26 @@ function play(c,t){
  else opts=s.offer.map((o,i)=>optOf(o,i,'qkPick')).join('');
  modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<small>${s.n>=s.max?'다 봤어요':`${s.max-s.n}번 더 볼 수 있어요`}</small></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>${!s.illegal&&s.n<s.max&&window.VerdictMonth?window.VerdictMonth.abilities(t):''}`,'<button class="qk-close" data-action="qkLeave">잠시 멈추기</button>');
 }
+/* the notes that may still be believed: what the judgment itself could cite. A silence, a word taken back, a paper thrown out are not among them.
+ * A trial begun before v16.2 (or in the full courtroom) has no notes: they are written up from its record */
+function notes(c,t){const s=t.quick;if(!s)return [];
+ if(!s.seen){s.seen=[];for(const e of t.evidence)if(e.decision==='use'||e.decision==='conditional')jot(t,'e:'+e.id,show(c,t,e));t.heard.forEach((h,i)=>{if(h.w!=='party'&&!h.silent&&t.witnesses[h.w])jot(t,'h:'+i,said(c,t,h.w,h))})}
+ const ok=new Set(TP().citables(c,t).map(i=>i.key));return s.seen.filter(x=>ok.has(x.k))}
 function judge(c,t){
- const s=t.quick??={n:0,max:0},N=(s.seen||[]).filter(x=>!(x.k[0]==='e'&&t.evidence.find(e=>'e:'+e.id===x.k)?.decision==='exclude')),pick=N.length>1,ok=!pick||N.some(x=>x.k===s.belief);
+ const s=t.quick??={n:0,max:0},N=notes(c,t);
+ /* nothing that could be written in a judgment: one more look, chosen by the judge */
+ if(!TP().citables(c,t).length){const L=draw(c,t);if(L.length){s.max=s.n+1;s.offer=L;s.last={doc:'아직 빈 판결문',text:'지금까지 본 것으로는 판결 이유를 한 줄도 쓸 수 없습니다. 하나만 더 봅니다.',side:'n',j:'order'};save();return play(c,t)}}
+ const pick=N.length>1,ok=!pick||N.some(x=>x.k===s.belief);
  modal('당신의 결론은?',`<i data-juice="order" hidden></i>${scale(c,t)}${pick?`<p class="qk-ask">무엇이 가장 믿을 만했나요?</p><div class="qk-notes" role="radiogroup" aria-label="가장 믿은 것">${N.map(x=>`<button type="button" role="radio" aria-checked="${s.belief===x.k}" data-action="qkBelieve" data-k="${esc(x.k)}"><b>${esc(cut(x.h,26))}</b><span>${x.w?'“':''}${esc(x.x)}${x.w?'”':''}</span></button>`).join('')}</div>`:''}${window.VerdictPrecedents?.card(c)||''}<p class="qk-ask">${ok?'그렇다면':'믿은 것을 고르면 결론을 내릴 수 있어요'}</p><div class="qk-opts qk-verdicts">${c.verdicts.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkVerdict" data-id="${esc(o.id)}" ${ok?'':'disabled data-why="먼저 가장 믿은 것을 하나 고르세요."'}><span><b>${esc(Q().label(o))}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkBack">기록 다시 보기</button>');
 }
 /* was the thing that was believed true? yes · weak (it proves nothing either way) · no. With it, the paper or the words that did tell */
 function belief(c,t){
- const s=t.quick,x=s?.seen?.find(v=>v.k===s.belief)||(s?.seen?.length===1?s.seen[0]:null);if(!x)return null;const tr=t.truth,differs=o=>o&&typeof o==='object'&&tr in o&&Object.entries(o).some(([k,v])=>k!==tr&&JSON.stringify(v)!==JSON.stringify(o[tr]));
+ const s=t.quick,N=notes(c,t),x=N.find(v=>v.k===s?.belief)||(N.length===1?N[0]:null);if(!x)return null;const tr=t.truth,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),differs=o=>o&&typeof o==='object'&&tr in o&&Object.entries(o).some(([k,v])=>k!==tr&&!same(v,o[tr])),cur0=TP().curOf(c);
  const ev=d=>!d?'weak':d.only?'no':d.flaw&&d.flaw!=='none'?'weak':differs(d.excerpt)||differs(d.shows)?'yes':'weak';let v='weak';
- if(x.k[0]==='e')v=ev(TP().evDetail(c,t.evidence.find(e=>'e:'+e.id===x.k)));
- else{const h=t.heard[+x.k.slice(2)];v=!h?'weak':['cover','slip'].includes(h.mode)||h.struck?'no':h.k&&['did','didnt','reason'].includes(h.k)?h.k===tr?'yes':'no':'weak'}
+ /* a paper that was ordered is kept as it arrived, in one truth's words: the case holds all three */
+ if(x.k[0]==='e'){const e=t.evidence.find(e=>'e:'+e.id===x.k),f=e?.follow&&(cur0?.followUps||[]).find(f=>f.id===e.follow);v=ev(f?.evidence||TP().evDetail(c,e))}
+ /* words are true when they are what really happened, whoever they were meant to help */
+ else{const h=t.heard[+x.k.slice(2)],a=h&&!h.party?TP().qById(c,t,h.w,h.q)?.a:null;if(h&&h.k){const o=a&&typeof a==='object'?a:null;v=!o?h.k===tr?'yes':'no':same(o[h.k],o[tr]??o.reason)?differs({...o,[tr]:o[tr]??o.reason})?'yes':'weak':'no'}else if(h?.mode==='slip')v='no'}
  let tell=null;if(v!=='yes'){const cur=TP().curOf(c),L=[...(cur?.evidence||[]).map(d=>[d.title,d]),...(cur?.followUps||[]).filter(f=>f.evidence).map(f=>[f.evidence.title,f.evidence])].filter(([,d])=>ev(d)==='yes'&&differs(d.excerpt)),d=L[0]?.[1];if(d)tell={h:TP().tell(c,t,d.title),x:cut(TP().tell(c,t,d.excerpt[tr]),96)}}
  return {k:x.k,h:x.h,who:x.w,v,tell};
 }
@@ -140,7 +150,8 @@ function sentences(c,id){
   if(sp.ref.kind==='fine'){const r=n=>Math.max(10,Math.round(n/10)*10);add('가볍게',v=>{v.fine=r(sp.ref.lo*.6)});add('법대로',()=>{});add('무겁게',v=>{v.fine=Math.min(sp.pen.fineMax||sp.ch.fine,r(sp.ref.hi*1.5))})}
   else{if(min<=36)add('기회를 준다',v=>{v.type='suspend';v.months=six(Math.min(36,sp.ref.lo));v.susp=3});else add('가볍게',v=>{v.months=min});
    add('법대로',()=>{});if(sp.ref.hi>=180&&sp.pen.life)add('평생 가둔다',v=>{v.type='life'});else add('무겁게',v=>{v.months=six(sp.ref.hi*1.4)})}}
- else if(!sp.full){const cap=sp.cl.amount,r=n=>Math.max(10,Math.min(cap,Math.round(n/10)*10)),mid=(sp.ref.lo+sp.ref.hi)/2;add('적게',v=>{v.amount=r(mid*.5)});add('맞는 만큼',()=>{});add('넉넉히',v=>{v.amount=r(Math.max(sp.ref.hi,Math.min(cap*.9,mid*1.5)))})}
+ else if(!sp.full){const cap=Math.max(10,Math.floor(sp.cl.amount*.9/10)*10),   // a part is never the whole
+  r=n=>Math.max(10,Math.min(cap,Math.round(n/10)*10)),mid=(sp.ref.lo+sp.ref.hi)/2;add('적게',v=>{v.amount=r(mid*.5)});add('맞는 만큼',()=>{});add('넉넉히',v=>{v.amount=r(Math.max(sp.ref.hi,Math.min(cap,mid*1.5)))})}
  else add('모두 인정',v=>{v.remedies=q.remedies(c).map(x=>x.id)});
  if(!out.length)add('법대로',()=>{});
  return out;
@@ -174,7 +185,7 @@ function begin(c,st,t){
  if(!t.daysDone&&t.dates?.[t.day]==null)window.VerdictMonth?.pay();t.still=true;
  if((window.VerdictMonth?.turn().st.heart||0)>=70)t.witnesses.forEach((w,i)=>{if(w.attitude==='fear')w.nerve={vague:0,slip:0}});   // people speak more easily to this judge
  if(t.dates?.[t.day]==null){TP().openSession(c,st);TP().orders.resolve(c,t);window.VerdictV6?.onSessionOpen?.(c,t)}
- t.cards=[];t.storySeen=true;t.qLeft=t.qpd;t.quick={n:0,max:total(c,t),last:null,seen:[]};t.quick.offer=draw(c,t);
+ t.cards=[];t.storySeen=true;t.qLeft=t.qpd;t.quick={n:0,max:total(c,t),last:null};notes(c,t);t.quick.offer=draw(c,t);
 }
 function step(c,st,t,r){
  t.qLeft=t.qpd;   // picks are counted by t.quick, not by the day's questions
@@ -205,5 +216,5 @@ clicker=function(e){
  const was=ui.caseId,out=before(e);
  if((a==='acceptDocket'&&ui.caseId!==was)||a==='openCase'){const x=x_();if(x&&ui.tab==='court'&&!x.st.verdict&&!ui.modal&&on(x.t))go(x.c)}
  return out};
-window.VerdictQuick={go,on,options,draw,weigh,belief,total,sentences,always:deepAlways};
+window.VerdictQuick={go,on,options,draw,weigh,belief,sentences,total,sentences,always:deepAlways};
 })();

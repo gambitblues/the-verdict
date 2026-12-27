@@ -76,13 +76,17 @@ function onVerdict(c,t,dir,skill){
  if(steady&&g==='F'&&r.streak>1)S.steadyUsed=(S.steadyUsed||0)+1;
  t.truthShown=true;                       // told right away now; nobody confesses it again years later
  const m=match(side,t.truth,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
- const death=/살인|치사|사망|살해/.test(`${c.tag||''} ${c.legal||''} ${TP().curOf(c)?.charge?.name||''}`),kind=echoKind({crim,side,right:m,death,a:person('A'),b:person('B')&&!death,roll:T().unit(t.seed+':echo')});
+ const death=(root.VerdictAgain?.harm(TP().curOf(c)?.charge?.name||`${c.tag||''} ${c.legal||''}`))==='d',kind=echoKind({crim,side,right:m,death,a:person('A'),b:person('B')&&!death,roll:T().unit(t.seed+':echo')});
  if(kind)S.echoes.push({id:c.id+':'+kind,kind,caseId:c.id,due:r.n+1+(T().unit(t.seed+':due')<.5?0:1),v:Math.floor(T().unit(t.seed+':v')*3)});
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  {const A=root.VerdictAgain,k=A?.kindOf({crim,side,right:m});if(k&&!(TP().curOf(c)?.victimless&&['did','loose'].includes(k))){const who=crim?'A':k==='cr'?side>0?'A':'B':side>0?'B':'A',id=person(who)&&c.who[who==='A'?0:1],z=st.sentenced||{};if(id)A.keep({k,h:crim?A.harm(`${TP().curOf(c)?.charge?.name||''} ${c.tag||''}`):'',n:NPC[id].name,t:c.name,p:id,id:c.id,j:'judge',o:side>0&&crim?['life','death'].includes(z.type)?9999:z.type==='prison'?z.months||12:0:0,b:!bel||k==='free'&&bel.v!=='yes'?'':bel.h})}}
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
+/* a judgment put right, by whatever road: retrial, an appeal, an old file opened again, the last night before retirement. The person goes home,
+ * and nobody writes from prison about it any more */
+function setRight(id,text){const st=S.cases[id],c=CASES.find(x=>x.id===id);if(!st||!c)return;run();st.corrected=true;const p=NPC[c.who?.[0]],s=(p?.custodyHistory||[]).filter(x=>x.caseId===id&&!x.releasedWeek).at(-1);if(s){s.releaseWeek=S.week;p.legalStatus='무죄 확정 · 사회 복귀'}
+ S.echoes=S.echoes.filter(e=>e.done||e.caseId!==id);const f=S.fates.find(v=>v.caseId===id);if(f&&text){f.text=text;f.tone='good'}}
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
 
 /* ---------- pieces ---------- */
@@ -172,7 +176,7 @@ async function pick(k,el){
   if(!n){e.done=true;apply(o[3],f.id);save();return result(c,'이번 사건은 다른 재판부에 먼저 배당됐어요. 대신 결과를 알려 주기로 했어요.')}
   e.done=true;apply(o[3],f.id);setFate(c,...after.fate);ui.modal=null;ui.caseId=n.id;ui.t4tab='case';save();changeTab('court');toast(`${f.name} 사건을 맡았어요`);TP()?.start?.();return}
  e.done=true;e.pick=k;apply(o[3],f.id);
- if(e.kind==='retrial'){const p=NPC[c.who[0]],s=(p?.custodyHistory||[]).filter(x=>x.caseId===c.id&&!x.releasedWeek).at(-1);if(s)s.releaseWeek=S.week;S.cases[c.id].corrected=true}
+ if(e.kind==='retrial'){setRight(c.id);root.VerdictAgain?.righted(c.id)}
  if(after.next)S.echoes.push({id:c.id+':'+after.next,kind:after.next,caseId:c.id,due:run().n+after.in,v:e.v});
  if(f.id&&typeof remember==='function')remember(f.id,'다시 만남',fill(o[2],c),c.id);
  if(after.fate)setFate(c,...after.fate);
@@ -199,5 +203,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  if(a==='echoOpen'){e.preventDefault();openEcho();return}
  if(a==='echoPick'){e.preventDefault();pick(el.dataset.k,el);return}
  return before(e)};
-root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
+root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,setRight,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
 })(typeof window!=='undefined'?window:globalThis);

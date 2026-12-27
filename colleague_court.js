@@ -123,7 +123,7 @@ function appealTick(){
  for(const c of CASES){
   const x=S.cases[c.id],ap=x?.appeal,t=x?.trial4,f=t?.final;if(!ap?.by||ap.status==='decided'||!f)continue;
   if(me){const r=judgedRows.find(y=>y.case_key===keyOf(c)&&y.summary?.appealOf?.judge===me&&y.summary.appealOf.parent===keyOf(c));
-   if(r){const j=judges.get(r.judge_id),x2=r.summary;ap.status='decided';ap.result={judge:j?.judge_name||'',label:x2.label,sentence:x2.sentence||''};
+   if(r){const j=judges.get(r.judge_id),x2=r.summary;ap.status='decided';ap.result={judge:j?.judge_name||'',label:x2.label,sentence:x2.sentence||''};{const mine=sideOf(f)>0,no=/무죄/.test(String(x2.label||''));if(mine===no)window.VerdictAgain?.overturned(c.id,no)}
     const same=String(x2.label||'')===String(f.label||'')&&String(x2.sentence||'')===String(f.sentence||'');
     if(addNews({outlet:'법조일보',title:`[법원 소식] ${shortName(c)} 항소심 — ${same?'1심 판결 유지':'1심 판결 바뀜'}`,day:S.week+0.5,index:'apr'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소심',lean:'',court:true,from:mem().npc[r.judge_id]||null,
      body:`내가 1심에서 "${String(f.label||'').slice(0,40)}"을 선고한 ${shortName(c)} 사건의 항소심에서 같은 법원 ${j?.judge_name||'다른'} 판사가 "${String(x2.label||'판결').slice(0,40)}"${x2.sentence?` (${String(x2.sentence).slice(0,40)})`:''}을 선고했다. ${same?'1심 판단이 그대로 이어졌다.':'항소심은 1심과 다르게 판단했다.'}`}))added++;
@@ -135,7 +135,7 @@ function appealTick(){
   const side=sideOf(f),ts=truthSide(t.truth),wrong=(side>0&&ts==='d')||(side<0&&ts==='p');
   const change=hashOf(c.id+':apr')%100<(wrong?70:20),judge=judgeNpcName(c.id+':apj');
   const how=!change?'항소를 기각했다. 1심 판결이 그대로 확정됐다.':side>0?(ts==='d'?'1심 판결을 깨고 무죄를 선고했다.':'1심 판결을 깨고 형을 다시 정했다.'):'1심 판결을 깨고 유죄로 판단했다.';
-  ap.status='decided';ap.result={judge,npc:true,changed:change};
+  ap.status='decided';ap.result={judge,npc:true,changed:change};if(change&&(side<=0||ts==='d'))window.VerdictAgain?.overturned(c.id,side>0);
   if(addNews({outlet:'법조일보',title:`[법원 소식] ${shortName(c)} 항소심 — ${change?'1심 판결 바뀜':'1심 판결 유지'}`,day:S.week+0.5,index:'apr'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소심',lean:'',court:true,
    body:`${ap.by==='d'?'피고인':'검찰'} 쪽이 항소한 ${shortName(c)} 사건에서 ${judge?`항소심 재판부(${judge} 판사)`:'항소심 재판부'}는 ${how}`}))added++;
  }

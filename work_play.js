@@ -84,7 +84,7 @@ const END={
  deal:['서명 두 개로 끝났습니다. 아무도 웃지 않았고 아무도 울지 않았습니다.','의뢰인이 도장을 찍고 한참 봤습니다. “오늘은 자겠네요.” 그거면 된 것 같았습니다.','마지막에 한 줄을 고쳤습니다. ‘서로 연락하지 않는다.’ 그 줄에 둘 다 고개를 끄덕였습니다.'],
  no:['상대가 고개를 저었습니다. 결국 판결까지 갔고, 바란 만큼은 되지 않았습니다.','조건을 세 번 바꿨습니다. 세 번 다 돌아왔습니다. 남은 건 판결이었습니다.'],
  lazy:['재판이 끝나고 의뢰인이 물었습니다. “42쪽은 읽으셨어요?” 안 읽었습니다.','상대편이 내가 놓친 날짜를 말했습니다. 기록에 있던 날짜였습니다.']};
-function way(i){const f=file();if(!f||!isLaw()||f.q.effort==null)return;const w=ways(f)[i];if(!w)return;const [m,,p]=w,{q,w:wk}=f,ok=W.hash(seed(),'win',q.n,q.effort,m)*100<p,deal=m==='deal',bad=f.mine==='d'?f.t==='did':f.t==='didnt',clean=f.mine==='d'?f.t==='didnt':f.t==='did',lazy=q.effort===2,e=feeOf(f);
+function way(i){const f=file();if(!f||!isLaw()||f.q.effort==null)return;const w=ways(f)[i];if(!w)return;const [m,,p]=w,{q,w:wk}=f,ok=W.hash(seed(),'win',q.n,q.effort,m)*100<p,deal=q.deal=m==='deal',bad=f.mine==='d'?f.t==='did':f.t==='didnt',clean=f.mine==='d'?f.t==='didnt':f.t==='did',lazy=q.effort===2,e=feeOf(f);
  const b=ok?price(e.b*(deal?.5:1)):0;if(b){S.cash+=b;root.VerdictBook?.line('case',b)}count(ok,!ok);wk.win+=ok?1:0;
  const fx={...W.EFFORT[q.effort][4]};fx.stress=(fx.stress||0)+(ok?-2:4);fx.fame=ok?deal?1:f.imp>=5?6:4:lazy?-4:0;if(ok&&bad&&!deal)fx.stress+=5;if(!ok&&clean)fx.stress+=5;fx.heart=clean?3:0;fx.insight=q.effort===0?3:1;
  const text=pickOf(ok?deal?END.deal:END.win:deal?END.no:lazy?END.lazy:END.lose,f),after=deal?'':ok&&bad?f.mine==='d'?'내가 풀어 준 사람이 한 일이었습니다.':'없던 일로 이긴 겁니다.':!ok&&clean?'의뢰인 말이 맞았습니다.':ok&&clean?'의뢰인 말이 맞았습니다. 그 말을 믿은 사람이 하나 있었습니다.':'';
@@ -105,7 +105,7 @@ function say(v){const f=file(),k=job();if(!f||isLaw()||k==='judge'||T().ap<cost(
 /* what the seal says */
 const SEAL={'재판에 넘겼습니다':'기소','죄를 낮춰 넘겼습니다':'기소','재판에 넘기지 않았습니다':'불기소'};
 /* the person of the case is remembered (again.js): for a client, how it ended for them; for a prosecutor, whether the right one was charged */
-function keepOne(f,ok){const A=root.VerdictAgain,k=job();if(!A||!'law solo pub corp pros'.includes(k)||f.t==='reason')return;const did=f.t==='did';let kind=null,side='A';
+function keepOne(f,ok){const A=root.VerdictAgain,k=job();if(!A||f.q.deal||!'law solo pub corp pros'.includes(k)||f.t==='reason')return;const did=f.t==='did';let kind=null,side='A';
  if(k==='pros'){const v=f.q.said;kind=v==='drop'?did?'loose':'free':did?'did':null}else if(f.cr)kind=f.mine!=='d'?null:did?ok?'loose':null:ok?'free':'jail';else{side=f.mine==='d'?'B':'A';const clean=side==='B'?!did:did;kind=clean?ok?'cr':'cw':null}
  if(!kind)return;if(f.c.victimless&&['did','loose'].includes(kind))return;A.keep({k:kind,h:f.cr?A.harm(f.c.charge?.name||''):'',n:f.nm[side],t:f.title,f:faceFor(f,f.cr||side==='B'?'d':'p'),j:k,o:['jail','did'].includes(kind)?(f.imp>=5?150:24)+Math.floor(W.hash(seed(),'tm',f.q.n)*36):0})}
 function finish(f,title,tag,ok,text,after,fx,extra,j){const w=K();w.log=[...w.log,[f.q.id,job(),ok?1:0,T().m]].slice(-60);keepOne(f,ok);delete w.cur;const lv=Mo().change(T().st,fx),truth=f.fact();if(ok&&w.streak&&w.streak%5===0)root.VerdictCircle?.note(`${isLaw()?'사건을 다섯 번 이어서 이긴 날':'다섯 사건을 이어서 맞게 본 날'}`);Mo().check?.();save();
@@ -153,5 +153,7 @@ const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+el?.dataset.i,g={wkGo:start,wkEffort:()=>effort(i),wkNo:refuse,wkLook:()=>look(el.dataset.k),wkDecide:decide,wkBack:draw,wkWay:()=>way(i),wkSay:()=>say(el.dataset.v),wkLater:()=>Mo().hub(),wkDeskGo:desk,wkDesk:()=>deskPick(i),wkDoor:()=>doorPick(i),wkDoors0:door,wkDoors:doors,wkMove:()=>move(el.dataset.k)}[a];
  if(g){e.preventDefault();g();return}return before(e)};
 const score=()=>{const x=tally();return [isLaw()?'이긴 사건':'맞게 결정',`${x.right} / ${x.n}`]};
-root.VerdictWorkPlay={offer:k=>W.payOf(k,0,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
+/* a short case left open on a judge's desk before v16.2 goes back to the docket, to be heard as a trial */
+const old=()=>{const w=S.turn?.wk;if(w?.cur&&!T().pre&&job()==='judge'){const id=w.cur.id;delete w.cur;w.seen=(w.seen||[]).filter(x=>x!==id)}};
+root.VerdictWorkPlay={old,offer:k=>W.payOf(k,0,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
 })(typeof window!=='undefined'?window:globalThis);
