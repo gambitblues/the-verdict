@@ -94,7 +94,7 @@ const label=m=>`${2012+Math.floor((m+2)/12)}년 ${(m+2)%12+1}월`;
 const passiveOf=k=>S.turn?passive(S.turn.st,k)+(k==='ear'&&node('c1')||k==='ask'&&node('c2')||k==='steady'&&node('c3')?1:0)-(k==='ask'&&hpOf(S.turn)<30?1:0):0;
 const FX=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>`<i class="${k==='stress'?(v>0?'bad':'good'):v>0?'good':'bad'}">${k==='won'?`+${v}만 원`:`${k==='stress'?'스트레스':k==='hp'?'건강':STAT[k][0]} ${v>0?'+':''}${Number.isInteger(v)?v:v.toFixed(1)}`}</i>`).join('');
 const canTry=()=>!on()||turn().ap>=trialCost(turn().st);
-function pay(){if(!on()){turn();return}const t=turn();spend(Math.min(t.ap,trialCost(t.st)),'trial')}   // the very first trial is free: the month begins after it
+function pay(){if(!on()){turn();return}const t=turn();spend(Math.min(t.ap,trialCost(t.st)-(root.VerdictWave?.is()==='u'&&trialCost(t.st)>2?1:0)),'trial')}   // the very first trial is free: the month begins after it
 /* called by career_run when a verdict is given */
 function verdict(g){const t=turn(),d=up(t.st,AFTER[g],D().RATE.judgeTale);t.pt=(t.pt||0)+D().EARN[g];return d}
 function check(){const t=turn(),r=S.run||{},x={n:r.n||0,best:r.best||0,top:Math.max(...Object.keys(STAT).filter(k=>k!=='fame').map(k=>t.st[k])),stress:t.st.stress,trips:t.trips,people:(S.fates||[]).length,tale:t.tale.filter(id=>{const i=ST().STORY.findIndex(s=>s.id===id);return i>=0&&i<=10}).length,won:!!t.f.won,fame:t.st.fame,months:t.m};

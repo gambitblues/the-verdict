@@ -358,7 +358,7 @@ function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Mat
  if(k==='prof'){add('법리 실력',(st.law-50)*.4);add('학생들이 따름',(st.heart-45)*.25)}
  if(k==='pol'){add('이름이 알려진 정도',(st.fame-40)*.6);add(st.heart>=45?'사람들 말을 들음':'차갑다는 평',(st.heart-45)*.25);if(f.job===1&&rung===1)add('국선변호인 시절',6);if(f.job===2&&rung===2)add('검사 시절',8);if((f.jaeha||0)>=2)add('재하가 밀어 줌',4);if(m.alone)add('당에 맞선 적 있음',rung===4?8:-5);if(f.won)add('오병수의 무죄를 받아 냄',8);if(d.out?.lost)add('떨어져도 다시 나옴',d.out.lost*4)}
  if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.flash)add(x.flash>1?'주차장에서 도는 말':'값비싼 손목',x.flash>1?-9:-3);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('집에서 밀어 주는 힘',4);if(x.toast&&rung<=3)add('윗자리와 나눈 잔',x.toast);
- add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
+ if(x.old)add('요즘 도구를 안 쓴다는 말',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
  return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,miss=(x.d.out||x.d).miss||0;if(miss&&!T.vote)why.push(['후배들이 먼저 올라감',-Math.min(18,miss*3)/w]);const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,T.top)}}
 /* may the next rung be decided this year */
@@ -393,7 +393,7 @@ const T=()=>S.turn,Mo=()=>root.VerdictMonth,P=(n,j)=>root.VerdictTrialPlay.quick
 const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 const state=()=>T().d??=blank(Math.floor(Math.random()*1e9),yr());
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,old:root.VerdictWave?.is()==='o',known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
