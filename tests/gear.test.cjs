@@ -1,0 +1,5 @@
+/* v15.14 the post from home, and what one carries. Run: node tests/gear.test.cjs */
+const A=require('node:assert/strict'),G=require('../gear.js'),M=require('../month.js');const n=[0,0,0],sum=[0,0,0];for(let s=0;s<4000;s++){const h=G.homeOf(s);n[h]++;for(let t=0;t<14;t++)sum[h]+=G.allow(s,t).n}A.ok(n.every(x=>x>500));const av=sum.map((x,i)=>x/n[i]/14);A.ok(av[0]<8&&av[0]<av[1]&&av[1]<av[2]&&av[2]<50,av+'');
+for(const k in G.GEAR){const [,st,,,,L]=G.GEAR[k];A.ok(st==='stress'||M.STAT[st]);for(let i=1;i<3;i++)A.ok(L[i][0]>L[i-1][0]&&L[i][1]>L[i-1][1]);A.ok(L[2][1]-L[1][1]<=(L[1][1]-L[0][1]),'the best is not twice as good');A.ok(G.alive([0,0],4)&&!G.alive([0,0],5)&&G.alive([2,0],11));A.ok(G.sellFor(k,[2,0],1)<L[2][0]*.5)}
+A.deepEqual(G.apply({law:10,stress:5},{law:.1}),{law:11,stress:5});A.deepEqual(G.apply({law:-4},{law:.1}),{law:-4});for(const x of G.FAIL){A.equal(x.o.length,3);A.ok(x.o.some(o=>!o[1]));for(const o of x.o)for(const k in o[2])A.ok(k==='stress'||M.STAT[k])}
+console.log('gear tests passed · a half year from home: '+av.map(x=>x.toFixed(0)+'만').join(' · '));

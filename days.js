@@ -18,7 +18,7 @@ const tire=(hp,kind,n,sleep,max,rest=1)=>cap(hp+n*((HP[kind]||0)*(HP[kind]>3?res
 /* the same thing once more this month: less than the first time, no new scene */
 const REP={study:{law:6,stress:4},field:{insight:6,stress:3},body:{body:6,stress:-5},rest:{stress:-9},home:{stress:-8,heart:1},work:{body:2,insight:1,stress:4},tutor:{law:2,heart:2,stress:2},date:{stress:-7,heart:1},street:{heart:4,fame:3,stress:3}};
 /* how much of a written effect stays, by where in life it happens */
-const RATE={card:.16,tale:.36,course:.16,judge:.1,judgeTale:.21,again:.75};
+const RATE={card:.16,tale:.36,course:.16,judge:.097,judgeTale:.21,again:.75};
 const STATS=['insight','law','heart','body','fame'];
 /* nobody is born able to fill every bar: one gift, one weak side, the rest between (planner: "결국 풀이 되는 현상") */
 const TOPS=[94,84,76,70,62],hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};

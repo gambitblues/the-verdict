@@ -193,7 +193,7 @@ const SC=[
   ['끊고 직접 검찰청에 건다',0,{insight:3},'진짜 검찰청 직원이 웃음을 참으며 말했습니다. “오늘 판사님만 세 번째예요.”',{}],
   ['시간을 끌며 녹음한다',0,{insight:4,stress:3},'47분을 통화했습니다. 그 녹음이 경찰 교육 자료가 됐습니다. 내 목소리는 바꿔 달라고 했습니다.',{}]]
 ].map(([id,g,m,who,t,x,...o])=>({id,g,m,who,t,x,o}));
-const gapOf=r=>r<150?17:r<310?12:8;
+const gapOf=r=>r<150?22:r<310?13:7;
 /* next: who is there now, what is nearly too late goes first */
 const nextScene=(seed,r,done,has)=>{const L=SC.filter(s=>!done.includes(s.id)&&r>=s.m[0]&&r<=s.m[1]&&has(s));if(!L.length)return null;const g=L.map(s=>[s,(s.m[1]-r<gapOf(r)*2?-1:0)+hash(seed,'kn',done.length,s.id)]).sort((a,b)=>a[1]-b[1]);return g[0][0]};
 const api={HAND,handOf,warmth,hold,charm,charmWord,years,momWord,HOME,OWN,CAR,worthOf,known,says,split,caught,adviceP,odds,G,SC,gapOf,nextScene,blank,hash,cap};
@@ -306,7 +306,7 @@ function open(tab){if(!on())return;const n=N(),k=K(),t=T(),l=L(),b=L2(),c=charmN
  const fam=(who)=>{const x=n[who],cost=price(who==='mom'?6:8);return `<button type="button" data-action="knCall" data-k="${who}" ${x.call===m?'disabled':''}>${x.call===m?'통화했어요':'전화'}</button><button type="button" data-action="knMeal" data-k="${who}" ${no||x.meal===m||have()<cost?'disabled':''}>${x.meal===m?'먹었어요':`밥 ${won(cost)}`}</button>${who==='mom'?`<button type="button" data-action="knCheck" ${m-(x.chk??-99)<12||have()<price(45)?'disabled':''}>${m-(x.chk??-99)<12?'올해 검진 했어요':`검진 ${won(price(45))}`}</button>`:''}`};
  const list=tab==='fam'?[k.momGone?'':row(MOMF(),'엄마',`${momWord(n.mom.hp)}${m-n.mom.last>2?` · ${m-n.mom.last}달째 못 뵀어요`:''}`,n.mom.v,fam('mom')),row(SIBF,'동생',m-n.sib.last>3?`${m-n.sib.last}달째 연락을 못 했어요`:near(n.sib.v),n.sib.v,fam('sib')),l&&wed(l)?row(img(l.id),nameOf(l.id),'같이 사는 사람',l.v,'<button type="button" data-action="lvOpen">보기</button>'):'',k.child?row('c-f0',k.child.name,kidWord(),k.child.b):'']
   :tab==='love'?[l,b].filter(Boolean).map((x,i)=>row(img(x.id),nameOf(x.id),wed(x)?'같이 사는 사람':i?'아무도 모르는 사람':x.deep?'깊은 사이':'만나는 사람',x.v,i?'<button type="button" data-action="knSwap">보기</button>':'<button type="button" data-action="lvOpen">보기</button>')).concat((t.lh||[]).slice(-6).map(x=>row(img(x[0]),nameOf(x[0]),x[1]==='이혼'?'갈라선 사람':'헤어진 사람',0,'','off')))
-  :L_.map(x=>{const id=Object.keys(k.met).find(i=>P(i)[0]===x[0]);return row(x[1],x[0],k.gone[id]?'연락이 끊겼어요':n.ever.includes(id)?'평생 갈 사이':`${P(id)[1]} · ${Ci().level(k.v[id])}`,x[2],'',k.gone[id]?'off':'')});
+  :L_.map(x=>{const id=Object.keys(k.met).find(i=>P(i)[0]===x[0]);return row(x[1],x[0],k.gone[id]?'연락이 끊겼어요':n.ever.includes(id)?'평생 갈 사이':`${P(id)[1]} · ${Ci().level(k.v[id])}`,x[2],k.gone[id]?'':root.VerdictBond?.button(id)||'',k.gone[id]?'off':'')});
  modal('내 사람들',`${J('echo')}<div class="kn-me"><div><small>매력</small><b>${c}</b><span>${charmWord(c)}</span></div><div><small>사람들이 말하는 나</small><b class="w">${h[1]}</b><span>${h[2]}</span></div></div>
  <div class="mk-tabs">${TABS.map(([k_,x])=>`<button type="button" data-action="knTab" data-k="${k_}" aria-pressed="${k_===tab}">${x}</button>`).join('')}</div>${L_.length?orbit(L_):''}<ul class="kn-list">${list.join('')||`<li class="none">${tab==='love'?'지금은 만나는 사람이 없어요.':'아직 아는 사람이 없어요.'}</li>`}</ul>${b&&tab==='love'?`<p class="small ci-warn">이번 달에 들킬 확률 ${pct(caughtNow())}</p>`:''}`,
  `<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${tab==='love'&&!l?quiet('lvOpen','누군가를 만나러 간다'):tab==='pal'||tab==='mate'?quiet('actOpen','약속 보러 가기','data-k="meet"'):''}</div>`)}
