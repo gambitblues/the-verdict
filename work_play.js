@@ -141,5 +141,5 @@ const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+el?.dataset.i,g={wkGo:start,wkEffort:()=>effort(i),wkNo:refuse,wkLook:()=>look(el.dataset.k),wkDecide:decide,wkBack:draw,wkWay:()=>way(i),wkSay:()=>say(el.dataset.v),wkLater:()=>Mo().hub(),wkDeskGo:desk,wkDesk:()=>deskPick(i),wkDoor:()=>doorPick(i),wkDoors0:door,wkDoors:doors,wkMove:()=>move(el.dataset.k)}[a];
  if(g){e.preventDefault();g();return}return before(e)};
 const score=()=>{const x=tally();return [isLaw()?'이긴 사건':'맞게 결정',`${x.right} / ${x.n}`]};
-root.VerdictWorkPlay={score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
+root.VerdictWorkPlay={offer:k=>W.payOf(k,0,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
 })(typeof window!=='undefined'?window:globalThis);

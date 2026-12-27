@@ -242,6 +242,17 @@ const TEMPT=[
   a:[['호루라기를 분다','비겼다고 했습니다. 야유가 나왔고 누가 웃었습니다. 한 번 더 했습니다. 이번에는 정말로 비겼습니다.',{heart:6,stress:-4}],['줄을 같이 당긴다','어느 쪽이냐고 물어서 지는 쪽에 섰습니다. 졌습니다. 손바닥이 다 까졌습니다.',{heart:6,body:3,stress:-6}],['멀리서 보고만 온다','돌아오는 길에 한 사람 이름이 끝까지 생각나지 않았습니다. 기소한 날짜는 기억났습니다.',{insight:4,stress:5}]]},
  {id:'b_letter',s:'pub',who:['구치소 소인','열네 장','img:evidence-docs'],title:'열네 장짜리 편지',t:'지난달 진 사건 피고인이 편지를 보냈습니다. 열네 장입니다. 앞의 열두 장은 욕이고, 뒤의 두 장은 딸에게 전해 달라는 말입니다.',
   a:[['두 장만 딸에게 전한다','딸이 물었습니다. “앞에는요?” 날씨 얘기였다고 했습니다. 딸이 웃었습니다. “아빠가 날씨 얘기를요?”',{heart:7,stress:4}],['열두 장부터 읽는다','일곱째 장에 내가 놓친 게 하나 있었습니다. 욕 사이에요. 항소이유서 첫 줄이 됐습니다.',{insight:6,law:4,stress:6}],['면회를 간다','만나니 욕은 안 했습니다. “다 읽으셨어요?” 다 읽었다고 했습니다. 고개를 숙이더니 사과했습니다.',{heart:6,stress:5}]]},
+ /* somebody ahead or behind on the same road, with a chair to offer */
+ {id:'j_senior',s:'pros',if:x=>x.y>=3,who:['두 기수 위 선배','로펌 파트너','l-m2'],title:'선배가 비워 둔 자리',t:'먼저 나간 선배가 삼겹살을 굽습니다. “우리 회사 형사팀에 의자 하나 비워 놨어. 네가 기소하던 방식 그대로 막으면 돼. 월급은 네가 놀랄 거야.” 고기를 한 번도 안 뒤집었습니다.',
+  a:[['자리를 옮긴다','사표를 낸 날 실무관이 도장 상자를 닦아서 줬습니다. 로펌에서는 쓸 데가 없는 도장입니다. 가방에 넣어 갔습니다.',{stress:-8,fame:2},{go:'law'}],['아직 할 일이 남았다고 한다','선배가 탄 고기를 내 쪽으로 밀었습니다. “그럴 줄 알고 반만 비워 놨다.” 의자를요.',{law:3,heart:2}],['선배는 후회 안 하느냐고 묻는다','대답이 한참 걸렸습니다. “월급날은 안 해.” 한 달에 하루라는 뜻이었습니다.',{insight:5,stress:-2}]]},
+ {id:'j_mate',s:'pros',if:x=>x.y>=6,who:['연수원 동기','간판집 앞','f1-6'],title:'간판에 이름 두 개',t:'동기가 간판 견본을 들고 왔습니다. 자기 이름 옆이 비어 있습니다. “둘이 하면 월세가 반이야. 너는 사건을 볼 줄 알고 나는 손님이랑 얘기를 잘하잖아.”',
+  a:[['옆자리에 이름을 넣는다','가나다순으로 하자더니 자기 이름이 먼저였습니다. 가위바위보를 다시 했습니다.',{heart:4,stress:-5},{go:'solo'}],['빈자리를 비워 두라고 한다','간판은 한쪽이 빈 채로 걸렸습니다. 손님들이 무슨 뜻이냐고 묻는답니다.',{heart:3}],['사무실 자리부터 같이 봐 준다','세 군데를 돌았습니다. 엘리베이터 있는 데로 정해 줬습니다. 동기가 첫 달 월세를 냈다고 문자했습니다.',{insight:4,body:1}]]},
+ {id:'j_junior',s:'law',who:['대학 후배','직원 스무 명 회사 대표','m1-6'],title:'후배가 사장이 됐습니다',t:'후배가 회사를 차렸습니다. 직원이 스무 명인데 계약서를 볼 사람이 없답니다. “선배, 저희 회사로 오세요. 여섯 시에 퇴근시켜 드릴게요.” 말하는 지금이 밤 열 시입니다.',
+  a:[['회사로 들어간다','첫 주에 정말로 여섯 시에 퇴근했습니다. 둘째 주에는 아홉 시였습니다. 그래도 옆자리에 사람이 있었습니다.',{stress:-10,insight:3},{go:'corp'}],['한 달에 한 번만 가서 봐 준다','계약서 열한 장에서 고칠 데가 서른 곳 나왔습니다. 후배가 떡볶이를 샀습니다. 값은 그걸로 됐습니다.',{law:4,heart:3}],['잘 아는 변호사를 소개한다','소개받은 사람이 3년 뒤 그 회사 임원이 됐습니다. 명절마다 과일이 옵니다. 봉투는 없습니다. 확인했습니다.',{heart:3,fame:2}]]},
+ {id:'j_dean',s:'law',if:x=>x.y>=8&&x.law>=55,who:['로스쿨 시절 선배','지금은 학과장','j-f2'],title:'빈 강의실',t:'선배가 강의실 불을 켭니다. 의자가 예순 개입니다. “실제로 싸워 본 사람이 필요해. 교과서는 다들 읽으니까.” 칠판에 누가 지우다 만 글씨가 있습니다. ‘그럼 진실은?’',
+  a:[['학교로 간다','첫 시간에 그 글씨를 지우지 않고 수업을 시작했습니다. 두 시간이 모자랐습니다.',{heart:4,stress:-10},{go:'prof'}],['한 학기만 저녁 수업을 맡는다','낮에는 법정, 밤에는 강의실이었습니다. 학생들이 나보다 덜 졸았습니다.',{heart:4,fame:2,stress:6}],['글씨 밑에 답을 적고 온다','한참 생각하다 ‘모른다. 그래서 묻는다.’라고 썼습니다. 선배가 사진을 찍어 연구실에 붙였답니다.',{insight:5,heart:2}]]},
+ {id:'j_scout',s:'pub',if:x=>x.y>=3,who:['상대편 변호사이던 선배','대형 로펌','l-f3'],title:'법정 밖의 악수',t:'재판에서 두 번 나를 이기고 한 번 진 선배가 복도에서 기다립니다. “돈 없는 사람들 사건을 그렇게 하는 사람이, 돈 있는 사람들 사건은 얼마나 잘하겠어.” 명함을 내밉니다.',
+  a:[['로펌으로 간다','마지막 피고인에게 말했더니 고개를 끄덕였습니다. “축하드려요.” 그 말이 제일 무거웠습니다.',{fame:3,stress:4},{go:'law'}],['“똑같이 합니다”라고 한다','선배가 명함을 도로 넣었습니다. “그래서 온 건데.” 다음 재판에서는 내가 이겼습니다.',{heart:4,law:3}],['로펌에서 한 해 몇 건을 무료로 맡아 달라고 한다','선배가 웃다가 수첩을 꺼냈습니다. 그해 열두 건이 그쪽으로 갔습니다. 다 끝까지 해 줬답니다.',{heart:6,insight:3}]]},
  {id:'o_news',s:'any',who:['아침 방송 작가','매주 화요일','f1-8'],title:'고정 출연',t:'아침 방송에서 매주 사건을 풀어 달랍니다. 얼굴이 알려지면 길에서 사람들이 붙잡는답니다. 작가가 말합니다. “세게 말씀하실수록 좋아요.”',
   a:[['세게 말한다','“이건 무조건 유죄죠.” 석 달 뒤 무죄가 났습니다. 방송은 다음 사건으로 넘어갔습니다.',{fame:14,stress:7},{seed:'post'}],['모르는 건 모른다고 한다','작가가 땀을 흘렸습니다. 그런데 화요일마다 시청률이 조금씩 올랐습니다.',{fame:8,law:3,heart:2}],['안 나간다','화요일 아침에 늦잠을 잤습니다. 텔레비전에서 다른 사람이 세게 말하고 있었습니다.',{stress:-8}]]},
  {id:'o_junior',s:'any',who:['대학 후배','졸업반','f1-3'],title:'어느 쪽이 나아요',t:'후배가 커피를 들고 찾아왔습니다. “판사, 검사, 변호사. 셋 중에 뭐가 제일 안 후회돼요?” 받아 적을 준비를 합니다.',
@@ -402,7 +413,7 @@ function next(){const d=T()?.d,q=d?.q[0];if(!q||S.ended){Mo().hub();return}({blo
 const pardon=()=>{const f=(S.fates||[]).filter(f=>NPC[f.id]&&/교도소/.test(f.text)).at(-1);return f?NPC[f.id].name:'김영수'};
 const fill=t=>/\{P/.test(t)?t.replace(/\{P\|([^}]+)\}/g,(_,j)=>P(pardon(),j)):t;
 function showTempt(q){const t=TEMPT.find(t=>t.id===q[1]);if(!t){shift();return next()}
- modal(t.title,`${J('witness')}${faceOf(t.who)}<p class="fi-lead">${esc(fill(t.t))}</p><div class="qk-opts">${t.a.map((o,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsPick" data-i="${i}"><span><span>${esc(o[0])}</span>${o[3]?.go?'<b>법복을 벗어요</b>':''}</span></button>`).join('')}</div>`,'<p class="se-note">지금은 아무도 몰라요. 나중 일은 모르는 거고요.</p>')}
+ modal(t.title,`${J('witness')}${faceOf(t.who)}<p class="fi-lead">${esc(fill(t.t))}</p><div class="qk-opts">${t.a.map((o,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsPick" data-i="${i}"><span><span>${esc(o[0])}</span>${o[3]?.go?`<b>${out()?`${OUT[o[3].go][0].n} · 월급 ${root.VerdictWorkPlay.offer(o[3].go).toLocaleString()}만 원${o[3].go==='solo'?' + 수임료':''}`:'법복을 벗어요'}</b>`:''}</span></button>`).join('')}</div>`,'<p class="se-note">지금은 아무도 몰라요. 나중 일은 모르는 거고요.</p>')}
 function pick(i){const d=state(),q=d.q[0],t=q?.[0]==='tempt'&&TEMPT.find(t=>t.id===q[1]),o=t?.a[i];if(!o)return;shift();d.done=[...d.done,t.id].slice(-90);
  const ch=Mo().change(T().st,o[2]);root.VerdictStory.flags(T().f,o[2]);const x=o[3]||{};if(x.seed)plant(d,x.seed,yr());if(x.mark)d.marks[x.mark]=1;d.moved=1;(T().book??=[]).push(['d:'+t.id,i,T().m,o[0]]);if(x.go)leave(x.go);save();
  modal(t.title,`${J(x.go?'season':'echo')}${quote(fill(o[1]))}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,x.go?go('새 명함을 받는다 ▶'):stack())}
@@ -411,7 +422,7 @@ const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
 function leave(k,r=0,first){const d=state();if(!first)was();d.out={k,r,since:yr(),lost:0};settle();
  if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법조일보')}
-function settle(){const d=state();if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');T().done={};if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
+function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');T().done={};if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first){const d=state();if(k!=='judge')return leave(k,r,first);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
  if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`재판을 직접 결론 내리는 자리로 갔다.`,'법조일보')}
