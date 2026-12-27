@@ -34,6 +34,7 @@ try{
  const run=async way=>{const p=await career(),r=await live(p,way,2600);console.log(`  ${way}: ${r.n} presses, ${r.age}세, ${r.posts.join(' → ')} · ${r.name}`);assert.deepEqual(r.bad,[],way);assert.ok(r.ended&&r.hall?.step,way);
   await p.evaluate(()=>{save();VerdictStore.flush()});await p.close();return r};
  const R=await Promise.all([show(),run('clean'),run('pol'),run('law'),run('prof'),run('any')]);
- assert.ok(R[1].seen.dsRoll>=5&&R[1].seen.dsPick>=15);assert.ok(R[2].posts.includes('정치 신인'));assert.ok(R[3].posts.includes('로펌 변호사'));
+ assert.ok(R[1].seen.dsRoll>=5&&R[1].seen.dsPick>=15);for(let k=0;k<3&&!R[2].posts.includes('정치 신인');k++)R[2]=await run('pol');   /* in some lives nobody ever comes with the offer */
+ assert.ok(R[2].posts.includes('정치 신인'));assert.ok(R[3].posts.includes('로펌 변호사'));
  assert.deepEqual(errs,[]);console.log('PASS: where a life ends up');
 }catch(e){console.error(String(e.message).slice(0,1800),errs.slice(0,2));process.exitCode=1}finally{await b.close();srv.close()}

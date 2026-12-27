@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {letterPrompt,checkLetter,memoirPrompt,checkMemoir} from '../src/prompts.js';
+import {handle} from '../src/index.js';
+const L={name:'고은찬',job:'유도 국가대표',nature:'말보다 행동',speech:'친한 사이의 반말',year:2020,memories:['2013년: 공책 한 권','2016년: 한강에서 달리기'],draft:'야, 편지는 오랜만이다. 2013년 공책 한 권 있잖아. 밥은 네가 사.'};
+const good='야, 나 은찬이야. 네가 빌려준 공책 아직도 내 가방에 있어. 표지는 떨어졌고 땀 냄새가 나는데 못 버리겠더라. 그때 글씨는 네가 더 못 썼어.\n시합 전날이면 한 장씩 펴 봐. 무슨 말인지 모르겠는데 그냥 마음이 놓여. 이번 달에 올라가면 전화할게. 밥은 네가 사.';
+test('a letter keeps to what was lived',()=>{const r=letterPrompt(L);assert.equal(r.error,undefined);assert.ok(r.input.includes('공책 한 권'));
+ assert.equal(checkLetter(L,{text:good}).ok,true);assert.equal(checkLetter(L,{text:good+' 2017년에 말이야.'}).why,'numbers');assert.equal(checkLetter(L,{text:good+' https://a.b'}).why,'script');
+ assert.equal(checkLetter(L,{text:'야.'}).why,'length');assert.equal(checkLetter(L,{text:'오늘은 하늘이 맑았다. '.repeat(8)}).why,'nothing_lived');assert.equal(letterPrompt({...L,memories:[]}).error,'missing_text')});
+const T='복도는 길었고 신발 소리가 먼저 갔다. 공책을 덮고 불을 껐다. 창밖에 비가 내렸고 나는 우산이 없었다. 누가 문 앞에 커피를 두고 갔는데 식어 있었다. 그래도 마셨다. 그날은 그걸로 됐다고 생각했다.';
+const M={years:40,verdicts:311,lines:['2013년: 고은찬과 공책 한 권'],people:['고은찬'],draft:['가','나','다','라','마'].map(title=>({title,text:'분식집 위층에서 자랐다.'}))};
+test('a memoir has its five chapters under the game\'s own titles',()=>{assert.equal(memoirPrompt(M).error,undefined);const out={chapters:M.draft.map(()=>({title:'딴 제목',text:T}))},v=checkMemoir(M,out);assert.equal(v.ok,true);assert.equal(v.value.chapters[0].title,'가');
+ assert.equal(checkMemoir(M,{chapters:out.chapters.slice(1)}).why,'chapters');assert.equal(checkMemoir(M,{chapters:out.chapters.map((c,i)=>i?c:{...c,text:T+' 판결은 500번이었다.'})}).why,'numbers');assert.equal(memoirPrompt({...M,draft:[]}).error,'missing_text')});
+test('one paid call for a letter, never a second',async()=>{let ai=0;const j=(b,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{'content-type':'application/json'}});
+ const env={SUPABASE_URL:'https://db',SUPABASE_ANON_KEY:'a',SUPABASE_SERVICE_ROLE_KEY:'s',OPENAI_API_KEY:'k',MODEL_TALK:'m',PRICES:'{"m":{"in":0.1,"out":0.5}}',VERIFY:'1',ALLOWED_ORIGINS:'https://x'};
+ const f=async u=>{u=String(u);if(u.includes('api.openai.com')){ai++;return j({output_text:JSON.stringify({text:good}),usage:{input_tokens:700,output_tokens:200}})}if(u.includes('/auth/v1/user'))return j({id:'u1',email:'p@example.com'});if(u.includes('ai_reserve'))return j(1);if(u.includes('ai_finish'))return j(null);return j([{user_id:'u1',id:'u1',active:true}])};
+ const r=await handle(new Request('https://w/ai/letter',{method:'POST',headers:{authorization:'Bearer t','content-type':'application/json'},body:JSON.stringify(L)}),env,f),d=await r.json();assert.equal(r.status,200,JSON.stringify(d));assert.equal(d.ok,true,JSON.stringify(d));assert.equal(ai,1)});

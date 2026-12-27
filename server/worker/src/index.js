@@ -21,7 +21,7 @@ import {publicSharedMotions,sharedMotionDecision} from './shared_motions.js';
 import {validateSharedJudgment,adjudicateSharedJudgment,sharedJudgmentHash} from './shared_judgment.js';
 import {freeOrderPrompt,verifyFreeOrderReply} from './free_order_intent.js';
 import {p5PanelRoute} from './p5_panel_routes.js';
-import {npcPrompt,judgmentPrompt,checkNpc,checkJudgment,openingPrompt,checkOpening,closingPrompt,checkClosing,exchangePrompt,checkExchange,evidencePrompt,checkEvidence,verifyPrompt} from './prompts.js';
+import {npcPrompt,judgmentPrompt,checkNpc,checkJudgment,openingPrompt,checkOpening,closingPrompt,checkClosing,exchangePrompt,checkExchange,evidencePrompt,checkEvidence,verifyPrompt,letterPrompt,checkLetter,memoirPrompt,checkMemoir} from './prompts.js';
 
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8',...headers}});
 
@@ -104,7 +104,9 @@ const KINDS={
  opening:{model:env=>env.MODEL_TALK,build:openingPrompt,check:checkOpening,maxTokens:700},
  closing:{model:env=>env.MODEL_TALK,build:closingPrompt,check:checkClosing,maxTokens:700},
  exchange:{model:env=>env.MODEL_TALK,build:exchangePrompt,check:checkExchange,maxTokens:550},
- evidence:{model:env=>env.MODEL_TALK,build:evidencePrompt,check:checkEvidence,maxTokens:650}
+ evidence:{model:env=>env.MODEL_TALK,build:evidencePrompt,check:checkEvidence,maxTokens:650},
+ letter:{model:env=>env.MODEL_TALK,build:letterPrompt,check:checkLetter,maxTokens:900},
+ memoir:{model:env=>env.MODEL_TALK,build:memoirPrompt,check:checkMemoir,maxTokens:4000}
 };
 
 export async function handle(req,env,fetcher=fetch){
@@ -676,7 +678,7 @@ export async function handle(req,env,fetcher=fetch){
  if(url.pathname==='/ai/usage'&&req.method==='GET'){
   const u=await usageToday(env,uid,fetcher);return json({today:u,limits:{calls:Number(env.DAILY_CALLS||300),usd:Number(env.DAILY_USD||1)}},200,head);
  }
- const kind=(url.pathname.match(/^\/ai\/(npc|judgment|opening|closing|exchange|evidence)$/)||[])[1];
+ const kind=(url.pathname.match(/^\/ai\/(npc|judgment|opening|closing|exchange|evidence|letter|memoir)$/)||[])[1];
  if(!kind||req.method!=='POST')return json({error:'not_found'},404,head);
 
  let payload;try{payload=await req.json()}catch{return json({error:'bad_json'},400,head)}
