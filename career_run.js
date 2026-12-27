@@ -78,6 +78,8 @@ function onVerdict(c,t,dir,skill){
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
+/* a short trial (work_play.js): it counts, for half */
+const light=g=>{const r=run();root.VerdictSeason?.season();const res=advance(r,g,{rate:stepRate()*.5});if(res.up)climbed(res.to.step-res.from.step);const t=S.turn;if(t)t.pt=(t.pt||0)+(g==='A'?1:0);return res};
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
 
 /* ---------- pieces ---------- */
@@ -189,5 +191,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  if(a==='echoOpen'){e.preventDefault();openEcho();return}
  if(a==='echoPick'){e.preventDefault();pick(el.dataset.k,el);return}
  return before(e)};
-root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
+root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,light,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
 })(typeof window!=='undefined'?window:globalThis);

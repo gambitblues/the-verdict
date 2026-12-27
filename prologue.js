@@ -18,12 +18,15 @@ const ageAt=t=>19+Math.floor((t+1)/2);
 /* v16 (planner: "변호사인생 6개월씩 가는 것도 해제하고 시간 똑같이"): the half-years end with the training. From the first business card on, everybody
  * lives by the month. w = the spring the card is printed. A pass while still at school waits for the diploma (phase 'wait').
  * Whoever keeps failing may keep trying to the last exam there ever was, in 2017 (t 25), or go to law school in any spring (f.ls). */
-const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8),w=a+6+(f.again?2:0);return {a,w,end:w}}if(!f.pt)return null;const a=Math.max(10,f.pt+1);return {a,w:a+4,end:a+4}};
-const phase=(t,f)=>{if(t<8)return 'univ';const w=way(f);return !w?'exam':t<w.a?f.pt&&f.way!==2?'wait':'exam':f.way===2?'school':'inst'};
+/* one more year before the university (high.js) pushes everything written by the calendar back a year */
+const sh=f=>f&&f.re?2:0;
+const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8+sh(f)),w=a+6+(f.again?2:0);return {a,w,end:w}}if(!f.pt)return null;const a=Math.max(10,f.pt+1);return {a,w:a+4,end:a+4}};
+const phase=(t,f)=>{if(t<8+sh(f))return 'univ';const w=way(f);return !w?'exam':t<w.a?f.pt&&f.way!==2?'wait':'exam':f.way===2?'school':'inst'};
 const lastOf=f=>{const w=way(f);return w?w.end-1:99},isLast=(t,f)=>t>=lastOf(f);
-const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at,W=f=>way(f)?.w??99,A=f=>way(f)?.a??99;
+const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,W=f=>way(f)?.w??99,A=f=>way(f)?.a??99;
+const UNIN=['지방 국립대 법학과','수도권 법학과','서울 안 법학과','이름난 대학 법학과'];
 const PLACE={univ:'법학과',exam:'신림동 고시촌',school:'로스쿨',inst:'사법연수원',wait:'연수원 입소를 기다리며',new:'새내기 변호사',work:'변호사'};
-const place=(t,f)=>PLACE[phase(t,f)]+(t<8?` ${Math.floor(t/2)+1}학년`:'');
+const place=(t,f)=>(t<8+sh(f)&&f.uni!==undefined?UNIN[f.uni].replace(' 국립대','').replace(' 법학과',''):PLACE[phase(t,f)])+(t<8+sh(f)?` ${Math.floor((t-sh(f))/2)+1}학년`:'');
 const law=f=>f._?.law||0,ins=f=>f._?.insight||0,hrt=f=>f._?.heart||0;
 /* v15.8 an exam is a chance, and the study moves it (planner, 2026-12-27: "시험은 노력여하에 따라 확률로 합격").
  * LINE = the 법리 that makes it even: the first try while still at school · the second · the later ones · the bar exam.
@@ -36,14 +39,14 @@ const paper=(id,line,yes,no,win,lose)=>[['아는 문제부터 차근차근 쓴�
 /* the long way: a card table every spring, an exam every autumn, to the end of 2017 */
 const SPRING=[[14,'비어 있는 원서','재하가 준 원서가 아직 책상에 있습니다. 이름 칸이 비어 있습니다. 옆방에는 모르는 사람이 이사 왔습니다. 벽을 두 번 두드립니다.'],[16,'고시원 총무','고시원 총무가 됐습니다. 방값이 공짜입니다. 새로 온 스무 살이 묻습니다. “형님은, 아니 선배님은 몇 년째세요?” 접힌 원서가 책 사이에서 나옵니다.'],[18,'동창 결혼식','축의금 봉투에 이름을 쓰는데 옆 사람이 직업을 묻습니다. “공부해요.” 다들 고개를 끄덕입니다. 돌아오는 지하철에서 원서를 폈습니다.'],[20,'줄어드는 식당','고시촌 식당이 또 하나 문을 닫았습니다. 식권이 여섯 장 남았는데 돈으로 돌려줬습니다. 주인이 말합니다. “학생도 이제 그만 내려가.”'],[22,'선배의 전화','먼저 붙은 스터디 선배가 전화했습니다. “우리 사무실에 사무장 자리가 비는데. 월급은 적어도 밥은 줘.” 만년필을 만지작거립니다.'],[24,'마지막 봄','내년부터는 이 시험이 없어진답니다. 올가을이 마지막입니다. 벽에 붙은 시간표가 누렇게 바랬습니다.']];
 const FALL=[[15,'여섯 번째 사법시험','시험장 앞에서 엿을 파는 할머니가 나를 알아봅니다. “또 왔네.” 하나를 그냥 줍니다.','붙었습니다. 엿 할머니에게 전화할 수는 없어서 이듬해 시험날 찾아갔습니다. 한 판을 다 샀습니다.','없었습니다. 엿이 아직 주머니에 있었습니다. 종이째 녹아 있었습니다.'],[17,'일곱 번째 사법시험','감독관이 신분증을 보고 다시 나를 봅니다. 대학 동기였습니다.','붙었습니다. 감독관이던 동기가 먼저 문자를 했습니다. ‘그날 말 못 했는데, 네 답안지 뒤집을 때 손이 안 떨리더라.’','없었습니다. 동기에게서 문자가 왔습니다. ‘밥 먹자.’ 그것만 적혀 있었습니다.'],[19,'여덟 번째 사법시험','뽑는 사람이 해마다 줄어듭니다. 올해는 이백 명입니다. 대신 앞뒤 자리가 비어서 팔을 벌릴 수 있습니다.','이백 명 안에 이름이 있었습니다. 엄마가 가게 문에 써 붙였습니다. ‘오늘 떡볶이 공짜.’','없었습니다. 이백 명의 이름을 다 읽었습니다. 끝까지 읽은 건 처음입니다.'],[21,'아홉 번째 사법시험','볼펜을 바꿨습니다. 손목이 아파서 가벼운 걸로요. 재하가 준 만년필은 가방에 넣어 왔습니다.','붙었습니다. 재하에게 전화했더니 판사가 재판 중이랍니다. 저녁에 재하가 말했습니다. “휴정하고 나와서 울었다. 농담이야.” 농담이 아니었습니다.','없었습니다. 만년필을 꺼내 잉크를 갈았습니다. 할 일이 그것밖에 생각나지 않았습니다.'],[23,'열 번째 사법시험','같이 공부하던 사람이 이제 둘 남았습니다. 셋이 도시락을 까먹습니다. 아무도 시험 얘기를 안 합니다.','붙었습니다. 남은 두 사람이 나를 헹가래 치려다 놓쳤습니다. 엉덩이가 일주일 아팠습니다.','셋 다 없었습니다. 셋이서 고시촌을 한 바퀴 돌았습니다. 불 켜진 창이 열한 개였습니다.'],[25,'마지막 사법시험','우리나라에서 치르는 마지막 사법시험입니다. 쉰 명을 뽑습니다. 문 앞에서 기자들이 사진을 찍습니다.','마지막 쉰 명 가운데 하나였습니다. 뉴스에 뒤통수가 나왔습니다. 엄마는 뒤통수만 보고 알아봤습니다.','없었습니다. 시험장 문이 닫히는 소리를 들었습니다. 이제 정말로 닫혔습니다. 신림동 방을 비우는 데 상자 네 개면 됐습니다.']];
-const LATE=[...FALL.map(([t,title,x,y,n],i)=>({id:'exam'+(5+i),at:t,when:f=>f.way!==2&&!f.pt,title,who:['2차 시험',`${2005+Math.floor(t/2)}년 가을`,'img:tile-civil'],t:f=>`${x} (지금 법리 ${law(f)})`,a:paper('exam'+(5+i),LINE[2],y,n,{fame:4,stress:-18,f_pt:t},{stress:12,law:3,heart:2})})),
- ...SPRING.map(([t,title,x])=>({id:'spring'+t,at:t,when:f=>f.way!==2&&!f.pt,title,who:['윤재하가 준 원서',`${2005+t/2}년 봄, 신림동`,'img:evidence-docs'],t:x,
+const LATE=[...FALL.map(([t,title,x,y,n],i)=>({id:'exam'+(5+i),at:t,when:f=>f.way!==2&&!f.pt&&!(t===15&&f.re),title,who:['2차 시험',`${2005+Math.floor(t/2)}년 가을`,'img:tile-civil'],t:f=>`${x} (지금 법리 ${law(f)})`,a:paper('exam'+(5+i),LINE[2],y,n,{fame:4,stress:-18,f_pt:t},{stress:12,law:3,heart:2})})),
+ ...SPRING.map(([t,title,x])=>({id:'spring'+t,at:t,when:f=>f.way!==2&&!f.pt&&!(t===14&&f.re),title,who:['윤재하가 준 원서',`${2005+t/2}년 봄, 신림동`,'img:evidence-docs'],t:x,
   a:[['한 해만 더 본다','달력을 새로 걸었습니다. 가을에 동그라미를 쳤습니다. 해마다 같은 자리입니다.',{law:4,stress:5}],['알바를 하면서 본다','새벽 물류 창고에서 상자를 나르고 낮에 책을 폈습니다. 돈이 모이니 숨이 좀 쉬어졌습니다. 책은 조금 덜 읽었습니다.',{body:3,stress:-5,law:1,won:240}],['로스쿨에 간다','원서에 이름을 썼습니다. 재하가 사 온 지 '+['반년','2년','3년','4년','5년','6년'][(t-14)/2]+' 만이었습니다. 고시원 방문을 닫는데 벽 너머에서 누가 두 번 두드렸습니다. 나도 두드렸습니다.',{heart:4,stress:-4,f_way:2,f_ls:t,f_jaeha:1}]]})),
  {id:'spring26',at:26,when:f=>f.way!==2&&!f.pt,title:'시험이 없어진 봄',who:['윤재하','판사',F.jaeha],t:'신림동에 카페가 생겼습니다. 시험은 이제 없습니다. 재하가 커피를 사면서 묻습니다. “법, 아직 하고 싶어?” 대답이 바로 나와서 나도 놀랐습니다.',
   a:[['로스쿨에 간다','서른한 살 신입생이었습니다. 첫날 조교로 오해받았습니다. 자리를 알려 달라기에 알려 줬습니다.',{heart:4,stress:-4,f_way:2,f_ls:26}],['사무장으로 일하며 야간에 준비해 간다','변호사 사무실에서 1년 할 일을 석 달에 배웠습니다. 면접에서 그 석 달 얘기만 했습니다. 붙었습니다.',{insight:5,law:2,f_way:2,f_ls:26}],['엄마에게 먼저 묻는다','“여태 한 게 아까워서 가는 거면 가지 마. 하고 싶어서 가는 거면 가고.” 하고 싶어서였습니다.',{heart:6,stress:-6,f_way:2,f_ls:26,f_mom:1}]]}];
 const PRE=[
  {id:'grad',at:0,title:'졸업식',who:['엄마','분식집 주인',F.mom],
-  t:'꽃다발은 옆 반 것보다 작았습니다. 엄마 앞치마에 떡볶이 국물이 묻어 있습니다. 가게를 비우고 온 겁니다. “법대라니. 우리 집안에 그런 사람이 없는데. 왜 거기야?”',
+  t:f=>(f.re?'작년 졸업식에는 안 갔습니다. 엄마가 1년 늦은 꽃다발을 들고 대학 정문에 서 있습니다. ':'')+'꽃다발은 옆 반 것보다 작았습니다. 엄마 앞치마에 떡볶이 국물이 묻어 있습니다. 가게를 비우고 온 겁니다. “법대라니. 우리 집안에 그런 사람이 없는데. 왜 거기야?”',
   a:[['아빠 일 때문에','재작년, 아빠 택시가 신호를 어겼다고 했습니다. 아빠는 파란불이었다고 했고, 아무도 듣지 않았습니다. 엄마는 꽃다발만 만졌습니다.',{heart:4,law:2,f_why:1}],
      ['말로 지는 게 싫어서','엄마가 웃었습니다. “그래, 넌 여섯 살 때도 아빠를 말로 이겼지.” 그날 저녁은 짜장면이었습니다.',{law:4,f_why:2}],
      ['점수에 맞춰서','“솔직해서 좋네.” 엄마는 사진을 한 장 더 찍자고 했습니다. 눈을 감고 나왔습니다.',{body:3,stress:-3,f_why:3}]]},
@@ -300,6 +303,6 @@ const TALKS=[
 const start=()=>({insight:12,law:8,heart:20,body:45,fame:0,stress:10});
 const val=(x,f)=>typeof x==='function'?x(f):x;
 const next=(t,done,f)=>PRE.find(s=>!done.includes(s.id)&&t>=atOf(s,f)&&(!s.when||s.when(f)))||null;
-const api={JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
+const api={sh,JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictPrologue=api;
 })(typeof window!=='undefined'?window:globalThis);

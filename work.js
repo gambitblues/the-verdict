@@ -39,7 +39,9 @@ const FIRST=[
  ['law','대형 로펌에 지원한다','월급이 제일 많고 퇴근이 제일 늦어요',s=>46+(s.law-42)*2.4+s.fame*.5+(s.heart-32)*.3],
  ['pub','국선전담변호사에 지원한다','돈이 없는 피고인을 맡아요',s=>62+(s.heart-34)*1.3+(s.law-40)*.8],
  ['solo','사무실을 연다','간판부터 내가 달아요. 버는 만큼 벌어요',()=>100]];
-const firstP=(k,s)=>k==='solo'?100:Math.round(cap(FIRST.find(f=>f[0]===k)[3](s),6,94));
+/* what the diploma says: it opens a tower's door a little, and nobody else asks for long */
+const paper=(k,f={})=>{const g=f.gpa?f.gpa-3.2:0,u=f.uni===undefined?0:f.uni-1.5;return k==='law'?u*5+g*10:k==='judge'?g*5:k==='pros'?g*5+u*1.5:0};
+const firstP=(k,s,f)=>k==='solo'?100:Math.round(cap(FIRST.find(f=>f[0]===k)[3](s)+paper(k,f),6,94));
 /* a judge straight from the institute: to 2012. After that 3 years of work first, from 2018 five */
 const needYears=y=>y<=2012?0:y<=2017?3:5;
 
