@@ -2,7 +2,7 @@ name: Balance gates
 on:
   push:
     branches: [develop]
-    paths: ['days.js', 'month.js', 'prologue.js', 'campus.js', 'story.js', 'circle.js', 'market.js', 'love.js', 'wager.js', 'destiny.js', 'tests/balance.cjs', '.github/workflows/balance.yml']
+    paths: ['days.js', 'month.js', 'prologue.js', 'campus.js', 'story.js', 'circle.js', 'market.js', 'love.js', 'wager.js', 'destiny.js', 'tests/balance.cjs', 'tests/story-pace.mjs', '.github/workflows/balance.yml']
   workflow_dispatch:
 jobs:
   balance:
@@ -19,3 +19,8 @@ jobs:
         run: |
           set -o pipefail
           node tests/balance.cjs --lives 200 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Four lives pressed through, every scene written down
+        run: |
+          set -o pipefail
+          npm install --no-save playwright && npx playwright install --with-deps chromium
+          node tests/story-pace.mjs | tee -a "$GITHUB_STEP_SUMMARY"

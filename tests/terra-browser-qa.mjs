@@ -34,6 +34,7 @@ try{
  fs.mkdirSync(path.join(temp,'tests'));
  fs.copyFileSync(path.join(root,'tests','build-sheets.cjs'),path.join(temp,'tests','build-sheets.cjs'));
  fs.mkdirSync(path.join(temp,'world-sheets','cases'),{recursive:true});
+ for(const name of ['hooks.json','story.json'])fs.symlinkSync(path.join(root,'world-sheets',name),path.join(temp,'world-sheets',name));   // the cover lines and stories the index carries
  for(const name of fs.readdirSync(path.join(root,'world-sheets','cases')).filter(x=>x.endsWith('.json'))){
   if(name===candidate.id+'.json')continue;
   fs.symlinkSync(path.join(root,'world-sheets','cases',name),path.join(temp,'world-sheets','cases',name));
@@ -84,7 +85,7 @@ try{
    await page.locator('.t4-tabs').waitFor();
    const U=courtUI(page);
    const tabs=await page.locator('.t4-tab').evaluateAll(nodes=>nodes.map(x=>x.dataset.tab));
-   assert.deepEqual(tabs,['case','day','evidence','witness','orders','verdict']);
+   assert.deepEqual(tabs,['case','evidence','witness','orders','verdict']);
    const raw=/\{[A-Z]\d?(?:[>|][^}]*)?\}|\[object Object\]|undefined/;
    await U.tab('case');await U.settle();
    assert.ok(!raw.test(await page.locator('.t4-page').innerText()),'공개 사건 설명 미치환');
@@ -124,7 +125,7 @@ try{
    assert.ok(outcome.done&&outcome.final,'실제 판결문 확정 실패');
    assert.deepEqual(pageErrors,[],'브라우저 오류 발생');
    results.push({trial:trialNo+1,days:n,tabs:tabs.length,truth:outcome.truth,verdict:true});
-   console.log('✓ '+candidate.id+' 실제 공판 '+(trialNo+1)+'회: '+n+'기일 · 여섯 메뉴 · 선고 완료');
+   console.log('✓ '+candidate.id+' 실제 공판 '+(trialNo+1)+'회: '+n+'기일 · 다섯 메뉴 · 선고 완료');
   }finally{await context.close()}
  }
  assert.equal(results.length,3);

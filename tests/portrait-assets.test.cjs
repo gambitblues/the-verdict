@@ -12,7 +12,8 @@ assert.equal(expected.length,116);
 assert.deepEqual(fs.readdirSync(dir).filter(f=>f.endsWith('.webp')).sort(),expected.sort());
 const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
 const precache=vm.runInNewContext(sw+'\nPORTRAITS',{self:{addEventListener(){}}});
-assert.deepEqual(Array.from(precache).sort(),expected.map(x=>'./art/people/'+x));
+assert.deepEqual(Array.from(precache).filter(x=>x.startsWith('./art/people/')).sort(),expected.map(x=>'./art/people/'+x));
+for(const x of precache)assert.ok(fs.existsSync(path.join(__dirname,'..',x)),x);   // the judge's own faces too
 function dimensions(buf){
  assert.equal(buf.toString('ascii',0,4),'RIFF');
  assert.equal(buf.toString('ascii',8,12),'WEBP');
