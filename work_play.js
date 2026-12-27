@@ -7,7 +7,7 @@ const W=root.VerdictWork,esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp
 const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,V=()=>root.VerdictCurated,PR=()=>root.VerdictPrologue;
 const K=()=>{const w=(T().wk??=W.blank());w.by??={};return w};
 const job=()=>Ds()?.out()?.k||'judge',rung=()=>{const d=T()?.d;return d?(d.out?d.out.r:d.rank):0},never=()=>!!T()?.d?.out&&!T().d.left;
-const yr=()=>Ds().yr(),y0=()=>2012+Math.floor(((T().m0||0)+2)/12),yrs=()=>Math.max(0,yr()-y0()),mon=()=>(T().m+2)%12+1;
+const yr=()=>Ds().yr(),y0=()=>2012+Math.floor(((T().m0||0)+2)/12),yrs=()=>Math.max(0,Math.floor((T().m-(T().m0||0))/12),T().wk?.y0?yr()-T().wk.y0:0),mon=()=>(T().m+2)%12+1;
 const J=k=>`<i data-juice="${k}" hidden></i>`,btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,quit='<button class="qk-close" data-action="wkLater">나중에 이어서 하기</button>';
 const quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`,won=n=>`${Math.round(n).toLocaleString()}만 원`;
 const cut=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();if(x.length<=n)return x;const s=x.split(/(?<=[.?!])\s+/);let o=s[0];for(let i=1;i<s.length&&(o+' '+s[i]).length<=n;i++)o+=' '+s[i];return o.length<=n?o:o.slice(0,n-1).trim()+'…'};
@@ -49,7 +49,7 @@ const waiting=()=>{modal('기록을 가져오는 중','<div class="wk-wait" role
 async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended)return;
  if(Sh()&&!Sh().ids().length){const m=waiting();try{await Sh().load();if(ui.modal!==m)return;ui.modal=null}catch{if(ui.modal===m){ui.modal=null;render()}if(k==='judge'||w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
  if(w.cut?.v===1)return modal(k==='solo'?'닫힌 사무실':'나가지 않는 날',`${J('echo')}<p class="fi-lead">${w.cut.until-t.m}달 뒤에 다시 일할 수 있어요.</p>`,btn('hubGo','돌아가기 ▶'));
- if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,heatOf),n:w.n+w.seen.length};w.seen=[...w.seen,w.cur.id].slice(-260);save()}
+ if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,heatOf),n:w.sn=(w.sn??w.n+w.seen.length)+1};w.seen=[...w.seen,w.cur.id].slice(-260);save()}
  const id=w.cur.id;if(!caseOf(id)){delete w.cur;save();return start()}if(!ready(id)){waiting();const m=ui.modal;try{await V().load(id)}catch{if(ui.modal===m){ui.modal=null;render()}return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}if(ui.modal!==m)return}
  draw()}
 function draw(){const f=file();if(!f)return Mo().hub();const {q}=f;return isLaw()?q.effort==null?intake(f):record(f):record(f)}
@@ -106,7 +106,7 @@ function say(v){const f=file(),k=job();if(!f||isLaw()||T().ap<cost()||k==='judge
  const did=f.t==='did'||f.t==='reason'&&f.part,ok=(v==='p')===did;count(ok,!ok);
  finish(f,VIEW[k].o.find(o=>o[0]===v)[1].replace(/^.*\. /,''),ok?'맞게 봤어요':'잘못 봤어요',ok,pickOf(VSAY[k][ok?0:1],f),'',ok?{law:3,insight:3,fame:k==='pol'?6:2,stress:2}:{insight:3,stress:7,fame:k==='pol'?-4:-1},'',ok?'verdict':'flip')}
 function finish(f,title,tag,ok,text,after,fx,extra,j){const w=K();w.log=[...w.log,[f.q.id,job(),ok?1:0,T().m]].slice(-60);delete w.cur;const lv=Mo().change(T().st,fx),truth=f.fact();if(ok&&job()!=='judge'&&w.streak&&w.streak%5===0)root.VerdictCircle?.note(`${isLaw()?'사건을 다섯 번 이어서 이긴 날':'다섯 사건을 이어서 맞게 본 날'}`);Mo().check?.();save();
- modal(title,`${J(j)}<p class="qk-tag ${ok?'good':'bad'}">${esc(tag)}</p>${quote(text)}<div class="cr-truth-panel"><h4>그날 실제로 있었던 일</h4><p>${esc(cut(truth,230))}</p>${after?`<p class="cr-verdictline"><b>${esc(after)}</b></p>`:''}</div>${extra}<p class="mo-fx">${Mo().FXhtml(lv)}</p>`,`<div class="t4-stack">${w.cur||T().ap<cost()?'':btn('wkGo','다음 사건 ▶')}<button class="${T().ap<cost()?'btn primary full':'qk-close'}" data-action="hubGo">돌아가기${T().ap<cost()?' ▶':''}</button></div>`)}
+ modal(title,`${J(j)}<p class="qk-tag ${ok?'good':'bad'}">${esc(tag)}</p>${quote(text)}<div class="cr-truth-panel"><h4>그날 실제로 있었던 일</h4><p>${esc(cut(truth,230))}</p>${after?`<p class="cr-verdictline"><b>${esc(after)}</b></p>`:''}</div>${extra}<p class="mo-fx">${Mo().FXhtml(lv)}</p>`,`<div class="t4-stack">${w.cur||T().ap<cost()?'':btn('wkGo',`다음 사건 · ${cost()*(T().len||3)}일 ▶`)+`<p class="se-note">${T().ap-cost()>0?`끝나면 ${(T().ap-cost())*(T().len||3)}일 남아요`:'이번 달 마지막 일이 돼요'}</p>`}<button class="${T().ap<cost()?'btn primary full':'qk-close'}" data-action="hubGo">돌아가기${T().ap<cost()?' ▶':''}</button></div>`)}
 
 /* ---------- the small thing of the day ---------- */
 const deskKey=()=>{const k=job();return k==='solo'&&K().n%2&&(K().sc.law||[]).length<W.DESK.law.length?'law':k};

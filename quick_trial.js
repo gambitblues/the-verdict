@@ -146,6 +146,7 @@ async function go(c){
  if(id&&V?.cases?.[id]&&!V.isLoaded(id)){try{await V.load(id)}catch{toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.');return false}}
  if(!TP().curOf(c))return false;
  ui.caseId=c.id;ui.tab='court';ui.vsheet=null;ui.sceneFlow=false;const t=TP().ensure(c,st);if(!on(t))return false;
+ if(window.VerdictMonth?.off()){window.VerdictMonth.tired();return true}
  const s=t.quick;if(!s&&!t.daysDone&&!t.heard.length&&window.VerdictMonth&&!window.VerdictMonth.canTry()){window.VerdictMonth.tired();return true}if(!s)open(c,t);else if(s.offer)play(c,t);else judge(c,t);return true;
 }
 function begin(c,st,t){

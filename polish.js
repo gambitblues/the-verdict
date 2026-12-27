@@ -1,7 +1,7 @@
 /* v16.1 how the screens answer a hand (planner, 2026-12-27: a long list of UX/UI patterns, "적절하게"). Presentation only: reads what is on the screen, changes no save.
  *  origin    a window opens from the thing that was touched, and the next page of the same talk slides on from the last
  *  roll      a number that changed while one was away counts up or down to its new value, with ▲▼ beside it (change blindness)
- *  why       a button that cannot be pressed says why instead of keeping quiet
+ *  why       a button that cannot be pressed says why instead of keeping quiet (data-why first)
  *  undo      a small bar at the foot with 되돌리기; the thing is already done (optimistic), and undone if asked in time
  *  net       one line when the connection goes, one when it comes back
  * All of it is still when the phone asks for less motion or 효과 is off; the words and the undo stay. */
@@ -12,18 +12,19 @@ const $=q=>document.querySelector(q);
 let at=null;addEventListener('pointerdown',e=>{at={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true});
 let title='';
 function opened(){const m=$('#modal-root .modal'),h=m?.querySelector('h2')?.textContent||'';if(!m){title='';return}if(h===title)return;const first=!title;title=h;if(!fx()||!m.animate)return;
- if(first&&at&&performance.now()-at.t<700){const r=m.getBoundingClientRect();m.style.transformOrigin=`${Math.max(0,Math.min(r.width,at.x-r.left)).toFixed(0)}px ${Math.max(0,Math.min(r.height,at.y-r.top)).toFixed(0)}px`;m.animate([{transform:'scale(.9)',opacity:0},{opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],{duration:300,easing:'cubic-bezier(.34,1.2,.64,1)'})}
- else if(!first)m.animate([{transform:'translateX(14px)',opacity:.35},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'})}
+ if(first&&at&&performance.now()-at.t<700){const r=m.getBoundingClientRect();m.style.transformOrigin=`${Math.max(0,Math.min(r.width,at.x-r.left)).toFixed(0)}px ${Math.max(0,Math.min(r.height,at.y-r.top)).toFixed(0)}px`;m.animate([{transform:'scale(.9)',opacity:0},{opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.34,1.2,.64,1)'})}
+ else if(!first)m.animate([{transform:'translateX(14px)',opacity:.35},{transform:'none',opacity:1}],{duration:160,easing:'cubic-bezier(.16,1,.3,1)'})}
 /* ---- numbers that moved. The hub names them by place: seven stats, then the purse */
 let was=null,rolling=0;const num=s=>{const m=String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
 function numbers(){const hub=$('.mo-hub:not(.high)');if(!hub||$('#modal-root .modal')||typeof S==='undefined')return;const key=S.name+'|'+!!S.turn?.pre,cells=[...hub.querySelectorAll('.mo-stats>div>b')],now=cells.map(c=>num(c.textContent));
- if(was&&was.key===key&&was.now.length===now.length){let any=0;cells.forEach((c,i)=>{const d=now[i]-was.now[i];if(!d)return;any=1;const bad=(i===cells.length-1)===(d>0),t=document.createElement('em');t.className='po-d '+(bad?'dn':'up');t.textContent=(d>0?'▲':'▼')+Math.abs(d);t.setAttribute('aria-hidden','true');c.parentElement.append(t);if(fx())roll(c,was.now[i],now[i])});if(any)rolling++}
- was={key,now}}
+ if(was&&was.key===key&&was.now.length===now.length){let any=0;cells.forEach((c,i)=>{const d=now[i]-was.now[i];if(!d)return;any=1;const bad=(i===cells.length-1)===(d>0),t=document.createElement('em');t.className='po-d '+(bad?'dn':'up');t.textContent=(d>0?'▲':'▼')+Math.abs(d);t.setAttribute('aria-hidden','true');c.parentElement.append(t);setTimeout(()=>t.remove(),2600);if(fx())roll(c,was.now[i],now[i])});if(any)rolling++}
+ const purse=hub.querySelector('[data-action="bookMoney"]'),cash=Math.round(S.cash||0);if(purse&&was&&was.key===key&&Math.abs(cash-was.cash)>=1){const d=cash-was.cash,t=document.createElement('em');t.className='po-d '+(d<0?'dn':'up');t.textContent=(d>0?'+':'−')+(Math.abs(d)>=9950?(Math.abs(d)/1e4).toFixed(1)+'억':Math.abs(d).toLocaleString()+'만');t.setAttribute('aria-hidden','true');purse.append(t);setTimeout(()=>t.remove(),2600)}
+ was={key,now,cash}}
 function roll(el,a,b){const t0=performance.now(),f=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/520),k=1-Math.pow(1-p,3);el.textContent=Math.round(a+(b-a)*k);if(p<1)requestAnimationFrame(f);else el.textContent=b};el.textContent=a;requestAnimationFrame(f)}
 /* ---- a shut door says why */
 const WHY=[[/지원할 수 있어요|부터$|쯤이면|했어요|갔어요|들었어요|다 들|반년에 한 번|떨어졌|필요해요|조용해요/,x=>x],[/만 원|억/,()=>'가진 돈으로는 아직 모자라요.']];
-function why(b){const line=[...b.querySelectorAll('small,b,em')].map(x=>x.innerText.split('\n')[0].trim()).find(x=>WHY.some(([re])=>re.test(x)));if(b.title)return b.title;if(line)for(const [re,f] of WHY)if(re.test(line))return f(line);if(S.turn&&b.closest('.mo-hub'))return S.turn.ap<1?'이번 달 날짜를 다 썼어요.':'지금은 날짜나 능력이 모자라요.';return '지금은 고를 수 없어요.'}
-addEventListener('pointerup',e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('button:disabled');if(!b||!at||Math.hypot(at.x-e.clientX,at.y-e.clientY)>12||b.closest('.hs-left'))return;toast(why(b));if(fx()&&b.animate)b.animate([{translate:'0'},{translate:'-5px'},{translate:'5px'},{translate:'-3px'},{translate:'0'}],{duration:300})},{passive:true});
+function why(b){if(b.dataset.why)return b.dataset.why;const line=[...b.querySelectorAll('small,b,em')].map(x=>x.innerText.split('\n')[0].trim()).find(x=>WHY.some(([re])=>re.test(x)));if(b.title)return b.title;if(line)for(const [re,f] of WHY)if(re.test(line))return f(line);if(S.turn&&b.closest('.mo-hub'))return S.turn.ap<1?'이번 달 날짜를 다 썼어요.':'지금은 날짜나 능력이 모자라요.';return '지금은 고를 수 없어요.'}
+addEventListener('pointerup',e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('button:disabled');if(!b||!at||Math.hypot(at.x-e.clientX,at.y-e.clientY)>12||b.closest('.hs-left'))return;toast(why(b))},{passive:true});
 /* ---- done already, and undone if asked */
 let bar=null,timer=0;
 function undo(text,back){bar?.remove();clearTimeout(timer);bar=document.createElement('div');bar.className='po-undo';bar.setAttribute('role','status');const s=document.createElement('span'),b=document.createElement('button');s.textContent=text;b.type='button';b.textContent='되돌리기';bar.append(s,b);document.body.append(bar);const end=()=>{clearTimeout(timer);bar?.remove();bar=null};b.addEventListener('click',e=>{e.stopPropagation();end();back()});timer=setTimeout(end,5000);return end}

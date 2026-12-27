@@ -220,7 +220,7 @@ tablet=function(){
 shell=function(content){
  let out=baseShell(content);
  out=out.replace(/<div class="quick-top">[\s\S]*?<\/div>/,'');
- out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(clockData().gameDate)+'</span>');
+ out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(S.turn&&!S.turn.pre&&window.VerdictRun?.on()?window.VerdictMonth.label(S.turn.m):clockData().gameDate)+'</span>');
  out=out.replace(/<div class="side-bottom">[\s\S]*?<\/div>/,
   '<div class="side-bottom">실시간 커리어 · 자동 저장</div>');
  return out;

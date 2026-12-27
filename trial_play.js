@@ -924,6 +924,7 @@ function courtFeedback(caseId,kind,say,m){
 }
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
+ if(window.VerdictMonth?.off?.())return window.VerdictMonth.tired();   // suspended: nothing is heard or decided
  const {c,st}=x,t=ensure(c,st);
  if(kind==='open'){if(waiting(t)||sessionOpen(t))return;if(!t.daysDone)window.VerdictMonth?.pay();openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
   if(timelineOn()){ui.sceneFlow=true;t.scenePaused=false}if(!askRequests(true)&&!askNotices(false)&&timelineOn())kickScene();return}

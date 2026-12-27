@@ -30,6 +30,9 @@ try{
  assert.equal(await p.evaluate(()=>{S.turn.ap=0;S.turn.wk.knock=0;S.turn.d.q=[];press('wkMove',{k:'solo'});return [S.turn.d.out?.k,S.turn.ap].join()}),'solo,0');
  /* 10 · the old company's bad news is not the new one's */
  assert.equal(await p.evaluate(()=>{S.turn.bz={k:'edu',a:3000,v:100,q:10,m:1,at:999,done:[],sum:0,n:0,last:0};S.turn.d.q=[['c','bzbust'],['c','bzday',1]];press('bzSell');return S.turn.d.q.length}),0);
+ /* the second reading: the dead stay dead, a picture counts shares by their own price, an undo needs its money, no evenings after the paper */
+ assert.deepEqual(await p.evaluate(()=>{const k=S.turn.k,id=Object.keys(k.bye||{})[0];VerdictCircle.bump(k,id,30,S.turn.m);return [!!id,!!k.gone[id]]}),[true,true]);
+ assert.equal(await p.evaluate(()=>{const w=S.turn.w,id=VerdictMarket.list(VerdictMarket.year(),S.turn.d.seed)[0][0];w.co={[id]:{a:100,u:3,y:VerdictMarket.year()}};const n=VerdictMarket.net(),q=VerdictMarket.parts().find(x=>x[0]==='투자')[1];w.co={};return Math.abs(n-VerdictMarket.net()-q)<=1}),true);
  /* 6 · the files do not come: the half-read one stays */
  await p.route('**/case-data/short.json',r=>r.abort());await p.evaluate(()=>{S.turn.wk.cur={id:'cash-runner',n:3,effort:0,left:1,got:[]};ui.modal=null});await again(p);await p.evaluate(()=>press('wkGo'));await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>S.turn.wk.cur?.id),'cash-runner');await p.unroute('**/case-data/short.json');
  /* 4 · five years in the blue house, and only three files before it */

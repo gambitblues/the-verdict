@@ -55,10 +55,10 @@ const keep=h=>{try{localStorage.setItem(key(),JSON.stringify(h))}catch(e){consol
 const lives=()=>(S.fates||[]).filter(f=>NPC[f.id]);
 function facts(){
  const c=S.run.count||{},cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
- const w=S.turn?.wk,B=Object.values(w?.by||{});return {n:(S.run.n||0)+(w?.n||0),right:(c.S||0)+(c.A||0)+(w?.ok||0),wrong:(c.F||0)+B.reduce((a,b)=>a+b.bad,0),best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
+ const w=S.turn?.wk,B=Object.values(w?.by||{});return {n:(S.run.n||0)+(w?.n||0)-(w?.by?.judge?.n||0),right:(c.S||0)+(c.A||0)+(w?.ok||0),wrong:(c.F||0)+B.reduce((a,b)=>a+b.bad,0),best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
   gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:(S.finale?.fixed?1:0)+(S.echoes||[]).filter(e=>e.kind==='retrial'&&e.done).length,peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
 const off=()=>!!S.turn?.d?.out,me=()=>off()?root.VerdictWork.JOB[S.turn.d.out.k][1]:'판사',cnt=n=>off()?`사건 ${n}건`:`판결 ${n}번`;
-const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)>=MIN;
+const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)-(S.turn?.wk?.by?.judge?.n||0)>=MIN;
 const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복을 벗는다</button>':'';
 function ask(){const n=openCases().filter(c=>c.generated).length;
  modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} ${me()}, ${age()}세. ${cnt(facts().n)}.</p><p>${off()?'명함을 내려놓으면 다시 일할 수 없어요.':'법복을 벗으면 다시 법정에 설 수 없어요.'}${n?` 맡고 있는 재판 ${n}건은 다른 재판부로 갑니다.`:''}</p>`,

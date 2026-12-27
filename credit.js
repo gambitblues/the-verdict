@@ -7,7 +7,7 @@
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),START=720,SHARK=5000;
 const NAME=[[900,'아주 좋음'],[750,'좋음'],[600,'보통'],[450,'낮음'],[0,'위험']],nameOf=v=>NAME.find(n=>v>=n[0])[1];
 const limit=(v,sal)=>v<450?0:Math.floor(sal*(v-400)/110/10)*10;
-const split=(need,room,shark)=>{const od=Math.min(need,Math.max(0,room)),sh=Math.min(need-od,Math.max(0,SHARK-shark));return {od,sh,ok:od+sh>=need-.5}};
+const split=(need,room,shark)=>{const od=Math.min(need,Math.max(0,room)),sh=Math.min(need-od,Math.max(0,SHARK-shark));return {od,sh,ok:od+sh>=need}};
 const month=(v,{debt=0,limit:L=0,shark=0,late=0})=>cap(Math.round(v+(shark>0?-16:debt<=0?5:debt>L?-14:debt>L*.7?-5:-1)-(late?20:0)),200,1000);
 const drop=({od,sh})=>(od>0?6:0)+(sh>0?45:0);       // asking for it is written down at once
 /* what a bank says to a score: which loans are open */
