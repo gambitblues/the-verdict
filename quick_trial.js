@@ -86,7 +86,7 @@ function turnDay(c,st,t){
  if(TP().curOf(c)?.late&&!t.lateDone){Q().addLate(c,t);return '밤사이 새 자료가 들어왔어요.'}
  return null;
 }
-const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c)));   // one more look in the judge's own field
+const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?3:Math.max(4,(t.minDays>=3?6:5)+Q().extra(c)));   // one more look in the judge's own field
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;

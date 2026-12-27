@@ -189,5 +189,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  if(a==='echoOpen'){e.preventDefault();openEcho();return}
  if(a==='echoPick'){e.preventDefault();pick(el.dataset.k,el);return}
  return before(e)};
-root.VerdictRun={...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
+root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
 })(typeof window!=='undefined'?window:globalThis);

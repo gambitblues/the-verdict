@@ -166,7 +166,7 @@ const child=(t,c=K().child)=>String(t).replace(/\{C(?:\|([^}]+))?\}/g,(_,j)=>c.n
 /* somebody very old is no longer there one spring: said once, quietly, and the seat at the table stays empty */
 function bye(k,m){if(Ds().state().q.some(q=>q[1]==='fkbye'))return;const id=Object.keys(k.met).find(id=>!k.bye?.[id]&&m>=Fc.lastMonth(id,seed()));if(!id)return;(k.bye??={})[id]=m;const near=!k.gone[id]&&(k.v[id]||0)>=25;k.gone[id]=m;k.leads=k.leads.filter(l=>LEADS[l.id][0]!==id);if(near)push('fkbye',id)}
 /* ---- the month passes */
-function month(){const t=T();if(!t||t.pre||S.ended||!S.run?.n)return;const k=K(),f=t.f;
+function month(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return;const k=K(),f=t.f;
  for(let m=k.m+1;m<=t.m;m++){k.m=m;bye(k,m);for(const id of drift(k,m))push('drift',id);
   if(k.ag&&k.ag.m<m&&!k.ag.shut){k.ag.shut=1;for(const x of k.ag.L)if(x.t==='call'&&!x.done&&!hab('pardon')){k.v[x.id]=cap(k.v[x.id]-9,0,100);k.miss=[m,x.id,CALLS[x.n][0]];(k.cl??=[]).push(x.id+':'+x.n)}}
   for(const l of k.leads)if(l.due<=m&&!l.up){l.up=1;push('lead',l.id)}
@@ -206,9 +206,9 @@ function named(i){if(top()?.[1]!=='baby'||!K().babyHow||!NAMES[i])return;shift()
 function kid(i){const q=top();if(q?.[1]!=='child')return;const e=CHILD[q[2]],c=e[3+i];if(!c)return;shift();const k=K();k.child.b=cap(k.child.b+c[2],0,100);const d=apply(c[3]);note(child(`{C} ${e[0]}살, ${e[1]}`));save();modal(e[1],`${J('echo')}${quote(child(c[1]))}<p class="ca-up">${esc(child(c[2]>0?'{C|과} 조금 더 가까워졌어요':'{C|이} 조금 멀어졌어요'))}</p>${FX(d)}`,on())}
 function habit(i){const q=top();if(q?.[1]!=='habit')return;const h=HABITS[q[2]][q[3]][i];if(!h)return;shift();K().hab.push(h[0]);if(h[0]==='nose')Ds().state().nose=1;save();modal(h[1],`${J('order')}<p class="cr-result">${esc(h[2])}</p>`,on())}
 /* the year: what happened, what grew */
-const lines=y=>{const k=K(),a=(y-2012)*12-2,L=k.yl.filter(([m])=>m>=a-1).map(x=>x[1]),n=(S.run?.n||0)-(k.y0?.n||0);if(n>0)L.unshift(`판결을 ${n}번 내린 해`);return [...new Set(L)].slice(-4)};
+const lines=y=>{const k=K(),a=(y-2012)*12-2,L=k.yl.filter(([m])=>m>=a-1).map(x=>x[1]),n=(S.run?.n||0)-(k.y0?.n||0);{const w=root.VerdictWorkPlay?.state?.()?.n||0,q=w-(k.y0?.w||0);if(q>0)L.unshift(`사건을 ${q}건 맡은 해`)}if(n>0)L.unshift(`판결을 ${n}번 내린 해`);return [...new Set(L)].slice(-4)};
 const grew=()=>{const a=K().y0?.st,b=T().st;if(!a)return '';const d={};for(const s of Object.keys(Mo().STAT))d[s]=b[s]-a[s];return `<p class="small ca-tip">1년 동안 이만큼 자랐어요</p>${FX(d)}`};
-function photo(i){const q=top();if(q?.[1]!=='album')return;const L=lines(q[2]),x=L[i];shift();const k=K();if(x)k.photos.push([q[2],x]);k.photos=k.photos.slice(-45);k.y0={n:S.run?.n||0,st:{...T().st}};k.yl=[];save();Ds().next()}
+function photo(i){const q=top();if(q?.[1]!=='album')return;const L=lines(q[2]),x=L[i];shift();const k=K();if(x)k.photos.push([q[2],x]);k.photos=k.photos.slice(-45);k.y0={n:S.run?.n||0,w:root.VerdictWorkPlay?.state?.()?.n||0,st:{...T().st}};k.yl=[];save();Ds().next()}
 /* ================= a month's invitations ================= */
 const cost=()=>1;
 function invites(){const k=K(),m=mon();if(!k.ag||k.ag.m!==m)k.ag={m,L:agenda(k,m,seed())};return k.ag.L}
@@ -277,5 +277,5 @@ function debtMonth(k){if(!(k.debt>0))return;{const i=Dy().interest(k.debt,0);k.d
 function clearing(){const q=top(),k=K();if(!['broke','clear'].includes(q?.[1]))return;shift();if(q[1]==='broke'){k.debt=Math.round(k.debt*.4);const d=Ds().state();d.marks.warn=(d.marks.warn||0)+1;note('내 이름으로 법원에 간 날')}save();Ds().next()}
 const tripTip=()=>{const k=K();if(u('tt',mon())<.6){const id=leadFor(k,['trip'],u('tw',mon()));if(id)push('tip',id)}};
 const power=x=>hab(x)?1:0;
-root.VerdictCircle={...api,job:id=>Fc.castJob(id,Fc.ageAt(id,T()?.m??0),PEOPLE[id]?.[1]||''),owe,debt:()=>S.turn?.k?.debt||0,seize,state:()=>S.turn?.k||null,month,show,title,sub,openAgenda,hab,power,people,room,note:x=>{if(S.turn&&!S.turn.pre&&S.run?.n)note(x)},tripTip,close:()=>close(S.turn?.k),family:()=>{const k=S.turn?.k;return k?.child?{name:k.child.name,text:k.child.n>=CHILD.length?grownUp(k.child.b)[0]:mon()-k.child.m<12?'아직 걷지 못해요':`${Math.floor((mon()-k.child.m)/12)}살이에요`}:null},photos:()=>[...(S.turn?.k?.photos||[]),...(root.VerdictAlbum?.lines()||[])].sort((a,b)=>a[0]-b[0])};
+root.VerdictCircle={...api,job:id=>Fc.castJob(id,Fc.ageAt(id,T()?.m??0),PEOPLE[id]?.[1]||''),owe,debt:()=>S.turn?.k?.debt||0,seize,state:()=>S.turn?.k||null,month,show,title,sub,openAgenda,hab,power,people,room,note:x=>{if(S.turn&&!S.turn.pre&&root.VerdictRun.on())note(x)},tripTip,close:()=>close(S.turn?.k),family:()=>{const k=S.turn?.k;return k?.child?{name:k.child.name,text:k.child.n>=CHILD.length?grownUp(k.child.b)[0]:mon()-k.child.m<12?'아직 걷지 못해요':`${Math.floor((mon()-k.child.m)/12)}살이에요`}:null},photos:()=>[...(S.turn?.k?.photos||[]),...(root.VerdictAlbum?.lines()||[])].sort((a,b)=>a[0]-b[0])};
 })(typeof window!=='undefined'?window:globalThis);

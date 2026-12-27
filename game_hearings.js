@@ -166,7 +166,7 @@ const busy=()=>new Set(openCases().map(c=>c.contentPack?.archetypeId).filter(Boo
  * or in another open offer never does. */
 const normTitle=s=>String(s||'').replace(/\s+/g,'');
 const titleOf=id=>{const x=candidates().find(y=>y.a.id===id);return normTitle(x?.a.title||'')};
-function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});return {ids,titles}}
+function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});for(const id of window.VerdictWorkPlay?.seen()||[])if(!ids.has(id))ids.set(id,0);return {ids,titles}}
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
 /* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
  * this bench (kept in S.caseYear, so a reload reads the same), and what did not exist yet is not offered yet. */

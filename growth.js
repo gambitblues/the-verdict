@@ -218,11 +218,11 @@ const blank=(st,top,youth)=>{const L=K5.slice().sort((a,b)=>top[b]-top[a]);retur
 const raise=(g,k,n)=>{const was=g.up[k]||0;g.up[k]=Math.min(MAXUP,was+n);return g.up[k]-was};
 const topsOf=(top,g)=>g?.up?Object.fromEntries(K5.map(k=>[k,Math.min(99,top[k]+(g.up[k]||0))])):top;
 /* what comes next. time: {pre:t} at school, {m} months since the robe. One at a time; the order is the order of a life */
-const WAT=[3,9,64,176],TAT=128;
+const WAT=[3,7,64,176],TAT=128;
 function due(g,st,time){const pre=time.pre!==undefined;if(time.out){if(g.wn<3)g.wn=3;g.trap=g.trap||2}   // these two belong to the bench
 
  if(g.wn<4&&(pre?g.wn<2&&time.pre>=WAT[g.wn]:g.wn>=2?time.m>=WAT[g.wn]:(g.wn=2,time.m>=WAT[2])))return ['weak',g.wn];
- if(!pre&&!time.out&&g.nn<CALLED.length&&time.m>=CALLED[g.nn][0])return ['nick',g.nn];
+ if(!pre&&g.nn<CALLED.length&&time.m>=CALLED[g.nn][0])return ['nick',g.nn];
  if(!pre&&!g.trap&&time.m>=TAT)return ['trap',0];
  for(const k of K5){const i=g.w[k];if(i<TIER.length&&st[k]>=TIER[i])return ['wall',k,i]}
  return null}
@@ -248,14 +248,13 @@ const G=()=>{const t=T();if(!t.gr){t.gr=blank(t.st,base(),!!t.pre);if(!t.pre)t.g
 const mon=()=>T().m-(T().m0||0),time=()=>pre()?{pre:pre().t}:{m:mon(),out:!!root.VerdictDestiny?.out()},now=()=>pre()?pre().t:1000+T().m;
 const yr=()=>pre()?2005+Math.floor(pre().t/2):2012+Math.floor((T().m+2)/12);
 function year(){const t=T(),g=t.gr,y=yr();if(!g||g.yr.at(-1)?.[0]===y)return;g.yr.push([y,...K5.map(k=>t.st[k])]);g.yr=g.yr.slice(-60)}
-const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(S.cash||0),stress:t.st.stress}};
+const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,...(root.VerdictWorkPlay?.tally()||{}),close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(S.cash||0),stress:t.st.stress}};
 const perk=()=>S.turn?.gr?.nick?.p||null,power=k=>k==='steady'&&perk()==='hard'?1:0;
 const opts=(a,L)=>`<div class="qk-opts">${L.map(([l,sub],i)=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}"><span><span>${esc(l)}</span>${sub?`<b>${esc(sub)}</b>`:''}</span></button>`).join('')}</div>`;
 const lift=c=>{const fx=c[2];return [fx.top&&`한도 +${fx.top}`,K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')&&K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')+' 오름',fx.stress<=-6&&'마음이 놓여요'].filter(Boolean).join(' · ')};
 /* once a month or a term, when nothing else asks. True when a scene is on the screen */
-function pop(){const t=T();if(!t||S.ended||!pre()&&!S.run?.n)return false;const g=G();year();if(g.at===now())return false;
- if(!pre()&&!root.VerdictDestiny?.out()){const v=vowDue(g);if(v){g.at=now();save();v();return true}}
- if(root.VerdictDestiny?.out())g.vow=null;
+function pop(){const t=T();if(!t||S.ended||!pre()&&!root.VerdictRun.on())return false;const g=G();year();if(g.at===now())return false;
+ if(!pre()){const v=vowDue(g);if(v){g.at=now();save();v();return true}}
  const q=due(g,t.st,time());if(!q||q[0]==='wall'&&!pre()&&now()-g.at<3)return false;g.at=now();g.q=q;save();show();return true}
 function show(){const g=G(),q=g.q;if(!q){Mo().hub();return}
  if(q[0]==='nick'){const [,x]=CALLED[q[1]],n=nickOf(T().st,g.way),w=wayOf(g.way);g.cand=[n,w];return modal('나를 부르는 말',`${J('witness')}<p class="fi-lead">${esc(x.replace('{N}',n))}</p><p class="gr-nick">${esc(n)}</p>${opts('grNick',[['마음에 든다',PERK[w]],['다르게 불리고 싶다','앞으로 다르게 살아 보려고요'],['뭐라고 부르든 상관없다','스트레스가 줄어요']])}`,NO)}

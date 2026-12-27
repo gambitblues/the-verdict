@@ -132,7 +132,7 @@ const seed=()=>G().seed??=Math.floor(Math.random()*1e9),won=n=>Mk().won(n),now=(
 const J=k=>`<i data-juice="${k}" hidden></i>`,FX=d=>`<p class="mo-fx">${Mo().FXhtml(d)}</p>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
 const done=()=>`<button class="btn primary full" data-action="hubGo">${pre()?'돌아가기':'집무실로'} ▶</button>`;
 /* called when a month or a term has just begun and nothing else asks for attention */
-function pop(){const t=T();if(!t||S.ended||false)return false;const g=G(),p=pre();if(!p&&!S.run?.n)return false;const n=now(),y=Mk().year(),Y=Math.floor(y);if(g.pre!==!!p){g.pre=!!p;g.at=p?n-1:n-3}
+function pop(){const t=T();if(!t||S.ended||false)return false;const g=G(),p=pre();if(!p&&!root.VerdictRun.on())return false;const n=now(),y=Mk().year(),Y=Math.floor(y);if(g.pre!==!!p){g.pre=!!p;g.at=p?n-1:n-3}
  const mth=p?null:(n+2)%12,half=p?p.t%2:0,L=pool(y+1e-6,half,g.seen,mth);if(!L.length)return false;const bets=L.filter(x=>x[0]==='bet'),pats=L.filter(x=>x[0]==='pat'),real=bets.filter(x=>PAST.some(e=>e[0]===x[1]));
  /* a year never goes by without one */ const none=g.yr!==Y,late=p?half!==0:mth>=9||real.length&&!PAST.some(e=>e[1]===Y&&e[2]>mth+1),roll=hash(seed(),'pop',n,!!p);if(!(none&&late)&&(n-g.at<(p?1:3)||roll>(real.length?.86:p?.5:.12)))return false;
  const pool_=real.length?real:bets.length?bets:pats,from=pats.length&&!(none&&late&&bets.length)&&hash(seed(),'kind',n)<.2?pats:pool_,[k,id]=from[Math.floor(hash(seed(),'pick',n)*from.length)];

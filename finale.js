@@ -45,7 +45,7 @@ function facts(){
  const c=S.run.count,cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
  return {n:S.run.n,right:(c.S||0)+(c.A||0),wrong:c.F||0,best:S.run.best,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
   gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:(S.finale?.fixed?1:0)+(S.echoes||[]).filter(e=>e.kind==='retrial'&&e.done).length,peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
-const may=()=>!S.ended&&(S.run?.n||0)>=MIN;
+const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)>=MIN;
 const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복을 벗는다</button>':'';
 function ask(){const n=openCases().filter(c=>c.generated).length;
  modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} 판사, ${age()}세. 판결 ${S.run.n}번.</p><p>법복을 벗으면 다시 법정에 설 수 없어요.${n?` 맡고 있는 재판 ${n}건은 다른 재판부로 갑니다.`:''}</p>`,
@@ -56,7 +56,7 @@ function retire(){
  news(`${S.name} 판사 퇴임`,`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법조일보');open()}
 /* wherever the player left off */
 function open(){
- if(!S.ended||!S.run?.n){ui.modal=null;render();return}
+ if(!S.ended||!root.VerdictRun.on()){ui.modal=null;render();return}
  for(const c of openCases())S.cases[c.id].referred=true;S.finale??={};save();const s=S.finale;
  if(s.word)return card();if(s.name)return parting();if(s.fixed===undefined&&lives().some(canMend))return last();s.fixed??=null;farewell()}
 const isOut=f=>{const p=NPC[f.id],x=(p?.custodyHistory||[]).filter(v=>v.caseId===f.caseId).at(-1);return !!x&&(x.releasedWeek!=null||x.releaseWeek<=S.week)};
@@ -112,7 +112,7 @@ async function savePicture(){
  put('THE VERDICT',130,800,36,'#d9b36a',50);put(j.name,300,800,104,'#fff8e8',120,1);let y=put(j.title,450,700,54,'#ffb59f',72,2);put(`“${j.word}”`,Math.max(y+70,640),600,58,'#fff8e8',86,4);
  [[j.n,'판결'],[j.right,'가려낸 진실'],[j.wrong,'오판']].forEach(([n,l],i)=>{const x=W/2+(i-1)*290;g.font=F(800,92);g.fillStyle='#fff8e8';g.fillText(n,x,1010);g.font=F(500,34);g.fillStyle='#b9c0cc';g.fillText(l,x,1120)});put(`${j.years}년의 기록`,1215,600,36,'#d9b36a',44);
  const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('카드를 만들지 못했어요.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${j.name}-판사의-기록.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-const endedCard=()=>S.ended&&S.run?.n?`<section class="cr-card fi-home"><b>${esc(S.name)} 판사는 법복을 벗었어요</b><p>판결 ${S.run.n}번이 남았어요.</p><button class="btn primary full" data-action="finaleOpen">${S.finale?.word?'한 판사의 기록':'마지막 회고'} ▶</button></section>`:'';
+const endedCard=()=>S.ended&&root.VerdictRun.on()?`<section class="cr-card fi-home"><b>${esc(S.name)} 판사는 법복을 벗었어요</b><p>판결 ${S.run.n}번이 남았어요.</p><button class="btn primary full" data-action="finaleOpen">${S.finale?.word?'한 판사의 기록':'마지막 회고'} ▶</button></section>`:'';
 
 /* the next judge finds what was left in the drawer */
 const note=()=>{const n=hall().next;if(!n||S.name)return '';const w=n.k&&R().POWERS[n.k]?.name;return `<p class="fi-heir">책상 서랍에 쪽지가 있어요. ${esc(n.from)} 판사, ‘${esc(n.title)}’의 자리였습니다.${w?` <b>${w}</b>${P(w,'을').slice(w.length)} 물려받아요.`:''}</p>`};
@@ -123,6 +123,6 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  const out=before(e);
  if(a==='start'&&S.name&&!S.run){const h=hall(),n=h.next;if(n){S.heir=n;if(n.k)S.powers={...(S.powers||{}),[n.k]:1};delete h.next;keep(h);save()}}
  return out};
-root.VerdictFinale={...api,retire,leave,open,endedCard,facts,hall,note,keep};
+root.VerdictFinale={may,...api,retire,leave,open,endedCard,facts,hall,note,keep};
 if(!S.name&&hall().next&&/judge-creator/.test(ui.modal||''))setup();   // the maker was drawn before this file arrived
 })(typeof window!=='undefined'?window:globalThis);
