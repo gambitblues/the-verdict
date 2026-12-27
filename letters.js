@@ -38,7 +38,7 @@ const CLASS=[['shake',/징계|의혹|빚|헤어진|이별|이혼|도장을 찍�
 function book(x){const L=x.lines||[],of=k=>L.filter(l=>(CLASS.find(c=>c[1].test(l[1]))[0])===k),f=of('folk'),s=of('shake'),q=(l,n)=>l.slice(0,n).map(([y,t],k,a)=>{t=t.replace(/\.$/,'').replace(/: /,', ');return k?`${a[k-1][0]===y?'같은 해':`${y}년`}에는 ‘${t}’.`:`${y}년 수첩에 ‘${t}’${josa(t,'이라고/라고')} 적혀 있다.`}).join(' '),mid=Math.floor(f.length/2);
  return [
   [HEAD[0],`분식집 위층에서 자랐다. 아빠는 택시를 몰았고 엄마는 순대를 썰었다. 아무도 듣지 않는 4분짜리 재판을 방청석에서 본 날, 저 자리에 앉으면 끝까지 들어야지 생각했다.${x.late?' 남들보다 오래 걸렸다. 떨어진 날마다 엄마는 떡볶이를 맵게 했다.':' 시험에 붙던 날 엄마는 가게 문을 닫았다.'}`],
-  [HEAD[1],`법복은 생각보다 무거웠다. 첫 선고를 하고 화장실에서 물을 틀어 놓고 있었다.${f.length?` ${q(f,2)}`:''} 그렇게 ${x.years}년 동안 ${x.n}번을 선고했다. 이름을 다 외우지는 못한다. 얼굴은 외운다.`],
+  [x.never?'첫 명함':HEAD[1],`${x.never==='pros'?'도장은 생각보다 작았다. 첫 결정을 하고 화장실에서 물을 틀어 놓고 있었다.':x.never?'명함은 생각보다 얇았다. 첫 의뢰인이 돌아간 뒤 화장실에서 물을 틀어 놓고 있었다.':'법복은 생각보다 무거웠다. 첫 선고를 하고 화장실에서 물을 틀어 놓고 있었다.'}${f.length?` ${q(f,2)}`:''} 그렇게 ${x.years}년 동안 ${x.never?`사건 ${x.n}건을 맡았다`:`${x.n}번을 선고했다`}. 이름을 다 외우지는 못한다. 얼굴은 외운다.`],
   [HEAD[2],`${f.length>2?`${q(f.slice(mid),3)} 적어 둔 날은 이것보다 많다.`:'혼자인 날이 많았다. 밥도 혼자 먹었고 퇴근도 혼자 했다. 그래도 아침이면 책상에 커피가 놓여 있었다. 누가 두고 갔는지는 끝내 묻지 않았다.'}${x.people?.length?` ${x.people.slice(0,3).join(', ')}. 이 이름들이 없었으면 이 책도 없다.`:''}`],
   [HEAD[3],s.length?`${q(s,3)} 남의 인생을 정하면서 내 인생은 자주 못 정했다. 그런 날에는 기록을 덮고 저수지까지 걸었다.`:'크게 넘어진 적은 없다. 넘어질 뻔한 적은 셀 수 없다. 선고 전날 밤이면 부엌에 서서 식은 밥을 먹었다. 남의 인생을 정하는 사람치고는 초라한 저녁이었다.'],
   [HEAD[4],`${x.title?`세상은 나를 ‘${x.title}’라고 부른다. `:''}틀린 날도 있었을 것이다. 다만 끝까지 들었다. 불을 끄고 나오는데 복도 끝에서 누가 기다리고 있었다.`]]}
@@ -77,11 +77,11 @@ function box(){const L=LE().box;modal('편지 상자',`${J('echo')}${L.length?L.
 /* ================= the last day ================= */
 const people=()=>Object.keys(K()?.met||{}).filter(id=>!K().gone[id]&&K().v[id]>=45).sort((a,b)=>K().v[b]-K().v[a]).slice(0,5).map(nm);
 function lines(){const m=LE().mem,own=(Ci()?.photos()||[]),mem=Object.entries(m).flatMap(([id,L])=>L.slice(0,3).map(([y,t])=>[y,id==='mom'||id==='sib'?`${nm(id)}, ${t}`:`${nm(id)}${Ci().jo(nm(id),'과')} ${t}`])),had=new Set();return [...own,...mem].filter(([y,t])=>!had.has(t)&&had.add(t)).sort((a,b)=>a[0]-b[0]).slice(-36)}
-function prepare(){const s=S.finale??={};if(s.book||!T()?.k)return;const f=root.VerdictFinale.facts(),L=lines(),x={years:f.years,n:f.n,late:(T().m0||0)>0,lines:L,people:people(),title:root.VerdictFinale.nameFor(f).name};s.book=book(x);save();
+function prepare(){const s=S.finale??={};if(s.book||!T()?.k)return;const f=root.VerdictFinale.facts(),L=lines(),x={years:f.years,n:f.n,never:f.never?(f.left==='pros'?'pros':'law'):0,late:(T().m0||0)>0,lines:L,people:people(),title:root.VerdictFinale.nameFor(f).name};s.book=book(x);save();
  root.VerdictAI?.memoir?.({years:f.years,verdicts:f.n,late:x.late,lines:L.map(([y,t])=>`${y}년: ${t}`),people:x.people,draft:s.book.map(([title,text])=>({title,text}))},s)}
 function read(){const s=S.finale;if(!s?.word)return;prepare();if(!s.book)return root.VerdictFinale.open();
  if(!s.bookLock&&root.VerdictAI?.waitLife?.('memoir',25000)){setTimeout(()=>{if(ui.leWait){ui.leWait=0;read()}},900);ui.leWait=1;return modal('책상 위의 원고',`${J('echo')}<div class="le-env book"><i></i></div><p class="fi-lead fi-center">마지막 장의 잉크가 아직 안 말랐습니다.</p>`,'<button class="qk-close" data-action="leSkip">그냥 펼친다</button>')}
- ui.leWait=0;s.bookLock=1;save();const B=s.bookAI||s.book;modal('책상 위의 원고',`${J('season')}<div class="le-book"><h3>${esc(S.name)}</h3><small>${s.name?esc(s.name):'어느 판사의 기록'}</small>${B.map(([h,t],i)=>`<section style="--i:${i}"><h4>${i+1}. ${esc(h)}</h4><p>${esc(t)}</p></section>`).join('')}<blockquote>“${esc(s.word)}”</blockquote></div>`,btn('finaleOpen','책을 덮는다 ▶'))}
+ ui.leWait=0;s.bookLock=1;save();const B=s.bookAI||s.book;modal('책상 위의 원고',`${J('season')}<div class="le-book"><h3>${esc(S.name)}</h3><small>${s.name?esc(s.name):'어느 법조인의 기록'}</small>${B.map(([h,t],i)=>`<section style="--i:${i}"><h4>${i+1}. ${esc(h)}</h4><p>${esc(t)}</p></section>`).join('')}<blockquote>“${esc(s.word)}”</blockquote></div>`,btn('finaleOpen','책을 덮는다 ▶'))}
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,f={lePick:()=>pick(+el.dataset.i),leBox:box,leRead:read,leSkip:()=>{ui.leWait=0;S.finale.bookLock=1;read()}}[a];if(!f||el.disabled)return before(e);e.preventDefault();f()};
 root.VerdictLetter={...api,remember,month,show,box,read,prepare,state:()=>T()?.le||null,title:()=>'편지 한 통',sub:()=>'편지'};

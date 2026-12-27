@@ -8,12 +8,12 @@
 (root=>{
 'use strict';
 /* top to bottom. n: seats (or people so far) */
-const SEATS=[['pres','대통령',4,'법조인 출신, 지금까지'],['chief','대법원장',1,''],['supreme','대법관',12,''],['member','국회의원',61,'법조인 출신'],['head','법원장',37,'어림수'],['judge','판사',3122,'부장판사·고법판사 포함'],['pros','검사',2124,''],['law','변호사',37368,''],['etc','법무사·법학 교수',9128,'']];
+const SEATS=[['pres','대통령',4,'법조인 출신, 지금까지'],['chief','대법원장',1,''],['supreme','대법관',12,''],['cons','헌법재판관',9,''],['member','국회의원',61,'법조인 출신'],['head','법원장',37,'어림수'],['judge','판사',3122,'부장판사·고법판사 포함'],['pros','검사',2124,''],['law','변호사',37368,''],['etc','법무사·법학 교수',9128,'']];
 const TOTAL=51742;
 /* rungs. need: years on the rung below. base: the chance before anything is counted. w: how much a reason weighs there. top: never surer than this */
 const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:12,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:0,w:.36,top:19},{n:'대법관',s:'supreme',need:3,base:-2,w:.28,top:11,hear:1},{n:'대법원장',s:'chief',need:3,base:-1,w:.25,top:10,hear:1}];
 /* v16 every road a life in law can take. The key is what S.turn.d.out.k holds; a judge has no out */
-const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:38,w:1,top:88},{n:'차장검사',s:'pros',need:4,base:14,w:.6,top:45},{n:'검사장',s:'head',need:4,base:1,w:.4,top:20},{n:'검찰총장',s:'chief',need:3,base:-2,w:.3,top:10,hear:1}],
+const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:38,w:1,top:88},{n:'차장검사',s:'pros',need:4,base:14,w:.6,top:45},{n:'검사장',s:'pros',need:4,base:1,w:.4,top:20},{n:'검찰총장',s:'pros',need:3,base:-2,w:.3,top:10,hear:1}],
  law:[{n:'로펌 변호사',s:'law'},{n:'파트너 변호사',s:'law',need:7,base:26,w:.9,top:80},{n:'로펌 대표변호사',s:'law',need:6,base:4,w:.45,top:30}],
  solo:[{n:'개업 변호사',s:'law'},{n:'이름난 변호사',s:'law',need:3,base:16,w:1,top:80},{n:'작은 로펌 대표',s:'law',need:4,base:12,w:.7,top:55},{n:'변호사협회장',s:'law',need:4,base:1,w:.45,top:22}],
  pub:[{n:'국선전담변호사',s:'law'},{n:'공익법률센터장',s:'law',need:6,base:22,w:.8,top:70}],
@@ -387,7 +387,7 @@ const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
 const faceOf=w=>w[2].startsWith('img:')?`<img class="mo-art wide" src="./art/${w[2].slice(4)}.jpg" alt="">`:`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${w[2]}.webp" alt=""></span><div><b>${esc(w[0])}</b><small>${esc(w[1])}</small></div></div>`;
-const RANKED=['law','etc','pros','judge','head','member','supreme','chief','pres'];
+const RANKED=['law','etc','pros','judge','head','member','cons','supreme','chief','pres'];
 function reach(){const d=state(),s=track(d)[rungOf(d)].s;if(RANKED.indexOf(s)>RANKED.indexOf(d.peak)){d.peak=s}const v=RANKED.indexOf(s)*10+rungOf(d);if(v>=(d.best||0)){d.best=v;d.bestName=postOf(d)}S.post=postOf(d)}
 /* a new month: what has come up, what is decided, who is at the door. One thing after another, kept in d.q */
 function tick(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return;root.VerdictCircle?.month();root.VerdictWorkPlay?.month();const d=state(),x=xNow();reach();

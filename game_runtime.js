@@ -477,7 +477,7 @@ function ensureGeneratedCases(){
 }
 function finalizeCareer(){if(S.ended)return;
  S.ended=true;const count=completed().length;log('은퇴','정년 · 법관 커리어 종료',`총 ${count}건 판결 · 최종 직위 ${currentPost()} · 판결은 기록으로 남습니다.`);
- news('한 법조인의 40년',`${S.name||'법관'}이 정년을 맞아 법복을 벗었다. 판결과 인연의 기록이 남았다.`);}
+ news('한 법조인의 40년',S.turn?.d?.out?`${S.name||'법조인'}, 정년을 맞아 책상을 비웠다. 사건과 인연의 기록이 남았다.`:`${S.name||'법관'}, 정년을 맞아 법복을 벗었다. 판결과 인연의 기록이 남았다.`);}
 function worldTick(){
  if(age()>=66){finalizeCareer();return;}
  ensureGeneratedCases();
