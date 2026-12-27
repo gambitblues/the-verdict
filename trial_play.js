@@ -1647,7 +1647,7 @@ function finish(c,st,t,opt,dir,res,judgment,sentText){
  if(!st.verdict){toast('선고를 기록하지 못했습니다. 다시 시도해 주세요.');console.warn('v5 verdict blocked',c.id);return}
  st.grade=res.score;ui.t4v=null;
  for(const x of afterLines(c,st))if(x.id&&typeof remember==='function')remember(x.id,'판결 뒤 삶',x.text,c.id);
- after(c,st,t,opt,dir,res,{judgment,sentence:sentText});window.VerdictAI?.judgment(c,t);
+ after(c,st,t,opt,dir,res,{judgment,sentence:sentText});if(!quick(t))window.VerdictAI?.judgment(c,t);   // the light trial rarely opens the written judgment: it is worded when somebody does (resultPanel)
 }
 /* The written judgment: what happened, what it rests on, each issue, and the sentence. Only cited material is quoted. */
 /* an exhibit in the judgment: what it is, where it came from, then what it records (or what the court took from it) */
@@ -2335,8 +2335,8 @@ function resultPanel(c,st){
  const comments=(f.sns||[]).map(x=>`<div class="t4-sns ${x.pol==='+'?'pos':x.pol==='-'||x.pol==='?'?'neg':''}"><b>${esc(x.nick)}</b>${x.cluster?` <span class="t4-tag">${groups[x.cluster]||''}</span>`:''}<p>${esc(x.text)}</p><small>▲ ${x.likes}</small>${x.reply?`<div class="t4-reply">↳ <b>${esc(x.reply.nick)}</b> ${esc(x.reply.text)}</div>`:''}</div>`).join('');
  return `<section class="panel t4"><h3>📰 선고 이후</h3>${window.VerdictPlayLoop?.afterVerdict?.(c)||''}
  ${window.VerdictRun?.truthBlock?.(c,t)||''}
- ${window.VerdictV6?.truthPanel?.(c,t)||''}${(()=>{if(!f.judgmentAI&&window.VerdictAI?.waitJudgment?.(c.id)){setTimeout(()=>{if(!ui.modal)render()},2000);return '<section class="t4-judgment"><p class="muted small">판결문을 정리하고 있어요…</p></section>'}
-  if(!f.judgmentAI&&f.judgment)f.judgmentLock=true;return judgmentView(f.judgmentAI||f.judgment)})()}${lifeAfter(st,c)}
+ ${window.VerdictV6?.truthPanel?.(c,t)||''}${(()=>{const later=quick(t)&&window.VerdictAI?.on&&!f.judgmentAI&&!f.judgmentAITried&&!f.judgmentLock;if(later&&!ui.modal)window.VerdictAI.judgment(c,t);if(!f.judgmentAI&&window.VerdictAI?.waitJudgment?.(c.id)){setTimeout(()=>{if(!ui.modal)render()},2000);return '<section class="t4-judgment"><p class="muted small">판결문을 정리하고 있어요…</p></section>'}
+  if(!f.judgmentAI&&f.judgment&&!(later&&ui.modal))f.judgmentLock=true;return judgmentView(f.judgmentAI||f.judgment)})()}${lifeAfter(st,c)}
  <!-- itemised self-check kept in the save (f.items) and in the score only; not shown (v6.9) -->
  ${dk?`<h4>📋 판결 요약</h4><div class="t4-summary">${dk.summary.map(l=>`<div>${esc(l)}</div>`).join('')}</div>`:''}
  ${(()=>{const L=window.VerdictWorld?.press?.(c)||[];return L.length?`<h4>이 재판의 보도</h4>${[...L].reverse().map(pressLine).join('')}`:''})()}
