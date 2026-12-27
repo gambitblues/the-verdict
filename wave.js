@@ -51,10 +51,13 @@ const EVENT=[
  ['베낀 화면','다른 회사 화면이 우리 것과 똑같습니다. 틀린 글자까지 똑같습니다. 우리가 일부러 넣어 둔 글자입니다.',['소송을 건다','틀린 글자 하나로 이겼습니다. 판사가 웃음을 참느라 물을 마셨습니다.',2,1.08,3,{law:4,stress:5}],['그 글자를 매주 바꾼다','그쪽 화면에도 매주 틀린 글자가 바뀌었습니다. 여섯 주 만에 전화가 왔습니다. “죄송합니다.”',4,1.04,0,{insight:4,stress:-3}],['만나서 같이 하자고 한다','대학생 둘이었습니다. 둘 다 지금 우리 옆자리에 앉아 있습니다. 베끼는 솜씨가 좋았던 겁니다.',7,1.03,2,{heart:4}]],
  ['십 년 묵은 약속','처음에 ‘평생 무료’라고 했던 손님 사백 명이 있습니다. 돈이 안 되는 손님입니다. 회계 담당이 표를 내밉니다.',['약속을 지킨다','사백 명 중 하나가 큰 병원 이사장이었습니다. 병원 스물두 곳이 왔습니다. 몰랐습니다.',6,1.06,2,{heart:3}],['한 달만 더 무료로 하고 끝낸다','백 명이 떠났고 삼백 명이 돈을 냈습니다. 떠난 백 명이 후기를 남겼습니다.',-6,1.03,-3,{stress:4}],['한 사람씩 물어본다','“낼게요. 물어봐 줘서요.” 그런 사람이 이백육십 명이었습니다.',5,1.04,0,{insight:3,heart:2}]]
 ];
+/* what the machine made up, and nobody read: three times in a life at most */
+const BAD=[['세상에 없는 판결','내가 낸 서류에 있는 판결 번호를 상대편이 찾아봤답니다. 없는 판결이었습니다. 기계가 썼고 나는 읽지 않았습니다. 다들 나를 봅니다.'],['만난 적 없는 증인','서류에 증인이 한 명 더 있습니다. 이름도 나이도 자세합니다. 그런 사람은 없습니다. 기계가 빈칸을 채운 겁니다. 회의실이 조용해졌습니다.'],['30년 전 날짜','중요한 날짜가 통째로 틀렸습니다. 기계가 비슷한 사건 두 개를 섞었습니다. 하필 이긴 쪽과 진 쪽이 바뀌어 있습니다. 전화기가 울립니다.']];
+const badOf=q=>BAD[((q[2]||1)-1)%BAD.length];
 const gap=(seed,n)=>6+Math.floor(hash(seed,'bg',n)*4);
 const style=ai=>{if(!ai)return null;const L=[['u',ai.u||0],['o',ai.o||0],['m',ai.m||0]].sort((a,b)=>b[1]-a[1]);return L[0][1]>=3&&L[0][1]>L[1][1]?L[0][0]:null};
 const STYLE={u:['기계를 부리는 사람','일이 한 번 덜 들어요. 가끔 확인 못 한 게 나와요'],o:['손으로 쓰는 사람','사람들이 더 믿고, 이길 확률이 조금 높아요. 승진은 조금 늦어요'],m:['만드는 사람','회사를 차리면 더 좋은 데서 시작해요']};
-const api={WAVE,BIZ,EVENT,holder,pass,start,gap,style,STYLE,hash};
+const api={BAD,WAVE,BIZ,EVENT,holder,pass,start,gap,style,STYLE,hash};
 if(NODE){module.exports=api;return}
 const T=()=>S.turn,Mk=()=>root.VerdictMarket,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,WP=()=>root.VerdictWorkPlay,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AI=()=>T().ai??={u:0,o:0,m:0,n:0},Z=()=>T().bz||null,seed=()=>Ds().state().seed,yr=()=>Mk().year(),won=n=>Mk().won(Math.round(n)),J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`;
@@ -65,16 +68,16 @@ function month(m){const a=AI(),q=Ds().state().q,y=yr();
  /* somebody who starts late has not lived the early days */
  while(a.n<WAVE.length&&y-WAVE[a.n][0]>2.2)a.n++;
  if(a.n<WAVE.length&&y>=WAVE[a.n][0]&&!q.some(x=>x[1]==='aiday'))q.push(['c','aiday',a.n++]);
- if(style(a)==='u'&&m-(a.bad??-60)>=50&&T().st.law<62&&hash(seed(),'ab',m)<.05){a.bad=m;q.push(['c','aibad'])}
+ if(style(a)==='u'&&(a.bn||0)<BAD.length&&m-(a.bad??-60)>=70&&T().st.law<62&&hash(seed(),'ab',m)<.05){a.bad=m;q.push(['c','aibad',a.bn=(a.bn||0)+1])}
  const b=Z();if(!b)return;if(!holder(WP().job())){q.push(['c','bzleave']);return}
  const r=pass(b.v,b.q,BIZ[b.k][5],seed(),m);b.v=r.v;const p=Math.round(r.p);S.cash+=p;b.sum+=p;b.last=p;root.VerdictBook?.line('biz',p);b.q=cap(b.q-.18,0,100);
  if(b.v<b.a*.16){q.push(['c','bzbust']);return}
  if(m>=b.at&&!q.some(x=>x[1]==='bzday')){const L=EVENT.map((_,i)=>i).filter(i=>!b.done.includes(i)),P=L.length?L:(b.done=b.done.slice(-3),EVENT.map((_,i)=>i).filter(i=>!b.done.includes(i))),i=P[Math.floor(hash(seed(),'be',b.n)*P.length)];b.done.push(i);b.n++;b.at=m+gap(seed(),b.n);q.push(['c','bzday',i])}}
-const TITLE={aiday:q=>WAVE[q[2]][1],aibad:()=>'세상에 없는 판결',bzday:q=>EVENT[q[2]][0],bzbust:()=>'불 꺼진 사무실',bzleave:()=>'겸직 신고서'},SUB={aiday:'달라지는 일',aibad:'달라지는 일',bzday:'내 회사',bzbust:'내 회사',bzleave:'내 회사'};
+const TITLE={aiday:q=>WAVE[q[2]][1],aibad:q=>badOf(q)[0],bzday:q=>EVENT[q[2]][0],bzbust:()=>'불 꺼진 사무실',bzleave:()=>'겸직 신고서'},SUB={aiday:'달라지는 일',aibad:'달라지는 일',bzday:'내 회사',bzbust:'내 회사',bzleave:'내 회사'};
 const drop=()=>{Ds().state().q.shift()};
 function show(q){const k=q[1],b=Z();
  if(k==='aiday'){const w=WAVE[q[2]];return modal(w[1],`${J('witness')}${face(w[2])}<p class="fi-lead">${esc(w[3])}</p><div class="qk-opts">${w.slice(4).map((o,i)=>opt('aiPick',i,o[1])).join('')}</div>`,'<p class="se-note">쌓이면 일하는 방식이 돼요</p>')}
- if(k==='aibad'){return modal('세상에 없는 판결',`${J('flip')}<p class="fi-lead">내가 낸 서류에 있는 판결 번호를 상대편이 찾아봤답니다. 없는 판결이었습니다. 기계가 썼고 나는 읽지 않았습니다. 다들 나를 봅니다.</p><div class="qk-opts">${opt('aiBad',0,'확인하지 않았다고 말한다')}${opt('aiBad',1,'직원 실수라고 한다')}${opt('aiBad',2,'지금까지 낸 서류를 전부 다시 본다')}</div>`,'<span hidden></span>')}
+ if(k==='aibad'){return modal(badOf(q)[0],`${J('flip')}<p class="fi-lead">${esc(badOf(q)[1])}</p><div class="qk-opts">${opt('aiBad',0,'확인하지 않았다고 말한다')}${opt('aiBad',1,'직원 실수라고 한다')}${opt('aiBad',2,'지금까지 낸 서류를 전부 다시 본다')}</div>`,'<span hidden></span>')}
  if(!b){drop();save();return Ds().next()}
  if(k==='bzday'){const e=EVENT[q[2]];return modal(e[0],`${J('witness')}<p class="qk-tag">${esc(BIZ[b.k][0])}</p><p class="fi-lead">${esc(e[1])}</p><div class="qk-opts">${e.slice(2).map((o,i)=>opt('bzPick',i,o[0],[o[6]?`잘될 확률 ${Math.round(o[6][0]*100)}%`:'',o[4]>0?won(cost(b,o))+' 들어요':''].filter(Boolean).join(' · '))).join('')}</div>`,'<span hidden></span>')}
  drop();const v=k==='bzbust'?b.v:b.v*.8;S.cash+=v;root.VerdictBook?.line('biz',v);T().bz=null;save();
@@ -82,7 +85,7 @@ function show(q){const k=q[1],b=Z();
  root.VerdictCircle?.note(`${BIZ[b.k][0]} 문을 닫은 날`);modal('불 꺼진 사무실',`${J('exclude')}${quote('마지막 날 직원들과 책상을 닦았습니다. 중고로 넘기는 책상인데도 다들 열심히 닦았습니다. 간판은 내가 떼어 왔습니다.')}<p class="cr-result">넣은 돈 ${won(b.a)} 가운데 ${won(v)}이 남았습니다.</p>${FX({stress:16,heart:4,insight:5})}`,go())}
 const cost=(b,o)=>Math.max(10,Math.round(b.v*BIZ[b.k][5]*.7*o[4]/10)*10);
 function pickDay(i){const q=Ds().state().q[0],w=q?.[1]==='aiday'&&WAVE[q[2]],o=w?.[4+i];if(!o)return;drop();const a=AI();a[o[0]]++;const f=FX(o[3]),s=style(a),nw=s&&a.is!==s;if(nw)a.is=s;root.VerdictCircle?.note(`${w[1]}, ${Math.floor(yr())}년`);save();modal(w[1],`${J('echo')}${quote(o[2])}${nw?`<p class="cr-result"><b>${STYLE[s][0]}</b><br>${STYLE[s][1]}</p>`:''}${f}`,go())}
-function bad(i){if(Ds().state().q[0]?.[1]!=='aibad')return;drop();const L=[['“확인하지 않았습니다.” 네 글자가 이렇게 긴 줄 몰랐습니다. 과태료를 냈고 신문에 한 줄 났습니다. 그 뒤로 번호는 손으로 찾습니다.',{fame:-5,law:5,heart:2,stress:7}],['직원이 고개를 숙였습니다. 직원은 휴가 중이었습니다. 다들 그걸 알고 있었습니다.',{fame:-6,stress:14}],['아흐레가 걸렸습니다. 두 개가 더 나왔습니다. 먼저 찾아가서 바로잡았습니다. 상대편이 커피를 샀습니다.',{fame:-2,law:6,insight:4,stress:10}]][i];if(!L)return;const f=FX(L[1]);if(i===1)Ds().plant(Ds().state(),'hide',Ds().yr());if(i===2)Ds().plant(Ds().state(),'kind3',Ds().yr());save();modal('세상에 없는 판결',`${J('echo')}${quote(L[0])}${f}`,go())}
+function bad(i){const q=Ds().state().q[0];if(q?.[1]!=='aibad')return;drop();const L=[['“확인하지 않았습니다.” 네 글자가 이렇게 긴 줄 몰랐습니다. 과태료를 냈고 신문에 한 줄 났습니다. 그 뒤로 번호는 손으로 찾습니다.',{fame:-5,law:5,heart:2,stress:7}],['직원이 고개를 숙였습니다. 직원은 휴가 중이었습니다. 다들 그걸 알고 있었습니다.',{fame:-6,stress:14}],['아흐레가 걸렸습니다. 두 개가 더 나왔습니다. 먼저 찾아가서 바로잡았습니다. 상대편이 커피를 샀습니다.',{fame:-2,law:6,insight:4,stress:10}]][i];if(!L)return;const f=FX(L[1]);if(i===1)Ds().plant(Ds().state(),'hide',Ds().yr());if(i===2)Ds().plant(Ds().state(),'kind3',Ds().yr());save();modal(badOf(q)[0],`${J('echo')}${quote(L[0])}${f}`,go())}
 function pickBiz(i){const q=Ds().state().q[0],b=Z(),e=q?.[1]==='bzday'&&EVENT[q[2]],o=b&&e?.[2+i];if(!o)return;drop();const c=o[4]>0?-cost(b,o):o[4]<0?Math.round(b.v*BIZ[b.k][5]*-o[4]*2):0;let t=o[1],Q=o[2],V=o[3],lost=0;if(o[6]&&hash(seed(),'bo',b.n,q[2])>=o[6][0]){[,t,Q,V]=o[6];lost=1}b.q=cap(b.q+Q,0,100);b.v*=V;S.cash+=c;root.VerdictBook?.line('biz',c);root.VerdictCircle?.owe();const f=FX(o[5]);save();modal(e[0],`${J(lost?'flip':'echo')}${quote(t)}<p class="small">회사 값 ${won(b.v)}${c?` · ${c<0?won(-c)+'을 썼어요':won(c)+'이 들어왔어요'}`:''}</p>${f}`,go())}
 /* the board */
 function board(){const b=Z(),job=WP().job(),y=yr(),ok=holder(job);
