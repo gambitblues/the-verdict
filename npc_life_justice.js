@@ -22,6 +22,7 @@ window.LifeJustice=(()=>{
   p.mbti??=pick(r,mbti);p.blood??=pick(r,blood);
   p.siblingsRelation??=pick(r,['가깝게 지냄','가끔 연락','불화가 있음','왕래 없음']);
   p.maritalStatus??=pick(r,spouse);p.children??=p.maritalStatus==='기혼'?number(r,0,2):0;
+  window.VerdictFacts?.fit(p,now);
   p.partnerId??=null;p.friendIds??=[];p.familyIds??=[];
   p.jobHistory??=[{year:now,job:p.career||p.role||pick(r,jobs),reason:'기록 시작'}];
   p.financialHistory??=[{year:now,wealth:p.wealth,reason:'프로필 생성'}];

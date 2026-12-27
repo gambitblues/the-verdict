@@ -54,7 +54,7 @@ const PEOPLE={
 };
 /* the map: five places a stage. x,y in per cent of the picture */
 const PLACES={
- u:[['학생식당',22,34,['oh','eunyul','haneul']],['잔디광장',52,50,['sori','danbi','jaeha']],['법대 건물',76,27,['dohyeong','jaeha','sechan']],['동아리방',26,68,['danbi','sechan','sori']],['대학가',76,76,['haneul','narae','jinsol']]],
+ u:[['도서관',19,17,['dohyeong','narae']],['법대 건물',51,14,['dohyeong','jaeha','sechan']],['교수 연구실',82,20,[]],['학생식당',18,45,['oh','eunyul','haneul']],['잔디광장',50,49,['sori','danbi','jaeha']],['카페',82,48,['eunyul','jinsol']],['매점',18,76,['haneul']],['동아리방',49,81,['danbi','sechan','sori']],['대학가',82,78,['haneul','narae','jinsol']]],
  p:[['독서실',24,30,['jaeha','dohyeong']],['고시식당',55,44,['oh','sechan','haneul']],['언덕 계단',78,26,['sori','jaeha']],['만화방',26,70,['danbi','narae']],['버스 정류장',75,74,['jinsol','eunyul','haneul']]],
  w:[['법원 앞',24,30,['sori','jaeha']],['경찰서',54,46,['sechan','narae']],['국밥집',78,28,['haneul','dohyeong','oh']],['보호소',25,70,['jinsol','danbi']],['여의도',76,74,['eunyul','haneul']]]};
 /* small things that happen where nobody is waiting */

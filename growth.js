@@ -218,11 +218,11 @@ const blank=(st,top,youth)=>{const L=K5.slice().sort((a,b)=>top[b]-top[a]);retur
 const raise=(g,k,n)=>{const was=g.up[k]||0;g.up[k]=Math.min(MAXUP,was+n);return g.up[k]-was};
 const topsOf=(top,g)=>g?.up?Object.fromEntries(K5.map(k=>[k,Math.min(99,top[k]+(g.up[k]||0))])):top;
 /* what comes next. time: {pre:t} at school, {m} months since the robe. One at a time; the order is the order of a life */
-const WAT=[3,9,64,176],TAT=128;
+const WAT=[3,7,64,176],TAT=128;
 function due(g,st,time){const pre=time.pre!==undefined;if(time.out){if(g.wn<3)g.wn=3;g.trap=g.trap||2}   // these two belong to the bench
 
  if(g.wn<4&&(pre?g.wn<2&&time.pre>=WAT[g.wn]:g.wn>=2?time.m>=WAT[g.wn]:(g.wn=2,time.m>=WAT[2])))return ['weak',g.wn];
- if(!pre&&!time.out&&g.nn<CALLED.length&&time.m>=CALLED[g.nn][0])return ['nick',g.nn];
+ if(!pre&&g.nn<CALLED.length&&time.m>=CALLED[g.nn][0])return ['nick',g.nn];
  if(!pre&&!g.trap&&time.m>=TAT)return ['trap',0];
  for(const k of K5){const i=g.w[k];if(i<TIER.length&&st[k]>=TIER[i])return ['wall',k,i]}
  return null}
@@ -248,14 +248,13 @@ const G=()=>{const t=T();if(!t.gr){t.gr=blank(t.st,base(),!!t.pre);if(!t.pre)t.g
 const mon=()=>T().m-(T().m0||0),time=()=>pre()?{pre:pre().t}:{m:mon(),out:!!root.VerdictDestiny?.out()},now=()=>pre()?pre().t:1000+T().m;
 const yr=()=>pre()?2005+Math.floor(pre().t/2):2012+Math.floor((T().m+2)/12);
 function year(){const t=T(),g=t.gr,y=yr();if(!g||g.yr.at(-1)?.[0]===y)return;g.yr.push([y,...K5.map(k=>t.st[k])]);g.yr=g.yr.slice(-60)}
-const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(S.cash||0),stress:t.st.stress}};
+const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,...(root.VerdictWorkPlay?.tally()||{}),close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(S.cash||0),stress:t.st.stress}};
 const perk=()=>S.turn?.gr?.nick?.p||null,power=k=>k==='steady'&&perk()==='hard'?1:0;
 const opts=(a,L)=>`<div class="qk-opts">${L.map(([l,sub],i)=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}"><span><span>${esc(l)}</span>${sub?`<b>${esc(sub)}</b>`:''}</span></button>`).join('')}</div>`;
 const lift=c=>{const fx=c[2];return [fx.top&&`한도 +${fx.top}`,K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')&&K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')+' 오름',fx.stress<=-6&&'마음이 놓여요'].filter(Boolean).join(' · ')};
 /* once a month or a term, when nothing else asks. True when a scene is on the screen */
-function pop(){const t=T();if(!t||S.ended||!pre()&&!S.run?.n)return false;const g=G();year();if(g.at===now())return false;
- if(!pre()&&!root.VerdictDestiny?.out()){const v=vowDue(g);if(v){g.at=now();save();v();return true}}
- if(root.VerdictDestiny?.out())g.vow=null;
+function pop(){const t=T();if(!t||S.ended||!pre()&&!root.VerdictRun.on())return false;const g=G();year();if(g.at===now())return false;
+ if(!pre()){const v=vowDue(g);if(v){g.at=now();save();v();return true}}
  const q=due(g,t.st,time());if(!q||q[0]==='wall'&&!pre()&&now()-g.at<3)return false;g.at=now();g.q=q;save();show();return true}
 function show(){const g=G(),q=g.q;if(!q){Mo().hub();return}
  if(q[0]==='nick'){const [,x]=CALLED[q[1]],n=nickOf(T().st,g.way),w=wayOf(g.way);g.cand=[n,w];return modal('나를 부르는 말',`${J('witness')}<p class="fi-lead">${esc(x.replace('{N}',n))}</p><p class="gr-nick">${esc(n)}</p>${opts('grNick',[['마음에 든다',PERK[w]],['다르게 불리고 싶다','앞으로 다르게 살아 보려고요'],['뭐라고 부르든 상관없다','스트레스가 줄어요']])}`,NO)}
@@ -287,12 +286,15 @@ const chip=()=>{const g=S.turn?.gr;if(!g||pre())return '';const r=g.vow&&vowNow(
 /* the five lines of a life */
 function chart(){const g=G(),L=[...g.yr.filter(r=>r[0]!==yr()),[yr(),...K5.map(k=>T().st[k])]];if(L.length<3)return '';const W=320,H=104,x=i=>(i/(L.length-1)*W).toFixed(1),y=v=>(H-v/100*H).toFixed(1);
  return `<figure class="gr-line"><svg viewBox="-4 -4 ${W+8} ${H+8}" role="img" aria-label="${L[0][0]}년부터 지금까지 다섯 능력이 자란 모습">${TIER.map(v=>`<path d="M0 ${y(v)}H${W}" stroke="rgba(255,255,255,.12)"/>`).join('')}${K5.map((k,j)=>`<polyline fill="none" stroke="${ST()[k][1]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${L.map((r,i)=>x(i)+','+y(r[j+1])).join(' ')}"/><circle cx="${W}" cy="${y(L.at(-1)[j+1])}" r="3.5" fill="${ST()[k][1]}"/>`).join('')}</svg><figcaption><span>${L[0][0]}</span><span>${L.at(-1)[0]}</span></figcaption></figure>`}
+const wallAt=k=>{const v=T().st[k],n=TIER.find(x=>x>v&&TIER.indexOf(x)>=G().w[k]);return n&&n<=topNow(k)?n:0};
 const rank=k=>RANK[k][Math.max(G().w[k],0)]||'',nextWall=k=>{const v=T().st[k],n=TIER.find(x=>x>v&&TIER.indexOf(x)>=G().w[k]);return n&&n<=topNow(k)?`다음 벽 ${n}까지 ${n-v}`:n?`한도가 ${topNow(k)}이에요`:'다 넘었어요'};
 const weakLine=()=>{const g=G();return g.wn>=4?opened(g)?`${WEAK[g.weak].n}은 이제 옛날얘기예요.`:`${WEAK[g.weak].n}은 데리고 살기로 했어요.`:g.wn?`${WEAK[g.weak].n}이 아직 어려워요.`:''};
-function self(){const g=G();return {chart:chart(),nick:g.nick?.n||'',perk:g.nick?PERK[g.nick.p]:'',vow:g.vow?(r=>`${r.v.say} · ${r.v.goal}`)(vowNow(g.vow,snap())):'',weak:weakLine(),gift:g.gift,low:g.weak,rank,next:nextWall,kept:g.vd,log:g.log}}
+function self(){const g=G();return {chart:chart(),nick:g.nick?.n||'',perk:g.nick?PERK[g.nick.p]:'',vow:g.vow?(r=>`${r.v.say} · ${r.v.goal}`)(vowNow(g.vow,snap())):'',weak:weakLine(),gift:g.gift,low:g.weak,rank,wall:wallAt,next:nextWall,kept:g.vd,log:g.log}}
 /* for the last look back: who came in, who goes out */
 function grown(){const g=S.turn?.gr;if(!g?.yr.length)return '';const a=g.yr[0],s=T().st;return `<h4>그때의 나, 지금의 나</h4>${chart()}<div class="gr-then">${K5.map((k,i)=>`<div style="--c:${ST()[k][1]}"><small>${ST()[k][0]}</small><span>${a[i+1]}</span><b>${s[k]}</b></div>`).join('')}</div>${g.nick||g.wn>=4?`<p class="small">${[g.nick&&`사람들은 ‘${esc(g.nick.n)}’라고 불렀어요.`,g.wn>=4&&esc(weakLine()),g.vd&&`수첩 첫 장에 지킨 다짐이 ${g.vd}개 있어요.`,...(root.VerdictCrisis?.lines()||[]).map(x=>esc(x)+'.')].filter(Boolean).join(' ')}</p>`:''}`}
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+(el?.dataset.i??0),f={grPick:()=>pick(i),grNick:()=>nick(i),grVow:()=>swear(i),grShow:show}[a];if(f&&T()&&!S.ended){e.preventDefault();f();return}return before(e)};
-root.VerdictGrowth={...api,pop,show,state:()=>S.turn?.gr||null,ensure:G,perk,power,chip,self,grown,lift:(k,n)=>raise(G(),k,n),topsNow:t=>topsOf(t.top,t.gr),title:()=>'성장'};
+/* the weak thing has its two days at school whatever else is going on */
+const weakDue=()=>{if(!pre())return false;const g=G();return g.wn<2&&pre().t>=WAT[g.wn]};
+root.VerdictGrowth={...api,weakDue,pop,show,state:()=>S.turn?.gr||null,ensure:G,perk,power,chip,self,grown,lift:(k,n)=>raise(G(),k,n),topsNow:t=>topsOf(t.top,t.gr),title:()=>'성장'};
 })(typeof window!=='undefined'?window:globalThis);

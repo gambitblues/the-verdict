@@ -114,18 +114,20 @@ const esc=x=>h(String(x??''));
 const tabletBase=tabletInner,baseShell=shell,priorClick=clicker;
 const TAB_ICON={news:'<img width="46" height="46" src="./art/ic-news.jpg" alt="">',messages:'<img width="46" height="46" src="./art/ic-msg.jpg" alt="">',archives:'<img width="46" height="46" src="./art/ic-archive.jpg" alt="">',career:'<img width="46" height="46" src="./art/ic-career.jpg" alt="">'};
 const APP=[['news','📰','기사'],['messages','💬','메시지'],['archives','⚖','판결 기록'],['career','🎖','나의 커리어'],];   // 2026-11-10: memo tab removed (planner)
+let clockSeen={};   // the words of a clock change once a minute; the screen is drawn far more often
 function clockData(){
  const d=new Date(),sharedDay=window.VERDICT_CONFIG?.p4SharedWorld===true?Number(window.VerdictSharedWorld?.clock?.game_day):NaN;
  const isSharedClock=Number.isSafeInteger(sharedDay)&&sharedDay>=0;
  const worldDays=isSharedClock?sharedDay:Math.max(0,S.week*7+(S.realtimeInbox?.dayProgress||0));
  const gameDay=new Date(Date.UTC(2012,2,1)+worldDays*86400000);
  const gameDate=[gameDay.getUTCFullYear(),String(gameDay.getUTCMonth()+1).padStart(2,'0'),String(gameDay.getUTCDate()).padStart(2,'0')].join('.');
- const format=()=>d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+ const format=()=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ const seen=gameDate+isSharedClock+format();if(clockSeen.key===seen)return clockSeen.v;
  const hour=d.getHours(),candidate=new Date(d);candidate.setMinutes(0,0,0);
  if(hour>=21)candidate.setDate(candidate.getDate()+1),candidate.setHours(10);
  else if(hour<10)candidate.setHours(10);
  else candidate.setHours(hour+1);
- return {time:format(),gameDate,sharedClock:isSharedClock,next:candidate.toLocaleString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),weekday:d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})};
+ return (clockSeen={key:seen,v:{time:format(),gameDate,sharedClock:isSharedClock,next:candidate.toLocaleString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),weekday:d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})}}).v;
 }
 /* Career-facing judicial identity; derives from actual recorded outcomes, never invents an alignment score. */
 function judgeIdentity(){
@@ -218,7 +220,7 @@ tablet=function(){
 shell=function(content){
  let out=baseShell(content);
  out=out.replace(/<div class="quick-top">[\s\S]*?<\/div>/,'');
- out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(clockData().gameDate)+'</span>');
+ out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(S.turn&&!S.turn.pre&&window.VerdictRun?.on()?window.VerdictMonth.label(S.turn.m):clockData().gameDate)+'</span>');
  out=out.replace(/<div class="side-bottom">[\s\S]*?<\/div>/,
   '<div class="side-bottom">실시간 커리어 · 자동 저장</div>');
  return out;

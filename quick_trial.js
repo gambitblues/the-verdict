@@ -86,7 +86,7 @@ function turnDay(c,st,t){
  if(TP().curOf(c)?.late&&!t.lateDone){Q().addLate(c,t);return '밤사이 새 자료가 들어왔어요.'}
  return null;
 }
-const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?4:Math.max(5,(t.minDays>=3?8:7)+Q().extra(c)));   // one more look in the judge's own field
+const total=(c,t)=>(window.VerdictMonth?.mine(c)?1:0)+(TP().curOf(c)?.decision?3:Math.max(4,(t.minDays>=3?6:5)+Q().extra(c)));   // one more look in the judge's own field
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
@@ -146,6 +146,7 @@ async function go(c){
  if(id&&V?.cases?.[id]&&!V.isLoaded(id)){try{await V.load(id)}catch{toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.');return false}}
  if(!TP().curOf(c))return false;
  ui.caseId=c.id;ui.tab='court';ui.vsheet=null;ui.sceneFlow=false;const t=TP().ensure(c,st);if(!on(t))return false;
+ if(window.VerdictMonth?.off()){window.VerdictMonth.tired();return true}
  const s=t.quick;if(!s&&!t.daysDone&&!t.heard.length&&window.VerdictMonth&&!window.VerdictMonth.canTry()){window.VerdictMonth.tired();return true}if(!s)open(c,t);else if(s.offer)play(c,t);else judge(c,t);return true;
 }
 function begin(c,st,t){

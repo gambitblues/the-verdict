@@ -78,6 +78,8 @@ function onVerdict(c,t,dir,skill){
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
+/* a short trial (work_play.js): it counts, for half */
+const light=g=>{const r=run();root.VerdictSeason?.season();const res=advance(r,g,{rate:stepRate()*.5});if(res.up)climbed(res.to.step-res.from.step);const t=S.turn;if(t)t.pt=(t.pt||0)+(g==='A'?1:0);return res};
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
 
 /* ---------- pieces ---------- */
@@ -108,7 +110,7 @@ function takePower(k){if(!choices().includes(k))return;S.powers[k]=(S.powers[k]|
  modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,root.VerdictSeason.foot())}
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
- if(!S.run?.n)return '';if(S.ended)return root.VerdictFinale?.endedCard()||'';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
+ if(S.ended)return root.VerdictFinale?.endedCard()||'';if(!S.run?.n)return '';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
  return `${e&&!root.VerdictMonth?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 특기를 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">특기 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
 }
 
@@ -189,5 +191,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  if(a==='echoOpen'){e.preventDefault();openEcho();return}
  if(a==='echoPick'){e.preventDefault();pick(el.dataset.k,el);return}
  return before(e)};
-root.VerdictRun={...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
+root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,light,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
 })(typeof window!=='undefined'?window:globalThis);

@@ -166,7 +166,7 @@ const busy=()=>new Set(openCases().map(c=>c.contentPack?.archetypeId).filter(Boo
  * or in another open offer never does. */
 const normTitle=s=>String(s||'').replace(/\s+/g,'');
 const titleOf=id=>{const x=candidates().find(y=>y.a.id===id);return normTitle(x?.a.title||'')};
-function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});return {ids,titles}}
+function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});for(const id of window.VerdictWorkPlay?.seen()||[])if(!ids.has(id))ids.set(id,0);return {ids,titles}}
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
 /* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
  * this bench (kept in S.caseYear, so a reload reads the same), and what did not exist yet is not offered yet. */
@@ -194,9 +194,9 @@ function freshPool(exceptSlot){
  const old=all.filter(x=>!blocked(x)).sort((a,b)=>rank(a)-rank(b));
  return [...fresh,...old.filter(x=>!fresh.includes(x)).slice(0,Math.max(2,Math.ceil(old.length/3)))];
 }
-/* v13.5 (planner): this is a game — the gripping cases come more often. Only how often a case is offered; never its truth. */
-const HOT=/살인|치사|사망|강도|납치|감금|방화|스토킹|협박|공갈|마약|불륜|외도|유기|시신/,HEAT={homicide:4,sexual:3.5,violence:3};
-const heat=a=>Math.max(HEAT[a?.category]||1,HOT.test(`${a?.title||''} ${a?.tag||''}`)?3:0);
+/* v16.1 (planner: "강력사건, 성범죄를 비율을 많이 늘려줘"): weights doubled. v13.5 (planner): this is a game — the gripping cases come more often. Only how often a case is offered; never its truth. */
+const HOT=/살인|치사|사망|강도|납치|감금|방화|스토킹|협박|공갈|마약|불륜|외도|유기|시신/,HEAT={homicide:7,sexual:6,violence:3};
+const heat=a=>Math.max(HEAT[a?.category]||1,HOT.test(`${a?.title||''} ${a?.tag||''}`)?4:0);
 window.VerdictHeat=heat;
 function preview(item){const a=item.a,cur=window.VerdictCurated?.cases[a.id];
  return {title:a.title,tag:a.tag,category:a.category,kind:a.kind,archetypeId:a.id,packId:item.pack.packId,importance:a.importance||3,

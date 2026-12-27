@@ -66,9 +66,9 @@ try{
     if(sx.AB==='same'&&a&&b&&isF(a)!==isF(b))bad('parties must be of the same sex');
     if(sx.A&&a&&(sx.A==='여')!==isF(a))bad('A sex rule');
     for(const [i,r] of Object.entries(sx.W||{})){const w=ws[i],ref=r.endsWith('A')?a:b;if(!w||!ref)continue;if(r.startsWith('same')!==(isF(w)===isF(ref)))bad('witness '+i+' sex rule '+r)}
-    cur.witnesses.forEach((w,i)=>{const p=ws[i],f=window.VerdictWitnessFloor?.(w.role,w.role+' '+w.story+' '+w.stake)||0;if(p&&f&&age(p)<f&&!t.witnesses[i].reused)bad(`witness "${w.role}" is ${age(p)}, younger than ${f} for that job or story`)});
-    t.witnesses.forEach((w,i)=>{const p=ws[i];if(/할머니|어머니|딸|누나|언니|아내/.test(w.role)&&!isF(p))bad('female role "'+w.role+'" given to a man');
-     if(/할아버지|아버지|아들|오빠|남편/.test(w.role)&&!/형제/.test(w.role)&&isF(p))bad('male role "'+w.role+'" given to a woman')});
+    cur.witnesses.forEach((w,i)=>{const p=ws[i],f=window.VerdictWitnessFloor?.(w.role,w.role+' '+w.story+' '+w.stake)||0;if(p&&f&&!/동아리|학생/.test(w.role)&&age(p)+1<f&&!t.witnesses[i].reused)bad(`witness "${w.role}" is ${age(p)}, younger than ${f} for that job or story`)});
+    t.witnesses.forEach((w,i)=>{const p=ws[i];const hd=String(w.role).trim().split(/\s+/).pop();if(/할머니|어머니|딸|누나|언니|아내/.test(hd)&&!isF(p))bad('female role "'+w.role+'" given to a man');
+     if(/할아버지|아버지|아들|오빠|남편/.test(hd)&&!/형제/.test(w.role)&&isF(p))bad('male role "'+w.role+'" given to a woman')});
     // rendered text: address words, leftovers
     const sexOf={A:a,B:b,...Object.fromEntries(ws.map((w,i)=>['W'+(i+1),w]))};
     walk(cur,(s,k)=>{

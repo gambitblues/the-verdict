@@ -124,7 +124,7 @@ function witnessSex(c,i,id){const r=curOf(c)?.sex?.W?.[i];if(!r)return;const ref
 
 /* ---------- who people are: ages, jobs, degrees and marriage that match the story ---------- */
 const ageOf=p=>p?.bornYear?year()-p.bornYear:null;
-function setAge(c,id,lo,hi){const p=NPC[id];if(!p)return;lo=Math.max(18,Math.round(lo));hi=Math.max(lo,Math.round(hi));const now=ageOf(p);
+function setAge(c,id,lo,hi,least=18){const p=NPC[id];if(!p)return;lo=Math.max(least,Math.round(lo));hi=Math.max(lo,Math.round(hi));const now=ageOf(p);
  if(now!=null&&now>=lo&&now<=hi)return;const age=lo+Math.floor(rand()*(hi-lo+1)),old=p.bornYear;p.bornYear=year()-age;p.ageAtStart=age;
  if(Math.abs((old||p.bornYear)-p.bornYear)>=8){const was=p.name;p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});swapName(c,p,was)}}
 const BLUE=/기사|정비공|사장|택배|간호조무사|대리운전|임대업|건물주|무직/;
@@ -135,7 +135,12 @@ function fixProfile(c){const pr=curOf(c)?.profile;if(!pr||c.profileFixed||!c.who
  ['A','B'].forEach((k,n)=>{const x=pr[k],id=c.who[n],p=NPC[id];if(!x||!p)return;
   const a0=ageOf(NPC[c.who[0]]);
   if(x.same==='A'&&a0!=null)setAge(c,id,a0,a0);else if(x.younger==='A'&&a0!=null)setAge(c,id,Math.max(x.age[0],a0-10),a0-1);else setAge(c,id,x.age[0],x.age[1]);
-  setJob(p,x.job);if(x.deg)p.degree=x.deg;if(x.mar)p.maritalStatus=x.mar;if(x.kids!=null)p.children=x.kids;sanityDegree(p,x.job)})}
+  setJob(p,x.job);p.pin={...(p.pin||{}),...(x.deg?{deg:1}:{}),...(x.mar?{mar:1}:{}),...(x.kids!=null?{kids:1}:{})};if(x.deg)p.degree=x.deg;if(x.mar)p.maritalStatus=x.mar;if(x.kids!=null)p.children=x.kids;sanityDegree(p,x.job)})}
+/* the parties of every case, written or from a sheet: sex by trade where the story leaves it open, then schooling and family that fit (people_facts.js) */
+function fitParties(c){const F=window.VerdictFacts,cur=curOf(c);if(!F||c.factsFixed||!c.who||!cur)return;c.factsFixed=true;const sheet=window.VerdictSheets?.cases?.[archId(c)];
+ ['A','B'].forEach((k,n)=>{const id=c.who[n],p=NPC[id];if(!p||n===0&&c.repeatDefendant||p.legalCareer)return;const r=F.jobRule(p.career),own=sheet?.people?.find(q=>q.key===k)?.sex;
+  if(!cur.sex&&!own&&r?.f!=null&&!S.cases[c.id]?.trial4)setSex(c,id,F.hash(id,'sex')<r.f?'여':'남');
+  if(!cur.profile?.[k]?.age&&!sheet&&r)setAge(c,id,r.lo,r.hi);F.fit(p,year(),{job:!cur.profile?.[k]?.job&&r?.name||undefined})})}
 /* Witness ages: relatives and friends follow the parties, careers follow "N년째", titles set a floor. */
 const WITNESS_FLOOR=[[/퇴직금|은퇴|정년|노부부/,58],[/교수/,40],[/주치의|전문의|의사|부검의|원장/,34],[/부장|회장|대표|시설장|이장|편집국/,42],[/과장|팀장|차장|반장|감정인|감식관|조사관|예보관|지휘관|책임자/,35]];
 function witnessFloor(role,txt){let f=0;for(const [re,n] of WITNESS_FLOOR)if(re.test(re===WITNESS_FLOOR[0][0]?txt:role))f=Math.max(f,n);return f}
@@ -164,8 +169,14 @@ function witnessProfile(c,i,id){const cur=curOf(c),w=cur?.witnesses?.[i],p=NPC[i
  const floor=witnessFloor(role,txt);
  if(floor){r=r?[Math.max(r[0],floor),Math.max(r[1],floor+12)]:[floor,floor+22]}
  if(r&&r.every(Number.isFinite))setAge(c,id,r[0],r[1]);
- if(!/의 |배우자|동생|자녀|둘째|할머니|할아버지|친구/.test(role))setJob(p,role);
- sanityDegree(p,role)}
+ const F=window.VerdictFacts;if(!F){if(!/의 |배우자|동생|자녀|둘째|할머니|할아버지|친구/.test(role))setJob(p,role);sanityDegree(p,role);return}
+ if(p.legalCareer||c.who.includes(id))return;
+ /* the trade named in the role settles sex (where the story leaves it open), age and schooling; for "a neighbour" a living is found that suits them */
+ const f=F.jobRule(role);
+ if(f){if(!cur?.sex?.W?.[i]&&f.f!=null&&!/배우자/.test(role))setSex(c,id,F.hash(id,'sex')<f.f?'여':'남');const a=ageOf(p);if(a<f.lo||a>f.hi){const lo=Math.max(f.lo,r?Math.min(r[0],f.hi-3):f.lo);setAge(c,id,lo,Math.max(lo+1,Math.min(f.hi,r?Math.max(r[1],lo+4):f.hi)),f.lo)}}
+ const kin=/배우자|학부모|할머니|할아버지|노부부/.test(role),kids=/학부모|할머니|할아버지/.test(role)?1:0;if(/학부모/.test(role)){const a=ageOf(p);if(a<33||a>54)setAge(c,id,36,52)}
+ p.pin={...(p.pin||{}),deg:0};if(/할머니|할아버지/.test(role)){p.maritalStatus=F.hash(id,'gran')<.45?'사별':'기혼';p.pin.mar=1}
+ F.fit(p,year(),{married:kin&&!p.pin.mar,kids,job:f?F.cardJob(role,f):F.livingFor(id,{age:ageOf(p),female:isF(p),year:year(),married:kin||ageOf(p)>=35})})}
 /* ---------- v8.6.3 family ties the story states ----------
  * Siblings in a story share the family surname and the same parents; a child carries the father's surname.
  * KIN lists the cases whose two parties are family; sibling and child witnesses are found by their role.
@@ -189,7 +200,7 @@ function witnessKin(c,id,role){if(!c.who)return;const main=String(role||'').repl
  const R=NPC[ref];if(!R)return;
  if(sib){setSurname(c,id,surOf(R));tieSibling(id,ref)}
  else if(!isF(R)){setSurname(c,id,surOf(R));const p=NPC[id];if(p)p.parentNpc=ref}}
-window.VerdictSex={fix:c=>{fixSex(c);fixProfile(c);decisionVerdicts(c);window.VerdictMatchPlay?.fixParties(c);fixKin(c)}};
+window.VerdictSex={fix:c=>{fixSex(c);fixProfile(c);decisionVerdicts(c);window.VerdictMatchPlay?.fixParties(c);fitParties(c);fixKin(c)}};
 
 /* ---------- v6: people shape the trial ----------
  * A witness's attitude, reliability and memory come from who they are (honesty, stress control, impulsivity,
@@ -220,7 +231,7 @@ const prepWord=id=>{const s=lawyerSkill(id);return s>=78?'준비가 철저함':s
 function ensure(c,st){
  window.VerdictMatchPlay?.reset(st);   // a v8.0 match-screen trial without a verdict restarts in this courtroom
  if(st.trial4){const t=upgrade(c,st.trial4);if(!t.filingMigration){t.cards=dressCards(c,t,t.cards||[]);t.filingMigration=true;}return t;}
- fixSex(c);fixProfile(c);decisionVerdicts(c);window.VerdictMatchPlay?.fixParties(c);fixKin(c);
+ fixSex(c);fixProfile(c);decisionVerdicts(c);window.VerdictMatchPlay?.fixParties(c);fitParties(c);fixKin(c);
  const seed=c.id+':'+(S.rng||1);
  const strictCase=!!curOf(c);
  const witnesses=window.VerdictMatchPlay?.witnesses(c)||witnessSeeds(c).map((w,i)=>{
@@ -913,6 +924,7 @@ function courtFeedback(caseId,kind,say,m){
 }
 function act(kind,id,choice){
  const x=current();if(!x||x.st.verdict)return;
+ if(window.VerdictMonth?.off?.())return window.VerdictMonth.tired();   // suspended: nothing is heard or decided
  const {c,st}=x,t=ensure(c,st);
  if(kind==='open'){if(waiting(t)||sessionOpen(t))return;if(!t.daysDone)window.VerdictMonth?.pay();openSession(c,st);resolveOrders(c,t);window.VerdictV6?.onSessionOpen?.(c,t);addLog(t,'개정',`${session(c,t.day)} 개정 · ${dlabel(t.dates[t.day])}`);save();aiMoments(c,t);ui.t4tab='case';render();window.scrollTo({top:0,behavior:'instant'});
   if(timelineOn()){ui.sceneFlow=true;t.scenePaused=false}if(!askRequests(true)&&!askNotices(false)&&timelineOn())kickScene();return}
@@ -2526,7 +2538,7 @@ function boardRow(c,st){
 }
 function landing(html){
  if(window.VerdictMonth?.pre?.()||!S.ended&&window.VerdictDestiny?.out?.())return `<div class="t4-landing">${window.VerdictMonth.home()}</div>`;
- const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),over=S.ended&&!!S.run?.n,inbox=over?['']:html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
+ const sum=html.match(/<p class="t4-sumline">[\s\S]*?<\/p>/),over=S.ended&&window.VerdictRun.on(),inbox=over?['']:html.match(/<div class="mt"><section class="panel tv-inbox">[\s\S]*?<\/section><\/div>/);
  if(!inbox)return html;
  const open=openCases().filter(c=>S.cases[c.id]&&!S.cases[c.id].verdict);
  const rows=open.map(c=>boardRow(c,S.cases[c.id])).join('');
