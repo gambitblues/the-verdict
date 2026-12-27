@@ -11,5 +11,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 let all=null,wait=null;
 /* a call that fails is made again next time; the long cases are still there meanwhile */
 const load=()=>all?Promise.resolve(all):wait??=fetch('./case-data/short.json').then(r=>{if(!r.ok)throw new Error('short '+r.status);return r.json()}).then(L=>all=Object.fromEntries(L.map(r=>[r[0],toCur(r)]))).catch(e=>{wait=null;throw e});
+/* fetched quietly while the first hub is being read */
+if(typeof setTimeout==='function'&&typeof document!=='undefined')setTimeout(()=>load().catch(()=>{}),2500);
 root.VerdictShort={...api,load,get:id=>all?.[id]||null,ids:()=>all?Object.keys(all):[],has:id=>!!all?.[id]};
 })(typeof window!=='undefined'?window:globalThis);

@@ -45,11 +45,12 @@ const who=(f,side)=>f.cr?side==='p'?'검사':`피고인 ${f.nm.A}`:f.c.decision?
 const voices=(f,own)=>[0,1].map(k=>{const s=k?'d':'p',x=f.voice(k);return x?`<div class="qk-voice"><span class="qk-none" aria-hidden="true">${own===s?'✋':s==='p'&&f.cr?'⚖':'👤'}</span><p><small>${esc(own===s?`내 의뢰인 · ${who(f,s)}`:who(f,s))}</small>“${esc(cut(x,92))}”</p></div>`:''}).join('');
 const itemOf=(f,x,fresh)=>`<div class="wk-item ${fresh?'new':''}"><b>${esc(f.say(x.title))}</b>${x.q?`<small>${esc(cut(f.say(x.q),70))}</small>`:''}<p>${x.kind==='say'?`“${esc(cut(f.say(x.text),110))}”`:esc(cut(f.say(x.text).split(/\s+\/\s+/).slice(0,2).join(' / '),130))}</p></div>`;
 const opt=(a,i,l,sub='',x='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${x}><span><span>${esc(l)}</span>${sub?`<b>${sub}</b>`:''}</span></button>`;
+const waiting=()=>{modal('기록을 가져오는 중','<div class="wk-wait" role="status"><i></i><i></i><i></i></div>','<button class="qk-close" data-action="hubGo">돌아가기</button>');return ui.modal};
 async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended)return;
- if(Sh()&&!Sh().ids().length){try{await Sh().load()}catch{if(k==='judge'||w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
+ if(Sh()&&!Sh().ids().length){const m=waiting();try{await Sh().load();if(ui.modal!==m)return;ui.modal=null}catch{if(ui.modal===m){ui.modal=null;render()}if(k==='judge'||w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
  if(w.cut?.v===1)return modal(k==='solo'?'닫힌 사무실':'나가지 않는 날',`${J('echo')}<p class="fi-lead">${w.cut.until-t.m}달 뒤에 다시 일할 수 있어요.</p>`,btn('hubGo','돌아가기 ▶'));
  if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,heatOf),n:w.n+w.seen.length};w.seen=[...w.seen,w.cur.id].slice(-260);save()}
- const id=w.cur.id;if(!caseOf(id)){delete w.cur;save();return start()}if(!ready(id)){modal('기록을 가져오는 중','<div class="wk-wait" role="status"><i></i><i></i><i></i></div>','<button class="qk-close" data-action="hubGo">돌아가기</button>');const m=ui.modal;try{await V().load(id)}catch{if(ui.modal===m){ui.modal=null;render()}return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}if(ui.modal!==m)return}
+ const id=w.cur.id;if(!caseOf(id)){delete w.cur;save();return start()}if(!ready(id)){waiting();const m=ui.modal;try{await V().load(id)}catch{if(ui.modal===m){ui.modal=null;render()}return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}if(ui.modal!==m)return}
  draw()}
 function draw(){const f=file();if(!f)return Mo().hub();const {q}=f;return isLaw()?q.effort==null?intake(f):record(f):record(f)}
 /* a client at the door */

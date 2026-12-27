@@ -12,7 +12,7 @@ const open=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h},ser
  const last=()=>p.evaluate(()=>{const t=S.turn;t.pre.t=13;t.f.pt=9;t.pre.reg=13;t.tale=[...VerdictPrologue.PRE.map(x=>x.id)].filter(x=>x!=='oath');Object.assign(t.st,{law:52,insight:46,heart:48,fame:15,stress:20});ui.modal=null;render()});
  return {p,text,look,tap,act,shot,last}};
 /* one file from the hub to the truth, always the i-th answer where there are answers */
-const file=async(x,k,i,shots)=>{const {p,look,tap,act,shot}=x;await p.evaluate(()=>{S.turn.ap=12;S.turn.st.stress=20;ui.modal=null;render()});await tap('.mo-hub [data-action="wkGo"]');let n=0;
+const file=async(x,k,i,shots)=>{const {p,look,tap,act,shot}=x;await p.evaluate(()=>{S.turn.ap=12;S.turn.st.stress=20;ui.modal=null;render()});await tap('.mo-hub [data-action="wkGo"]');await p.waitForFunction(()=>document.querySelector('#modal-root .modal')&&!document.querySelector('.wk-wait'));let n=0;
  for(let g=0;g<12;g++){const t=await look();if(shots)await shot(`${k}-${n++}`);if(/그날 실제로 있었던 일/.test(t))return t;const c=async a=>p.locator(act(a)+':not([disabled])').count();
   if(await c('wkEffort'))await tap(act('wkEffort',':not([disabled])'),i%3);else if(await c('wkLook'))await tap(act('wkLook'),i%(await c('wkLook')));else if(await c('wkDecide'))await tap(act('wkDecide'));else if(await c('wkWay'))await tap(act('wkWay'),i%3);else if(await c('wkSay'))await tap(act('wkSay'),i%(await c('wkSay')));else assert.fail('no way on: '+t.slice(0,300))}assert.fail('never ends')};
 try{
