@@ -29,7 +29,7 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
    return {m:S.turn.m}},who);
   if(x.stuck){errs.push(name+': '+x.stuck);break}if(x.done){out.end=x;break}if(x.m===last){if(++still>12){errs.push(name+' stands still at '+x.m+': '+await p.evaluate(()=>document.querySelector('#modal-root')?.innerText.slice(0,200)));break}}else{still=0;last=x.m}}
  out.beats=await p.evaluate(()=>LOG);out.out=await p.evaluate(()=>S.turn.d?.out?.k||null);await p.close();return out}
-const kind=a=>/^cs/.test(a)?'위기':/^gr/.test(a)?'성장':a==='ciPhoto'||a==='mkQuarters'?'해마다 하는 일':a==='talePick'?'큰 줄거리':/^ds/.test(a)?'유혹과 자리':/^lv/.test(a)?'사랑과 집':/^wg/.test(a)?'시대 내기':/^(kn|bd)/.test(a)?'내 사람들':/^bk/.test(a)?'계산서':/^mk/.test(a)?'거리와 돈':/^ci(Child|Name|Baby|Mom|Pet)/.test(a)?'가족':/^ci/.test(a)?'사람들':/^(fork|se)/.test(a)?'결산 갈림길':'그 밖('+a+')';
+const kind=a=>/^cs/.test(a)?'위기':/^gr/.test(a)?'성장':a==='ciPhoto'||a==='mkQuarters'?'해마다 하는 일':a==='talePick'?'큰 줄거리':/^ds/.test(a)?'유혹과 자리':/^lv/.test(a)?'사랑과 집':/^wg/.test(a)?'시대 내기':/^(kn|bd|fk)/.test(a)?'내 사람들':/^bk/.test(a)?'계산서':/^mk/.test(a)?'거리와 돈':/^ci(Child|Name|Baby|Mom|Pet)/.test(a)?'가족':/^ci/.test(a)?'사람들':/^(fork|se)/.test(a)?'결산 갈림길':'그 밖('+a+')';
 try{const L=await Promise.all(Object.entries(WHO).map(async([n,w],i)=>[n,await life(n,w,i+3)]));
  if(errs.length)throw Error(errs.slice(0,3).join('\n'));
  if(process.argv.includes('--again'))for(const [n,l] of L){const c={};for(const x of l.beats)c[x[1]+' '+x[3]]=(c[x[1]+' '+x[3]]||0)+1;console.log(n,Object.entries(c).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,14).map(e=>e[1]+'× '+e[0].slice(0,44)).join('\n   '))}

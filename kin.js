@@ -56,14 +56,14 @@ const SC=[
   ['돈을 내고 가게는 내가 본다',95,{heart:7,body:1,stress:2},'떡볶이를 이틀 팔았습니다. 엄마는 사진 속에서 처음 보는 사람처럼 웃고 있었습니다.',{mom:16,hp:7,hand:3}],
   ['동생과 반씩 낸다',48,{heart:4},'동생이 사흘치 월급이라고 했습니다. 엄마가 달걀을 두 판 사 왔습니다. 온천에서 삶은 거랍니다.',{mom:12,sib:8,hp:5}],
   ['다음에 같이 가자고 한다',0,{stress:4},'“그래, 다음에.” 엄마가 전단지를 버렸습니다. 다음은 달력에 없는 날짜입니다.',{mom:-6}]],
- ['sibloan','fam',[48,175],'sib','동생의 창업','동생이 회사를 나왔습니다. 가게를 낸답니다. 2천만 원만 있으면 된답니다. “형편 되면.” 눈은 벽지를 보고 있습니다.',
+ ['sibloan','fam',[48,175],'sib','동생의 창업','동생이 회사를 나왔습니다. 가게를 낸답니다. {$2000}만 있으면 된답니다. “형편 되면.” 눈은 벽지를 보고 있습니다.',
   ['돌려받을 생각 없이 준다',2000,{heart:5,stress:4},'간판에 엄마 이름이 들어갔습니다. 첫 손님은 나였고 두 번째 손님도 나였습니다. 세 번째부터는 모르는 사람이었습니다.',{sib:22,hand:6}],
   ['계약서를 쓰고 절반을 빌려준다',1000,{law:3},'동생이 도장을 찍으며 말했습니다. “정 없다.” 그래도 매달 25일에 꼬박꼬박 들어왔습니다.',{sib:4,back:1000}],
-  ['장사 계획부터 같이 본다',0,{insight:3,heart:2},'셋째 줄에서 숫자가 안 맞았습니다. 동생이 밤새 고쳤습니다. 고치고 나니 2천이 아니라 7백이면 됐습니다. 7백은 자기 돈으로 했습니다.',{sib:9}]],
- ['phishmom','fam',[70,240],'mom','엄마가 받은 전화','엄마가 은행 앞에서 전화합니다. “네가 사고 냈다며. 합의금 800만 원 보내면 된다며.” 나는 법정 대기실에 있습니다.',
+  ['장사 계획부터 같이 본다',0,{insight:3,heart:2},'셋째 줄에서 숫자가 안 맞았습니다. 동생이 밤새 고쳤습니다. 고치고 나니 절반도 안 되는 돈이면 됐습니다. 그건 자기 돈으로 했습니다.',{sib:9}]],
+ ['phishmom','fam',[70,240],'mom','엄마가 받은 전화','엄마가 은행 앞에서 전화합니다. “네가 사고 냈다며. 합의금 {$800} 보내면 된다며.” 나는 법정 대기실에 있습니다.',
   ['끊지 말라고 하고 뛰어간다',2,{body:2,heart:5,stress:4},'엄마는 통장을 가슴에 안고 있었습니다. 나를 보고도 한참 못 믿었습니다. “목소리가 똑같았어.”',{mom:12}],
   ['은행 직원을 바꿔 달라고 한다',0,{insight:4},'직원이 이체를 막았습니다. 그 직원은 이번 달에 네 번째라고 했습니다. 엄마에게 우리만 아는 말을 하나 정해 뒀습니다. ‘세모 동그랑땡.’',{mom:9}],
-  ['괜찮으니 집에 가시라고 한다',0,{stress:8},'엄마가 “그래도 혹시 모르니까” 하고 보냈습니다. 800만 원은 외국으로 갔습니다. 엄마는 1년 동안 그 얘기를 못 했습니다.',{mom:-8,hp:-6,lose:800}]],
+  ['괜찮으니 집에 가시라고 한다',0,{stress:8},'엄마가 “그래도 혹시 모르니까” 하고 보냈습니다. {$800}은 외국으로 갔습니다. 엄마는 1년 동안 그 얘기를 못 했습니다.',{mom:-8,hp:-6,lose:800}]],
  ['sibwed','fam',[80,240],'sib','동생의 상대','동생이 결혼할 사람을 데려왔습니다. 말이 없고 신발을 가지런히 놓습니다. 엄마가 부엌에서 나를 부릅니다. “네가 보기엔 어떠니?”',
   ['둘이 살 집 돈을 보탠다',1500,{heart:6},'동생이 식장에서 내 이름을 부르다 말을 못 이었습니다. 신발을 가지런히 놓던 사람이 대신 읽어 줬습니다.',{sib:20,mom:8,hand:5}],
   ['좋은 사람 같다고만 한다',50,{heart:3,stress:-4},'엄마가 고개를 끄덕였습니다. “신발 봤지?” 엄마도 봤던 겁니다.',{sib:10,mom:5}],
@@ -189,11 +189,11 @@ const SC=[
   ['손만 흔든다',0,{heart:3},'{E|이} 우산을 조금 들어 보였습니다. 옆에 작은 아이가 있었습니다. 비가 그쳐 있었습니다.',{}],
   ['다음 신호를 기다린다',0,{stress:4,insight:2},'차가 지나가고 나니 없었습니다. 나도 우산을 안 폈다는 걸 그제야 알았습니다.',{}]],
  ['phishme','life',[100,478],'any','검찰이라는 전화','“서울중앙지검입니다. 판사님 명의 통장이 범죄에 쓰였습니다.” 말투가 진짜 같습니다. 사건 번호까지 불러 줍니다. 번호 자릿수가 하나 많습니다.',
-  ['자릿수가 틀렸다고 말해 준다',0,{law:4,stress:-7},'저쪽이 조용해졌습니다. “…판사님이세요, 진짜로?” 끊겼습니다. 법원 식당에서 이 얘기로 한 달을 먹고살았습니다.',{p:['insight',.35,.007],no:[{stress:12,insight:3},'말하는 사이에 손가락은 벌써 앱을 깔고 있었습니다. 1,200만 원이 나갔습니다. 신고서 직업 칸에서 손이 멈췄습니다.',{lose:1200}]}],
+  ['자릿수가 틀렸다고 말해 준다',0,{law:4,stress:-7},'저쪽이 조용해졌습니다. “…판사님이세요, 진짜로?” 끊겼습니다. 법원 식당에서 이 얘기로 한 달을 먹고살았습니다.',{p:['insight',.35,.007],no:[{stress:12,insight:3},'말하는 사이에 손가락은 벌써 앱을 깔고 있었습니다. {$1200}이 나갔습니다. 신고서 직업 칸에서 손이 멈췄습니다.',{lose:1200}]}],
   ['끊고 직접 검찰청에 건다',0,{insight:3},'진짜 검찰청 직원이 웃음을 참으며 말했습니다. “오늘 판사님만 세 번째예요.”',{}],
   ['시간을 끌며 녹음한다',0,{insight:4,stress:3},'47분을 통화했습니다. 그 녹음이 경찰 교육 자료가 됐습니다. 내 목소리는 바꿔 달라고 했습니다.',{}]]
 ].map(([id,g,m,who,t,x,...o])=>({id,g,m,who,t,x,o}));
-const gapOf=r=>r<150?22:r<310?13:7;
+const gapOf=r=>r<150?26:r<310?14:7;
 /* next: who is there now, what is nearly too late goes first */
 const nextScene=(seed,r,done,has)=>{const L=SC.filter(s=>!done.includes(s.id)&&r>=s.m[0]&&r<=s.m[1]&&has(s));if(!L.length)return null;const g=L.map(s=>[s,(s.m[1]-r<gapOf(r)*2?-1:0)+hash(seed,'kn',done.length,s.id)]).sort((a,b)=>a[1]-b[1]);return g[0][0]};
 const api={HAND,handOf,warmth,hold,charm,charmWord,years,momWord,HOME,OWN,CAR,worthOf,known,says,split,caught,adviceP,odds,G,SC,gapOf,nextScene,blank,hash,cap};
@@ -217,7 +217,7 @@ const charmNow=()=>{const t=T(),st=t.st;return charm({body:st.body,fame:st.fame,
 const bumpPal=(id,n)=>{if(id&&P(id)&&!K().gone[id])Ci().bump(K(),id,n,mon())};
 const worth=id=>worthOf(T().lseed||1,id,natOf(id));
 /* ---- the month */
-const PALS=()=>{const k=K();return Object.keys(k.met).filter(id=>!k.gone[id])},opposite=id=>{const me=S.judgeAvatar?.gender==='feminine'?'f':'m',g=P(id)[2],s=(g.match(/[fm]/)||[''])[0];return s!==me&&!/^[fm]3|^[fm]2-7|^j-/.test(g)&&(/^[fm]1/.test(g)?age()<=46:age()>=35)};   // near in years, too
+const PALS=()=>{const k=K();return Object.keys(k.met).filter(id=>!k.gone[id])},opposite=id=>{const me=S.judgeAvatar?.gender==='feminine'?'f':'m',g=P(id)[2],s=(g.match(/[fm]/)||[''])[0];return s!==me&&!/^[fm]3|^[fm]2-7|^j-/.test(g)&&(d=>d==null||Math.abs(d)<=(root.VerdictFolk?.SCHOOL.includes(id)?4:16))(root.VerdictFolk?.AGE[id])};   // school friends are of an age; met later, years matter less
 const STRAY={cool:.022,secret:.013,proud:.007,spend:.007,doubt:.004,steady:.003,warm:.003};
 function normal(){const t=T(),a=L(),b=L2();if(a&&b&&(wed(b)||!wed(a)&&t.f.lover===b.id))[t.l,t.l2]=[b,a]}
 function month(m){if(!on())return;const n=N(),k=K(),t=T(),r=m-(t.m0||0),out=!!Ds().out?.(),set=Bk()?.state()?.set||{live:1,mom:0};normal();
@@ -240,7 +240,7 @@ const caughtNow=()=>{const a=L(),b=L2();return a&&b?caught({insight:T().st.insig
 
 /* ================= a scene ================= */
 const scOf=q=>SC.find(s=>s.id===q[2]);
-const words=(t,q)=>{const s=scOf(q),w=q[3],l=L(),e=(T().lh||[]).at(-1);let x=String(t);x=sub(x,'E',e?nameOf(e[0]):'그 사람');return sub(x,'N',w?P(w)[0]:s.g==='love'&&l?nameOf(l.id):'')};
+const words=(t,q)=>{const s=scOf(q),w=q[3],l=L(),e=(T().lh||[]).at(-1);let x=String(t).replace(/\{\$(\d+)\}/g,(_,n)=>won(price(+n)));x=sub(x,'E',e?nameOf(e[0]):'그 사람');return sub(x,'N',w?P(w)[0]:s.g==='love'&&l?nameOf(l.id):'')};
 const who=(s,q)=>{const l=L(),e=(T().lh||[]).at(-1);return q[3]?faceOf(P(q[3])[2],P(q[3])[0],P(q[3])[1]):s.who.startsWith('mate:')?faceOf(P(s.who.slice(5))[2],P(s.who.slice(5))[0],P(s.who.slice(5))[1]):s.g==='love'&&l?faceOf(img(l.id),nameOf(l.id),wed(l)?'같이 사는 사람':'만나는 사람'):s.who==='sib'?faceOf(SIBF,'동생','하나뿐인 동생'):['mom','gran'].includes(s.who)?faceOf(MOMF(),'엄마',momWord(N().mom.hp)):s.who==='ex'&&e?faceOf(img(e[0]),nameOf(e[0]),'옛사람'):''};
 const fits=(s,q)=>has(s)&&(!q[3]||!K().gone[q[3]]);
 const DEEP={x:'막차가 끊겼습니다. {N|이} 현관에서 우산을 든 채 묻습니다. “비 그칠 때까지 있다 갈래요?” 비가 안 그칠 걸 둘 다 압니다.',o:['있다 간다','아직은 천천히 가고 싶다고 한다','밤새 얘기만 하자고 한다'],
@@ -258,7 +258,7 @@ function show(q){const k=q[1],l=L(),b=L2();
 const sparkP=()=>cap(.16+T().st.heart*.004+charmNow()*.0035,.1,.85),forgive=()=>cap(.12+T().st.heart*.005+(L()?.v||0)*.002,.05,.75),lie=()=>cap(.08+T().st.insight*.005-(natOf(L().id)==='doubt'?.15:0),.03,.6);
 function apply(m,q){const n=N(),k=K(),l=L(),w=q[3]||(scOf(q).who.startsWith('mate:')?scOf(q).who.slice(5):null);
  if(m.mom){n.mom.v=cap(n.mom.v+m.mom,0,100);n.mom.last=mon()}if(m.hp)n.mom.hp=cap(n.mom.hp+m.hp,5,100);if(m.sib){n.sib.v=cap(n.sib.v+m.sib,0,100);n.sib.last=mon()}
- if(m.pal&&w){if(m.pal<=-50){k.v[w]=5;k.gone[w]=mon()}else bumpPal(w,m.pal)}if(m.lv&&l){l.v=cap(l.v+m.lv,0,100);if(m.lv>0)l.last=mon()}if(m.clue&&l)l.n=(l.n||0)+m.clue;if(m.hand)hand(m.hand);if(m.child&&k.child)k.child.b=cap(k.child.b+m.child,0,100);
+ if(m.pal&&w){if(m.pal<=-50){k.v[w]=5;k.gone[w]=mon()}else bumpPal(w,m.pal);if(m.pal>=13)root.VerdictFolk?.fav(w,1,`‘${words(scOf(q).t,q)}’`)}if(m.lv&&l){l.v=cap(l.v+m.lv,0,100);if(m.lv>0)l.last=mon()}if(m.clue&&l)l.n=(l.n||0)+m.clue;if(m.hand)hand(m.hand);if(m.child&&k.child)k.child.b=cap(k.child.b+m.child,0,100);
  if(m.lose){S.cash-=price(m.lose);Ci().owe()}if(m.gain)S.cash+=price(m.gain);if(m.back)(n.back??=[]).push({m:mon()+12,n:price(m.back)});if(m.seed)Ds().plant(Ds().state(),m.seed,Ds().yr());
  if(m.tip&&w){const id=w;n.tips.push({id,m:mon()+10,ok:hash(seed(),'tp',id,mon())<adviceP(T().st.insight)?1:0})}}
 function pick(i){const q=top('knsc'),s=q&&scOf(q),o=s?.o[i];if(!o)return;const c=price(o[1]);if(c>have()&&c>30)return;const title=words(s.t,q);let [,,fx,txt,m={}]=o;if(m.p&&hash(seed(),'pk',s.id,mon())>=odds(m.p,T().st)){[fx,txt,m={}]=m.no}
@@ -298,7 +298,7 @@ const MEAL={mom:['엄마가 외식은 비싸다면서 두 그릇을 드셨습니
 const bar=v=>`<i class="kn-bar"><u style="transform:scaleX(${cap(v,0,100)/100})" class="${v<30?'low':''}"></u></i>`;
 const near=v=>v>=75?'평생 갈 사이':v>=50?'가까운 사이':v>=25?'조금 서먹해요':'많이 멀어졌어요';
 const nodes=tab=>{const n=N(),k=K(),l=L(),b=L2(),t=T();if(tab==='fam')return [...(k.momGone?[]:[['엄마',MOMF(),n.mom.v]]),['동생',SIBF,n.sib.v],...(l&&wed(l)?[[nameOf(l.id),img(l.id),l.v]]:[]),...(k.child?[[k.child.name,'c-f0',k.child.b]]:[])];
- if(tab==='love')return [...[l,b].filter(Boolean).map(x=>[nameOf(x.id),img(x.id),x.v]),...(t.lh||[]).slice(-6).map(x=>[nameOf(x[0]),img(x[0]),6,1])];const mate=id=>['munjeong','sangwoo','chaewon','eunbyeol'].includes(id);return Object.keys(k.met).filter(id=>mate(id)===(tab==='mate')).sort((a,b)=>k.v[b]-k.v[a]).slice(0,12).map(id=>[P(id)[0],P(id)[2],k.gone[id]?4:k.v[id],k.gone[id]?1:0])};
+ if(tab==='love')return [...[l,b].filter(Boolean).map(x=>[nameOf(x.id),img(x.id),x.v]),...(t.lh||[]).slice(-6).map(x=>[nameOf(x[0]),img(x[0]),6,1])];const mate=id=>['munjeong','sangwoo','chaewon','eunbyeol'].includes(id);return Object.keys(k.met).filter(id=>mate(id)===(tab==='mate')).sort((a,b)=>!!k.gone[a]-!!k.gone[b]||k.v[b]-k.v[a]).map(id=>[P(id)[0],P(id)[2],k.gone[id]?4:k.v[id],k.gone[id]?1:0])};
 /* the nearer the heart, the nearer the face */
 const orbit=L=>{const me=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age(),pt=L.map(([, ,v],i)=>{const r=17+(100-v)*.25,q=(L.length===2?Math.PI:-Math.PI/2)+i*2*Math.PI/L.length+(L.length>6&&i%2?.12:0);return [50+Math.cos(q)*r*1.02,50+Math.sin(q)*r]});return `<div class="kn-orbit ${L.length<4?'few':''}" role="img" aria-label="가까운 사람일수록 가운데에 있어요"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pt.map(([x,y],i)=>`<path d="M50 50L${x.toFixed(1)} ${y.toFixed(1)}" class="${L[i][3]?'off':L[i][2]>=75?'gold':''}"/>`).join('')}</svg>${pt.map(([x,y],i)=>`<span style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" class="${L[i][3]?'off':L[i][2]>=75?'gold':''}"><img src="./art/people/${L[i][1]}.webp" alt=""><small>${esc(L[i][0])}</small></span>`).join('')}<span class="me" style="left:50%;top:50%"><img src="./art/judge/${me}${a<33?'-w':a<45?0:a<57?1:2}.webp" alt="나"></span></div>`};
 function open(tab){if(!on())return;const n=N(),k=K(),t=T(),l=L(),b=L2(),c=charmNow(),h=handOf(n.hand),m=mon(),no=t.ap<1,y=Mk().year();tab=ui.knTab=['fam','love','pal','mate'].includes(tab)?tab:ui.knTab||'fam';normal();
@@ -306,10 +306,10 @@ function open(tab){if(!on())return;const n=N(),k=K(),t=T(),l=L(),b=L2(),c=charmN
  const fam=(who)=>{const x=n[who],cost=price(who==='mom'?6:8);return `<button type="button" data-action="knCall" data-k="${who}" ${x.call===m?'disabled':''}>${x.call===m?'통화했어요':'전화'}</button><button type="button" data-action="knMeal" data-k="${who}" ${no||x.meal===m||have()<cost?'disabled':''}>${x.meal===m?'먹었어요':`밥 ${won(cost)}`}</button>${who==='mom'?`<button type="button" data-action="knCheck" ${m-(x.chk??-99)<12||have()<price(45)?'disabled':''}>${m-(x.chk??-99)<12?'올해 검진 했어요':`검진 ${won(price(45))}`}</button>`:''}`};
  const list=tab==='fam'?[k.momGone?'':row(MOMF(),'엄마',`${momWord(n.mom.hp)}${m-n.mom.last>2?` · ${m-n.mom.last}달째 못 뵀어요`:''}`,n.mom.v,fam('mom')),row(SIBF,'동생',m-n.sib.last>3?`${m-n.sib.last}달째 연락을 못 했어요`:near(n.sib.v),n.sib.v,fam('sib')),l&&wed(l)?row(img(l.id),nameOf(l.id),'같이 사는 사람',l.v,'<button type="button" data-action="lvOpen">보기</button>'):'',k.child?row('c-f0',k.child.name,kidWord(),k.child.b):'']
   :tab==='love'?[l,b].filter(Boolean).map((x,i)=>row(img(x.id),nameOf(x.id),wed(x)?'같이 사는 사람':i?'아무도 모르는 사람':x.deep?'깊은 사이':'만나는 사람',x.v,i?'<button type="button" data-action="knSwap">보기</button>':'<button type="button" data-action="lvOpen">보기</button>')).concat((t.lh||[]).slice(-6).map(x=>row(img(x[0]),nameOf(x[0]),x[1]==='이혼'?'갈라선 사람':'헤어진 사람',0,'','off')))
-  :L_.map(x=>{const id=Object.keys(k.met).find(i=>P(i)[0]===x[0]);return row(x[1],x[0],k.gone[id]?'연락이 끊겼어요':n.ever.includes(id)?'평생 갈 사이':`${P(id)[1]} · ${Ci().level(k.v[id])}`,x[2],k.gone[id]?'':root.VerdictBond?.button(id)||'',k.gone[id]?'off':'')});
+  :L_.map(x=>{const id=Object.keys(k.met).find(i=>P(i)[0]===x[0]);return row(x[1],x[0],k.gone[id]?'연락이 끊겼어요':n.ever.includes(id)?'평생 갈 사이':`${P(id)[1]} · ${root.VerdictFolk?.ageOf(id)||''} · ${Ci().level(k.v[id])}`,x[2],k.gone[id]?'':(root.VerdictBond?.button(id)||'')+(root.VerdictFolk?.button(id)||''),k.gone[id]?'off':'')});
  modal('내 사람들',`${J('echo')}<div class="kn-me"><div><small>매력</small><b>${c}</b><span>${charmWord(c)}</span></div><div><small>사람들이 말하는 나</small><b class="w">${h[1]}</b><span>${h[2]}</span></div></div>
- <div class="mk-tabs">${TABS.map(([k_,x])=>`<button type="button" data-action="knTab" data-k="${k_}" aria-pressed="${k_===tab}">${x}</button>`).join('')}</div>${L_.length?orbit(L_):''}<ul class="kn-list">${list.join('')||`<li class="none">${tab==='love'?'지금은 만나는 사람이 없어요.':'아직 아는 사람이 없어요.'}</li>`}</ul>${b&&tab==='love'?`<p class="small ci-warn">이번 달에 들킬 확률 ${pct(caughtNow())}</p>`:''}`,
- `<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${tab==='love'&&!l?quiet('lvOpen','누군가를 만나러 간다'):tab==='pal'||tab==='mate'?quiet('actOpen','약속 보러 가기','data-k="meet"'):''}</div>`)}
+ <div class="mk-tabs">${TABS.map(([k_,x])=>`<button type="button" data-action="knTab" data-k="${k_}" aria-pressed="${k_===tab}">${x}</button>`).join('')}</div>${L_.length?orbit(L_.slice(0,12)):''}<ul class="kn-list">${list.join('')||`<li class="none">${tab==='love'?'지금은 만나는 사람이 없어요.':'아직 아는 사람이 없어요.'}</li>`}</ul>${b&&tab==='love'?`<p class="small ci-warn">이번 달에 들킬 확률 ${pct(caughtNow())}</p>`:''}${tab==='pal'?root.VerdictFolk?.ledger()||'':''}`,
+ `<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${quiet('alOpen',`온라인 사진첩${root.VerdictAlbum?.fresh()?` · 새 사진 ${root.VerdictAlbum.fresh()}장`:''}`)}${tab==='love'&&!l?quiet('lvOpen','누군가를 만나러 간다'):tab==='pal'||tab==='mate'?quiet('actOpen','약속 보러 가기','data-k="meet"'):''}</div>`)}
 const kidWord=()=>{const a=Math.floor((mon()-K().child.m)/12);return a<1?'아직 걷지 못해요':`${a}살`};
 function call(w){const x=N()[w];if(!x||x.call===mon()||w==='mom'&&K().momGone)return;x.call=mon();x.last=mon();x.v=cap(x.v+4,0,100);const i=x.cn=(x.cn||0)+1,d=change({stress:-3});save();modal(w==='mom'?'엄마':'동생',`${J('echo')}${quote(CALL[w][i%CALL[w].length])}${FX(d)}`,btn('knOpen','전화를 끊는다 ▶'))}
 function meal(w){const x=N()[w],c=price(w==='mom'?6:8);if(!x||x.meal===mon()||T().ap<1||have()<c||w==='mom'&&K().momGone)return;S.cash-=c;Mo().spend(1,'meet');x.meal=x.last=mon();x.v=cap(x.v+10,0,100);if(w==='mom')x.hp=cap(x.hp+1,0,100);hand(1);const i=x.mn=(x.mn||0)+1,d=change({heart:4,stress:-7});save();modal(w==='mom'?'엄마와 밥':'동생과 밥',`${J('echo')}${quote(MEAL[w][i%MEAL[w].length])}${FX(d)}`,btn('knOpen','집에 데려다준다 ▶'))}

@@ -16,7 +16,9 @@ const fill=(t,n='')=>String(t).replace(/\{N(?:\|([^}]+))?\}/g,(_,j)=>n+(j?jo(n,j
 const NATURE={frank:'돌려 말하는 걸 싫어해요',warm:'마음을 알아주면 풀려요',fun:'웃겨 주면 다 용서해요',deed:'말보다 와 주는 걸 좋아해요'};
 const PEOPLE={jaeha:['윤재하','대학 동기','l-m2','frank'],haneul:['오하늘','룸메이트, 기자','m1-2','fun'],sechan:['박세찬','강력계 형사','m1-0','deed'],narae:['고나래','포렌식 분석관','f1-1','frank'],eunyul:['차은율','기업 총수','m1-13','fun'],jinsol:['배진솔','보호소 소장','f1-3','warm'],dohyeong:['민도형','공인중개사','m2-3','deed'],sori:['이소리','인권 변호사','f1-2','frank'],danbi:['최단비','배우','f1-7','fun'],oh:['오순금','은퇴한 조리장','f3-3','warm'],
  gyuri:['문규리','고등학교 동창회 총무','f2-0','fun'],seongu:['배성우','건설회사 이사','m2-1','deed'],myeongsik:['노명식','건물이 여러 채인 회장','m3-0','frank'],sera:['진세라','출판사 대표','f2-6','warm'],jeongu:['나정우','산악구조대원','m2-7','deed'],eunju:['표은주','시장 반찬 가게 주인','f2-2','warm'],dusik:['곽두식','산에서 만난 어르신','m3-7','fun'],
- munjeong:['서문정','같은 층 부장판사','j-f2','frank'],sangwoo:['길상우','밥 사 주는 선배 판사','j-m2','fun'],chaewon:['임채원','임용 동기 판사','m1-12','deed'],eunbyeol:['조은별','후배 판사','f1-6','warm']};
+ munjeong:['서문정','같은 층 부장판사','j-f2','frank'],sangwoo:['길상우','밥 사 주는 선배 판사','j-m2','fun'],chaewon:['임채원','임용 동기 판사','m1-12','deed'],eunbyeol:['조은별','후배 판사','f1-6','warm'],
+ /* people of every trade: their stories are in folk.js */
+ eunchan:['고은찬','어릴 적 옆집 친구','m1-17','deed'],gicheol:['심기철','보험회사 직원','m1-8','frank'],taeo:['강태오','가수','m2-16','fun'],yunseul:['하윤슬','초등학교 선생님','f3-16','warm'],dogyeom:['서도겸','동네 의원 의사','m2-14','frank'],boram:['채보람','방송 기자','f3-17','deed'],manseok:['황만석','국밥집 사장','m3-11','warm'],jihye:['문지혜','구청 공무원','f3-12','deed'],hyungu:['백현구','작은 회사 대표','m1-1','fun'],sunja:['조순자','은퇴한 교장','f3-10','frank'],minho:['오민호','버스 기사','m2-17','fun'],gyutae:['남규태','유도관 관장','m2-10','deed']};
 const level=v=>v>=75?'평생 갈 사이':v>=50?'가까운 사이':v>=25?'아는 사이':'서먹한 사이';
 /* the same talk, four ways to answer it. [what is said, frank, warm, fun, deed] */
 const TALK=[
@@ -70,6 +72,9 @@ const LEADS={
  station:['myeongsik','역이 생긴다는 땅','“역이 여기 온다는 말이 20년째야. 근데 이번엔 측량 기사가 왔어.” 신문에도 난 소문입니다.',.09,4,.2,18,'빨간 깃발이 꽂혔습니다. 정확히 그 밭이었습니다. 명식이 전화를 걸어 아무 말 없이 웃었습니다.','역은 두 정거장 옆에 생겼습니다. 밭에는 고추가 잘 자랍니다.'],
  wine:['myeongsik','와인 창고','“이 술은 10년 뒤에 집 한 채야. 마시지만 않으면.”',.15,3,.1,22,'외국 손님이 상자째 사 갔습니다. 마시지 않길 잘했습니다.','여름에 냉방이 꺼졌습니다. 식초가 됐습니다. 샐러드에는 좋답니다.'],
  inside:['seongu','아직 발표 안 난 재개발','성우가 목소리를 낮춥니다. “다음 달 15일에 나옵니다. 위에서 직접 들었어요. 이건 소문이 아닙니다.”',.84,2.2,.6,6,'15일에 정말로 나왔습니다. 통장 숫자를 보고 한참 앉아 있었습니다. 기쁘지 않은 게 이상했습니다.','발표가 미뤄졌습니다. 성우는 전화를 받지 않습니다.','land'],
+ cart:['sangwoo','골프장 회원권','상우 선배가 카트를 세웁니다. “이 골프장, 내년에 회원권 두 배야. 회원끼리만 돌던 얘긴데.”',.26,2.7,.2,14,'회원권 값이 정말 뛰었습니다. 상우 선배가 전화기에 대고 “나이스 샷!”이라고 외쳤습니다.','골프장 주인이 바뀌었습니다. 새 주인은 회원권을 모른답니다. 상우 선배가 밥을 샀습니다. 국밥이었습니다.'],
+ nine:['hyungu','아홉 번째 홀의 제안','현구가 퍼팅을 하다 말합니다. “스크린 골프에 진짜 바람이 불면 어떨까요? 선풍기 말고요. 한 자리 남았어요.”',.2,3.6,.1,16,'바람 부는 스크린 골프장에 줄이 섰습니다. 태풍 코스가 제일 인기랍니다.','바람이 너무 세서 화면이 날아갔습니다. 현구가 화면을 찾으러 옆 건물에 갔습니다.'],
+ range:['eunyul','은율이가 처음 하는 부탁','은율이가 공을 안 치고 서 있습니다. “우리 회사 말고, 내가 혼자 하는 거야. 휠체어로 칠 수 있는 골프장. 아무도 돈 안 된대.”',.24,2.6,.35,20,'세계 대회가 열렸습니다. 은율이가 시구를 했습니다. 처음으로 회사 이름 없이 신문에 났습니다.','문은 닫았고 골프채 마흔 개가 남았습니다. 은율이는 그걸 다 학교에 보냈습니다. 후회는 없답니다.'],
  yacht:['seongu','요트 회원권','“지금 사면 창립 회원이에요. 회장님도 드셨어요.”',.3,3.5,-1,12,'관광 회사가 회원권을 비싸게 되사 갔습니다. 배는 한 번도 못 타 봤습니다.','요트는 한 척뿐이었고, 그 한 척도 가라앉았습니다.'],
  book:['sera','판사님, 책 내시죠','“판결문처럼 쓰지 마시고요. 인쇄비 반은 저희가 낼게요.”',.15,3.5,0,9,'석 달 동안 서점 맨 앞에 있었습니다. 엄마 친구들이 다 한 권씩 샀습니다.','창고에 이천칠백 권이 있습니다. 세라가 미안하다며 책갈피를 줬습니다.'],
  painting:['sera','이름 없는 화가','“이 사람, 3년 안에 떠요. 아니면 제가 눈이 없는 거고요.”',.07,8,.05,30,'그 화가가 외국 미술관에 걸렸습니다. 거실에 걸어 둔 그림을 이제 똑바로 못 보겠습니다.','화가는 빵집을 열었습니다. 그림은 아직 거실에 있습니다. 볼수록 좋습니다.'],
@@ -157,14 +162,14 @@ function month(){const t=T();if(!t||t.pre||S.ended||!S.run?.n)return;const k=K()
  for(let m=k.m+1;m<=t.m;m++){k.m=m;for(const id of drift(k,m))push('drift',id);
   if(k.ag&&k.ag.m<m&&!k.ag.shut){k.ag.shut=1;for(const x of k.ag.L)if(x.t==='call'&&!x.done&&!hab('pardon')){k.v[x.id]=cap(k.v[x.id]-9,0,100);k.miss=[m,x.id,CALLS[x.n][0]]}}
   for(const l of k.leads)if(l.due<=m&&!l.up){l.up=1;push('lead',l.id)}
-  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();bills(k);debtMonth(k);root.VerdictKin?.month(m);root.VerdictBond?.month(m);if(m%2===0)root.VerdictGear?.rest();root.VerdictBook?.month(m);let s=HOUSES[k.house][2]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0)-(root.VerdictGrowth?.perk()==='calm'?1:0);if(m-(t.m0||0)>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
+  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();bills(k);debtMonth(k);root.VerdictKin?.month(m);root.VerdictBond?.month(m);root.VerdictFolk?.month(m);if(m%2===0)root.VerdictGear?.rest();root.VerdictBook?.month(m);let s=HOUSES[k.house][2]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0)-(root.VerdictGrowth?.perk()==='calm'?1:0);if(m-(t.m0||0)>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
   if(k.mom<3&&m-(t.m0||0)>=MOM[k.mom][0]+(k.mom===2?root.VerdictKin?.extra()||0:0)){push('mom',k.mom);k.mom++}
   if(!k.pet&&m-(t.m0||0)>=PET[0][0]&&!k.petAsk){k.petAsk=1;push('stray')}else if(k.pet&&!k.pet.gone&&k.pet.n<PET.length&&m-k.pet.m>=PET[k.pet.n][0]-PET[0][0]){push('pet',k.pet.n);k.pet.n++}
   if(f.married&&!S.couple&&!k.child&&!k.childAsk&&m-(t.m0||0)>=16){k.childAsk=1;push('baby')}else if(k.child&&k.child.n<CHILD.length&&m-k.child.m>=CHILD[k.child.n][0]*12){push('child',k.child.n);k.child.n++}
   if(m%12===10)push('album',2012+Math.floor((m+2)/12))}
  for(const [s,tiers] of Object.entries(HABITS)){const i=[50,75].findIndex((v,i)=>t.st[s]>=v&&!(k.hd??={})[s+i]);if(i>=0){k.hd[s+i]=1;push('habit',s,i);break}}}
 const TITLE={drift:q=>PEOPLE[q[2]][0],lead:()=>'소스의 결과',mom:q=>MOM[q[2]][1],stray:()=>PET[0][1],pet:q=>PET[q[2]][1],baby:()=>'둘이 앉은 식탁',child:q=>CHILD[q[2]][1],album:q=>`${q[2]}년 사진첩`,habit:()=>'몸에 밴 버릇',broke:()=>'접수 번호 41번',clear:()=>'빚을 다 갚은 날',tip:q=>LEADS[q[2]][1]};
-const far=q=>/^bd/.test(q[1])?root.VerdictBond:/^kn/.test(q[1])?root.VerdictKin:/^bk/.test(q[1])?root.VerdictBook:/^mk/.test(q[1])?root.VerdictMarket:/^lv/.test(q[1])?root.VerdictLove:/^wg/.test(q[1])?root.VerdictWager:null;
+const far=q=>/^fk/.test(q[1])?root.VerdictFolk:/^bd/.test(q[1])?root.VerdictBond:/^kn/.test(q[1])?root.VerdictKin:/^bk/.test(q[1])?root.VerdictBook:/^mk/.test(q[1])?root.VerdictMarket:/^lv/.test(q[1])?root.VerdictLove:/^wg/.test(q[1])?root.VerdictWager:null;
 const title=q=>far(q)?far(q).title(q):TITLE[q[1]]?.(q)||'소식',sub=q=>far(q)?far(q).sub(q):({lead:'돈이 돌아왔을까',album:'한 해의 끝',habit:'하나를 골라요',tip:'소스',broke:'빚',clear:'빚',drift:'멀어지는 사람'}[q[1]]||'집');
 const top=()=>{const q=Ds().state().q[0];return q?.[0]==='c'?q:null},shift=()=>Ds().state().q.shift();
 function show(q){if(far(q))return far(q).show(q);const k=K(),fn={
@@ -244,6 +249,7 @@ function room(){const k=K(),h=HOUSES[k.house],M=root.VerdictMarket,keep=KEEP(),h
   ${k.debt>0?`<p class="small ci-warn">빚 ${won(k.debt)} · 이번 달 이자 ${won(Dy().interest(k.debt,0))}</p>`:''}<button type="button" class="bk-open" data-action="bookMoney"><small>월급, 고정비, 정해 둔 돈</small><b>가계부 보기 ›</b></button>${r.length?`<h4>기다리는 소스</h4><ul class="ci-list">${r.map(l=>`<li><b>${esc(l.id.startsWith('loan:')?PEOPLE[l.id.slice(5)][0]+'에게 빌려준 돈':LEADS[l.id][1])}</b><span>${won(l.amt)} · ${Math.max(1,l.due-mon())}달 남음</span></li>`).join('')}</ul>`:''}
   <h4>몸에 밴 버릇</h4>${habs.length?`<ul class="ci-list">${habs.map(([[n,c],x])=>`<li style="border-left:5px solid ${c}"><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul>`:'<p class="small">능력치가 50이 되면 버릇이 하나 생겨요.</p>'}
   ${k.child||k.pet?`<h4>식구</h4><ul class="ci-list">${k.child?`<li><b>${esc(k.child.name)}</b><span>${mon()-k.child.m<12?'아직 걷지 못해요':Math.floor((mon()-k.child.m)/12)+'살'}${k.child.n>=CHILD.length?' · '+grownUp(k.child.b)[1]:k.child.b>=65?' · 나를 잘 따라요':k.child.b<40?' · 요즘 말이 없어요':''}</span></li>`:''}${k.pet?`<li><b>${esc(k.pet.name)}</b><span>${k.pet.gone?'목줄은 서랍에 있어요':'현관에서 기다려요'}</span></li>`:''}</ul>`:''}
+  ${root.VerdictAlbum?`<button type="button" class="bk-open" data-action="alOpen"><small>${root.VerdictAlbum.fresh()?`새 사진 ${root.VerdictAlbum.fresh()}장`:'골라서 남긴 날들'}</small><b>온라인 사진첩 ›</b></button>`:''}
   <h4>버리지 못한 물건 ${keep.length}</h4>${keep.length?`<div class="ci-keep">${keep.map(([n,x])=>`<div><b>${esc(n)}</b><small>${esc(x)}</small></div>`).join('')}</div>`:'<p class="small">아직 서랍이 비어 있어요.</p>'}
   ${k.photos.length?`<h4>사진첩</h4><ol class="mo-past">${k.photos.slice().reverse().map(([y,x])=>`<li><small>${y}년</small><b>${esc(x)}</b></li>`).join('')}</ol>`:''}`,`<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${close_('mkCase','진열장 보기')}${close_('achOpen',`업적 ${T().ach.length}개 보기`)}</div>`)}
 /* the room drawn in place: bigger windows, warmer light, whoever lives there */
@@ -256,11 +262,11 @@ const owe=()=>{const k=K();if(S.cash<0){k.debt=(k.debt||0)-S.cash;S.cash=0}};
 const Dy=()=>root.VerdictDays,upkeep=k=>Dy().keep({house:k.house,child:k.child?Math.floor((k.m-k.child.m)/12):-1,pet:!!k.pet&&!k.pet.gone}),interestOf=k=>Dy().interest(k.debt||0,k.loan||0);
 function bills(k){const a=upkeep(k),h=Dy().keep({house:k.house}),p=k.pet&&!k.pet.gone?Dy().keep({pet:true}):0,B=root.VerdictBook;S.cash-=a;B?.line('keep',-h);B?.line('pet',-p);B?.line('kid',-(a-h-p));owe()}
 /* what was gained by a secret is taken back, and half again */
-function seize(id){const k=K();if(!['land','stake'].includes(id)||!(k.dirty>0))return 0;const a=Math.round(k.dirty*1.5);k.dirty=0;S.cash-=a;owe();save();return a}
+function seize(id){const k=K();if(!['land','stake','insider','leak'].includes(id)||!(k.dirty>0))return 0;const a=Math.round(k.dirty*1.5);k.dirty=0;S.cash-=a;owe();save();return a}
 function debtMonth(k){if(!(k.debt>0))return;{const i=Dy().interest(k.debt,0);k.debt+=i;root.VerdictBook?.line('intr',-i)}const pay=Math.min(k.debt,Math.max(0,Math.round(Math.min(S.cash,Math.max((S.salary||340)*.45,S.cash*.3)))));k.debt-=pay;S.cash-=pay;T().st.stress=cap(T().st.stress+(k.debt>5000?4:2),0,100);
  if(k.debt>18000&&!root.VerdictMarket?.hasHome()&&!k.court){k.court=1;push('broke')}if(!k.debt){k.court=0;push('clear')}}
 function clearing(){const q=top(),k=K();if(!['broke','clear'].includes(q?.[1]))return;shift();if(q[1]==='broke'){k.debt=Math.round(k.debt*.4);const d=Ds().state();d.marks.warn=(d.marks.warn||0)+1;note('내 이름으로 법원에 간 날')}save();Ds().next()}
 const tripTip=()=>{const k=K();if(u('tt',mon())<.6){const id=leadFor(k,['trip'],u('tw',mon()));if(id)push('tip',id)}};
 const power=x=>hab(x)?1:0;
-root.VerdictCircle={...api,owe,debt:()=>S.turn?.k?.debt||0,seize,state:()=>S.turn?.k||null,month,show,title,sub,openAgenda,hab,power,people,room,note:x=>{if(S.turn&&!S.turn.pre&&S.run?.n)note(x)},tripTip,close:()=>close(S.turn?.k),family:()=>{const k=S.turn?.k;return k?.child?{name:k.child.name,text:k.child.n>=CHILD.length?grownUp(k.child.b)[0]:mon()-k.child.m<12?'아직 걷지 못해요':`${Math.floor((mon()-k.child.m)/12)}살이에요`}:null},photos:()=>S.turn?.k?.photos||[]};
+root.VerdictCircle={...api,owe,debt:()=>S.turn?.k?.debt||0,seize,state:()=>S.turn?.k||null,month,show,title,sub,openAgenda,hab,power,people,room,note:x=>{if(S.turn&&!S.turn.pre&&S.run?.n)note(x)},tripTip,close:()=>close(S.turn?.k),family:()=>{const k=S.turn?.k;return k?.child?{name:k.child.name,text:k.child.n>=CHILD.length?grownUp(k.child.b)[0]:mon()-k.child.m<12?'아직 걷지 못해요':`${Math.floor((mon()-k.child.m)/12)}살이에요`}:null},photos:()=>[...(S.turn?.k?.photos||[]),...(root.VerdictAlbum?.lines()||[])].sort((a,b)=>a[0]-b[0])};
 })(typeof window!=='undefined'?window:globalThis);
