@@ -48,7 +48,7 @@ try{
   for(const t of old.news.map(n=>n.title))assert.ok(now.news.includes(t),mode+': past news "'+t+'" lost');
   assert.ok(now.journal>=old.journal.length,mode+': career journal shrank');
   assert.ok(now.packs.includes('v6-new-30'),mode+': v6 case pack not installed into the old save');
-  assert.equal(now.pool,60,mode+': expected the 60-case pool after migration');
+  assert.equal(now.pool,196,mode+': expected the 60 written and 136 short cases after migration');
   // the finished verdict and its judgment are untouched
   const fin=await page.evaluate(id=>({v:S.cases[id].verdict,order:S.cases[id].trial4?.final?.judgment?.order,skill:S.cases[id].trial4?.final?.skill}),finished);
   assert.equal(fin.v,old.cases[finished].verdict,mode+': finished verdict changed');
@@ -66,7 +66,7 @@ try{
   assert.equal(resumed.decided,oldT.evidence.filter(e=>e.decision).length,mode+': evidence decisions lost');
   assert.ok(resumed.synced,mode+': written-case flaws were not checked on load');
   /* v14.1: a trial saved half-way can also go on as the light trial, from the same record */
-  const light=await page.evaluate(async id=>{const keep=JSON.stringify(S),t=S.cases[id].trial4,n=t.heard.length;localStorage.removeItem('court_deep');const c=CASES.find(x=>x.id===id);await VerdictQuick.go(c);const shown=!!document.querySelector('[data-action="qkBegin"]');document.querySelector('[data-action="qkBegin"]')?.click();
+  const light=await page.evaluate(async id=>{const keep=JSON.stringify(S),t=S.cases[id].trial4,n=t.heard.length;localStorage.removeItem('court_deep');const c=CASES.find(x=>x.id===id);await VerdictQuick.go(c);const shown=!!document.querySelector('[data-action="qkStart"]');document.querySelector('[data-action="qkStart"]')?.click();
    const r=[shown,document.querySelectorAll('.qk-opt').length>0,t.heard.length>=n];localStorage.setItem('court_deep','1');const back=JSON.parse(keep).cases[id].trial4;delete t.quick;for(const k of Object.keys(t))if(!(k in back))delete t[k];Object.assign(t,back);ui.modal=null;render();return r},inProgress);
   assert.deepEqual(light,[true,true,true],mode+': an old trial goes on as a light one');
   const min=await page.evaluate(id=>S.cases[id].trial4.minDays,inProgress);

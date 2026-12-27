@@ -24,7 +24,7 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
       else e=live('.btn.primary',m)[0]||live('.btn,.qk-close,button',m)[0];if(!e)return {stuck:m.innerText.slice(0,160)};e.click();continue}
     const s=S.turn;s.st.stress=Math.min(s.st.stress,60);if(s.hp!==undefined)s.hp=Math.max(60,s.hp);S.cash=Math.max(S.cash,500);
     /* a verdict a season, the ordinary hit rate; a married one keeps an evening */
-    if(s.m%3===0&&window.LASTM!==s.m){window.LASTM=s.m;S.run.n++;S.run.xp=(S.run.xp||0)+2;for(const k of ['insight','law','heart','fame'])s.st[k]=Math.min(72,s.st[k]+(s.m%12?0:1));window.VerdictLove?.touch?.()}
+    if(s.m%3===0&&window.LASTM!==s.m){window.LASTM=s.m;S.run.n++;S.run.xp=(S.run.xp||0)+2;for(const k of ['insight','law','heart','fame'])s.st[k]=Math.min(72,s.st[k]+(s.m%12?0:1));window.VerdictLove?.touch?.();const w=R(),k=w<.35?'did':w<.55?'free':w<.68?'jail':w<.8?'loose':w<.92?'cr':'cw';window.VerdictAgain?.keep({k,n:['김도현','이서연','박민재','최유진','정하늘'][Math.floor(R()*5)],t:['돌아온 한 사람','열린 창문','사라진 장부'][Math.floor(R()*3)],j:S.turn.d?.out?.k||'judge',o:['jail','did'].includes(k)?Math.floor(R()*90):0,b:'가게 영수증'})}
     if(ui.tab!=='courtList'){changeTab('courtList')}const q=live('[data-action="taleOpen"],[data-action="dsNext"]')[0]||live('[data-action="monthNext"],[data-action="dsYear"]')[0];if(!q)return {stuck:'no way on: '+document.querySelector('#app,main,body').innerText.slice(0,200)};q.click()}
    return {m:S.turn.m}},who);
   if(x.stuck){errs.push(name+': '+x.stuck);break}if(x.done){out.end=x;break}if(x.m===last){if(++still>12){errs.push(name+' stands still at '+x.m+': '+await p.evaluate(()=>document.querySelector('#modal-root')?.innerText.slice(0,200)));break}}else{still=0;last=x.m}}

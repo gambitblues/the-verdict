@@ -65,12 +65,12 @@ const archId=c=>c?.contentPack?.archetypeId||c?.story?.packOrigin?.id;
 const VC_=()=>window.VerdictCurated;
 const caseReady=c=>{const id=archId(c),V=VC_();return !V?.cases[id]||!V.isLoaded||V.isLoaded(id)};
 const curOf=c=>{const id=archId(c),V=VC_(),x=V?.cases[id];return x&&(!V.isLoaded||V.isLoaded(id))?x:null};
-let preloading=false;
+let preloading=false,preloadAfter=0;   // after a failure (no network) the next try waits; a redraw must not ask again at once
 function preloadSave(){
- const V=VC_();if(!V?.lazy||typeof S==='undefined'||!S.cases||preloading)return;
+ const V=VC_();if(!V?.lazy||typeof S==='undefined'||!S.cases||preloading||Date.now()<preloadAfter)return;
  const ids=(typeof CASES!=='undefined'?CASES:[]).filter(c=>S.cases[c.id]).map(archId).filter(id=>id&&V.cases[id]&&!V.isLoaded(id));
  if(!ids.length)return;preloading=true;
- V.loadMany(ids).finally(()=>{preloading=false;if(!ui.modal)render()});
+ V.loadMany(ids).finally(()=>{preloading=false;if(ids.some(id=>!V.isLoaded(id)))preloadAfter=Date.now()+8000;if(!ui.modal)render()});
 }
 function namesOf(c,t){
  const n={A:NPC[c.who?.[0]]?.name,B:NPC[c.who?.[1]]?.name,L:t?NPC[t.opponent]?.name:null,_seed:c.id};   // _seed: made-up place names stay fixed per case

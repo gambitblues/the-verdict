@@ -518,7 +518,7 @@
   transform: translateY(1px);
   opacity: .9;
 }
-.mo-right .tale {
+.mo-right :is(.tale,.soon) {
   border-color: #7c5c20;
   border-right-color: #5b4010;
   background: linear-gradient(180deg, var(--c-brass-top), var(--c-brass-bot));

@@ -57,7 +57,10 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const run=()=>{S.run??=fresh();S.echoes??=[];S.fates??=[];S.powers??={};return S.run};
 const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0)+(root.VerdictMonth?.passiveOf(k)||0)+(root.VerdictDestiny?.power?.(k)||0)+(root.VerdictCircle?.power(k)||0)+(root.VerdictGrowth?.power(k)||0);   // what was chosen for good, and for this half-year
 const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.picks||0)+n};
-const choices=()=>S.picks>0?draw(S.powers||{},S.run.step*31+S.run.n+S.picks):[];
+/* when there is nothing left to learn, a step up is spent on what was left behind: a wrong opened again, a hard case asked for, a week off, a junior taught */
+const LATE={open:{name:'옛 기록을 다시 연다',line:'내가 틀린 판결 하나를 바로잡아요.'},hard:{name:'어려운 사건을 청한다',line:'큰 사건이 두 번 와요.'},teach:{name:'후배를 가르친다',line:'공감과 평판이 올라요.'},rest:{name:'긴 휴가를 쓴다',line:'스트레스가 크게 풀려요.'}};
+const wrongs=()=>root.VerdictAgain?.wrongs?.()||[],late=()=>['open','hard','teach','rest'].filter(k=>k!=='open'||wrongs().length).slice(0,3);
+const choices=()=>{if(!(S.picks>0))return [];const L=draw(S.powers||{},S.run.step*31+S.run.n+S.picks);return L.length?L:late()};
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 const sheetOf=c=>root.VerdictMatchPlay?.sheetOf?.(c);
 const acquitsIn=c=>{const s=sheetOf(c),k=TP().curOf(c);if(k?.short)return !!k.reasonAcquits;return s&&!s.written?!!root.VerdictMatchPlay.reasonAcquits(s):false};
@@ -69,7 +72,7 @@ function onVerdict(c,t,dir,skill){
  const r=run();root.VerdictSeason?.season();const st=S.cases[c.id],side=T().sideOf(dir),crim=c.kind==='criminal'&&!TP().curOf(c)?.decision;
  const missed=TP().missedOf(c,t),g0=T().gauge(t),want=crim?30:15,supported=side>0?g0.margin>=want:g0.margin<want;
  const bel=t.quick?root.VerdictQuick?.belief(c,t):null;if(bel){t.quick.why=bel;skill=bel.v==='yes'?100:Math.min(69,skill||0)}   // right for the right reason is what 명판결 means
- const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:bel?+(bel.v==='no'):missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
+ const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:bel?+(bel.v!=='yes'):missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
  if(steady&&g==='F'&&r.streak>1)S.steadyUsed=(S.steadyUsed||0)+1;
  t.truthShown=true;                       // told right away now; nobody confesses it again years later
  const m=match(side,t.truth,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
@@ -77,6 +80,7 @@ function onVerdict(c,t,dir,skill){
  if(kind)S.echoes.push({id:c.id+':'+kind,kind,caseId:c.id,due:r.n+1+(T().unit(t.seed+':due')<.5?0:1),v:Math.floor(T().unit(t.seed+':v')*3)});
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
+ {const A=root.VerdictAgain,k=A?.kindOf({crim,side,right:m});if(k){const who=crim?'A':k==='cr'?side>0?'A':'B':side>0?'B':'A',id=person(who)&&c.who[who==='A'?0:1],z=st.sentenced||{};if(id)A.keep({k,n:NPC[id].name,t:c.name,p:id,id:c.id,j:'judge',o:side>0&&crim?['life','death'].includes(z.type)?9999:z.type==='prison'?z.months||12:0:0,b:!bel||k==='free'&&bel.v!=='yes'?'':bel.h})}}
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
@@ -108,8 +112,9 @@ function reveal(id){
   root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;
- modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">다음 재판부터 바로 써요. 고르지 않은 둘은 이번엔 놓쳐요.</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${POWERS[k].name}</b><span>${POWERS[k].line}</span>${S.powers[k]?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
-function takePower(k){if(!choices().includes(k))return;S.powers[k]=(S.powers[k]||0)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
+ modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">${LATE[L[0]]?'배울 건 다 배웠어요. 이제 무엇을 할까요?':'다음 재판부터 바로 써요. 고르지 않은 둘은 이번엔 놓쳐요.'}</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${(POWERS[k]||LATE[k]).name}</b><span>${k==='open'?`‘${esc(wrongs()[0].t)}’의 ${esc(wrongs()[0].n)}. 다시 열린 재판에서 바로잡아요.`:(POWERS[k]||LATE[k]).line}</span>${S.powers[k]?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
+function takePower(k){if(!choices().includes(k))return;if(LATE[k]){S.picks--;const w=k==='open'?wrongs()[0]:null;let d=null;if(w)root.VerdictAgain.clear(w);else if(k==='hard')S.bigCase=(S.bigCase||0)+2;else d=root.VerdictMonth?.change(S.turn.st,k==='teach'?{heart:4,fame:3}:{stress:-30});save();
+ return modal(LATE[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${w?`${esc(w.n)}의 재판이 다시 열렸어요. 판결문 첫 줄은 내가 썼어요. ‘앞선 판결은 틀렸다.’`:k==='teach'?'후배가 첫 판결문을 들고 왔어요. 빨간 줄을 열두 개 그었고, 마지막 장에는 동그라미를 쳤어요.':k==='rest'?'바다 앞 민박에서 나흘을 잤어요. 휴대폰은 서랍에 있었어요.':'배당 담당자가 두꺼운 기록 두 권을 들고 왔어요. “정말이죠?”'}</p>${d&&Object.keys(d).length?`<p class="mo-fx">${root.VerdictMonth.FXhtml(d)}</p>`:''}`,root.VerdictSeason.foot())}S.powers[k]=(S.powers[k]||0)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
  modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,root.VerdictSeason.foot())}
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
