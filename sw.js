@@ -10,24 +10,27 @@ for(const sex of ['m','f']){
 }
 addFaces('s-',4);
 // A missing image must never abort installation of the offline game shell.
+/* the painted pictures (art/painted.js): kept for offline play, one missing file spoils nothing */
+try{importScripts('./art/painted.js')}catch{}
+const paint=c=>Promise.all((self.VERDICT_ART||[]).filter(x=>x.includes('/')).map(x=>c.add('./art/'+x+'.webp').catch(()=>{})));
 async function cacheFaces(cache){
  for(let i=0;i<PORTRAITS.length;i+=8){
   await Promise.allSettled(PORTRAITS.slice(i,i+8).map(url=>cache.add(new Request(url,{cache:'reload'}))));
  }
 }
-const FILES=['./','./index.html','./game.css','./fonts/verdict-sans.woff2','./apple.css','./game_skin.css','./manifest.webmanifest','./icon.svg','./icon-192.png','./art/courtroom.jpg','./art/evidence-docs.jpg','./art/tile-homicide.jpg','./art/tile-sexual.jpg','./art/tile-violence.jpg','./art/tile-financial.jpg','./art/tile-property.jpg','./art/tile-reputation.jpg','./art/tile-civil.jpg','./art/tile-family.jpg','./art/tile-professional.jpg','./art/tile-public.jpg','./art/hero-studio.jpg','./art/entry-art.jpg','./art/ic-court.jpg','./art/ic-people.jpg','./art/ic-tablet.jpg','./art/ic-news.jpg','./art/ic-msg.jpg','./art/ic-archive.jpg','./art/ic-career.jpg','./art/ev-phone.jpg','./art/ev-docs.jpg','./art/ev-cctv.jpg','./art/ev-box.jpg','./art/ev-contract.jpg','./art/banner-gavel.jpg','./icon-512.png','./apple-touch-icon.png',
- './names.js','./people_facts.js','./more.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js',
+const FILES=['./','./index.html','./game.css','./fonts/verdict-sans.woff2','./apple.css','./game_skin.css','./courtroom_skin.css','./manifest.webmanifest','./icon.svg','./icon-192.png','./art/courtroom.jpg','./art/evidence-docs.jpg','./art/tile-homicide.jpg','./art/tile-sexual.jpg','./art/tile-violence.jpg','./art/tile-financial.jpg','./art/tile-property.jpg','./art/tile-reputation.jpg','./art/tile-civil.jpg','./art/tile-family.jpg','./art/tile-professional.jpg','./art/tile-public.jpg','./art/hero-studio.jpg','./art/entry-art.jpg','./art/ic-court.jpg','./art/ic-people.jpg','./art/ic-tablet.jpg','./art/ic-news.jpg','./art/ic-msg.jpg','./art/ic-archive.jpg','./art/ic-career.jpg','./art/ev-phone.jpg','./art/ev-docs.jpg','./art/ev-cctv.jpg','./art/ev-box.jpg','./art/ev-contract.jpg','./art/banner-gavel.jpg','./icon-512.png','./apple-touch-icon.png',
+ './art/painted.js','./names.js','./people_facts.js','./more.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js',
  './config.js','./auth_gate.js','./ai_bridge.js','./shared_world.js','./colleague_court.js','./career_life.js','./life_decisions.js','./life.js','./life_play.js','./npc_court_memory.js','./save_store.js','./avatar_system.js','./viewport_fix.js','./court_visuals.js','./court_visuals.css','./career_balance.js','./start_cards.js','./traits.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./chambers_art.js','./chambers_art.css','./p4_native_court.css','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./match_engine.js','./world_sheets_index.js','./match_play.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./app_install.js','./play_loop.js','./career_run.js','./season.js','./finale.js','./story.js','./days.js','./prologue.js','./work.js','./short.js','./destiny.js','./work_play.js','./precedents.js','./circle.js','./towns.js','./firms.js','./market.js','./pump.js','./shelf.js','./credit.js','./wave.js','./love.js','./wager.js','./growth.js','./crisis.js','./lotto.js','./gear.js','./bond.js','./folk.js','./album.js','./letters.js','./viz.js','./book.js','./kin.js','./campus.js','./term.js','./high.js','./month.js','./quick_trial.js','./court_press.js','./juice.js','./polish.js',
  './content-packs/index.json','./content-packs/starter-v1.json','./content-packs/beta-weekend-100-v1.json','./content-packs/v6-new-30-v1.json','./content-packs/narrative-100-v1.json',
  './content-packs/drama-100-v1.json','./content-packs/court-editorial-100-v1.json','./content-packs/forensic-detail-33-v1.json'];
 /* v8.2.3: each case's courtroom detail is fetched when needed (case-data/); the worker still keeps all of it for
  * offline play, listed in case-data/manifest.json and fetched after the app shell. */
 const caseData=c=>fetch('./case-data/manifest.json',{cache:'reload'}).then(r=>r.json()).then(m=>c.addAll(m.files.map(f=>'./case-data/'+f))).catch(()=>{});
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.all([caseData(c),cacheFaces(c)]))).then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).then(()=>Promise.all([caseData(c),cacheFaces(c),paint(c)]))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
- if(/\/art\/people\/[^/]+\.webp$/.test(new URL(event.request.url).pathname)){
+ if(/\/art\/(people|place|trip|home|map)\/[^/]+\.webp$/.test(new URL(event.request.url).pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE),hit=await cache.match(event.request);
    if(hit)return hit;

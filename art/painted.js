@@ -1,0 +1,2 @@
+/* written by tests/add-art.py: the painted pictures there are. A picture that is not here yet falls back to the old drawing */
+self.VERDICT_ART=["place/campus", "place/constitution", "place/corporate", "place/goshiwon", "place/highschool", "place/lawfirm", "place/professor", "place/prosecutor", "place/publicoffice", "place/smalloffice", "ic-archive", "ic-career", "ic-court", "ic-msg", "ic-news", "ic-people", "ic-tablet"];

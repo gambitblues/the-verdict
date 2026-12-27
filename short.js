@@ -5,7 +5,7 @@
 const strip=x=>/^“[^“”]*”$/.test(x)?x.slice(1,-1):x,three=(a,f=x=>x)=>({did:f(a[1]),didnt:f(a[2]),reason:f(a[3])});
 function toCur(r){const [id,kind,category,title,hook,a,b,clues,w,o={}]=r,crim=kind==='c',sex={};if(o.a)sex.A=o.a;if(o.ab)sex.AB=o.ab;if(o.sx==='s'){sex.A='남';sex.B='여'}else if(o.sx==='o')sex.AB='diff';
  const evidence=[],witnesses=[];for(const c of clues){if(c[0][0]==='@'){const e=c.length===3;witnesses.push({role:c[0].slice(1),q:[{q:'',a:e?strip(c[1]):three(c,strip),side:e?c[2]:undefined}],stake:''})}else evidence.push(c.length===3?{title:c[0],excerpt:c[1],side:c[2],flaw:'weak'}:{title:c[0],excerpt:three(c)})}
- return {id,short:true,title,category,since:o.y||0,logline:hook,summary:hook,sex,...(crim?{charge:{name:title}}:{claim:{what:title}}),claims:[a,b],evidence,witnesses,truth:{did:w[0],didnt:w[1],reason:w[2]},partial:crim?!!o.part:true,reasonAcquits:crim&&!o.part}}
+ return {id,short:true,title,category,since:o.y||0,profile:{A:{age:o.g||[27,54]},B:{age:o.h||(o.sx==='s'?[23,38]:[27,58])}},logline:hook,summary:hook,sex,...(crim?{charge:{name:title}}:{claim:{what:title}}),claims:[a,b],evidence,witnesses,truth:{did:w[0],didnt:w[1],reason:w[2]},partial:crim?!!o.part:true,reasonAcquits:crim&&!o.part}}
 const api={toCur,strip};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 let all=null,wait=null;

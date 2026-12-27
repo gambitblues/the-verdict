@@ -19,7 +19,9 @@ let was=null,rolling=0;const num=s=>{const m=String(s).replace(/,/g,'').match(/-
 function numbers(){const hub=$('.mo-hub:not(.high)');if(!hub||$('#modal-root .modal')||typeof S==='undefined')return;const key=S.name+'|'+!!S.turn?.pre,cells=[...hub.querySelectorAll('.mo-stats>div>b')],now=cells.map(c=>num(c.textContent));
  if(was&&was.key===key&&was.now.length===now.length){let any=0;cells.forEach((c,i)=>{const d=now[i]-was.now[i];if(!d)return;any=1;const bad=(i===cells.length-1)===(d>0),t=document.createElement('em');t.className='po-d '+(bad?'dn':'up');t.textContent=(d>0?'▲':'▼')+Math.abs(d);t.setAttribute('aria-hidden','true');c.parentElement.append(t);setTimeout(()=>t.remove(),2600);if(fx())roll(c,was.now[i],now[i])});if(any)rolling++}
  const purse=hub.querySelector('[data-action="bookMoney"]'),cash=Math.round(S.cash||0);if(purse&&was&&was.key===key&&Math.abs(cash-was.cash)>=1){const d=cash-was.cash,t=document.createElement('em');t.className='po-d '+(d<0?'dn':'up');t.textContent=(d>0?'+':'−')+(Math.abs(d)>=9950?(Math.abs(d)/1e4).toFixed(1)+'억':Math.abs(d).toLocaleString()+'만');t.setAttribute('aria-hidden','true');purse.append(t);setTimeout(()=>t.remove(),2600)}
- was={key,now,cash}}
+ /* a new month: the page of the calendar turns */
+ if(was&&was.key===key&&was.m!==S.turn?.m&&fx()){hub.classList.add('j-page');setTimeout(()=>hub.classList.remove('j-page'),500)}
+ was={key,now,cash,m:S.turn?.m}}
 function roll(el,a,b){const t0=performance.now(),f=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/520),k=1-Math.pow(1-p,3);el.textContent=Math.round(a+(b-a)*k);if(p<1)requestAnimationFrame(f);else el.textContent=b};el.textContent=a;requestAnimationFrame(f)}
 /* ---- a shut door says why */
 const WHY=[[/지원할 수 있어요|부터$|쯤이면|했어요|갔어요|들었어요|다 들|반년에 한 번|떨어졌|필요해요|조용해요/,x=>x],[/만 원|억/,()=>'가진 돈으로는 아직 모자라요.']];
