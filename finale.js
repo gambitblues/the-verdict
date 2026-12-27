@@ -63,8 +63,9 @@ const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복�
 function ask(){const n=openCases().filter(c=>c.generated).length;
  modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} ${me()}, ${age()}세. ${cnt(facts().n)}.</p><p>${off()?'명함을 내려놓으면 다시 일할 수 없어요.':'법복을 벗으면 다시 법정에 설 수 없어요.'}${n?` 맡고 있는 재판 ${n}건은 다른 재판부로 갑니다.`:''}</p>`,
   `<div class="t4-stack"><button class="btn primary full" data-action="dismiss">아직 할 일이 남았다</button><button class="btn outline full" data-action="retireGo">${off()?'그만둔다':'법복을 벗는다'}</button></div>`)}
-function retire(){
- if(!may())return;S.ended=true;const f=facts();
+/* force: a term that is over ends the career however few the cases */
+function retire(force){
+ if(S.ended||!force&&!may())return;S.ended=true;const f=facts();
  if(typeof log==='function')log('은퇴',`${age()}세`,`${cnt(f.n)}을 남기고 일을 그만뒀다.`);
  news(`${S.name} ${me()} 은퇴`,off()?`${f.years}년 동안 사건 ${f.n}건을 맡았다.`:`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법조일보');open()}
 /* wherever the player left off */
@@ -131,7 +132,7 @@ const endedCard=()=>S.ended&&root.VerdictRun.on()?`<section class="cr-card fi-ho
 const note=()=>{const n=hall().next;if(!n||S.name)return '';const w=n.k&&R().POWERS[n.k]?.name;return `<p class="fi-heir">책상 서랍에 쪽지가 있어요. ${esc(n.from)} 판사, ‘${esc(n.title)}’의 자리였습니다.${w?` <b>${w}</b>${P(w,'을').slice(w.length)} 물려받아요.`:''}</p>`};
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action||'';
- const go={retireAsk:ask,retireGo:retire,finaleOpen:open,finaleMend:()=>mend(+el.dataset.i),finaleNext:farewell,finalePeople:people,finaleName:named,finaleWord:parting,finaleSay:()=>say(el.dataset.w),finaleSave:savePicture,heirAsk,heirGo:()=>heirGo(el.dataset.k),heirStart:()=>start(el.dataset.k,el),hallOpen:openHall}[a];
+ const go={retireAsk:ask,retireGo:()=>retire(),finaleOpen:open,finaleMend:()=>mend(+el.dataset.i),finaleNext:farewell,finalePeople:people,finaleName:named,finaleWord:parting,finaleSay:()=>say(el.dataset.w),finaleSave:savePicture,heirAsk,heirGo:()=>heirGo(el.dataset.k),heirStart:()=>start(el.dataset.k,el),hallOpen:openHall}[a];
  if(go){e.preventDefault();go();return}
  const out=before(e);
  if(a==='start'&&S.name&&!S.run){const h=hall(),n=h.next;if(n){S.heir=n;if(n.k)S.powers={...(S.powers||{}),[n.k]:1};delete h.next;keep(h);save()}}

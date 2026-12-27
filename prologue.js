@@ -20,7 +20,7 @@ const ageAt=t=>19+Math.floor((t+1)/2);
  * Whoever keeps failing may keep trying to the last exam there ever was, in 2017 (t 25), or go to law school in any spring (f.ls). */
 /* one more year before the university (high.js) pushes everything written by the calendar back a year */
 const sh=f=>f&&f.re?2:0;
-const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8+sh(f)),w=a+6+(f.again?2:0);return {a,w,end:w}}if(!f.pt)return null;const a=Math.max(10,f.pt+1);return {a,w:a+4,end:a+4}};
+const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8+sh(f)),w=a+6+(f.again?2:0);return {a,w,end:w}}if(!f.pt)return null;const a=Math.max(10,f.pt+(f.pt<14?sh(f):0)+1);return {a,w:a+4,end:a+4}};
 const phase=(t,f)=>{if(t<8+sh(f))return 'univ';const w=way(f);return !w?'exam':t<w.a?f.pt&&f.way!==2?'wait':'exam':f.way===2?'school':'inst'};
 const lastOf=f=>{const w=way(f);return w?w.end-1:99},isLast=(t,f)=>t>=lastOf(f);
 const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,W=f=>way(f)?.w??99,A=f=>way(f)?.a??99;

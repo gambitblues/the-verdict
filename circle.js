@@ -164,7 +164,7 @@ const apply=fx=>{const d=Mo().change(T().st,fx||{});return d},note=x=>{const k=K
 const seen=(id,n)=>bump(K(),id,n*(n>0?root.VerdictKin?.mult()??1:1)+(n>0?(hab('stay')?3:0)+(root.VerdictGrowth?.perk()==='warm'?2:0)+(Mo().node('p1')?3:0):0),mon());
 const child=(t,c=K().child)=>String(t).replace(/\{C(?:\|([^}]+))?\}/g,(_,j)=>c.name+(j?jo(c.name,j):'')),pet=t=>String(t).replace(/\{P(?:\|([^}]+))?\}/g,(_,j)=>K().pet.name+(j?jo(K().pet.name,j):''));
 /* somebody very old is no longer there one spring: said once, quietly, and the seat at the table stays empty */
-function bye(k,m){if(Ds().state().q.some(q=>q[1]==='fkbye'))return;const id=Object.keys(k.met).find(id=>!k.bye?.[id]&&m>=Fc.lastMonth(id,seed()));if(!id)return;(k.bye??={})[id]=m;const near=!k.gone[id]&&(k.v[id]||0)>=25;k.gone[id]=m;k.leads=k.leads.filter(l=>LEADS[l.id][0]!==id);if(near)push('fkbye',id)}
+function bye(k,m){if(Ds().state().q.some(q=>q[1]==='fkbye'))return;const id=Object.keys(k.met).find(id=>!k.bye?.[id]&&m>=Fc.lastMonth(id,seed()));if(!id)return;(k.bye??={})[id]=m;const near=!k.gone[id]&&(k.v[id]||0)>=25;k.gone[id]=m;{const l=k.leads.find(l=>l.id==='loan:'+id);if(l){k.leads=k.leads.filter(x=>x!==l);S.cash+=l.amt;root.VerdictBook?.line('inv',l.amt);note('서랍에서 차용증과 봉투를 찾았다며 가족이 돈을 갚은 날')}}if(near)push('fkbye',id)}
 /* ---- the month passes */
 function month(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return;const k=K(),f=t.f;
  for(let m=k.m+1;m<=t.m;m++){k.m=m;bye(k,m);for(const id of drift(k,m))push('drift',id);
@@ -267,13 +267,13 @@ function house(n,dog,kid){const w=['#4b5468','#5b6272','#6d6552','#5e6d53'][n],w
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+(el?.dataset.i??0),f={ciAgenda:()=>openAgenda(),ciGo:()=>go(i),ciPick:()=>picked(i),ciLead:()=>showLead(el.dataset.k),ciStake:()=>stake(i),ciLoan:()=>askLoan(el.dataset.k),ciLend:()=>lend(i),ciAfter:()=>settled(i),ciDrift:()=>drifted(i),ciMom:()=>mom(i),ciPet:()=>adopt(i),ciPetDo:()=>petDo(i),ciBaby:()=>baby(i),ciName:()=>named(i),ciChild:()=>kid(i),ciHabit:()=>habit(i),ciPhoto:()=>photo(i),ciClear:clearing,roomOpen:room}[a];if(f){e.preventDefault();f();return}return before(e)};
 /* money below nothing is a debt: interest, a slice of the salary, sleep, and in the end the house */
-const owe=()=>{const k=K();if(S.cash<0){k.debt=(k.debt||0)-S.cash;S.cash=0}};
+const owe=()=>{const k=K(),b=T().bk;if(S.cash<0&&b?.pot>0){const u=Math.min(b.pot,-S.cash);b.pot-=u;S.cash+=u;root.VerdictBook.line('inv',u);b.used=k.m}if(S.cash<0){k.debt=(k.debt||0)-S.cash;S.cash=0}};
 /* what leaves every month by itself */
 const Dy=()=>root.VerdictDays,upkeep=k=>Dy().keep({house:k.house,child:k.child?Math.floor((k.m-k.child.m)/12):-1,pet:!!k.pet&&!k.pet.gone}),interestOf=k=>Dy().interest(k.debt||0,k.loan||0);
 function bills(k){const a=upkeep(k),h=Dy().keep({house:k.house}),p=k.pet&&!k.pet.gone?Dy().keep({pet:true}):0,B=root.VerdictBook;S.cash-=a;B?.line('keep',-h);B?.line('pet',-p);B?.line('kid',-(a-h-p));owe()}
 /* what was gained by a secret is taken back, and half again */
 function seize(id){const k=K();if(!['land','stake','insider','leak'].includes(id)||!(k.dirty>0))return 0;const a=Math.round(k.dirty*1.5);k.dirty=0;S.cash-=a;owe();save();return a}
-function debtMonth(k){if(!(k.debt>0))return;{const i=Dy().interest(k.debt,0);k.debt+=i;root.VerdictBook?.line('intr',-i)}const pay=Math.min(k.debt,Math.max(0,Math.round(Math.min(S.cash,Math.max((S.salary||340)*.45,S.cash*.3)))));k.debt-=pay;S.cash-=pay;T().st.stress=cap(T().st.stress+(k.debt>5000?4:2),0,100);
+function debtMonth(k){if(!(k.debt>0))return;{const i=Dy().interest(k.debt,0);k.debt+=i;root.VerdictBook?.line('intr',-i)}const pay=Math.min(k.debt,Math.max(0,Math.round(Math.min(S.cash,Math.max((S.salary??340)*.45,S.cash*.3)))));k.debt-=pay;S.cash-=pay;T().st.stress=cap(T().st.stress+(k.debt>5000?4:2),0,100);
  if(k.debt>18000&&!root.VerdictMarket?.hasHome()&&!k.court){k.court=1;push('broke')}if(!k.debt){k.court=0;push('clear')}}
 function clearing(){const q=top(),k=K();if(!['broke','clear'].includes(q?.[1]))return;shift();if(q[1]==='broke'){k.debt=Math.round(k.debt*.4);const d=Ds().state();d.marks.warn=(d.marks.warn||0)+1;note('내 이름으로 법원에 간 날')}save();Ds().next()}
 const tripTip=()=>{const k=K();if(u('tt',mon())<.6){const id=leadFor(k,['trip'],u('tw',mon()));if(id)push('tip',id)}};

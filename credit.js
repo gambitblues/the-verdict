@@ -15,8 +15,8 @@ const opens=(k,v)=>k==='l1'?v>=600:k==='l2'?v>=400:true;
 const api={START,SHARK,nameOf,limit,split,month,drop,opens};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const T=()=>S.turn,K=()=>T().k,W=()=>T().w,Mk=()=>root.VerdictMarket,won=n=>Mk().won(Math.round(n)),on=()=>!!T()&&!T().pre&&!!K()&&!!W()&&!S.ended;
-const C=()=>T().cd??={v:START},score=()=>on()?C().v:START,lim=()=>limit(score(),S.salary||340),room=()=>Math.max(0,lim()-(K().debt||0)),shark=()=>W().loan?.l3||0;
-const need=c=>Math.max(0,c-Math.max(0,Math.floor(S.cash)));
+const C=()=>T().cd??={v:START},score=()=>on()?C().v:START,lim=()=>limit(score(),S.salary??340),room=()=>Math.max(0,lim()-(K().debt||0)),shark=()=>W().loan?.l3||0;
+const need=c=>Math.max(0,c-Math.floor(S.cash));
 const can=c=>on()&&!W().reh&&!root.VerdictBook?.state?.()?.shut&&split(need(c),room(),shark()).ok;
 let held=null;
 function ask(el){const c=+el.dataset.short,n=need(c);if(!can(c))return toast('더 빌릴 데가 없어요.');const x=split(n,room(),shark()),R=Mk().RATES(Mk().year(),S.turn.d?.seed,T().st.fame);held={d:{...el.dataset},c,x,back:ui.modal};delete held.d.short;

@@ -422,7 +422,7 @@ const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
 function leave(k,r=0,first){const d=state();if(!first)was();d.out={k,r,since:yr(),lost:0};settle();
  if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법조일보')}
-function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');T().done={};if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
+function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first){const d=state();if(k!=='judge')return leave(k,r,first);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
  if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`재판을 직접 결론 내리는 자리로 갔다.`,'법조일보')}
@@ -472,6 +472,6 @@ function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),
   <h4>같은 해 법복을 입은 동기 100명</h4><div class="ds-dots" aria-hidden="true"><i class="me"></i>${c.map(v=>`<i class="${v}"></i>`).join('')}</div><p class="small ds-key"><i class="judge"></i>판사 ${cnt(['judge','lead','high'])} <i class="head"></i>법원장 ${cnt(['head'])} <i class="supreme"></i>대법관 ${cnt(['supreme'])} <i class="law"></i>변호사 ${cnt(['law'])} <i class="member"></i>국회의원 ${cnt(['member'])} <i class="me"></i>나</p>`,'<button class="btn outline full" data-action="hubGo">닫기</button>')}
 
 const before=clicker;
-clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,f={dsNext:next,dsPick:()=>pick(+el.dataset.i),dsOwn:()=>own(el.dataset.v),dsRoll:roll,dsAns:()=>answer(el.dataset.v),dsVote:voted,dsLife:life,dsTerm:()=>{if(state().q[0]?.[0]!=='term')return;state().q.shift();leave(el.dataset.k==='prof'?'prof':'solo',el.dataset.k==='prof'?0:1);save();Mo().hub()},dsEnd:()=>{state().q=[];root.VerdictFinale.retire()}}[a];if(f){e.preventDefault();f();return}return before(e)};
+clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,f={dsNext:next,dsPick:()=>pick(+el.dataset.i),dsOwn:()=>own(el.dataset.v),dsRoll:roll,dsAns:()=>answer(el.dataset.v),dsVote:voted,dsLife:life,dsTerm:()=>{if(state().q[0]?.[0]!=='term')return;state().q.shift();leave(el.dataset.k==='prof'?'prof':'solo',el.dataset.k==='prof'?0:1);save();Mo().hub()},dsEnd:()=>{state().q=[];root.VerdictFinale.retire(true)}}[a];if(f){e.preventDefault();f();return}return before(e)};
 root.VerdictDestiny={...api,state,out,tick,pending,chip,next,life,power,yr,leave,go:change,dial,why,x:xNow,moved:()=>!!T()?.d?.moved,post:()=>T()?.d?postOf(T().d):null};
 })(typeof window!=='undefined'?window:globalThis);
