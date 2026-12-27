@@ -29,6 +29,7 @@ const SEED={
  camp:{n:'선거 캠프에서 받은 봉투',w:2,p:.025,b:'그때 후보의 회계 장부가 공개됐습니다. ‘학생 아르바이트, 현금’ 옆에 내 이름이 연필로 적혀 있습니다.'},
  hide:{n:'상대편에 알리지 않은 자료',w:3,p:.03,b:'변호사 시절 진 쪽이 재심을 청구했습니다. 그때 내 서류함에 있던 자료 한 장이 이유였습니다.'},
  glass:{n:'윗사람에게 간 비싼 술',w:2,p:.04,b:'그 방 책장에 있던 빈 병이 감사 사진에 찍혔습니다. 병마다 누가 가져왔는지 적은 쪽지가 붙어 있었습니다. 내 이름은 위에서 둘째 칸이었습니다.'},
+ shark:{n:'사채 장부',w:2,p:.05,b:'사채업자가 잡혔습니다. 장부에 이름이 이백 개. 직업 칸에 ‘판사’라고 적힌 줄이 하나 있습니다. 기자가 그 줄만 물어봅니다.'},
  golf:{n:'골프장 단체 사진',w:2,p:.05,b:'사진 한 장이 기사에 실렸습니다. 다섯 명 가운데 한 명은 어제 구속된 건설사 회장이고, 그 옆에서 웃는 사람이 나입니다.'},
  box:{n:'과일 상자 밑 봉투',w:4,p:.045,b:'심부름한 운전기사가 입을 열었습니다. 날짜, 시간, 아파트 동 호수까지 맞습니다. 아침 일곱 시에 초인종이 울렸습니다.'},
  call:{n:'선배에게 알려 준 재판 일정',w:3,p:.04,b:'통화 녹음이 나왔습니다. “다음 주에 결론 날 겁니다.” 내 목소리입니다.'},
@@ -288,7 +289,7 @@ const T=()=>S.turn,Mo=()=>root.VerdictMonth,P=(n,j)=>root.VerdictTrialPlay.quick
 const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 const state=()=>T().d??=blank(Math.floor(Math.random()*1e9),yr());
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:root.VerdictCircle?.debt?.()||0,flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),last:2012+40-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
