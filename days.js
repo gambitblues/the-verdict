@@ -21,7 +21,7 @@ const REP={study:{law:6,stress:4},field:{insight:6,stress:3},body:{body:6,stress
 const RATE={card:.16,tale:.36,course:.16,judge:.1,judgeTale:.21,again:.75};
 const STATS=['insight','law','heart','body','fame'];
 /* nobody is born able to fill every bar: one gift, one weak side, the rest between (planner: "결국 풀이 되는 현상") */
-const TOPS=[98,90,83,77,68],hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
+const TOPS=[94,84,76,70,62],hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 const tops=(seed,gift)=>{const L=STATS.slice().sort((a,b)=>hash(seed,'top',a)-hash(seed,'top',b));if(gift&&STATS.includes(gift)){L.splice(L.indexOf(gift),1);L.unshift(gift)}return Object.fromEntries(L.map((k,i)=>[k,TOPS[i]]))};
 /* what one written point is worth here */
 const gainOf=(v,top=92)=>Math.pow(Math.max(0,1-v/top),1.05);

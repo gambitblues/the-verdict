@@ -149,14 +149,14 @@ const opt=(a,i,l,sub='',dis)=>`<button class="qk-opt" style="--i:${i}" data-acti
 const ring=(id,cls='')=>`<span class="ca-ring ${cls}" style="--p:${Math.round(K().v[id]??26)}"><img src="./art/people/${PEOPLE[id][2]}.webp" alt="${esc(PEOPLE[id][0])}"></span>`;
 const face=(id,sub)=>`<div class="j-face mo-talk">${ring(id,'huge')}<div><b>${esc(PEOPLE[id][0])}</b><small>${esc(sub||PEOPLE[id][1])}</small><small class="ci-lv">${level(K().v[id]??26)}</small></div></div>`;
 const apply=fx=>{const d=Mo().change(T().st,fx||{});return d},note=x=>{const k=K();k.yl.push([mon(),x]);k.yl=k.yl.slice(-40)},push=(...q)=>Ds().state().q.push(['c',...q]);
-const seen=(id,n)=>bump(K(),id,n+(n>0?(hab('stay')?3:0)+(Mo().node('p1')?3:0):0),mon());
+const seen=(id,n)=>bump(K(),id,n+(n>0?(hab('stay')?3:0)+(root.VerdictGrowth?.perk()==='warm'?2:0)+(Mo().node('p1')?3:0):0),mon());
 const child=(t,c=K().child)=>String(t).replace(/\{C(?:\|([^}]+))?\}/g,(_,j)=>c.name+(j?jo(c.name,j):'')),pet=t=>String(t).replace(/\{P(?:\|([^}]+))?\}/g,(_,j)=>K().pet.name+(j?jo(K().pet.name,j):''));
 /* ---- the month passes */
 function month(){const t=T();if(!t||t.pre||S.ended||!S.run?.n)return;const k=K(),f=t.f;
  for(let m=k.m+1;m<=t.m;m++){k.m=m;for(const id of drift(k,m))push('drift',id);
   if(k.ag&&k.ag.m<m&&!k.ag.shut){k.ag.shut=1;for(const x of k.ag.L)if(x.t==='call'&&!x.done&&!hab('pardon')){k.v[x.id]=cap(k.v[x.id]-9,0,100);k.miss=[m,x.id,CALLS[x.n][0]]}}
   for(const l of k.leads)if(l.due<=m&&!l.up){l.up=1;push('lead',l.id)}
-  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();bills(k);debtMonth(k);let s=HOUSES[k.house][2]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0);if(m-(t.m0||0)>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
+  root.VerdictMarket?.month(m);root.VerdictLove?.month(m);root.VerdictWager?.month();bills(k);debtMonth(k);let s=HOUSES[k.house][2]-(k.pet&&!k.pet.gone?2:0)-(hab('walk')?2:0)-(hab('quiet')?2:0)-(root.VerdictGrowth?.perk()==='calm'?1:0);if(m-(t.m0||0)>8&&!Object.values(k.v).some(v=>v>=50))s+=3;if(s)t.st.stress=cap(t.st.stress+s,0,100);
   if(k.mom<3&&m-(t.m0||0)>=MOM[k.mom][0]){push('mom',k.mom);k.mom++}
   if(!k.pet&&m-(t.m0||0)>=PET[0][0]&&!k.petAsk){k.petAsk=1;push('stray')}else if(k.pet&&!k.pet.gone&&k.pet.n<PET.length&&m-k.pet.m>=PET[k.pet.n][0]-PET[0][0]){push('pet',k.pet.n);k.pet.n++}
   if(f.married&&!S.couple&&!k.child&&!k.childAsk&&m-(t.m0||0)>=16){k.childAsk=1;push('baby')}else if(k.child&&k.child.n<CHILD.length&&m-k.child.m>=CHILD[k.child.n][0]*12){push('child',k.child.n);k.child.n++}
