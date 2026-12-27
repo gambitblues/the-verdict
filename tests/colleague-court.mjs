@@ -120,8 +120,8 @@ try{
  await decide(a,caseA,'유죄');await a.evaluate(()=>VerdictColleagues.sync());
  const judged=casesT.find(r=>r.case_key===K1&&r.state==='judged');assert.ok(judged);
  assert.ok(['days','kind','label','sentence','title'].every(k=>k in judged.summary)&&Object.keys(judged.summary).every(k=>['days','kind','label','sentence','title','appeal'].includes(k)),JSON.stringify(Object.keys(judged.summary)));
- const names=await a.evaluate(id=>{const c=CASES.find(x=>x.id===id);return [...(c.who||[]),...S.cases[id].trial4.witnesses.map(w=>w.id)].map(i=>NPC[i]?.name).filter(Boolean)},caseA);
- assert.ok(names.every(n=>!JSON.stringify(sent).includes(n)),'no names of A\'s world reach the server');
+ const names=await a.evaluate(id=>{const c=CASES.find(x=>x.id===id);return [...(c.who||[]),...S.cases[id].trial4.witnesses.map(w=>w.id)].map(i=>NPC[i]?.name).filter(n=>n&&n!=='김가람'&&n!=='이나래')},caseA);   // a made-up person may share a judge's own name, which is meant to be sent
+ assert.ok(names.every(n=>!JSON.stringify(sent).includes(n)),'no names of A\'s world reach the server: '+names.filter(n=>JSON.stringify(sent).includes(n)).map(n=>n+' in …'+JSON.stringify(sent).slice(Math.max(0,JSON.stringify(sent).indexOf(n)-60),JSON.stringify(sent).indexOf(n)+20)).join(' | '));
  // the only world that ever leaves is the one an appeal or a linked case needs, after the verdict
  const scrub=b=>JSON.parse(JSON.stringify(b),(k,v)=>k==='world'?undefined:v);
  assert.ok(!/truth|did|didnt|reason|worlds|seed|skill/.test(JSON.stringify(sent.map(s=>scrub(s.body)))),'no hidden truth or scores');
@@ -192,10 +192,11 @@ try{
  await b.evaluate(()=>VerdictColleagues.sync());
  const apo=await b.evaluate(k=>{const o=S.realtimeInbox.offers.find(x=>x.linked&&x.status==='available'&&x.options[0].archetypeId===k);return o&&{slot:o.slot,opt:o.options[0]}},K3);
  assert.ok(apo,'B is offered the appeal');assert.match(apo.opt.title,/\(항소심\)$/);assert.match(apo.opt.logline,/김가람 판사가 1심에서 "유죄" \(징역 2년\)을 선고한 사건/);
- const bc=await b.evaluate(slot=>{while(openCases().length>=VerdictDocket.MAX_ACTIVE)S.cases[openCases()[0].id].referred=true;
+ const bc=await b.evaluate(({slot,k})=>{for(const c of openCases())if(c.contentPack?.archetypeId===k)S.cases[c.id].referred=true;   // chance may have put the same case on B's own bench, and then it is rightly refused
+  while(openCases().length>=VerdictDocket.MAX_ACTIVE)S.cases[openCases()[0].id].referred=true;
   const btn=document.createElement('button');btn.dataset.action='acceptDocket';btn.dataset.slot=slot;btn.dataset.opt='0';document.body.append(btn);btn.click();btn.remove();
   const c=CASES.slice().reverse().find(x=>x.appeal);if(!c)return null;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const t=VerdictTrialPlay.ensure(c,S.cases[c.id]);
-  ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();return {id:c.id,truth:t.truth,appeal:c.appeal}},apo.slot);
+  ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();return {id:c.id,truth:t.truth,appeal:c.appeal}},{slot:apo.slot,k:K3});
  assert.ok(bc,'accepted');assert.equal(bc.truth,'didnt','the same world as the first trial');assert.equal(bc.appeal.by,'d');
  await b.locator('.t4-appeal').waitFor();assert.match(await b.locator('.t4-appeal').innerText(),/1심: 같은 법원 김가람 판사 · "유죄" \(징역 2년\) · 항소한 쪽: 피고인/);
  await b.screenshot({path:'qa-visuals/colleague-appeal-'+W+'.png'});

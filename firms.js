@@ -224,7 +224,7 @@ function make(PAST,NEXT,hash){
  const young=(seed,id,t)=>{const q=quality(seed,id),h=hash(seed,'k',id),top={star:4.5+Math.exp(h*2.6),ok:1+h*1.2,dud:1.3+h*1.6}[q];
   return q==='star'?Math.exp(Math.log(top)*Math.min(1,t/9)**1.25)*(t<2?1-.18*Math.sin(t/2*Math.PI):1):q==='ok'?1+(top-1)*Math.min(1,t/8):t<2.2?1+(top-1)*Math.sin(t/2.2*Math.PI/2):Math.max(0,top*(1-(t-2.2)/(1.4+hash(seed,'d',id)*3)))};
  /* does a name we know go the way we know? in about four lives of ten. Else it half-succeeds, or somebody else does it instead */
- const fate=(seed,id)=>{const r=hash(seed,'fate',id);return r<.36?1:r<.68?.34:-.3};
+ const fate=(seed,id)=>{const r=hash(seed,'fate',id);return r<.34?1:r<.67?.34:-.3};
  /* yearly path of one firm from its first year, worked out once */
  function path(id,seed){const L=life(seed);if(L.p[id])return L.p[id];const g=id[0]==='~'?(born(seed),L.by[id]):null,f=g?null:HAND[id],y0=g?g.y:f?.[2];if(y0===undefined)return null;const k=ind(id),st=Math.max(y0,Y0),A=[1];let dead=null,mx=1;
   const walk=(z,yr)=>{const [mu,be,sg,hz]=WALK[z],a=trade(k,yr,seed),b=trade(k,yr+1,seed);return [mu+be*Math.log(b/a)+gauss(seed,'wk',id,Math.floor(yr))*sg,hz]};
