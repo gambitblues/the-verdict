@@ -52,14 +52,10 @@ function nextButton(){
  return `<button class="btn primary full" data-action="${a}">${l}</button>`}
 const foot=()=>`<div class="t4-stack">${nextButton()}<button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`;
 
-/* right after the sentence, before the truth: the order, and what people say about it */
+/* one voice from outside the courtroom, on the same page as the truth */
 function outside(id){
- const c=CASES.find(x=>x.id===id),st=S.cases[id],t=st?.trial4,f=t?.final;if(!f)return;const z=st.sentenced||{},side=T().sideOf(f.dir),crim=z.kind==='crim';
- const L=talk({crim,side,type:z.type,heavy:(z.months||0)>=120},i=>T().unit(t.seed+':talk:'+i));
- modal('선고했습니다',`<i data-juice="verdict" hidden></i><div class="verdict-banner se-gavel"><img class="t4-gavel" width="600" height="225" src="./art/banner-gavel.jpg" alt=""><span aria-hidden="true">선고</span></div><p class="cr-order">${esc(f.sentence||f.label)}</p>
-  <p class="se-out">법정 밖에서는</p><ul class="se-talk">${L.map((x,i)=>`<li style="--i:${i}">${esc(x)}</li>`).join('')}</ul>`,
-  `<button class="btn primary full" data-action="truthOpen" data-id="${esc(id)}">그날, 실제로는 ▶</button>`);
-}
+ const st=S.cases[id],t=st?.trial4,f=t?.final;if(!f)return '';const z=st.sentenced||{},side=T().sideOf(f.dir),crim=z.kind==='crim';
+ return talk({crim,side,type:z.type,heavy:(z.months||0)>=120},i=>T().unit(t.seed+':talk:'+i))[0]}
 function settle(){
  const s=season(),r=S.run,c={};for(const g of 'SABCF')c[g]=(r.count[g]||0)-(s.count[g]||0);
  const row={k:s.k,n:done(),right:right(c),wrong:c.F,step:r.step,line:headline(c)};

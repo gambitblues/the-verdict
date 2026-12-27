@@ -60,7 +60,7 @@ const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.pick
 const choices=()=>S.picks>0?draw(S.powers||{},S.run.step*31+S.run.n+S.picks):[];
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
 const sheetOf=c=>root.VerdictMatchPlay?.sheetOf?.(c);
-const acquitsIn=c=>{const s=sheetOf(c);return s&&!s.written?!!root.VerdictMatchPlay.reasonAcquits(s):false};
+const acquitsIn=c=>{const s=sheetOf(c),k=TP().curOf(c);if(k?.short)return !!k.reasonAcquits;return s&&!s.written?!!root.VerdictMatchPlay.reasonAcquits(s):false};
 const fill=(x,c)=>root.VerdictCurated.fill(x,{A:NPC[c.who?.[0]]?.name||'당사자',B:NPC[c.who?.[1]]?.name||'상대방'}).replace(/\{case\}/g,short(c));
 const stepRate=()=>(root.VerdictTraits?.knob?.(S,'rate',1)??1)*(1+.15*power('trust'))*(root.VerdictSeason?.mod('rate')||1);
 
@@ -68,7 +68,8 @@ const stepRate=()=>(root.VerdictTraits?.knob?.(S,'rate',1)??1)*(1+.15*power('tru
 function onVerdict(c,t,dir,skill){
  const r=run();root.VerdictSeason?.season();const st=S.cases[c.id],side=T().sideOf(dir),crim=c.kind==='criminal'&&!TP().curOf(c)?.decision;
  const missed=TP().missedOf(c,t),g0=T().gauge(t),want=crim?30:15,supported=side>0?g0.margin>=want:g0.margin<want;
- const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
+ const bel=t.quick?root.VerdictQuick?.belief(c,t):null;if(bel){t.quick.why=bel;skill=bel.v==='yes'?100:Math.min(69,skill||0)}   // right for the right reason is what 명판결 means
+ const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:bel?+(bel.v==='no'):missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
  if(steady&&g==='F'&&r.streak>1)S.steadyUsed=(S.steadyUsed||0)+1;
  t.truthShown=true;                       // told right away now; nobody confesses it again years later
  const m=match(side,t.truth,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
@@ -78,8 +79,6 @@ function onVerdict(c,t,dir,skill){
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
-/* a short trial (work_play.js): it counts, for half */
-const light=g=>{const r=run();root.VerdictSeason?.season();const res=advance(r,g,{rate:stepRate()*.5});if(res.up)climbed(res.to.step-res.from.step);const t=S.turn;if(t)t.pt=(t.pt||0)+(g==='A'?1:0);return res};
 const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
 
 /* ---------- pieces ---------- */
@@ -96,12 +95,16 @@ function livesCard(){const L=(S.fates||[]).filter(f=>NPC[f.id]).slice(-6).revers
  return `<section class="cr-card cr-lives"><b>내 판결이 바꾼 사람들</b>${L.map(f=>`<button type="button" data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<span><b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></span></button>`).join('')}</section>`}
 /* the second half of a verdict: what really happened, the stamp, how far it carried the judge, what was missed */
 const brief=x=>{const s=String(x).split(/(?<=[.다요])\s+/).filter(Boolean),head=s.slice(0,2).join(' ');return s.length<=3?esc(x):`${esc(head)}<details class="cr-more"><summary>더 보기</summary>${esc(s.slice(2).join(' '))}</details>`};
+/* what was believed, held against what was true: [the verdict was right, it was not] */
+const jo=(x,a,b)=>{const c=String(x).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28?a:b};
+const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞았어요.`,h=>`‘${h}’${jo(h,'은','는')} 사실이었어요. 그런데 다르게 읽었어요.`],weak:[h=>`맞혔지만 ‘${h}’만으로는 알 수 없는 일이었어요.`,h=>`‘${h}’${jo(h,'은','는')} 어느 쪽에서나 나올 수 있는 기록이었어요.`],no:[h=>`맞혔지만 믿은 건 틀렸어요. ‘${h}’${jo(h,'은','는')} 사실이 아니거나 그럴듯했을 뿐이에요.`,h=>`‘${h}’${jo(h,'을','를')} 믿었는데, 그게 함정이었어요.`]};
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
- modal('그날, 실제로는',`${t.quick?`<p class="cr-order"><small>당신의 판결</small>${esc(t.final.sentence||t.final.label)}</p>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
-    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${G.line}</p>${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
+ const w=t.quick?.why,good='SA'.includes(f.grade);
+ modal(t.quick?'선고했습니다':'그날, 실제로는',`${t.quick?`<div class="cr-said"><p class="cr-order">${esc(t.final.sentence||t.final.label)}</p><p class="cr-out">${esc(root.VerdictSeason.outside(id))}</p></div><h4 class="cr-day">그날, 실제로는</h4>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
+    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
-  ${missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
+  ${w?'':missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
   root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;
@@ -191,5 +194,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  if(a==='echoOpen'){e.preventDefault();openEcho();return}
  if(a==='echoPick'){e.preventDefault();pick(el.dataset.k,el);return}
  return before(e)};
-root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,light,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
+root.VerdictRun={on:()=>!!(S.run?.n||S.turn?.wk?.on),...api,livesCard,power,choices,onVerdict,reveal,homeCard,truthBlock,due,openEcho,pick,bringBack,TEXT};
 })(typeof window!=='undefined'?window:globalThis);
