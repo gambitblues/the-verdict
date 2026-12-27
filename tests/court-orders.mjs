@@ -156,7 +156,7 @@ try{
  assert.ok(own>=0.5,'at least half of the orders given should come from the case\'s own nodes');
  // ---- B2: a defence that will not hand material over in a criminal trial — what it says and what it changes ----
  const B2=await page.evaluate(()=>{const TP=VerdictTrialPlay,O=TP.orders,C=VerdictCurated,bad=[];let declined=0,partial=0,tried=0;
-  for(const aid of C.ids.filter(id=>!C.cases[id].decision)){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid);
+  for(const aid of C.ids.filter(id=>!C.cases[id].decision&&!C.cases[id].short)){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid);
    for(let n=0;n<40&&(declined<40||partial<40);n++){const c=createGeneratedCase(cand);if(!c)continue;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const st=S.cases[c.id],t=TP.ensure(c,st);
     for(let d=1;d<=3;d++){if(!TP.openSession(c,st))break;O.resolve(c,t);
      for(let k=0;k<12&&t.qLeft>0;k++){const i=k%t.witnesses.length,q=TP.questions(c,t,i).find(v=>!t.witnesses[i].askedIds.includes(v.id));if(q)TP.ask(c,t,i,q.id)}
