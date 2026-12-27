@@ -4,7 +4,7 @@
  *  close    0–100. It goes down by itself; dates, gifts and trips bring it back
  *  marriage from 70 up, with a ring. Afterwards the nature lives in the house: money, sleep, promotions
  *  end      let it fall and it ends — a key on the table, or half of what there is
- * Pure rules first (tests/love.test.cjs). Saved in S.turn.l; not used when the judge is married to another player (S.couple). */
+ * Pure rules first (tests/love.test.cjs). Saved in S.turn.l. */
 (root=>{
 'use strict';
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -89,7 +89,7 @@ const PR=root.VerdictPrologue;for(const [id,w] of Object.entries(WHO))PR.LOVE[id
 for(const [id,p] of Object.entries(root.VerdictCircle.PEOPLE)){PR.LOVE[id]=[p[0],p[2],p[2]];LOOK[id]??=Object.keys(LOOKS)[Math.floor(hash('look',id)*4)];LIKES[id]??=Object.keys(LIKE)[Math.floor(hash('like',id)*7)]}
 const Kn=()=>root.VerdictKin;
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ci=()=>root.VerdictCircle,Mk=()=>root.VerdictMarket,pre=()=>T()?.pre||null,on=()=>!!T()&&!T().pre&&!S.couple&&!S.ended;
+const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ci=()=>root.VerdictCircle,Mk=()=>root.VerdictMarket,pre=()=>T()?.pre||null,on=()=>!!T()&&!T().pre&&!S.ended;
 const seed=()=>T().lseed??=Math.floor(Math.random()*1e9),mon=()=>T().m;
 const nameOf=id=>PR.LOVE[id][0],img=id=>PR.lface(id),job=id=>{const F=root.VerdictFacts,b=WHO[id]?.[3]||{yeoreum:'응급의학과 의사',doyun:'변호사',ideun:'소방관'}[id]||root.VerdictCircle.PEOPLE[id]?.[1]||'';return F&&!T().pre?F.castJob(id,F.ageAt(id,T().m),b):b};
 /* somebody from the young years comes along as they are */

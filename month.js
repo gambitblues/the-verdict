@@ -146,7 +146,7 @@ function home(){
 /* ================= cards ================= */
 const at=(a,i)=>a[i%a.length];
 /* where a life stands this month, for the scenes that belong to a season or an age (more.js) */
-const nowOf=()=>{const t=turn(),k=root.VerdictCircle?.state?.(),c=k?.child;return {mon:(t.m+2)%12+1,y:2012+Math.floor((t.m+2)/12),age:age(),kid:c&&!c.gone?Math.floor((t.m-c.m)/12):null,wed:!!t.f.married&&!S.couple,bench:!DS()?.out?.()}};
+const nowOf=()=>{const t=turn(),k=root.VerdictCircle?.state?.(),c=k?.child;return {mon:(t.m+2)%12+1,y:2012+Math.floor((t.m+2)/12),age:age(),kid:c&&!c.gone?Math.floor((t.m-c.m)/12):null,wed:!!t.f.married,bench:!DS()?.out?.()}};
 const fill=(x,n)=>x.replace(/\{N(?:\|([^}]+))?\}/g,(_,j)=>j?Q().P(n,j):n);
 const locked=need=>need&&Object.entries(need).find(([k,v])=>turn().st[k]<v);
 const opt=(a,i,l,need,sub='')=>{const lk=locked(need);return `<button class="qk-opt ${need?'gate':''}" style="--i:${i}" data-action="${a}" data-i="${i}" ${lk?'disabled':''}><span><span>${esc(l)}</span>${need?`<b>${STAT[Object.keys(need)[0]][0]} ${Object.values(need)[0]}${lk?` 필요 · 지금 ${turn().st[lk[0]]}`:''}</b>`:sub?`<b>${sub}</b>`:''}</span></button>`};

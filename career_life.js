@@ -5,7 +5,7 @@
  * game week inside a save — never on every render — and no AI is called.
  *   1. 문자: short texts from people the judge knows, at most two a game month, one person at most every 45 days,
  *      each tied to something that really happened (a verdict, an appeal result, a colleague leaving the bench, years
- *      on the bench, the spouse's public verdict). Replies are 2~3 choices; a reply nudges trust and may leave a short
+ *      on the bench). Replies are 2~3 choices; a reply nudges trust and may leave a short
  *      memory. Accepting a meal is not a meal that happened.
  *   2. 인물카드: job and workplace, the kind of tie, the last contact, up to three things worth remembering, a link to
  *      the conversation.
@@ -33,26 +33,14 @@ const mine=()=>(typeof completed==='function'?completed():[]).filter(c=>S.cases[
 /* ---------- 1. texts ---------- */
 const SOC=()=>{S.social??={};const s=S.social;s.used??={};s.last??={};s.month??={};return s};
 const MONTH_MAX=2,PERSON_GAP=45;
-const spouseId=()=>{const c=S.couple;return c?(S.colleagues?.npc||{})[c.spouse]:null};
-const spouseName=()=>{const id=spouseId();return id&&NPC[id]?NPC[id].name:''};
 function candidates(){
- const s=SOC(),out=[],d=today(),yrs=careerYears(),sp=spouseName(),done=mine();
+ const s=SOC(),out=[],d=today(),yrs=careerYears(),done=mine();
  const add=(key,from,text,choices,extra={})=>{if(!NPC[from]||s.used[key])return;if(d-(s.last[from]??-999)<PERSON_GAP)return;out.push({key,from,text,choices,...extra})};
- const OK=[['ok','ㅋㅋ 그럴 때가 있지.','그치? 그래도 둘이 같은 일 하니까 서로 잘 알겠다.',{rel:2}],['no','남의 집 걱정 말고 네 재판이나 잘해라.','ㅋㅋ 알겠습니다, 판사님.',{rel:0}]];
  const MEAL=[['yes','좋지. 시간 맞춰 보자.','그래, 날 잡아서 다시 연락할게.',{rel:3,memo:'식사하자는 말에 좋다고 답함 (아직 날짜는 정하지 않음)'}],['later','요즘 바빠서 다음에 보자.','알겠어. 바쁜 거 지나가면 꼭 보자.',{rel:0}]];
  // (D) years on the bench: once for each five years
  for(const n of [5,10,15,20,25,30,35,40])if(yrs>=n&&yrs<n+2)add('hyun-years-'+n,'hyun',pick([`야, 우리 판사 된 지 벌써 ${n}년이냐. 시간이 진짜 빠르다.`,`벌써 ${n}년 차네. 처음 발령받던 날이 엊그제 같은데.`],'yrs'+n),
   [['warm','그러게. 그동안 고생 많았다.','너도. 앞으로도 잘 버텨 보자.',{rel:3,memo:`판사 ${n}년 차가 된 걸 함께 돌아봄`}],['joke','아직 갈 길 멀다.','ㅋㅋ 맞다. 정년까지 아직 한참이네.',{rel:1}]]);
- if(sp){
-  // (B) the spouse's public verdict — only when there is one
-  const v=window.VerdictColleagues?.spouseVerdicts?.()||[],last=v[0];
-  if(last)add('hyun-spouse-'+hashOf(last.title+last.at),'hyun',`${given(sp)}${P(given(sp),'이').slice(given(sp).length)} 이번에 선고한 '${last.title}' 사건 봤어? 판결 보니까 꽤 고민했겠더라.`,
-   [['proud','응, 오래 고민하더라.','역시. 둘 다 대단하다, 진짜.',{rel:2}],['private','그건 본인한테 직접 물어봐.','ㅋㅋ 알았어. 판결 얘기는 판결문으로만.',{rel:1}]]);
-  // (A) busy court — mentions the spouse only because they really delivered a verdict
-  if(v.length&&done.length)add('hyun-busy-'+Math.floor(d/180),'hyun',`야, 요즘 재판 많지? ${given(sp)}도 선고 소식 들리던데. 둘 다 판사니까 집에서도 법정 얘기만 하는 거 아니냐? ㅋㅋ`,OK);
-  // (C) the three of them
-  add('hyun-meal-'+Math.floor(d/240),'hyun','우리 셋 언제 한번 밥 먹어야 하는데. 같은 일 하면서도 얼굴 보기가 쉽지 않네.',MEAL);
- }else add('hyun-meal-'+Math.floor(d/240),'hyun','언제 밥 한번 먹자. 같은 법원인데 얼굴 보기가 쉽지 않네.',MEAL);
+ add('hyun-meal-'+Math.floor(d/240),'hyun','언제 밥 한번 먹자. 같은 법원인데 얼굴 보기가 쉽지 않네.',MEAL);
  // an important verdict of mine (importance 4~5, in the last two game weeks)
  const big=done.filter(c=>(c.importance||3)>=4&&(S.week-(S.cases[c.id].closedWeek??-99))<=2).slice(-1)[0];
  if(big)add('big-'+big.id,'senior',`오늘 선고한 '${shortName(big)}' 건 소식 들었어. 쉽지 않은 사건이었을 텐데 고생했어.`,
@@ -194,7 +182,7 @@ function cardHtml(id){
  const p=NPC[id];if(!p||id==='self')return '';
  const keep=(S.memories?.[id]||[]).filter(m=>m.type!=='문자').slice(-3).reverse();
  const hasChat=(S.threads||[]).some(x=>x.from===id)||(S.msgs||[]).some(x=>x.from===id);
- const kind=p.spouseOfPlayer?'배우자':id==='hyun'?'법원 동기':p.colleague?'같은 법원 동료':p.bond||'';
+ const kind=id==='hyun'?'법원 동기':p.colleague?'같은 법원 동료':p.bond||'';
  const last=lastContact(id);
  return `<h4>🤝 인연</h4><div class="detail cl-card"><p class="small">${esc(p.career||p.role||'')}${p.legalCareer?.firmId?'':''}${kind?` · ${esc(kind)}`:''}${last?` · 마지막 교류 ${esc(last)}`:''}</p>
   ${keep.length?`<ul class="small">${keep.map(m=>`<li>${esc(typeof day==='function'?day(m.week):'')} · ${esc(m.body)}</li>`).join('')}</ul>`:''}
