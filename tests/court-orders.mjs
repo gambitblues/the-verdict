@@ -143,7 +143,7 @@ try{
   return {exp,trials,issued,ownIssued,hearings,meaningful,lastDays,kinds,byDay,maxDay,bad:[...new Set(bad)]}},SEEDS);
  if(B.bad.length){const g={};for(const b of B.bad){const k=b.replace(/^[^:]+: /,'').slice(0,50);g[k]=(g[k]||0)+1}console.log(g);console.log(B.bad.slice(0,15).join('\n'))}
  assert.equal(B.bad.length,0,B.bad.length+' order problems');
- assert.equal(B.trials,60*SEEDS);
+ assert.equal(B.trials,196*SEEDS);
  const ratio=B.meaningful/B.hearings,own=B.ownIssued/B.issued;
  console.log(`  ✓ B ${B.trials} trials · ${B.hearings} hearings with orders open · case-specific choice available ${(ratio*100).toFixed(1)}% · orders given ${B.issued}, from the case's own nodes ${(own*100).toFixed(1)}%`);
  console.log(`    hearings reached ${JSON.stringify(B.lastDays)} · results ${JSON.stringify(B.kinds)} · 석명 ${JSON.stringify(B.exp)}`);
