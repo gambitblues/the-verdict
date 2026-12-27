@@ -18,7 +18,7 @@ const tire=(hp,kind,n,sleep,max,rest=1)=>cap(hp+n*((HP[kind]||0)*(HP[kind]>3?res
 /* the same thing once more this month: less than the first time, no new scene */
 const REP={study:{law:6,stress:4},field:{insight:6,stress:3},body:{body:6,stress:-5},rest:{stress:-9},home:{stress:-8,heart:1},work:{body:2,insight:1,stress:4},tutor:{law:2,heart:2,stress:2},date:{stress:-7,heart:1},street:{heart:4,fame:3,stress:3}};
 /* how much of a written effect stays, by where in life it happens */
-const RATE={card:.16,tale:.36,course:.16,judge:.1,judgeTale:.21,again:.75};
+const RATE={card:.16,tale:.36,course:.16,judge:.097,judgeTale:.21,again:.75};
 const STATS=['insight','law','heart','body','fame'];
 /* nobody is born able to fill every bar: one gift, one weak side, the rest between (planner: "결국 풀이 되는 현상") */
 const TOPS=[94,84,76,70,62],hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
@@ -43,9 +43,9 @@ const keep=({house=0,child=-1,pet=false})=>[0,18,42,95][house]+(child<0?0:child<
 const interest=(debt,loan=0)=>Math.round(loan*.0035+Math.min(debt,5000)*.0065+Math.max(0,debt-5000)*.0125);
 /* only the bench teaches these. three roads, three steps, each needs the one before */
 const NODES=[
- ['c1','법정','말끝이 들린다','숨기는 증인을 더 잘 알아봐요',12],['c2','법정','한 장 더 넘긴다','사건마다 한 번 더 살펴봐요',34],['c3','법정','흔들리지 않는 의자','한 번 틀려도 연속이 지켜져요',55],
- ['o1','집무실','속독','재판이 한 차례 짧아져요',15],['o2','집무실','색인표','공부와 답사가 3할 더 남아요',30],['o3','집무실','믿을 만한 배석','달마다 한 번 더 움직여요',62],
- ['p1','사람','이름을 외운다','누굴 만나든 조금 더 가까워져요',12],['p2','사람','여섯 시 퇴근','쉬면 건강이 절반 더 차요',28],['p3','사람','문 열린 방','인사 확률이 늘 5 높아요',52]];
+ ['c1','법정','말끝이 들린다','숨기는 증인을 더 잘 알아봐요',12],['c2','법정','한 장 더 넘긴다','사건마다 한 번 더 살펴봐요',34],['c3','법정','흔들리지 않는 의자','한 번 틀려도 연속이 지켜져요',62],
+ ['o1','집무실','속독','재판이 한 차례 짧아져요',15],['o2','집무실','색인표','공부와 답사가 3할 더 남아요',30],['o3','집무실','믿을 만한 배석','달마다 한 번 더 움직여요',68],
+ ['p1','사람','이름을 외운다','누굴 만나든 조금 더 가까워져요',12],['p2','사람','여섯 시 퇴근','쉬면 건강이 절반 더 차요',28],['p3','사람','문 열린 방','인사 확률이 늘 5 높아요',58]];
 const EARN={S:3,A:2,B:1,C:0,F:0};
 const open=(nd,id)=>{const i=NODES.findIndex(n=>n[0]===id);return i>=0&&!nd.includes(id)&&(i%3===0||nd.includes(NODES[i-1][0]))};
 const api={tally,count,tops,gainOf,wearOf,keep,interest,SLEEP,len,turns,hpMax,HP,tire,REP,RATE,STATS,grow,wear,NODES,EARN,open,cap};

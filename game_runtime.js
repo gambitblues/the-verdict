@@ -840,7 +840,7 @@ function advanceWeek(silent=false){
  if(month()!==oldMonth){
   S.cash+=S.salary;
   const carCost=(mainCar()?.monthly||0)+(mainResidence()?.monthly||0);
-  const living=(root0=>root0?root0.living(year()):145)(window.VerdictMarket)+carCost;S.cash-=living;
+  const living=Math.round((root0=>root0?root0.living(year()):145)(window.VerdictMarket)*(window.VerdictBook?.live()??1))+carCost;S.cash-=living;window.VerdictBook?.line('pay',S.salary);window.VerdictBook?.line('live',-living);
   if(S.cash<0){S.cash=Math.max(-5000,S.cash);if(S.week%26===0)news('가계 지출 부담',`${S.name||'법관'}의 소득과 지출 균형을 다시 검토할 필요가 있다.`,'개인 기록');}
   if(!silent||S.week%13===0)log('재정',`${day()} 월 급여`,`${money(S.salary)} 지급 · 생활비 ${money(living)} 지출`);
  }

@@ -29,6 +29,12 @@ const SEED={
  camp:{n:'선거 캠프에서 받은 봉투',w:2,p:.025,b:'그때 후보의 회계 장부가 공개됐습니다. ‘학생 아르바이트, 현금’ 옆에 내 이름이 연필로 적혀 있습니다.'},
  hide:{n:'상대편에 알리지 않은 자료',w:3,p:.03,b:'변호사 시절 진 쪽이 재심을 청구했습니다. 그때 내 서류함에 있던 자료 한 장이 이유였습니다.'},
  glass:{n:'윗사람에게 간 비싼 술',w:2,p:.04,b:'그 방 책장에 있던 빈 병이 감사 사진에 찍혔습니다. 병마다 누가 가져왔는지 적은 쪽지가 붙어 있었습니다. 내 이름은 위에서 둘째 칸이었습니다.'},
+ shark:{n:'사채 장부',w:2,p:.05,b:'사채업자가 잡혔습니다. 장부에 이름이 이백 개. 직업 칸에 ‘판사’라고 적힌 줄이 하나 있습니다. 기자가 그 줄만 물어봅니다.'},
+ meal:{n:'변호사가 낸 국밥값',w:1,p:.03,b:'그 변호사가 다른 일로 조사를 받았습니다. 수첩에 식당 이름과 날짜가 적혀 있었습니다. ‘판사님, 국밥 특.’ 9천 원 때문에 소명서를 썼습니다.'},
+ tour:{n:'남이 내 준 여행',w:2,p:.055,b:'여행사 장부가 증거로 나왔습니다. 두 사람 이름에 카드는 하나였습니다. 그 카드 주인의 회사가 지금 우리 법원에서 재판을 받습니다.'},
+ insider:{n:'기록에서 보고 산 주식',w:4,p:.075,b:'거래소가 이상한 날짜를 찾아냈습니다. 발표 두 달 전, 점심시간, 휴대폰으로 산 사람. 접속한 곳이 법원 와이파이였습니다.'},
+ leak:{n:'친구에게 흘린 한마디',w:3,p:.06,b:'친구가 다른 자리에서 자랑을 했습니다. “내 친구가 판사인데.” 그 자리에 기자가 있었습니다. 그 말이 제목이 됐습니다.'},
+ noted:{n:'기록을 보고 적어 둔 쪽지',w:0,p:.12,b:'그 사건의 정보가 샜다는 조사가 시작됐습니다. 기록을 본 사람 아홉 명 중 날짜와 쪽수를 적어 둔 사람은 나뿐이었습니다. 조사관이 쪽지를 복사해 갔습니다.'},
  golf:{n:'골프장 단체 사진',w:2,p:.05,b:'사진 한 장이 기사에 실렸습니다. 다섯 명 가운데 한 명은 어제 구속된 건설사 회장이고, 그 옆에서 웃는 사람이 나입니다.'},
  box:{n:'과일 상자 밑 봉투',w:4,p:.045,b:'심부름한 운전기사가 입을 열었습니다. 날짜, 시간, 아파트 동 호수까지 맞습니다. 아침 일곱 시에 초인종이 울렸습니다.'},
  call:{n:'선배에게 알려 준 재판 일정',w:3,p:.04,b:'통화 녹음이 나왔습니다. “다음 주에 결론 날 겁니다.” 내 목소리입니다.'},
@@ -288,7 +294,7 @@ const T=()=>S.turn,Mo=()=>root.VerdictMonth,P=(n,j)=>root.VerdictTrialPlay.quick
 const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 const state=()=>T().d??=blank(Math.floor(Math.random()*1e9),yr());
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:root.VerdictCircle?.debt?.()||0,flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),last:2012+40-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,step:S.run?.step||1,close:root.VerdictCircle?.close()||0,known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),flash:root.VerdictMarket?.flashNow()||0,homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
@@ -380,7 +386,7 @@ const act=id=>OUTACTS.find(a=>a.id===id),scene=a=>{const L=a.any||a.s[out().k];r
 function homeOut(){const t=T(),d=state(),s=t.st,k=d.out.k,M=Mo(),q=pending(),pres=k==='pol'&&d.out.r===4,sites={law:'hero-studio',prof:'evidence-docs',pol:'courtroom'},ta=!q&&M.tale(),line=(S.news||[])[0]?.title||'조용한 해입니다',g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age(),nx=track(d)[d.out.r+1];
  return `<section class="mo-hub pre out ${k}" aria-label="법정 밖의 인생"><div class="mo-top"><button data-action="dsLife"><small>${esc(S.name)} ›</small><b>${esc(postOf(d))}</b></button><div><small>나이</small><b>${a}세</b></div><div><small>${pres?'임기':'다음 자리'}</small><b>${pres?`${Math.min(5,yr()-d.out.since+1)}년째`:nx?esc(nx.n.replace('법무부 ','').replace(' 변호사','').replace('로스쿨 ','')):'정상'}</b></div><button data-action="bookOpen"><small>인물 도감 ›</small><b>${(S.fates||[]).length}명</b></button></div>
  <div class="mo-scene"><img class="bg" src="./art/${sites[k]}.jpg" alt=""><img class="me" src="./art/judge/${a<45?g+'-w':g+(a<60?1:2)}.webp" alt="${esc(S.name)}"><div class="mo-date"><b>${yr()}년</b><span>${yr()-d.left.year+1}년째</span></div>
-  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:chip()}<button data-action="dsLife" class="${d.moved?'on':''}">인생 확률${d.moved?' ●':''}</button><button data-action="roomOpen">내 방</button><button data-action="retireAsk">그만 쉬고 싶다</button></div>${M.pop()}<div class="mo-news"><small>${yr()}년</small><b>${esc(String(line).slice(0,46))}</b></div></div>
+  <div class="mo-right">${ta?`<button class="tale" data-action="taleOpen"><small>이야기</small>${esc(ta.title)}</button>`:chip()}<button data-action="dsLife" class="${d.moved?'on':''}">인생 확률${d.moved?' ●':''}</button><button data-action="roomOpen">내 방</button><button data-action="knOpen">내 사람들</button><button data-action="retireAsk">그만 쉬고 싶다</button></div>${M.pop()}<div class="mo-news"><small>${yr()}년</small><b>${esc(String(line).slice(0,46))}</b></div></div>
  ${M.stats(s)}${M.strip(t)}
  <div class="mo-acts five">${OUTACTS.map(a=>`<button data-action="dsAct" data-k="${a.id}" ${t.ap<1||t.done[a.id]&&(!KD[a.id]||a.id==='meet2')?'disabled':''}><img src="./art/${a.img}.jpg" alt=""><b>${a.n[k]}</b><small>${t.done[a.id]?(a.id==='meet2'?'했어요':'한 번 더'):`${t.len||3}일`}</small></button>`).join('')}</div>
  <div class="mo-go one"><button class="next" data-action="${q?'dsNext':ta?'taleOpen':'dsYear'}">${q||ta?'이야기 보기 ▶':'다음 해 ▶'}</button></div></section>`}

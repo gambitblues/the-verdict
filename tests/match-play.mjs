@@ -64,7 +64,9 @@ try{
  }
  const txt=await page.evaluate(i=>JSON.stringify(S.cases[i].trial4.heard||[])+JSON.stringify(S.cases[i].trial4.evidence.map(e=>e.title)),id);assert.ok(!/\[object Object\]/.test(txt),'nothing unresolved in the trial record');
  await tab('verdict');await answer();
- await page.locator('[data-action="t4sheet"][data-v="open"]').click();await page.locator('.t4-verdict [data-action="t4verdict"]').last().click();
+ /* a notice may open between the last answer and the press: close it the way a player would, then press again */
+ for(let k=0;;k++){await answer();try{await page.locator('[data-action="t4sheet"][data-v="open"]').click({timeout:6000});break}catch(e){if(k>=3||!await page.locator('#modal-root .modal').count())throw e}}
+ await page.locator('.t4-verdict [data-action="t4verdict"]').last().click();
  for(let k=0;k<4&&!(await page.locator('.t4-sheet .t4-cite').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();
  await page.locator('.t4-sheet .t4-cite').first().click();
  for(let k=0;k<6;k++){const go=page.locator('.t4-sheet [data-action="t4confirm"], .t4-sheet-foot .btn.primary').last();if(!await go.count())break;await go.click();await page.waitForTimeout(120);if(await page.evaluate(i=>!!S.cases[i].verdict,id))break;const f=page.locator('.t4-sheet [data-action="t4factor"], .t4-sheet [data-action="t4sent"]').first();if(await f.count())await f.click()}
