@@ -149,7 +149,10 @@ const halfOf=(c,L)=>T().sideOf(T().direction(c.verdicts.find(o=>o.id===L[0]?.v.o
 function sentenceScreen(c,t,L){t.quick.sent=L;save();
  modal(crimOf(c)?'얼마나 무겁게?':'얼마를 인정할까요?',`${crimOf(c)?window.VerdictPrecedents?.sentenceBar(c,halfOf(c,L))||'':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkSentence" data-i="${i}"><span><b>${esc(o.text.split(' · ')[0])}</b>${o.text.includes(' · ')?`<em class="qk-add">${esc(o.text.split(' · ').slice(1).join(' · '))}</em>`:''}<span>${esc(o.name)}${(x=>x?` · ${x}`:'')(crimOf(c)?window.VerdictPrecedents?.tagOf(c,halfOf(c,L),o.v):'')}</span></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkJudge">결론 다시 고르기</button>')}
 function deliver(c,st,t,v){
- const all=TP().citables(c,t).filter(i=>!i.illegal),side=T().sideOf(T().direction(c.verdicts.find(o=>o.id===v.opt),c.kind)),good=all.filter(i=>side>0?i.side==='p':i.side==='d');
+ const can=()=>{const L=TP().citables(c,t),ok=L.filter(i=>!i.illegal);return ok.length?ok:L};let all=can();
+ /* everything looked at was thrown out or left unanswered: the judgment still needs a line of record, so an unread paper is read into it */
+ if(!all.length){const e=t.evidence.find(e=>!e.decision&&e.flawType!=='illegal')||t.evidence.find(e=>!e.decision)||t.evidence[0];if(e){Q().decide(c,t,e,'use');all=can()}}
+ const side=T().sideOf(T().direction(c.verdicts.find(o=>o.id===v.opt),c.kind)),good=all.filter(i=>side>0?i.side==='p':i.side==='d');
  v.cites=[...new Set([t.quick?.belief,...(good.length?good:all).map(i=>i.key)].filter(k=>k&&all.some(i=>i.key===k)))].slice(0,8);
  while(t.daysDone<t.minDays){t.daysDone++;if(t.daysDone<t.minDays)t.day++}
  t.cards=[];t.recapSeen=true;Object.assign(Q().state(c),v);ui.modal=null;TP().confirm();

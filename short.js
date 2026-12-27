@@ -14,7 +14,9 @@ function toCur(r){const [id,kind,category,title,hook,a,b,clues,w,o={}]=r,crim=ki
  return {id,short:true,title,category,since:o.y||0,profile:ages(o),logline:hook,summary:hook,sex:who(kind,o),...(crim?{charge:{name:title}}:{claim:{what:title}}),claims:[a,b],evidence,witnesses,truth:{did:w[0],didnt:w[1],reason:w[2]},partial:crim?!!o.part:true,reasonAcquits:crim&&!o.part}}
 /* what the index alone can say: enough for the docket, the news and the sentence table */
 const lawOf=(kind,law)=>kind==='c'?{charge:{name:law[0],law:law[1],min:law[2],max:law[3],life:!!law[4],fine:law[5]||0}}:{claim:{what:law[0],amount:law[1],fair:[law[2],law[3]]}};
-const stub=([id,kind,category,title,hook,law,o])=>({id,short:true,logline:hook,summary:hook,since:o.y||0,sex:who(kind,o),profile:ages(o),...lawOf(kind,law),...(kind==='c'?o.part?{partial:true}:{reasonAcquits:true}:{})});
+/* offences whose victim is nobody who could stand at the door later: an animal, a paper, an office, a child */
+const nobody=(kind,law)=>kind==='c'&&/동물|위조|비밀|약사법|의료법|업무방해|배임수재|개인정보|아동복지/.test(law[0]);
+const stub=([id,kind,category,title,hook,law,o])=>({id,short:true,logline:hook,summary:hook,since:o.y||0,sex:who(kind,o),profile:ages(o),...lawOf(kind,law),...(kind==='c'?o.part?{partial:true}:{reasonAcquits:true}:{}),...(nobody(kind,law)?{victimless:true}:{})});
 const KEY=[[/횡령|배임/,'embezzle'],[/뇌물|비밀누설/,'bribe'],[/개인정보/,'privacy'],[/강간|추행|촬영|허위영상|간음|성매매/,'sexual'],[/스토킹/,'stalking'],[/살인/,'murder'],[/과실|교통|동물/,'accident'],[/상해|폭행|감금|아동/,'assault'],[/방화/,'fire'],[/업무방해/,'defamation'],[/./,'fraud']];
 const type=([id,kind,category,title,hook,law])=>{const crim=kind==='c',big=crim&&(law[4]||law[3]>=10);return {id,category,baseKey:crim?KEY.find(([re])=>re.test(law[0]))[1]:'contract',kind:crim?'criminal':'civil',tag:crim?law[0].replace(/^성폭력처벌법위반\((.+)\)$/,'$1'):'민사',icon:'⚖️',importance:big?law[4]?5:4:3,
  legal:crim?`${law[0]} (${law[1]})`:`민사 청구 (${law[0]})`,title,premise:hook,trigger:hook,motive:'법정에서 가려야 할 사정',relationship:'당사자',incident:{cause:hook,action:title,aftermath:'재판이 열렸다'},
@@ -29,6 +31,7 @@ function toTrial(r){const [id,kind,category,title,hook,a,b,clues,w,o={},law]=r,c
   issues:crim?[{id:'i1',title:'그 일이 실제로 있었나',open:'아직 정해지지 않았습니다.'},{id:'i2',title:'어디까지가 이 사람 책임인가',open:'같은 일이라도 사정이 다를 수 있습니다.'}]:[{id:'i1',title:'청구한 일이 있었나',open:'아직 정해지지 않았습니다.'},{id:'i2',title:'얼마나 물어야 하나',open:'책임의 크기가 다툼입니다.'}],
   followUps:rest.map((c,i)=>({id:'s'+(i+1),issue:'i1',type:'records',to:i%2?'d':'p',day:1,ask:`「${c[0]}」 자료를 내 주세요.`,evidence:paper(c,i),rebut:'이 자료는 사건의 한쪽만 보여 줍니다.'})),
   truth:{did:w[0],didnt:w[1],reason:w[2]},profile:ages(o),sex:who(kind,o),facts:{timeline:[],facts:[]},alleged:w[0],closing:`${a} ${crim?'엄히 처벌해 주십시오.':'청구를 받아들여 주십시오.'}`,...lawOf(kind,law)};
+ if(nobody(kind,law))cur.victimless=true;
  if(crim){if(o.part)cur.partial=true;else cur.reasonAcquits=true;const c=cur.charge;cur.demand=c.fine&&c.max<=3&&!c.min?{fine:Math.max(100,Math.round(c.fine*.3/50)*50)}:Math.max(1,Math.round((c.min+Math.min(c.max,c.min*2+3))/2*2)/2)}
  return cur}
 const api={toCur,toTrial,stub,type,strip,ASK};
