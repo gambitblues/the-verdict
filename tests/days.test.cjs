@@ -7,7 +7,7 @@ let h=85;for(let m=0;m<3;m++)h=D.tire(D.cap(h+3,0,100),'study',10,2,100);A.ok(h<
 A.ok(D.tire(50,'rest',1,1,100,1.5)>D.tire(50,'rest',1,1,100));
 const st={law:50,insight:50,heart:50,body:50,fame:50,stress:0},acc={};const o=D.grow(st,acc,{law:8,stress:5},D.RATE.judge);A.ok(o.law>0&&o.law<1);A.equal(o.stress,5);let n=0;while(st.law<51&&n++<60)D.grow(st,acc,{law:8},D.RATE.judge);A.equal(st.law,51);const hi={...st,law:85},a2={};A.ok(D.grow(hi,a2,{law:8}).law<o.law);A.equal(D.grow(st,acc,{fame:-10}).fame,-6);
 /* limits born with, and what it takes to stay (forty years of it: tests/balance.cjs) */
-for(let n=0;n<50;n++){const t=D.tops(n);A.equal(new Set(Object.values(t)).size,5);A.ok(Math.max(...Object.values(t))===98&&Math.min(...Object.values(t))===68);A.equal(D.tops(n,'heart').heart,98)}
+for(let n=0;n<50;n++){const t=D.tops(n);A.equal(new Set(Object.values(t)).size,5);A.ok(Math.max(...Object.values(t))===94&&Math.min(...Object.values(t))===62);A.equal(D.tops(n,'heart').heart,94)}
 {const a={law:67,insight:20,heart:20,body:20,fame:20,stress:0},c={};A.ok((D.grow(a,c,{law:8},D.RATE.judge,35,{law:68}).law||0)<=.1,'the limit holds');const w=n=>D.wearOf('law',80,n,35);A.ok(w(0)>w(1)&&w(1)>w(3)*2);A.ok(D.wearOf('law',90,1,35)>D.wearOf('law',50,1,35)*2.5);A.ok(D.wearOf('body',60,1,70)>D.wearOf('body',60,1,35))}
 A.ok(D.hpMax(50,50,3)<D.hpMax(50,50,0));A.ok(D.interest(10000)>D.interest(5000)*2);A.ok(D.interest(0,10000)<D.interest(10000,0)/2);A.equal(D.interest(0,0),0);A.ok(D.keep({house:3,child:10,pet:true})>150&&D.keep({})===0&&D.keep({child:30})===0);
 A.equal(D.NODES.length,9);A.ok(D.open([],'c1')&&!D.open([],'c2')&&D.open(['c1'],'c2')&&!D.open(['c1'],'c1')&&D.open([],'o1')&&D.open([],'p1'));A.equal(D.EARN.S,3);
