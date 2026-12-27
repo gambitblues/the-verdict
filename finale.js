@@ -74,7 +74,7 @@ function mend(i){
 const next=(a,l='다음 ▶')=>`<button class="btn primary full" data-action="${a}">${l}</button>`;
 const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${l}</small></div>`;
 function farewell(){
- const x=facts();
+ const x=facts();try{root.VerdictLetter?.prepare()}catch(e){console.warn('book',e)}
  modal('법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>판결 ${x.n}번.</p><div class="se-tiles">${tile(x.right,'가려낸 진실','good')}${tile(x.wrong,'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div>${root.VerdictGrowth?.grown()||''}<p class="se-sum">${x.top?`가장 높이 간 자리 · ${esc(x.top)}<br>`:''}${esc(R().stepName(S.run.step))} · ${x.age}세</p>${(L=>L.length?`<h4>사진첩에서</h4><ol class="mo-past">${L.slice(-6).map(([y,t])=>`<li><small>${y}년</small><b>${esc(t)}</b></li>`).join('')}</ol>`:'')(root.VerdictCircle?.photos()||[])}`,next('finalePeople','그 사람들은 지금 ▶'))}
 function people(){
  const L=lives(),fx=L.find(f=>f.caseId===S.finale.fixed),bad=L.filter(f=>f.tone==='bad'&&f!==fx).slice(-3),good=L.filter(f=>f.tone!=='bad'&&f!==fx).slice(-3-(3-bad.length)-(fx?0:1)),show=[fx,...good,...bad].filter(Boolean).slice(0,6);
@@ -93,7 +93,7 @@ const mine=()=>{const x=facts(),s=S.finale;return {name:S.name,title:s.name,word
 function card(){
  const pw=Object.keys(S.powers||{});
  modal('한 판사의 기록',`<i data-juice="verdict" hidden></i>${quote(mine())}`,
-  `<div class="t4-stack"><button class="btn primary full" data-action="${pw.length?'heirAsk':'heirGo'}">다음 판사로 시작하기 ▶</button><button class="btn outline full" data-action="finaleSave">카드 저장하기</button><button class="qk-close" data-action="hallOpen">지난 판사들</button></div>`)}
+  `<div class="t4-stack">${root.VerdictLetter&&S.turn?.k?'<button class="btn outline full" data-action="leRead">책상 위의 원고를 읽는다</button>':''}<button class="btn primary full" data-action="${pw.length?'heirAsk':'heirGo'}">다음 판사로 시작하기 ▶</button><button class="btn outline full" data-action="finaleSave">카드 저장하기</button><button class="qk-close" data-action="hallOpen">지난 판사들</button></div>`)}
 function heirAsk(){const pw=Object.keys(S.powers||{}).slice(0,6);
  modal('무엇을 물려줄까요?',`<p class="fi-lead">책상 서랍에 하나만 남길 수 있어요. 다음 판사가 첫 재판부터 써요.</p><div class="cr-powers">${pw.map((k,i)=>`<button type="button" data-action="heirGo" data-k="${k}" style="--i:${i}"><b>${R().POWERS[k].name}</b><span>${R().POWERS[k].line}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="finaleOpen">돌아가기</button>')}
 function heirGo(k){const on=root.VerdictAuth?.user;

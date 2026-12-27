@@ -14,8 +14,8 @@ const on=()=>CFG.ai!==false&&!!window.VerdictAuth?.user&&!!window.VerdictAuth?.o
 const namesOf=(c,t)=>[...new Set([...(c?.who||[]),...(c?.side||[]),...(t?.witnesses||[]).map(w=>w.id),t?.opponent].map(id=>NPC[id]?.name).filter(n=>n&&n.length>=2))];
 const busy=new Set(),failed=new Set(),started=new Map();   // started: when a request began (for a short wait before showing)   // failed: asked in this visit and refused/failed — not asked again until reload
 const redraw=()=>{try{if(!ui.modal&&!document.activeElement?.matches?.('input,textarea,select'))render()}catch{}};   // never wipe what the player is typing
-async function ask(kind,body){
- try{const r=await window.VerdictAuth.api('/ai/'+kind,body);return r?.ok?r.result:null}catch{return null}
+async function ask(kind,body,opt){
+ try{const r=await window.VerdictAuth.api('/ai/'+kind,body,opt);return r?.ok?r.result:null}catch{return null}
 }
 const fp=s=>{s=String(s||'');let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return s.length.toString(36)+(h>>>0).toString(36)};
 
@@ -86,7 +86,17 @@ async function judgment(c,t){
  finally{busy.delete('j'+c.id);started.delete('j'+c.id)}
 }
 
-window.VerdictAI={npc,judgment,opening,closing,exchange,
+/* v15.16 a yearly letter and the last book (letters.js): asked once each, long before they are read. `at` is where the save keeps them */
+/* the name the player typed never leaves the device, wherever in the text it stands */
+const nameless=v=>typeof v==='string'?(S.name?v.split(S.name).join('나'):v):Array.isArray(v)?v.map(nameless):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,nameless(x)])):v;
+async function life(kind,body,at,take,ms){
+ if(!on()||at[kind+'Tried']||busy.has(kind))return;busy.add(kind);started.set(kind,Date.now());at[kind+'Tried']=1;const s=S;
+ try{const res=await ask(kind,nameless(body),{timeout:ms});if(res&&S===s&&take(res))save()}finally{busy.delete(kind);started.delete(kind)}
+}
+const letter=(body,at)=>life('letter',body,at,r=>!at.lock&&!!r.text&&(at.ai=r.text,true),20000);
+const memoir=(body,at)=>life('memoir',body,at,r=>!at.bookLock&&r.chapters?.length===5&&(at.bookAI=r.chapters.map(c=>[c.title,c.text]),true),60000);
+
+window.VerdictAI={npc,judgment,letter,memoir,waitLife:(kind,ms)=>waiting(kind,ms),opening,closing,exchange,
  waitOpening:key=>waiting('opening'+key,6000),waitClosing:key=>waiting('closing'+key,6000),waitJudgment:id=>waiting('j'+id,15000),
  get on(){return on()}};
 })();
