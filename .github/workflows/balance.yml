@@ -2,7 +2,7 @@ name: Balance gates
 on:
   push:
     branches: [develop]
-    paths: ['days.js', 'month.js', 'prologue.js', 'campus.js', 'story.js', 'circle.js', 'market.js', 'love.js', 'wager.js', 'destiny.js', 'growth.js', 'crisis.js', 'towns.js', 'firms.js', 'tests/balance.cjs', 'tests/story-pace.mjs', '.github/workflows/balance.yml']
+    paths: ['days.js', 'month.js', 'prologue.js', 'campus.js', 'story.js', 'circle.js', 'market.js', 'love.js', 'wager.js', 'destiny.js', 'growth.js', 'crisis.js', 'towns.js', 'firms.js', 'book.js', 'tests/balance.cjs', 'tests/story-pace.mjs', '.github/workflows/balance.yml']
   workflow_dispatch:
 jobs:
   balance:
