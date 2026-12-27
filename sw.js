@@ -1,5 +1,5 @@
 /* THE VERDICT service worker — network first, offline fallback. Bump CACHE on every release. */
-const CACHE='the-verdict-v15.17.0'; // v15.17.0: who people can be (people_facts.js), more ordinary months (more.js), saves that do not weigh
+const CACHE='the-verdict-v16.0.0'; // v16.0.0: judge, prosecutor, lawyer — every life in law by the month (work.js, work_play.js), whispered stocks (pump.js), shelves at home (shelf.js)
 const PORTRAITS=['f0','f1','f2','m0','m1','m2','f-u','m-u','f-w','m-w'].map(k=>'./art/judge/'+k+'.webp');
 function addFaces(prefix,count){
  for(let i=0;i<count;i++)PORTRAITS.push('./art/people/'+prefix+i+'.webp');

@@ -101,6 +101,8 @@ const susWord=v=>v>=60?'다들 수군거려요':v>=30?'가끔 말이 나와요':
 const probeP=(i,dirty,x)=>cap(i===0?(dirty?.22:.93):i===1?(dirty?.5:.88):.1+x.insight*.004+(dirty?-.05:.1),.05,.95);
 /* a round of golf ends with an offer: [who, …] are ordinary LEADS (circle.js) */
 const GOLF=.4;
+/* between hello and what comes of it: a line for each, so nobody is met with the same words */
+const NEXT=['이대로 헤어지기는 조금 아쉽습니다.','둘 다 시계를 안 봤습니다.','저녁까지 아무 약속이 없습니다.','비가 올 것 같습니다. 우산은 하나입니다.','가려던 길이 같은 쪽이었습니다.','말이 끊겼는데 어색하지 않았습니다.','근처에서 구수한 냄새가 납니다.','휴대폰이 울렸는데 둘 다 안 받았습니다.','해가 아직 남아 있습니다.','한 걸음 갔다가 돌아봤습니다. 그쪽도 돌아봤습니다.','버스가 막 떠났습니다. 다음 차는 20분 뒤입니다.','이름은 알았는데 나머지는 아직 모릅니다.'];
 const gapOf=r=>r<150?46:r<310?28:20;
 /* which of the twelve comes next */
 const nextFolk=(seed,r,met)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
@@ -194,7 +196,7 @@ const OUT={me:[['오른 숫자','발표가 났습니다. 신문 1면입니다. �
 
 /* ================= answers ================= */
 function meet(i){const q=top('fkmeet'),id=q?.[2],s=FOLK[id];if(!s)return;if(i===0){ui.fkFirst=null;shift();const d=change({stress:-1});save();return modal(s.at[0],`${J('echo')}${quote(s.nod)}${FX(d)}<p class="small">다음에 또 마주칠지는 모르겠어요.</p>`,nxt())}
- if(i<3){const x=HI[id][i-1],h=have(),no=T().ap<1;ui.fkHi=i;return modal(s.at[0],`${J('witness')}${face(id)}${quote(x[1])}<p class="fi-lead">이대로 헤어지기는 조금 아쉽습니다.</p><div class="qk-opts">${opt('fkMeet',3,'커피 한잔하자고 한다',won(price(SEAT.coffee[1])),no||h<2)}${opt('fkMeet',4,'밥을 먹자고 한다','',no||h<3)}${opt('fkMeet',5,'술 한잔하자고 한다','',no||h<5)}${opt('fkMeet',6,'이름만 묻고 헤어진다')}</div>`,NO)}
+ if(i<3){const x=HI[id][i-1],h=have(),no=T().ap<1;ui.fkHi=i;return modal(s.at[0],`${J('witness')}${face(id)}${quote(x[1])}<p class="fi-lead">${NEXT[Math.max(0,Object.keys(FOLK).indexOf(id))%NEXT.length]}</p><div class="qk-opts">${opt('fkMeet',3,'커피 한잔하자고 한다',won(price(SEAT.coffee[1])),no||h<2)}${opt('fkMeet',4,'밥을 먹자고 한다','',no||h<3)}${opt('fkMeet',5,'술 한잔하자고 한다','',no||h<5)}${opt('fkMeet',6,'이름만 묻고 헤어진다')}</div>`,NO)}
  ui.fkId=id;ui.fkFirst=id;if(i===3)return seat('coffee');if(i<6)return sit(id,i===4?'meal':'drink');
  ui.fkFirst=null;shift();begin(id,-4);F().b[id]={s:1,at:mon()};const d=change({heart:2});Ci().note(`${nm(id)}${Ci().jo(nm(id),'을')} 처음 만난 날`);finish(nm(id),s.say,d,`${nm(id)}${Ci().jo(nm(id),'을')} 알게 됐어요`)}
 function two(i){const q=top('fktwo'),id=q?.[2],o=q&&FOLK[id].two[3+i],c=o&&price(o[1]);if(!o||c>have()&&o[1]>30)return;shift();pay(c);const b=F().b[id];Object.assign(b,{s:2,at:mon(),g:o[5]});tie(id,o[2]);more(o[6],id,FOLK[id].two[1]);const d=change(o[3]);Ci().note(`${nm(id)}: ${FOLK[id].two[1]}`);finish(FOLK[id].two[1],o[4],d,feel(id,o[2]))}
