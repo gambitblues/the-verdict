@@ -122,7 +122,7 @@ try{
  assert.ok(['days','kind','label','sentence','title'].every(k=>k in judged.summary)&&Object.keys(judged.summary).every(k=>['days','kind','label','sentence','title','appeal'].includes(k)),JSON.stringify(Object.keys(judged.summary)));
  const names=await a.evaluate(id=>{const c=CASES.find(x=>x.id===id);return [...(c.who||[]),...S.cases[id].trial4.witnesses.map(w=>w.id)].map(i=>NPC[i]?.name).filter(n=>n&&n!=='김가람'&&n!=='이나래')},caseA);   // a made-up person may share a judge's own name, which is meant to be sent
  assert.ok(names.every(n=>!JSON.stringify(sent).includes(n)),'no names of A\'s world reach the server: '+names.filter(n=>JSON.stringify(sent).includes(n)).map(n=>n+' in …'+JSON.stringify(sent).slice(Math.max(0,JSON.stringify(sent).indexOf(n)-60),JSON.stringify(sent).indexOf(n)+20)).join(' | '));
- // the only world that ever leaves is the one an appeal or a linked case needs, after the verdict
+ // the only world that ever leaves is the one a linked case needs, after the verdict
  const scrub=b=>JSON.parse(JSON.stringify(b),(k,v)=>k==='world'?undefined:v);
  assert.ok(!/truth|did|didnt|reason|worlds|seed|skill/.test(JSON.stringify(sent.map(s=>scrub(s.body)))),'no hidden truth or scores');
  await b.evaluate(()=>VerdictColleagues.sync());
@@ -188,7 +188,7 @@ try{
  await a.evaluate(id=>{S.cases[id].trial4.truth='didnt'},ac);
  await decide(a,ac,'유죄','convict','d');await a.evaluate(()=>VerdictColleagues.sync());
  const sentA=casesT.find(r=>r.case_key===K3&&r.state==='judged');
- assert.deepEqual(sentA.summary.appeal,{by:'d',world:'didnt',first:{label:'유죄',sentence:'징역 2년'}},'the appeal goes out with the verdict');
+ assert.deepEqual(sentA.summary.appeal,{by:'d',first:{label:'유죄',sentence:'징역 2년'}},'the appeal goes out with the verdict, without what really happened');
  await b.evaluate(()=>VerdictColleagues.sync());
  const apo=await b.evaluate(k=>{const o=S.realtimeInbox.offers.find(x=>x.linked&&x.status==='available'&&x.options[0].archetypeId===k);return o&&{slot:o.slot,opt:o.options[0]}},K3);
  assert.ok(apo,'B is offered the appeal');assert.match(apo.opt.title,/\(항소심\)$/);assert.match(apo.opt.logline,/김가람 판사가 1심에서 "유죄" \(징역 2년\)을 선고한 사건/);
@@ -197,7 +197,7 @@ try{
   const btn=document.createElement('button');btn.dataset.action='acceptDocket';btn.dataset.slot=slot;btn.dataset.opt='0';document.body.append(btn);btn.click();btn.remove();
   const c=CASES.slice().reverse().find(x=>x.appeal);if(!c)return null;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const t=VerdictTrialPlay.ensure(c,S.cases[c.id]);
   ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();return {id:c.id,truth:t.truth,appeal:c.appeal}},{slot:apo.slot,k:K3});
- assert.ok(bc,'accepted');assert.equal(bc.truth,'didnt','the same world as the first trial');assert.equal(bc.appeal.by,'d');
+ assert.ok(bc,'accepted');assert.ok(['did','didnt','reason'].includes(bc.truth),'the second court has a truth of its own');assert.equal(bc.appeal.by,'d');
  await b.locator('.t4-appeal').waitFor();assert.match(await b.locator('.t4-appeal').innerText(),/1심: 같은 법원 김가람 판사 · "유죄" \(징역 2년\) · 항소한 쪽: 피고인/);
  await b.screenshot({path:'qa-visuals/colleague-appeal-'+W+'.png'});
  await decide(b,bc.id,'무죄','acquit');
@@ -207,7 +207,7 @@ try{
  await a.evaluate(()=>VerdictColleagues.sync());
  const res=await a.evaluate(id=>({st:S.cases[id].appeal,news:VerdictMedia.articles().filter(x=>/항소심 —/.test(x.title)).map(x=>x.title+' | '+x.body),generic:VerdictMedia.articles().some(x=>/이나래 판사, '/.test(x.title)&&x.title.includes(S.cases[id].trial4?'':''))}),ac);
  assert.equal(res.st.status,'decided');assert.ok(res.news.some(n=>/1심 판결 바뀜/.test(n)&&/이나래 판사가 "무죄"/.test(n)),JSON.stringify(res.news));
- console.log('  ✓ appeals between judges: offered to the colleague, same world, banner in the courtroom, result back as news, never appealed twice');
+ console.log('  ✓ appeals between judges: offered to the colleague without the truth, banner in the courtroom, result back as news, never appealed twice');
  /* 7. (2026-11-10) a couple of judges set on the server (DB 040): sex and age, spouse first among colleagues, every
   *    verdict of the spouse on their card, and a child counted in real days from the same date — the same in both games */
  const ida=USERS['a@x.kr'].id,idb=USERS['b@x.kr'].id,since=new Date(Date.now()-31*86400000).toISOString();
