@@ -23,7 +23,7 @@ const FORKS=[
  {id:'cold',who:'기록실',t:'낡은 상자를 발견했어요',q:'10년 전 사건 기록입니다. 아무도 다시 열어 보지 않았습니다.',a:[['밤마다 읽는다','숨기는 증인을 알아봐요 · 신뢰는 천천히',{ear:2,rate:.9}],['지금 사건이 먼저다','큰 사건 1건',{big:1}]]},
  {id:'bench',who:'동료 판사',t:'어려운 사건을 나누자고 합니다',q:'서로 자신 있는 걸 바꿔 맡죠. 전 증인 신문이 싫어요.',a:[['바꾼다','숨기는 증인을 알아봐요 · 사건마다 한 번 덜',{ear:2,ask:-1}],['내 사건은 내가','사건마다 한 번 더',{ask:1}]]}
 ];
-const pickFork=(k,last=[])=>{const L=FORKS.filter(f=>!last.includes(f.id));return L[(k*7+3)%L.length]};
+const pickFork=(k,last=[])=>{const L=FORKS.filter(f=>!last.includes(f.id));return L[((k*7+3)%L.length+L.length)%L.length]};
 /* what people outside say. They know the sentence, never the truth; nobody here blames a victim. */
 const TALK={
  yes:['당연한 결과지. 이제야 숨이 쉬어지네.','솔직히 저 증거면 나라도 유죄.','판사님 말이 짧아서 더 무서웠다.','끝까지 아니라고 하던데… 진짜면 어쩌려고.','방청석 조용해지는 거 봤음? 소름.','가족들 우는 소리가 복도까지 들렸대.','항소하겠지. 여기서 안 끝남.','오늘 뉴스 이걸로 도배되겠다.'],
@@ -52,14 +52,10 @@ function nextButton(){
  return `<button class="btn primary full" data-action="${a}">${l}</button>`}
 const foot=()=>`<div class="t4-stack">${nextButton()}<button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`;
 
-/* right after the sentence, before the truth: the order, and what people say about it */
+/* one voice from outside the courtroom, on the same page as the truth */
 function outside(id){
- const c=CASES.find(x=>x.id===id),st=S.cases[id],t=st?.trial4,f=t?.final;if(!f)return;const z=st.sentenced||{},side=T().sideOf(f.dir),crim=z.kind==='crim';
- const L=talk({crim,side,type:z.type,heavy:(z.months||0)>=120},i=>T().unit(t.seed+':talk:'+i));
- modal('선고했습니다',`<i data-juice="verdict" hidden></i><div class="verdict-banner se-gavel"><img class="t4-gavel" width="600" height="225" src="./art/banner-gavel.jpg" alt=""><span aria-hidden="true">선고</span></div><p class="cr-order">${esc(f.sentence||f.label)}</p>
-  <p class="se-out">법정 밖에서는</p><ul class="se-talk">${L.map((x,i)=>`<li style="--i:${i}">${esc(x)}</li>`).join('')}</ul>`,
-  `<button class="btn primary full" data-action="truthOpen" data-id="${esc(id)}">그날, 실제로는 ▶</button>`);
-}
+ const st=S.cases[id],t=st?.trial4,f=t?.final;if(!f)return '';const z=st.sentenced||{},side=T().sideOf(f.dir),crim=z.kind==='crim';
+ return talk({crim,side,type:z.type,heavy:(z.months||0)>=120},i=>T().unit(t.seed+':talk:'+i))[0]}
 function settle(){
  const s=season(),r=S.run,c={};for(const g of 'SABCF')c[g]=(r.count[g]||0)-(s.count[g]||0);
  const row={k:s.k,n:done(),right:right(c),wrong:c.F,step:r.step,line:headline(c)};
@@ -68,17 +64,12 @@ function settle(){
 }
 const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${l}</small></div>`;
 function openSeason(){
- if(!due())return;const s=season(),row=settle(),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0;save();
+ if(!due())return;const s=season(),f=forkNow(),row=settle(),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0;S.half.fork=f.id;save();
  modal(`${name(row.k)} 결산`,`<i data-juice="season" hidden></i><p class="se-head">${esc(row.line)}</p><div class="se-tiles">${tile(row.right,'가려낸 진실','good')}${tile(row.wrong,'오판',row.wrong?'bad':'')}${tile(r.best,'최고 연속')}</div>
   <div class="cr-step"><b>${esc(root.VerdictRun.stepName(r.step))}</b><div class="cr-bar"><b style="--from:0;--to:${(r.xp/root.VerdictRun.need(r.step)).toFixed(3)}"></b></div></div>
-  <p class="se-sum">지금까지 판결 <b>${r.n}</b>번, 내 판결이 바꾼 사람 <b>${total}</b>명${ch?`<br>틀린 판결로 인생이 바뀐 사람이 <b class="bad">${ch}</b>명이에요`:''}</p>`,
-  `<div class="t4-stack"><button class="btn primary full" data-action="seasonFork">다음 반년으로 ▶</button><button class="qk-close" data-action="dismiss">잠시 쉬기</button>${root.VerdictFinale?.leave()||''}</div>`);
+  <p class="se-sum">판결 <b>${r.n}</b>번, 바뀐 사람 <b>${total}</b>명${ch?` · 틀린 판결로 바뀐 사람 <b class="bad">${ch}</b>명`:''}</p><div class="se-fork"><p class="qk-tag se-who">${esc(f.who)}</p><p class="fi-lead">${esc(f.q)}</p><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div></div>`,`<div class="t4-stack"><p class="se-note">다음 반년 동안 그대로 가요</p>${root.VerdictFinale?.leave()||''}</div>`);
 }
 const forkNow=()=>{const s=season();return FORKS.find(f=>f.id===s.fork)||pickFork(s.k,s.last)};
-function openFork(){
- if(!due())return;const f=forkNow();S.half.fork=f.id;save();
- modal(f.t,`<i data-juice="echo" hidden></i><p class="qk-tag se-who">${esc(f.who)}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(f.q)}</blockquote><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div>`,'<p class="se-note">다음 반년 동안 그대로 가요</p>');
-}
 function pick(i){
  if(!due())return;const s=season(),f=forkNow(),o=f.a[i];if(!o)return;
  S.steadyUsed=Math.min(S.steadyUsed||0,S.powers?.steady||0);   // what the last half-year lent is gone with it
@@ -109,7 +100,7 @@ const history=()=>{const L=(S.half?.rows||[]).slice().reverse();return L.length?
 
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
- const go={seasonOpen:openSeason,seasonFork:openFork,seasonPick:()=>pick(+el.dataset.i),nextCase}[a];if(go){e.preventDefault();go();return}
+ const go={seasonOpen:openSeason,seasonPick:()=>pick(+el.dataset.i),nextCase}[a];if(go){e.preventDefault();go();return}
  if(a==='acceptDocket'&&el.closest('#modal-root'))ui.modal=null;
  return before(e)};
 root.VerdictSeason={...api,openSeason,season,due,done,mod,nextButton,foot,outside,strip,history,nextCase,options};

@@ -96,10 +96,10 @@ try{
  // ---- B: 60 cases × 30 seeds, played through every hearing the case allows ----
  const B=await page.evaluate(SEEDS=>{window.save=()=>true;window.age=()=>40; /* thousands of trials move the calendar decades: keep the judge below retirement */
   const TP=VerdictTrialPlay,O=TP.orders,C=VerdictCurated,bad=[],year_=year();
-  let exp={},trials=0,issued=0,ownIssued=0,hearings=0,meaningful=0,lastDays={},kinds={},byDay={},maxDay=0;
+  let exp={},trials=0,issued=0,ownIssued=0,hearings=0,meaningful=0,shut=new Set(),lastDays={},kinds={},byDay={},maxDay=0;
   const add=(o,k,n=1)=>o[k]=(o[k]||0)+n;
   for(const aid of C.ids){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid),dec=!!C.cases[aid].decision;
-   for(let n=0;n<SEEDS;n++){const c=createGeneratedCase(cand);if(!c){bad.push(aid+': create');continue}
+   for(let n=0;n<(C.cases[aid].short?Math.min(8,SEEDS):SEEDS);n++){const c=createGeneratedCase(cand);if(!c){bad.push(aid+': create');continue}
     S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const st=S.cases[c.id],t=TP.ensure(c,st);trials++;
     const tag=aid+'#'+n,cast=new Set([...c.who,c.side?.[0],t.opponent,...t.witnesses.map(w=>w.id)].filter(Boolean)),last=dec?1:t.minDays;/* v11.9: short trials, no extra sessions: orders are only possible before the last session */
     for(let d=1;d<=last;d++){
@@ -109,10 +109,10 @@ try{
      for(let k=0;k<12&&t.qLeft>0;k++){const i=(k+n)%t.witnesses.length,q=TP.questions(c,t,i).find(v=>!t.witnesses[i].askedIds.includes(v.id));if(q)TP.ask(c,t,i,q.id)}
      const av=O.available(c,t),own=av.filter(o=>o.key.startsWith('f:'));
      if(new Set(av.map(o=>o.key)).size!==av.length)bad.push(tag+': duplicate order keys');
-     if(d<last){hearings++;add(byDay,d);if(own.length||dec)meaningful++}
+     if(d<last&&C.cases[aid].short){if(d===1&&!own.length)shut.add(aid)}else if(d<last){hearings++;add(byDay,d);if(own.length||dec)meaningful++}
      // case-specific orders first, then whatever is left, rotating with the seed
      const pick=[...own,...av.filter(o=>!o.key.startsWith('f:'))];
-     for(let k=0;k<2&&pick.length;k++){const o=pick.splice(n%pick.length&&k?n%pick.length:0,1)[0];if(O.issue(c,t,o.key)){issued++;if(o.key.startsWith('f:'))ownIssued++}}
+     for(let k=0;k<2&&pick.length;k++){const o=pick.splice(n%pick.length&&k?n%pick.length:0,1)[0];if(O.issue(c,t,o.key)&&!C.cases[aid].short){issued++;if(o.key.startsWith('f:'))ownIssued++}}
      if(!dec&&O.issue(c,t,O.available(c,t)[0]?.key||'x'))bad.push(tag+': third order in one hearing');
      if(dec)for(const x of t.changes?.items||[])add(kinds,'now-'+x.kind);
      t.daysDone++;t.day++;t.qLeft=t.qpd;t.nextAt=0;maxDay=Math.max(maxDay,d);
@@ -140,10 +140,12 @@ try{
     for(const e of t.evidence)if(e.follow&&!(e.detail?.excerpt&&e.detail?.how&&e.detail?.title&&e.detail?.caveat&&e.detail.excerpt!=='기록 없음'))bad.push(tag+': ordered evidence without its text or provenance');
     for(const w of t.witnesses)if(w.follow){const p=NPC[w.id];if(!(w.detail?.q?.length>=3&&p))bad.push(tag+': ordered witness without questions');else{if(year()-p.bornYear<20)bad.push(tag+": ordered witness is "+(year()-p.bornYear));if(cast.has(w.id))bad.push(tag+': ordered witness already has a role in this case');if(p.alive===false)bad.push(tag+': ordered witness is dead')}}
     st.referred=true}}
-  return {exp,trials,issued,ownIssued,hearings,meaningful,lastDays,kinds,byDay,maxDay,bad:[...new Set(bad)]}},SEEDS);
+  return {exp,shut:[...shut],trials,issued,ownIssued,hearings,meaningful,lastDays,kinds,byDay,maxDay,bad:[...new Set(bad)]}},SEEDS);
  if(B.bad.length){const g={};for(const b of B.bad){const k=b.replace(/^[^:]+: /,'').slice(0,50);g[k]=(g[k]||0)+1}console.log(g);console.log(B.bad.slice(0,15).join('\n'))}
  assert.equal(B.bad.length,0,B.bad.length+' order problems');
- assert.equal(B.trials,60*SEEDS);
+ /* a short record holds only a paper or two back: they can be asked for at the first hearing */
+ assert.deepEqual(B.shut,[]);
+ assert.equal(B.trials,60*SEEDS+136*Math.min(8,SEEDS));
  const ratio=B.meaningful/B.hearings,own=B.ownIssued/B.issued;
  console.log(`  ✓ B ${B.trials} trials · ${B.hearings} hearings with orders open · case-specific choice available ${(ratio*100).toFixed(1)}% · orders given ${B.issued}, from the case's own nodes ${(own*100).toFixed(1)}%`);
  console.log(`    hearings reached ${JSON.stringify(B.lastDays)} · results ${JSON.stringify(B.kinds)} · 석명 ${JSON.stringify(B.exp)}`);
@@ -154,7 +156,7 @@ try{
  assert.ok(own>=0.5,'at least half of the orders given should come from the case\'s own nodes');
  // ---- B2: a defence that will not hand material over in a criminal trial — what it says and what it changes ----
  const B2=await page.evaluate(()=>{const TP=VerdictTrialPlay,O=TP.orders,C=VerdictCurated,bad=[];let declined=0,partial=0,tried=0;
-  for(const aid of C.ids.filter(id=>!C.cases[id].decision)){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid);
+  for(const aid of C.ids.filter(id=>!C.cases[id].decision&&!C.cases[id].short)){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid);
    for(let n=0;n<40&&(declined<40||partial<40);n++){const c=createGeneratedCase(cand);if(!c)continue;S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const st=S.cases[c.id],t=TP.ensure(c,st);
     for(let d=1;d<=3;d++){if(!TP.openSession(c,st))break;O.resolve(c,t);
      for(let k=0;k<12&&t.qLeft>0;k++){const i=k%t.witnesses.length,q=TP.questions(c,t,i).find(v=>!t.witnesses[i].askedIds.includes(v.id));if(q)TP.ask(c,t,i,q.id)}

@@ -65,12 +65,12 @@ const archId=c=>c?.contentPack?.archetypeId||c?.story?.packOrigin?.id;
 const VC_=()=>window.VerdictCurated;
 const caseReady=c=>{const id=archId(c),V=VC_();return !V?.cases[id]||!V.isLoaded||V.isLoaded(id)};
 const curOf=c=>{const id=archId(c),V=VC_(),x=V?.cases[id];return x&&(!V.isLoaded||V.isLoaded(id))?x:null};
-let preloading=false;
+let preloading=false,preloadAfter=0;   // after a failure (no network) the next try waits; a redraw must not ask again at once
 function preloadSave(){
- const V=VC_();if(!V?.lazy||typeof S==='undefined'||!S.cases||preloading)return;
+ const V=VC_();if(!V?.lazy||typeof S==='undefined'||!S.cases||preloading||Date.now()<preloadAfter)return;
  const ids=(typeof CASES!=='undefined'?CASES:[]).filter(c=>S.cases[c.id]).map(archId).filter(id=>id&&V.cases[id]&&!V.isLoaded(id));
  if(!ids.length)return;preloading=true;
- V.loadMany(ids).finally(()=>{preloading=false;if(!ui.modal)render()});
+ V.loadMany(ids).finally(()=>{preloading=false;if(ids.some(id=>!V.isLoaded(id)))preloadAfter=Date.now()+8000;if(!ui.modal)render()});
 }
 function namesOf(c,t){
  const n={A:NPC[c.who?.[0]]?.name,B:NPC[c.who?.[1]]?.name,L:t?NPC[t.opponent]?.name:null,_seed:c.id};   // _seed: made-up place names stay fixed per case
@@ -100,7 +100,9 @@ function evidenceSeeds(c){
  return (c.evidence||['핵심 자료','상대방 제출 자료','현장 기록']).slice(0,3).map((x,i)=>({id:'e'+i,title:String(x).split(' · ')[0],note:String(x).split(' · ')[1]||'',scope:''}));
 }
 /* Written detail for one piece of evidence: e0..e2 from the case, e3 = evidence added between trial days. */
-function evDetail(c,e){if(e?.detail)return e.detail;const cur=curOf(c);if(!cur)return null;const i=Number(String(e.id).slice(1));return e.late?cur.late:cur.evidence?.[i]||null}
+function evDetail(c,e){if(e?.detail)return e.detail;const cur=curOf(c);if(!cur)return null;const i=Number(String(e.id).slice(1)),d=e.late?cur.late:cur.evidence?.[i]||null;
+ if(d?.side&&typeof d.side==='object')return {...d,side:d.side[S.cases[c.id]?.trial4?.truth]||'n'};   // a short record's paper points where the truth of this trial is
+ return d}
 function wDetail(c,i){const tw=S.cases[c.id]?.trial4?.witnesses?.[i];if(tw?.detail)return tw.detail;return curOf(c)?.witnesses?.[i]||null}
 const claimOf=c=>curOf(c)?.claim||null,chargeOf=c=>curOf(c)?.charge||null,issuesOf=c=>curOf(c)?.issues||[];
 const prosName=c=>NPC[c.side?.[0]]?.name||'검사';

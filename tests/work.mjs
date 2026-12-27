@@ -45,7 +45,7 @@ try{
   await p.evaluate(()=>{ui.modal=null;render()});await tap('.mo-hub [data-action="wkGo"]');await look(/달 뒤에 다시/);await p.evaluate(()=>{S.turn.wk.cut=undefined;S.turn.d.marks={};S.turn.wk.knock=0;ui.modal=null;render()});
   await tap('.mo-hub [data-action="wkDoors"]');await look(/다른 길[\s\S]*경력 판사로 지원한다[\s\S]*될 확률 \d+%/);await shot('doors');
   await p.evaluate(()=>{for(let s=1;s<9999;s++){S.turn.d.seed=s;if(VerdictWork.hash(s,'mv','judge',VerdictDestiny.yr())<.02)break}});await tap(act('wkMove','[data-k="judge"]'));await look(/지방법원 판사/);await shot('judge');await tap(act('hubGo'));await look(/재판하러 가기/);assert.equal(await p.evaluate(()=>S.turn.d.out),null);
-  await tap('.mo-hub [data-action="nextCase"]');await look(/다음 사건/);await p.evaluate(()=>{ui.modal=null;render()});await tap('.mo-hub [data-action="wkDeskGo"]');await look(/오늘의 작은 사건/);await p.evaluate(()=>{ui.modal=null;render()});await tap('.mo-hub [data-action="wkDoors"]');await look(/올해는 이미/);
+  await tap('.mo-hub [data-action="nextCase"]');await look(/다음 사건/);await p.evaluate(()=>{ui.modal=null;render()});await p.evaluate(()=>{for(let s=1;s<9999;s++){S.turn.d.seed=s;if(VerdictWorkPlay.deskOpen())break}render()});await tap('.mo-hub [data-action="wkDeskGo"]');await look(/오늘의 당직/);await p.evaluate(()=>{ui.modal=null;render()});await tap('.mo-hub [data-action="wkDoors"]');await look(/올해는 이미/);
   await p.close()}));
  assert.deepEqual(errs,[]);console.log('PASS: every job in the law, by the month');
 }catch(e){console.error(String(e.stack).slice(0,1800),errs.slice(0,3));process.exitCode=1}finally{await b.close();srv.close()}

@@ -171,7 +171,7 @@ function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of
 /* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
  * this bench (kept in S.caseYear, so a reload reads the same), and what did not exist yet is not offered yet. */
 const SINCE=[[2022,/스토킹처벌|스토킹범죄|AI |인공지능|챗봇|생성형/],[2020,/딥페이크|음성 ?복제|전세 ?사기|중대재해/],[2019,/전동 ?킥보드|라이브 ?커머스|공유 ?숙박|직장 내 괴롭힘|구독 서비스/],[2017,/코인|가상자산|드론|스트리밍|배달 ?앱|배달 플랫폼|라이더|중고 ?거래 앱/],[2014,/블랙박스 클라우드|메신저|단체 ?대화방|단톡|SNS|유튜브|스마트폰/]];
-const sinceOf={},sinceYear=a=>sinceOf[a.id]??=(t=>(SINCE.find(([,re])=>re.test(t))||[0])[0])([a.title,a.tag,a.legal,a.premise,a.motive,a.trigger,window.VerdictCurated?.cases[a.id]?.logline].join(' '));
+const sinceOf={},sinceYear=a=>sinceOf[a.id]??=window.VerdictCurated?.cases[a.id]?.short?window.VerdictCurated.cases[a.id].since:(t=>(SINCE.find(([,re])=>re.test(t))||[0])[0])([a.title,a.tag,a.legal,a.premise,a.motive,a.trigger,window.VerdictCurated?.cases[a.id]?.logline].join(' '));
 const moved={},move=(d,by)=>JSON.parse(JSON.stringify(d).replace(/(^|[^\d])(20[0-2]\d)(?=년|~\d|-\d\d|\. ?\d{1,2}\. ?\d|\.xlsx)/g,(m,a,n)=>a+(+n+by)));
 window.VerdictEra={sinceYear,shift(id,d){const S_=typeof S!=='undefined'&&S,y=S_?((S_.caseYear??={})[id]??=typeof year==='function'?year():2012):2012,by=y-2027;if(!by)return d;
  /* the parts that came with the index: the story in short, and what the docket says */
