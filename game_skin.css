@@ -683,4 +683,5 @@ body:has(.mo-hub.pre) .sidebar{display:none!important}
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
  .po-d{animation:none!important;opacity:1;transform:none}
 }
-.hs-town .mo-date{padding:5px 6px 5px 12px;left:8px;top:8px;border-radius:999px;background:rgba(8,12,19,.78);text-shadow:none}.hs-town .mo-date b{font-size:16px}
+.hs-town .mo-date{right:auto;width:max-content;padding:3px 4px 3px 10px;left:8px;top:6px;border-radius:999px;background:rgba(8,12,19,.78);text-shadow:none}.hs-town .mo-date b{font-size:15px}
+@media(max-width:599px){.hs-town>button{display:flex;align-items:center;justify-content:center;gap:0;min-width:0;width:max-content}.hs-town>button .hs-who{margin-right:-8px;flex:none;z-index:1}.hs-town>button .hs-who img{width:36px;height:36px;flex:none}.hs-town>button b{padding:8px 12px}.hs-town>button .hs-who+b{padding-left:14px}}
