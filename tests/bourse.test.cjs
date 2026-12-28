@@ -33,4 +33,8 @@ A.equal(B.usTax(1000,1000),0);A.equal(B.usTax(1250,1000),0);A.equal(B.usTax(2250
 for(const [a,b] of [['달빛랩','달빛랩을'],['모아고','모아고를']])A.equal(B.josa(a,'{F}{를|을}'),b);
 const words=[...B.MEET.flat(),...B.RISE,B.CASE,...Object.values(B.LOOK).flatMap(l=>[l[0],...l[3],...l[4]]),...Object.values(B.HELP).flatMap(l=>[l[0],l[3],l[4]]),...Object.values(SK.MACRO).flatMap(m=>[...m.u,...m.d]),...Object.values(SK.IDEA).flat(),...Object.values(SK.IDEA2).flat(),...Object.values(SK.LATER).flat(),...SK.UP_LINE];for(const w of words){A.ok(w.length>1);A.doesNotMatch(B.josa('달빛랩',w),/undefined|\{(?!K|A)|—/,w)}A.equal(new Set(Object.values(SK.IDEA).flat()).size,180);
 for(const f of [...SK.NAMED,...SK.YOUNG]){A.ok(SK.LEAN[f[4]],f[0]);A.doesNotMatch(f[1],/구글|마이크로소프트|아마존|메타|넷플릭스|스타벅스|코카|나이키|디즈니|보잉|화이자|버크셔|골드만|코스트코|월마트|맥도날드|토스|쿠팡|컬리|무신사|당근|배민|야놀자|직방|쏘카|한화|셀트리온|대한항공|이마트|국민은행|스트라이프|틱톡|스페이스/,f[1])}
+/* what is closed stays closed (Codex: one coin was worth nothing in one month and something in the next) */
+for(const s of [1,3])for(const g of X.born(s)){let dead=0;for(let m=0;m<480;m++){const y=2012+m/12;if(y<g.y)continue;const v=M.worth(g.id,y,s);if(v<=0)dead=1;else A.ok(!dead,'back from the dead '+g.id+' '+y)}}
+/* in America a dearer dollar is more won, for every trade */
+for(const k of Object.keys(SK.US_MAKE)){const w=B.watch(k,true).find(x=>x[0]==='fx');A.ok(!w||w[1]>0,k)}
 console.log(`bourse tests passed · ${SK.NAMED.length+SK.YOUNG.length} new names · ${words.length} lines`);

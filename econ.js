@@ -114,7 +114,7 @@ function make(PAST,NEXT,hash,rate){
  function known(P,C,Ne,Q,y,be,dT){const w=x=>lerp(C,cap(x+(x>C.k[0]+.5?P.fs:0),C.k[0],KNOWN)),a=w(y),b=w(y+.25);if(b<=.012){if(P.e===1)return -Infinity;if(P.e>0&&rnd(P.h,77)<.7)return -Infinity;return dT-.05}
   const res=Math.log(Math.max(b,.02)/Math.max(a,.02))-be*(Ne[Q+1]-Ne[Q]);return (P.e<0?.55:1)*be*dT-(P.e<0?.012:0)+(P.e===1?P.fp:P.e)*cap(res,-1.6,1.2)}
  const raw=(P,id,y,seed)=>{const x=(y-P.st)*4;if(x<=0)return 1;const i=Math.min(NQ-P.q0-1,Math.floor(x));if(P.A.length<=i+1)grow(P,id,seed,P.q0+i);const t=x-i,a=P.A[i],b=P.A[i+1];if(a<=DEAD)return 0;if(b<=DEAD)return Math.exp(a)*(1-t)*(1-t*.6);
-  const m=Math.floor(t*3+.0001),s=P.k==='cash'||P.k==='gold'?.006:P.coin?.07:swing(P.c0*Math.exp(a))*.1;return Math.exp(a*(1-t)+b*t+(m?gau(P.h+91,(P.q0+i)*3+m)*s:0))};
+  const m=Math.floor(t*3+.0001),s=P.k==='cash'||P.k==='gold'?.006:P.coin?.07:swing(P.c0*Math.exp(a))*.1;return Math.max(.0101,Math.exp(a*(1-t)+b*t+(m?gau(P.h+91,(P.q0+i)*3+m)*s:0)))};
  /* before it is listed the price is what the last round said; rounds come every year and a half or so */
  const roundsOf=(P,id,seed)=>P.rounds??=(()=>{const A=[P.st];let y=P.st;for(let i=0;i<12;i++){y+=1.1+hash(seed,'rd',id,i)*.9;if(y>=P.end[0]-.3)break;A.push(Math.round(y*12)/12)}return A})();
  const rounds1=(id,y,seed)=>{const P=path(id,seed);if(!P?.end)return 0;let n=0;roundsOf(P,id,seed).forEach((r,i)=>{if(r<=y)n=i});return n};
