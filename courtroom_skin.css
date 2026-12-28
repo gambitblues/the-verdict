@@ -796,3 +796,17 @@
 .t4-page .btn.outline{min-height:44px;padding:8px 14px}
 @media(max-height:680px){.t4-page .btn:is(.outline,.primary){min-height:42px;padding-block:6px}}
 .btn.mini{min-height:36px;padding:6px 12px;border-radius:10px;box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--c-paper-edge)!important}
+
+/* v16.4 the menu that never moves (nav.js): five places, the court in the middle and a little larger */
+html{overscroll-behavior-y:none}
+.bottom-nav button[data-tab="court"] span img{width:40px;height:40px;margin-top:-9px;box-shadow:0 0 0 2px #d9b36a,0 4px 10px #0007;filter:none;opacity:1}.bottom-nav button[data-tab="court"].active span img{transform:translateY(-3px)}.bottom-nav button span{overflow:visible}
+@media(max-width:639px),(max-width:1100px) and (max-aspect-ratio:6/5){.bottom-nav button[data-tab="court"]{flex:1.15}}
+.young :is(.topbar,.pm-changes){display:none!important}
+.nv-page{display:grid;gap:var(--space-4,16px);max-width:760px;margin-inline:auto}.nv-head h2{margin:0;font-size:25px;letter-spacing:-.03em}.nv-head p{margin:4px 0 0;color:#6b5d43;font-size:15px}.nv-page .mk-city{height:min(58dvh,520px);aspect-ratio:auto}
+.nv-list{display:grid;gap:10px;margin:0 0 var(--space-3,12px)}.nv-list.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));max-width:760px;margin-inline:auto}
+.nv-card{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;min-height:68px;padding:10px 14px 10px 10px;border:0;border-radius:16px;background:#fffdf6;box-shadow:0 0 0 1.5px #dcc48d,0 3px 0 #cdb57f;color:#1a2b45;font:inherit;text-align:left;touch-action:manipulation;transition:transform 150ms cubic-bezier(.34,1.56,.64,1)}.nv-card img{width:46px;height:46px;border-radius:12px;object-fit:cover;object-position:50% 20%}.nv-card b{display:block;font-size:16.5px}.nv-card small{display:block;margin-top:2px;color:#6b5d43;font-size:13.5px;line-height:1.4;word-break:keep-all}.nv-card>i{font-style:normal;font-size:22px;color:#a98a4b}.nv-card:active{transform:translateY(2px)}.nv-card:focus-visible{outline:3px solid #2a62a8;outline-offset:2px}
+.nv-list.two .nv-card{grid-template-columns:40px 1fr;padding:9px 10px}.nv-list.two .nv-card>i{display:none}.nv-list.two img{width:40px;height:40px}.nv-list.two b{font-size:15.5px}.nv-list.two small{font-size:12.5px}
+.nv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.nv-sum>div{padding:12px 14px;border-radius:14px;background:#182334;color:#fff8e8}.nv-sum small{display:block;color:#c3cad6;font-size:13px}.nv-sum b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.nv-sum .bad b{color:#ff9d8f}.nv-empty{display:grid;gap:12px;padding:var(--space-6,24px) 0}
+/* before the first job the bar is there too: the pictures give it their room */
+@media(max-width:639px),(max-width:1100px) and (max-aspect-ratio:6/5){.mo-hub.pre .mo-scene{height:clamp(120px,calc(100dvh - 592px),420px)}.mo-hub.pre.high>.hs-town{height:clamp(214px,calc(100dvh - 584px),440px)}body:has(.mo-hub.pre) .main{padding-bottom:calc(var(--nav-total) + 14px)!important}}
+@media(prefers-reduced-motion:reduce){.nv-card{transition:none}}

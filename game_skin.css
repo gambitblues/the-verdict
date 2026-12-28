@@ -409,8 +409,7 @@ body:has(.mo-hub) .topbar{display:none!important}
 
 /* before the robe */
 @media(min-width:640px) and (max-width:1100px) and (min-aspect-ratio:6/5){.mo-hub.pre>.mo-scene{height:auto;min-height:calc(100dvh - 128px)}.mo-hub.pre .mo-acts button{min-height:112px}.mo-hub.pre .mo-acts img{width:52px;height:52px}}
-body:has(.mo-hub.pre) :is(.bottom-nav,.sidebar){display:none!important}
-body:has(.mo-hub.pre) .main{padding-bottom:16px!important;margin-left:0!important}
+body:has(.mo-hub.pre) .sidebar{display:none!important}
 .mo-hub.pre .mo-scene{height:clamp(170px,calc(100dvh - 512px),420px)}
 .mo-left span{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px #5fd38d,0 3px 8px #0008;overflow:hidden}
 .mo-news .wrap{white-space:normal;font-size:15px}.mo-go.one{grid-template-columns:1fr}
