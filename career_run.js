@@ -105,7 +105,7 @@ function livesCard(){const L=(S.fates||[]).filter(f=>NPC[f.id]).slice(-6).revers
 const brief=x=>{const s=String(x).split(/(?<=[.다요])\s+/).filter(Boolean),head=s.slice(0,2).join(' ');return s.length<=3?esc(x):`${esc(head)}<details class="cr-more"><summary>더 보기</summary>${esc(s.slice(2).join(' '))}</details>`};
 /* what was believed, held against what was true: [the verdict was right, it was not] */
 const jo=(x,a,b)=>{const c=String(x).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28?a:b};
-const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞았어요.`,h=>`‘${h}’${jo(h,'은','는')} 사실이었어요. 제가 그 뜻을 잘못 이해했어요.`],weak:[h=>`맞혔지만 ‘${h}’만으로는 알 수 없는 일이었어요.`,h=>`‘${h}’${jo(h,'은','는')} 양쪽 주장에 모두 들어맞는 기록이었어요.`],no:[h=>`판결은 맞았지만 근거로 삼은 내용은 틀렸어요. ‘${h}’${jo(h,'은','는')} 사실이 아니거나 맞는 말처럼 들렸을 뿐이에요.`,h=>`‘${h}’${jo(h,'을','를')} 믿었는데, 그 말에 속았어요.`]};
+const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞았어요.`,h=>`‘${h}’${jo(h,'은','는')} 사실이었어요. 그런데 그 뜻을 잘못 읽었어요.`],weak:[h=>`맞혔지만 ‘${h}’만으로는 알 수 없는 일이었어요.`,h=>`‘${h}’${jo(h,'은','는')} 양쪽 주장에 모두 들어맞는 기록이었어요.`],no:[h=>`판결은 맞았어요. 하지만 가장 믿었던 ‘${h}’${jo(h,'은','는')} 맞는 근거가 아니었어요.`,h=>`‘${h}’${jo(h,'을','를')} 믿었는데, 그 말에 속았어요.`]};
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
  const w=t.quick?.why,good='SA'.includes(f.grade);

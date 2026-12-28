@@ -5,5 +5,5 @@ A.equal(N.paint('<p class="fi-lead">조사서를 받았습니다.‖무슨 과�
 A.match(N.paint('<span>법학과요‖goal</span>'),/^<span>법학과요<i class="way" data-w="goal">목표가 뚜렷한 성격<\/i><\/span>$/);A.match(N.paint('<span>네‖ask</span>','ask'),/나답다/);
 A.equal(N.plain('법학과요‖goal'),'법학과요');A.equal(N.kindOf('법학과요‖goal'),'goal');A.equal(N.kindOf('법학과요'),null);A.equal(N.ask('글.‖왜요?'),'왜요?');A.equal(N.paint('표시 없는 글'),'표시 없는 글');
 A.equal(N.top({goal:2}),null);A.equal(N.top({goal:4,ask:4}),null);A.equal(N.top({goal:5,ask:4}),'goal');
-A.deepEqual(N.help({law:10,stress:10,heart:-4},{goal:8,ease:30,ask:99}),{law:10.4,stress:9,heart:-4});A.deepEqual(N.help({law:10},{}),{law:10});
+A.deepEqual(N.help({law:10,stress:10,heart:-4},{goal:8,ease:30,ask:99}),{law:10.2,stress:9,heart:-4});A.deepEqual(N.help({law:10},{}),{law:10});
 console.log('nature tests passed');

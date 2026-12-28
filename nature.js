@@ -14,7 +14,7 @@ const KINDS=Object.keys(KIND),STEP=[8,30,80],level=n=>STEP.filter(s=>(n||0)>=s).
 /* the kind chosen most, once it is clear (three times, and ahead of the rest) */
 const top=c=>{const L=KINDS.map(k=>[k,c?.[k]||0]).sort((a,b)=>b[1]-a[1]);return L[0][1]>=3&&L[0][1]>L[1][1]?L[0][0]:null};
 /* what a kind does to an effect: four in a hundred quicker for each level, on gains only */
-const help=(fx,c)=>{if(!fx||!c)return fx;const o={...fx};for(const k of KINDS){const l=level(c[k]),s=KIND[k][3];if(!l||!o[s])continue;if(s==='stress'){if(o[s]>0)o[s]=o[s]*(1-.05*l)}else if(o[s]>0)o[s]=o[s]*(1+.04*l)}return o};
+const help=(fx,c)=>{if(!fx||!c)return fx;const o={...fx};for(const k of KINDS){const l=level(c[k]),s=KIND[k][3];if(!l||!o[s])continue;if(s==='stress'){if(o[s]>0)o[s]=o[s]*(1-.05*l)}else if(o[s]>0)o[s]=o[s]*(1+.02*l)}return o};
 const plain=s=>String(s??'').replace(/‖[^<‖]*/g,''),kindOf=s=>{const m=String(s??'').match(/‖([a-z]+)$/);return m&&KIND[m[1]]?m[1]:null},ask=s=>{const m=String(s??'').match(/‖([^a-z][^‖]*)$/);return m?m[1]:''};
 /* the two marks, turned into what the screen shows. me: the kind this player is so far */
 const paint=(html,me)=>String(html??'').replace(/‖([a-z]+)/g,(_,k)=>KIND[k]?`<i class="way" data-w="${k}">${KIND[k][1]}${k===me?'<em>나답다</em>':''}</i>`:'')
