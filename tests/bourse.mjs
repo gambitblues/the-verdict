@@ -49,7 +49,7 @@ const mended=async()=>{const {p,look}=await open(390,844);await p.evaluate(()=>{
   /* the paper and the bank quote one dollar */
   {t_.fresh(11,168);ui.ivTab='kr';B.open();const a=document.querySelector('.iv-paper').innerText.match(/1달러\s*([\d,]+)/)[1];t_.press('mkBank',{k:'usd'});R.fx=[a,document.querySelector('#modal-root .mk-big.bk b').innerText.match(/[\d,]+/)[0]]}
   /* and coins say the same thing on top and below */
-  {t_.fresh(1,167);ui.ivTab='co';B.open();const h=document.querySelector('.iv-tabs~.wg-hint em')?.innerText;ui.ivFirm='coin';t_.press('ivFirm',{k:'coin'});R.coin=[h,document.querySelector('#modal-root .mk-big em')?.innerText]}
+  {t_.fresh(1,167);ui.ivTab='co';B.open();const h=document.querySelector('.iv-tabs~.wg-hint em')?.innerText;ui.ivFirm='coin';t_.press('ivFirm',{k:'coin'});R.coin=[h,document.querySelectorAll('#modal-root .mk-big em')[1]?.innerText]}
   return R});
  console.log(JSON.stringify(r));assert.deepEqual(r.gone,[0,true,0]);assert.ok(r.order[0]===r.order[1]&&r.order[1]===r.order[2],'the order of pressing does not matter '+r.order);assert.ok(Math.abs(r.usd-9900)<3);assert.deepEqual(r.sold,[false,true]);
  assert.ok(r.more[0]===.75&&Math.abs(r.more[2]-r.more[1]-50)<=1&&r.more[3]===150,'more money, same ceiling '+r.more);assert.deepEqual(r.pile,[48,48]);assert.ok(r.crash[0]&&!r.crash[1]&&r.crash[3]&&r.crash[2]>3000&&r.crash[2]<3400,'crash '+r.crash);assert.deepEqual(r.robe,[0,false]);assert.equal(r.book[0],r.book[1]);assert.equal(r.book[2],-1000);assert.equal(r.fx[0],r.fx[1]);assert.equal(r.coin[0],r.coin[1]);
