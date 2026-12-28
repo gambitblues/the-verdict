@@ -420,11 +420,11 @@ function pick(i){const d=state(),q=d.q[0],t=q?.[0]==='tempt'&&TEMPT.find(t=>t.id
 const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아가기 ▶':'집무실로 ▶')}<button class="qk-close" data-action="dsLife">내 인생이 어디로 가고 있을까</button></div>`;
 /* ---- the robe comes off */
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
-function leave(k,r=0,first){const d=state();if(!first)was();d.out={k,r,since:yr(),lost:0};settle();
+function leave(k,r=0,first,firm){const d=state();if(!first)was();d.out={k,r,since:yr(),lost:0,...(k==='law'&&firm!=null?{firm}:{})};settle();
  if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법률신문')}
 function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
-function change(k,r=0,first){const d=state();if(k!=='judge')return leave(k,r,first);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
+function change(k,r=0,first,firm){const d=state();if(k!=='judge')return leave(k,r,first,firm);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
  if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법률신문')}
 /* ---- what lay in the ground */
 function showBloom(q){const s=SEED[q[1]],d=state(),y=d.seeds.find(v=>v.id===q[1])?.y,good=s.w===0;

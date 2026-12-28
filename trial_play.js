@@ -2115,7 +2115,9 @@ court=function(){
  const tabs=t?tabsFor(c,st):[['case','사건'],['log','기록']];
  if(!tabs.some(v=>v[0]===ui.t4tab))ui.t4tab=tabs[0][0];
  const art=window.verdictCatArt?.(c),header=`<header class="court-play-header${art?' has-art':''}"${art?` style="--hero:url(${art})"`:''}><div class="court-header-row"><div class="court-case-kicker">THE VERDICT <span>·</span> ${c.kind==='criminal'?'형사 재판':'민사·가사 재판'}</div><button class="btn outline mini" data-action="tab" data-tab="courtList">사건 목록</button></div><div class="court-play-title"><h2>${esc(String(c.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,''))}</h2></div></header>`;
- if(!st.verdict&&t&&window.VerdictQuick?.on(t))return window.VerdictCourtSurface.frame(header,'',`<section class="panel t4 t4-case one">${briefCard(c,t)||`<p class="t4-logline">${esc(tell(c,t,curOf(c)?.logline||''))}</p>`}</section>`,'local',dock(c,st));
+ if(!st.verdict&&t&&archId(c)&&window.VerdictQuick?.on(t))return window.VerdictCourtSurface.frame(header,'',`<section class="panel t4 t4-case one">${briefCard(c,t)||`<p class="t4-logline">${esc(tell(c,t,curOf(c)?.logline||''))}</p>`}</section>`,'local',dock(c,st));
+ /* a case of the very first versions has no record to try it on */
+ if(!st.verdict&&!archId(c)&&window.VerdictQuick?.on(t))return window.VerdictCourtSurface.frame(header,'',`<section class="panel t4 t4-case one"><p class="t4-logline">${esc(c.sub||'')}</p><p class="small">예전 방식으로 만든 사건이라 여기서 재판할 수 없어요.</p></section>`,'local',`<div class="t4-dock one"><button class="btn primary full" data-action="t4old" data-id="${esc(c.id)}">다른 재판부로 보내기</button></div>`);
  const crim=isCriminal(c),who=c.who||[];
  const vless=curOf(c)?.victimless;
  const facts=[[crim?'피고인':'원고',NPC[who[crim?0:0]]?.name],vless?['피해자','따로 없음 (검사가 공소를 제기한 사건)']:[crim?(curOf(c)?.bRole||'피해자'):'피고',NPC[who[1]]?.name],['분류',c.tag],['상대 변호사',t?NPC[t.opponent]?.name:null],[crim?'죄명':'청구',crim?(chargeOf(c)?`${chargeOf(c).name} (${chargeOf(c).law})`:null):(claimOf(c)?`${won(claimOf(c).amount)} · ${tell(c,t,claimOf(c).what)}`:null)],[isDecision(c)?'신청':null,isDecision(c)?tell(c,t,curOf(c).decision.what):null],[isDecision(c)?'진행':'최소 기일',t?(isDecision(c)?'심리기일 1회 뒤 바로 결정':t.minDays+'회'):null],['증거·증인',t?`증거 ${t.evidence.length}건 · 증인 ${t.witnesses.length}명`:null]].filter(v=>v[1]);
@@ -2294,6 +2296,7 @@ clicker=function(e){
   return}
  if(a==='t4hearing'&&el.dataset.id==='defendant_question'){e.preventDefault();const x=current();if(!x)return;ui.t4tab='witness';ui.partyOpen=x.c.id;render();document.querySelector('details.t4-party')?.scrollIntoView({block:'center'});return}
  if(a==='t4hearing'){e.preventDefault();const x=current();if(!x)return;try{const item=window.VerdictHearingEvents.apply(x.c,x.st,el.dataset.id,sessionOpen(x.st.trial4)&&!waiting(x.st.trial4),x.st.trial4?.seed||String(S.rng||0));save();render();toast('공판 기록에 반영했습니다.')}catch(err){toast(err.message)}return}
+ if(a==='t4old'){e.preventDefault();const s=S.cases[el.dataset.id];if(s&&!s.verdict)s.referred=true;save();changeTab('courtList');toast('다른 재판부로 보냈어요.');return}
  if(a==='t4next'){e.preventDefault();ui.modal=null;if(el.dataset.go==='open'){act('open');return}const x=current();if(!x)return;ui.t4tab='verdict';ui.vsheet=x.c.id;ui.vstep=0;render();window.scrollTo({top:0,behavior:'instant'});return}
  if(a==='t4'){e.preventDefault();act(el.dataset.kind,el.dataset.id,el.dataset.choice);return}
  if(a==='t4end'){e.preventDefault();if(el.dataset.ok){ui.modal=null;endDay()}else confirmEnd();return}
@@ -2367,7 +2370,9 @@ window.VerdictMatchPlay?.bind({setSex,setAge,setJob});
 window.VerdictTrialPlay={
  missedOf,truthText,
  /* what the light trial needs of the courtroom: the same functions, no copies */
- quick:{P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,exists,partyOf,askParty,faceOff,addLate,label:plainLabel,
+ quick:{/* papers the parties brought, still on the table of an older hearing, go into the record */
+  settle(c,t){for(const k of t.cards)if(pend(k)&&k.type==='filing'){k.choice='filed';if(k.source==='late'){if(!t.lateDone&&curOf(c)?.late)addLate(c,t);continue}const f=curOf(c)?.followUps?.find(x=>x.id===k.followId);if(f?.evidence&&!t.evidence.some(e=>e.follow===f.id))followEvidence(c,t,f,false).filedBy=k.by}},
+  P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,exists,partyOf,askParty,faceOff,addLate,label:plainLabel,
   decide(c,t,e,choice){e.decision=choice;if(choice==='conditional')condOf(c,t,e);if(choice!=='use'&&e.flawType!=='none')e.publicFlaw=true;addLog(t,'증거',`${e.title}: ${T.LABEL.decision[choice]}`)},
   extra:c=>Math.max(-1,Math.min(2,qpdOf(c)-(isCriminal(c)?QPD:8))),
   voices(c,t){const au=window.VerdictSheets?.story?.[c.contentPack?.archetypeId],b=briefOf(c),cur=curOf(c);return ['A','B'].map((k,i)=>tell(c,t,au?.['claim'+k]||b?.['claim'+k]||cur?.claims?.[i]||''))},

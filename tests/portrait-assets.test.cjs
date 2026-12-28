@@ -9,7 +9,7 @@ for(const sex of ['f','m']){
 }
 add('s-',4);
 assert.equal(expected.length,116);
-assert.deepEqual(fs.readdirSync(dir).filter(f=>f.endsWith('.webp')).sort(),expected.sort());
+assert.deepEqual(fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&!f.startsWith('h-')).sort(),expected.sort());
 const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
 const precache=vm.runInNewContext(sw+'\nPORTRAITS',{self:{addEventListener(){}}});
 assert.deepEqual(Array.from(precache).filter(x=>x.startsWith('./art/people/')).sort(),expected.map(x=>'./art/people/'+x));

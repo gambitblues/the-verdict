@@ -25,7 +25,8 @@ const busy=()=>new Set(openCases().map(c=>c.contentPack?.archetypeId).filter(Boo
  * When every case has been seen (late in a long career) the oldest decided ones come back first; a case in progress
  * or in another open offer never does. */
 const normTitle=s=>String(s||'').replace(/\s+/g,'');
-const titleOf=id=>{const x=candidates().find(y=>y.a.id===id);return normTitle(x?.a.title||'')};
+let titles_=null,titlesOf='';
+const titleOf=id=>{const k=(S.casePacks||[]).map(p=>p.packId+p.version+(p.enabled!==false)+(p.archetypes||[]).length).join();if(k!==titlesOf){titlesOf=k;titles_=new Map(candidates().map(y=>[y.a.id,normTitle(y.a.title)]))}return titles_.get(id)||''};
 function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});for(const id of window.VerdictWorkPlay?.seen()||[])if(!ids.has(id))ids.set(id,0);return {ids,titles}}
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
 /* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
@@ -136,13 +137,14 @@ window.VerdictDocket={offerPair,freshPool,sync,MAX_ACTIVE,OFFER_LIFE};
 const baseClick=clicker;
 clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
  if(b.dataset.action==='acceptDocket'){
-   sync();const db=S.realtimeInbox,o=db.offers.find(x=>x.slot===b.dataset.slot),which=Number(b.dataset.opt||0);
+   sync();const db=S.realtimeInbox,o=db.offers.find(x=>x.slot===b.dataset.slot),which=Number(b.dataset.opt||0),again=x=>{ui.modal=null;save();render();toast(x)};
    if(!o||o.status!=='available'||Date.now()>=o.expires)return toast('다른 재판부로 넘어갔거나 고를 수 없는 사건입니다.');
    if(openCases().length>=MAX_ACTIVE)return toast(`맡을 수 있는 사건은 ${MAX_ACTIVE}건까지예요. 진행 중인 사건을 먼저 선고하세요.`);
    const pickd=(o.options||[])[which];if(!pickd)return;
+   if(b.dataset.arch&&b.dataset.arch!==pickd.archetypeId)return again('사건이 새로 배당됐어요. 다시 골라 주세요.');   // the pair changed under the finger
    if(openCases().some(c=>c.contentPack?.archetypeId===pickd.archetypeId||titleOf(c.contentPack?.archetypeId)===normTitle(pickd.title))){revalidate(db);save();render();return toast('이미 맡고 있는 사건이에요. 다른 사건으로 바꿔 드렸어요.')}
    const candidate=candidates().find(x=>x.a.id===pickd.archetypeId&&x.pack.packId===pickd.packId);
-   if(!candidate){revalidate(db);save();render();return toast('지금은 이 사건을 배당할 수 없어요. 다른 사건으로 바꿔 드렸어요.')}
+   if(!candidate){const P=window.VerdictPacks;if(P&&P.state==='loading')return toast('사건 자료를 받는 중이에요. 잠시 뒤에 다시 눌러 주세요.');const n=offerPair(o.slot);if(n?.length&&n[0].archetypeId)o.options=n;else db.offers.splice(db.offers.indexOf(o),1);return again('지금은 이 사건을 배당할 수 없어요. 다른 사건으로 바꿔 드렸어요.')}
    let c;try{c=createGeneratedCase(candidate||null)}catch(err){console.error(err);toast('사건 구성 오류로 배당하지 못했습니다.');return;}
    if(!c)return toast('현재 사건을 배당할 수 없습니다.');
    if(o.special)c.special=true;o.status='accepted';o.caseId=c.id;o.picked=which;(o.options||[]).forEach((x,i)=>{if(i!==which)transfer(db,{...o,options:o.options},i)});
@@ -213,19 +215,12 @@ async function records(id){const db=await openDB();return new Promise((res,rej)=
 async function put(data,id){const db=await openDB();const previous=await records(id);return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE),ts=Date.now();s.put({id:id+'-'+ts,player:id,time:ts,data});for(const x of previous.slice(2))s.delete(x.id);tx.oncomplete=()=>res(ts);tx.onerror=()=>rej(tx.error)})}
 function valid(raw){try{const o=VerdictStore.parse(raw);return [1,2,3,4,5].includes(Number(o.version))&&o.cases&&o.market&&Array.isArray(o.journal)}catch{return false}}
 function status(s){lastOkay=s;const el=document.getElementById('verdict-save-status');if(el)el.textContent=s}
-function snapshot(){VerdictStore.flush();const data=localStorage.getItem(KEY);if(!data||!valid(data))return Promise.reject(Error('invalid save'));
+function snapshot(){if(VerdictStore.flush()===false){status('저장하지 못했어요 · 백업 권장');return Promise.reject(Error('not written'))}const data=localStorage.getItem(KEY);if(!data||!valid(data))return Promise.reject(Error('invalid save'));
  const id=who(); // the active profile is not copied into its slot here; that copy doubled storage
  writing=writing.catch(()=>{}).then(()=>put(data,id)).then(ts=>{status('저장 완료 · '+new Date(ts).toLocaleTimeString('ko-KR'));return ts}).catch(e=>{status('저장 확인 실패 · 백업 권장');throw e});return writing;}
 const previousSave=save;
 let lastBackup=0;
 save=function(){previousSave();const now=Date.now();if(now-lastBackup>60000){lastBackup=now;snapshot().catch(e=>console.warn('Snapshot:',e))}};
-function uiPanel(){
- const parent=document.querySelector('.quick-top');if(!parent||parent.querySelector('[data-action="safeSave"]'))return;
- const button=document.createElement('button');button.className='btn outline mini';button.dataset.action='safeSave';button.textContent='💾 저장';
- const flag=document.createElement('span');flag.id='verdict-save-status';flag.className='small muted';flag.textContent=lastOkay||'자동 저장 사용 중';
- parent.prepend(flag);parent.prepend(button);
-}
-const baseRender=render;render=function(){baseRender();uiPanel()};
 const click=clicker;
 clicker=function(e){const b=e.target.closest('[data-action]');if(!b)return;
  if(b.dataset.action==='safeSave'){status('저장 중…');snapshot().catch(()=>toast('저장에 실패했습니다. 저장 관리에서 백업을 확인하세요.'));return;}
@@ -242,7 +237,7 @@ tabletInner=function(){if(ui.tabletTab!=='backup')return prevTablet();
  return '<h2>💾 저장 관리</h2><p class="muted">판결과 사건 진행은 자동으로 저장됩니다. 기기 내 최근 정상 저장본을 보관합니다.</p><div class="save-buttons"><button class="btn primary" data-action="safeSave">지금 저장</button><button class="btn outline" data-action="saveRecovery">최근 저장 복구</button></div><details class="mt"><summary>고급 백업 · 기기 간 파일 이동</summary><div class="save-buttons"><button class="btn outline" data-action="export">백업 파일 내보내기</button><button class="btn outline" data-action="import">파일에서 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden"><p class="muted small">파일은 직접 보관해야 합니다. 온라인 계정 동기화는 아직 지원하지 않습니다.</p></details>';
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S.name)snapshot().catch(()=>{})});
-document.addEventListener('DOMContentLoaded',()=>{if(S.name){snapshot().catch(()=>{});uiPanel();}});
+document.addEventListener('DOMContentLoaded',()=>{if(S.name){snapshot().catch(()=>{})}});
 })();
 
 ;/* source: judge_avatar_v23.js */

@@ -323,8 +323,10 @@ function addCustom(kind,c,from,text,note){
 const addTruth=(c,from,text)=>addCustom('truth',c,from,text,`💬 ${NPC[from]?.name}에게서 오래 미뤄 둔 연락이 왔어요`);
 function scan(){
  if(!S?.name)return false;let added=false;
+ /* what was sent about a case is kept with the case: only forty conversations are, and the rest used to be sent again */
+ if(!S.feedMark){S.feedMark=1;if(threads().length>=40)for(const c of CASES)if(S.cases[c.id]?.verdict)S.cases[c.id].sent=['press','late','review','mentor','colleague']}
  for(const c of CASES){const t=S.cases[c.id]?.trial4;if(!t)continue;
-  const has=k=>threads().some(x=>x.id===k+':'+c.id);
+  const st_=S.cases[c.id],has=k=>{if(st_.sent?.includes(k))return true;if(threads().some(x=>x.id===k+':'+c.id)){(st_.sent??=[]).push(k);return true}return false};
   if(t.final&&!has('press')&&(t.final.media?.H??0)>=50){addThread('press',c);added=true}
   if(t.lateDone&&!t.final&&!has('late')){addThread('late',c);added=true}
   if(t.final?.reviewShown&&t.final.review<60&&Number(S.week)>=Number(S.cases[c.id]?.closedWeek??S.week)+39&&!has('review')){addThread('review',c);added=true}

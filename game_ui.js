@@ -160,7 +160,7 @@ function priority(){
  return '<section class="panel tv-inbox"><div class="row between"><h3>다음 사건 고르기</h3><small>맡은 사건 '+active+'/'+cap+'</small></div>'+
  (active>=cap?'<p class="muted small">자리가 꽉 찼어요. 맡은 사건부터 선고하세요.</p>':'<p class="muted small">둘 중 하나를 맡으면 나머지는 다른 재판부로 가요.</p>')+
  (offers.length?offers.sort((a,b)=>(b.special?1:0)-(a.special?1:0)).slice(0,3).map(o=>'<div class="tv-pair'+(o.special?' big':'')+'">'+(o.special?'<div class="tv-pair-head"><b>★ 큰 사건</b><span>당신에게 맡기고 싶대요</span></div>':o.linked?'<div class="tv-pair-head"><b>동료가 넘긴 사건</b></div>':'')+
-  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+(x.tag&&x.tag!==x.title?esc(x.tag):x.kind==='criminal'?'형사':'민사·가사')+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" '+(active>=cap?'disabled':'')+'>맡기</button></div>').join('')+'</div>').join('')
+  (o.options||[]).map((x,k)=>'<div class="tv-offer"><div><b>'+esc(x.title)+'</b><small>'+(x.tag&&x.tag!==x.title?esc(x.tag):x.kind==='criminal'?'형사':'민사·가사')+'</small>'+(x.logline?'<p class="small">'+esc(x.logline)+'</p>':'')+'</div><button class="btn primary mini" data-action="acceptDocket" data-slot="'+esc(o.slot)+'" data-opt="'+k+'" data-arch="'+esc(x.archetypeId||'')+'" '+(active>=cap?'disabled':'')+'>맡기</button></div>').join('')+'</div>').join('')
  :'<p class="muted small">지금 고를 수 있는 사건이 없어요.</p>')+'</section>';
 }
 tabletInner=function(){
@@ -203,14 +203,6 @@ clicker=function(e){
  }
  return priorClick(e);
 };
-function updateClocks(){
- const root=document.querySelector('.tv-clock');if(!root)return;
- const data=clockData();
- const now=root.querySelector('.tv-clock-local'),next=root.querySelector('.tv-clock-next');
- if(now)now.textContent=data.time;
- if(next)next.textContent=data.next;
-}
-setInterval(updateClocks,60000);
 })();
 
 ;/* v10.0 compact media feed: no collapsed headlines; two-line preview and 10-item pages. */

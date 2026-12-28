@@ -202,7 +202,7 @@ if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 /* ================= state ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T=()=>S.turn,K=()=>S.turn?.k,Mk=()=>root.VerdictMarket,Mo=()=>root.VerdictMonth,Ci=()=>root.VerdictCircle,Lv=()=>root.VerdictLove,Ds=()=>root.VerdictDestiny,Bk=()=>root.VerdictBook,PR=()=>root.VerdictPrologue;
-const on=()=>!!T()&&!T().pre&&!!K()&&!S.ended,seed=()=>Ds().state().seed??1,mon=()=>T().m,rel=()=>mon()-(T().m0||0),P=id=>Ci().PEOPLE[id];
+const on=()=>!!T()&&!T().pre&&!S.ended&&!!(K()||Ci()?.begin?.()),seed=()=>Ds().state().seed??1,mon=()=>T().m,rel=()=>mon()-(T().m0||0),P=id=>Ci().PEOPLE[id];
 const N=()=>T().kn??=blank(mon()),won=n=>Mk().won(n),price=n=>n?Mk().price('day',n,Mk().year()):0,have=()=>Math.floor(S.cash);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`,FX=d=>`<p class="mo-fx">${Mo().FXhtml(d)}</p>`,change=fx=>Mo().change(T().st,fx||{},.09);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,quiet=(a,l,x='')=>`<button class="qk-close" data-action="${a}" ${x}>${l}</button>`,NO='<span hidden></span>';

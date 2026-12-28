@@ -40,9 +40,10 @@ const AGAIN=[
  [6,'작년에 앉았던 자리',['시험장 배정표','같은 학교','img:tile-civil'],'수능 시험장에 와 보니 작년과 같은 학교, 같은 교실에 배정됐습니다. 책상 모서리에 작년에 내가 그은 연필 자국까지 남아 있습니다.‖작년 연필 자국을 보니 뭘 할까요?',['지우개로 자국을 지운다‖hide','지우개로 문질러도 자국이 깨끗이 지워지지 않았습니다. 남은 자국 위에 시계를 놓았습니다.',{tired:-8,stress:-5}],['옆에 한 줄 더 긋는다‖goal','옆에 한 줄 더 그으니 연필 자국이 두 줄이 됐습니다. 세 번째 줄은 긋지 않겠다고 마음먹었습니다.',{all:.8,insight:2}],['자리를 바꿔 달라고 한다‖ask','감독관에게 부탁했지만 자리를 바꿔 줄 규정이 없다고 했습니다. 그래도 물어보고 나니 숨쉬기가 한결 편해졌습니다.',{law:3,stress:-3}]]];
 const api={CUT,DRIFT,topPct,gradeF,nextCut,evenings,SUB,TURN,EVE,start,gain,avg,paper,grade,UNI,chance,SCENE,AGAIN,hash,cap};
 if(NODE){module.exports=api;return}
-const T=()=>S.turn,H=()=>T()?.pre?.hs,Mo=()=>root.VerdictMonth,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`;
+const T=()=>S.turn,H=()=>{const x=T()?.pre?.hs;if(x&&!x.v){x.v=2;if(x.goal==null)for(const n of ['app','out'])if(Array.isArray(x[n]))x[n]=x[n].map(k=>k>=0?[23,13,7,1][k]??k:k)}return x},   /* before v16.4 there were four schools, by number */
+Mo=()=>root.VerdictMonth,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`;
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,quiet=(a,l,x='')=>`<button class="qk-close" data-action="${a}" ${x}>${l}</button>`,opt=(a,i,l,s='',dis='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${dis}><span><span>${esc(l)}</span>${s?`<b>${s}</b>`:''}</span></button>`;
-const begin=()=>{T().pre.hs={i:0,s:null,t:20,left:TURN[0][2],n:{},re:0,seen:[],mock:[],seed:T().pre.seed,use:0};H().s=start(H().seed);save();hub()};
+const begin=()=>{T().pre.hs={v:2,i:0,s:null,t:20,left:TURN[0][2],n:{},re:0,seen:[],mock:[],seed:T().pre.seed,use:0};H().s=start(H().seed);save();hub()};
 /* the family pays what it can in a page of the calendar; the rest is borrowed */
 const Mt=()=>root.VerdictMates,homeK=()=>root.VerdictGear?.homeOf?.(T().pre.seed)??1,debt=()=>{const h=H();return (h.debt||0)+Mt().owed(h.useT||0,homeK())},cost=n=>{const h=H();h.use+=n;h.useT=(h.useT||0)+n};
 const year=()=>2004+H().re,scenes=()=>H().re?AGAIN:SCENE,now=()=>{const h=H();return scenes().findIndex((s,i)=>s[0]===h.i&&!h.seen.includes(i))};

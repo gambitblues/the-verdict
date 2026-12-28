@@ -80,7 +80,7 @@ function pick(i){
 }
 /* the next case, chosen here: a big pair first, then what is already on my desk, then the pair on the table */
 function options(){
- const db=S.realtimeInbox,off=(db?.offers||[]).filter(o=>o.status==='available'&&o.options?.length),card=(o,x,i)=>({title:x.title,tag:x.tag,hook:x.logline,big:!!o.special,slot:o.slot,opt:i});
+ const db=S.realtimeInbox,off=(db?.offers||[]).filter(o=>o.status==='available'&&o.options?.length),card=(o,x,i)=>({title:x.title,tag:x.tag,hook:x.logline,big:!!o.special,slot:o.slot,opt:i,arch:x.archetypeId||''});
  const full=openCases().length>=(root.VerdictDocket?.MAX_ACTIVE||5),sp=!full&&off.find(o=>o.special);if(sp)return sp.options.map((x,i)=>card(sp,x,i));
  const mine=openCases().filter(c=>c.generated).map(c=>({c,on:!!S.cases[c.id].trial4?.quick,h:root.VerdictHeat?.({category:c.contentPack?.category,title:c.name,tag:c.tag})||1})).sort((a,b)=>b.on-a.on||b.h-a.h).slice(0,2)
   .map(({c,on})=>({title:plain(c.name),tag:c.tag,hook:root.VerdictSheets?.hooks?.[c.contentPack?.archetypeId]||'',big:!!c.special,id:c.id,on}));
@@ -89,7 +89,7 @@ function options(){
 function nextCase(){
  if(S.ended)return root.VerdictFinale.open();if(S.turn?.d?.out)return root.VerdictMonth.hub();
  root.VerdictDocket?.sync();const L=options();if(!L.length){ui.modal=null;changeTab('courtList');return}
- modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">사건을 맞게 판단하면 신뢰가 크게 올라요. 틀리면 신뢰가 떨어져요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
+ modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">사건을 맞게 판단하면 신뢰가 크게 올라요. 틀리면 신뢰가 떨어져요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}" data-arch="${esc(o.arch)}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
 }
 /* on the list: how far into the half-year, what is in force, and the seasons so far */
 function strip(){

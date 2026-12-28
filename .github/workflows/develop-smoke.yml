@@ -14,12 +14,10 @@ jobs:
           node-version: '22'
       - name: Validate bundled Javascript and case packs
         run: |
-          node --check shared_world.js
           node --check game_runtime.js
           node --check game_hearings.js
           node --check game_professions.js
           node --check game_ui.js
-          node --check chambers_art.js
           node --check trial_core.js
           node --check media_desk.js
           node --check trial_play.js

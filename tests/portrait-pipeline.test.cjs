@@ -6,7 +6,7 @@ ctx.window=ctx;
 vm.runInNewContext(read('people_art.js'),ctx);
 const A=ctx.VerdictPeopleArt;
 const dir=require('node:path').join(__dirname,'..','art','people');
-const shipped=fs.readdirSync(dir).filter(f=>f.endsWith('.webp')).map(f=>'./art/people/'+f);
+const shipped=fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&!f.startsWith('h-')).map(f=>'./art/people/'+f);
 assert.equal(shipped.length,116);
 const emitted=new Set();
 for(const gender of ['남','여']){

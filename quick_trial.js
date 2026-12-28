@@ -86,7 +86,7 @@ function ability(c,t,k){
 /* the trial day turns over between picks; what arrives overnight is shown with the next answer */
 function turnDay(c,st,t){
  if(t.daysDone+1>=t.minDays)return null;
- t.daysDone++;t.day++;t.cards=[];t.nextAt=0;TP().openSession(c,st);window.VerdictV6?.onSessionOpen?.(c,t);t.qLeft=t.qpd;
+ t.daysDone++;t.day++;t.cards=[];t.nextAt=0;TP().openSession(c,st);TP().orders.resolve(c,t);window.VerdictV6?.onSessionOpen?.(c,t);t.qLeft=t.qpd;
  const f=t.witnesses.findIndex(w=>w.attitude==='flip'&&!w.flipped&&w.asked);
  if(f>=0){t.witnesses[f].flipped=true;t.witnesses[f].flipAt=t.heard.length;return `${Q().P(Q().name(t,f),'이')} 밤사이 말을 바꾸겠다고 알려 왔어요.`}
  if(TP().curOf(c)?.late&&!t.lateDone){Q().addLate(c,t);return '밤사이 새 자료가 들어왔어요.'}
@@ -176,17 +176,18 @@ function deliver(c,st,t,v){
 async function go(c){
  const st=c&&S.cases[c.id];if(!st||st.verdict)return false;
  const id=c.contentPack?.archetypeId,V=window.VerdictCurated;
- if(id&&V?.cases?.[id]&&!V.isLoaded(id)){try{await V.load(id)}catch{toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.');return false}}
+ if(id&&V?.cases?.[id]&&!V.isLoaded(id)){try{await V.load(id)}catch{toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.');return false}
+  if(ui.caseId!==c.id||ui.tab!=='court')return false}   // gone elsewhere while the record was on its way
  if(!TP().curOf(c))return false;
  ui.caseId=c.id;ui.tab='court';ui.vsheet=null;const t=TP().ensure(c,st);if(!on(t))return false;
  if(window.VerdictMonth?.off()){window.VerdictMonth.tired();return true}
- const s=t.quick;if(!s&&!t.daysDone&&!t.heard.length&&window.VerdictMonth&&!window.VerdictMonth.canTry()){window.VerdictMonth.tired();return true}if(!s)open(c,t);else if(s.offer)play(c,t);else judge(c,t);return true;
+ const s=t.quick;if(!s&&!t.daysDone&&!t.heard.length&&window.VerdictMonth&&!window.VerdictMonth.canTry()){window.VerdictMonth.tired();return true}if(!s){if(first(c,t).length)open(c,t);else{begin(c,st,t);save();play(c,t)}}else if(s.offer)play(c,t);else judge(c,t);return true;
 }
 function begin(c,st,t){
  if(!t.daysDone&&t.dates?.[t.day]==null)window.VerdictMonth?.pay();t.still=true;
  if((window.VerdictMonth?.turn().st.heart||0)>=70)t.witnesses.forEach((w,i)=>{if(w.attitude==='fear')w.nerve={vague:0,slip:0}});   // people speak more easily to this judge
- if(t.dates?.[t.day]==null){TP().openSession(c,st);TP().orders.resolve(c,t);window.VerdictV6?.onSessionOpen?.(c,t)}
- t.cards=[];t.qLeft=t.qpd;t.quick={n:0,max:total(c,t),last:null};notes(c,t);t.quick.offer=draw(c,t);
+ if(t.dates?.[t.day]==null&&t.daysDone<t.minDays){TP().openSession(c,st);window.VerdictV6?.onSessionOpen?.(c,t)}
+ TP().orders.resolve(c,t);Q().settle(c,t);t.cards=[];t.qLeft=t.qpd;t.quick={n:0,max:total(c,t),last:null};notes(c,t);t.quick.offer=draw(c,t);
 }
 function step(c,st,t,r){
  t.qLeft=t.qpd;   // picks are counted by t.quick, not by the day's questions

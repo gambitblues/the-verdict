@@ -560,7 +560,7 @@ function save(){try{window.VerdictCareerBalance?.advanceEvaluations(S,S.week)}ca
  const build=()=>JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>!BUILT_IN.has(p.packId))});
  try{archiveOld(false)}catch(e){console.warn('archive',e)}
  VerdictStore.save(KEY,build)}
-VerdictStore.onError(()=>{try{archiveOld(true);S.qaLog=(S.qaLog||[]).slice(-50);S.news=(S.news||[]).slice(0,300);localStorage.setItem(KEY,VerdictStore.encode(JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>!BUILT_IN.has(p.packId))})));toast('저장 공간을 정리해 저장했습니다.')}catch{toast('브라우저 저장 공간이 가득 찼습니다. 설정에서 백업 파일을 저장해주세요.')}});
+VerdictStore.onError(()=>{try{archiveOld(true);S.qaLog=(S.qaLog||[]).slice(-50);S.news=(S.news||[]).slice(0,300);localStorage.setItem(KEY,VerdictStore.encode(JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>!BUILT_IN.has(p.packId))})));toast('저장 공간을 정리해 저장했습니다.');return true}catch{toast('브라우저 저장 공간이 가득 찼습니다. 설정에서 백업 파일을 저장해주세요.')}});
 function log(type,title,body){S.journal.unshift({week:S.week,type,title,body});/* 30년 커리어 전체 보존 */}
 /* P3: preserve publicly known source, never hidden case facts. */
 function news(title,body,category='법률신문',source=null){
@@ -777,7 +777,10 @@ function importCasePack(file){
  };
  reader.readAsText(file);
 }
-async function loadPackManifest(notify){
+/* a pack that comes with the game is installed again at every start; the journal hears of it once per version */
+const packNew=p=>{const v=(S.packSeen??={})[p.packId];S.packSeen[p.packId]=p.version;return v!==p.version};
+async function loadPackManifest(notify){window.VerdictPacks={state:'loading'};try{await packManifest(notify)}finally{window.VerdictPacks={state:'done'}}}
+async function packManifest(notify){
  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
  try{
   const path=new URL('./content-packs/index.json',location.href);
@@ -792,7 +795,7 @@ async function loadPackManifest(notify){
     const pack=await r.json();const old=(S.casePacks||[]).find(x=>x.packId===pack.packId);
     if(S.removedPackIds.includes(pack.packId)||old&&old.version===pack.version)continue;
     const install=CasePackEngine.install(S,pack);
-    if(install.ok){count++;log('콘텐츠 업데이트',`${pack.title} 설치`,`${pack.version} · ${install.count}개 원형`);}else errors.push(...install.errors);
+    if(install.ok){count++;if(packNew(pack))log('콘텐츠 업데이트',`${pack.title} 설치`,`${pack.version} · ${install.count}개 원형`);}else errors.push(...install.errors);
    }catch(e){errors.push(e.message||'팩 불러오기 실패');}
   }
   if(count){save();render();}
@@ -809,6 +812,7 @@ function importSave(file){if(!file)return;
  const reader=new FileReader();reader.onload=()=>{
   try{const parsed=JSON.parse(reader.result);const data=parsed.save||parsed;
    if(![1,2,3,4,5].includes(Number(data.version))||!data.cases||!data.market||!Array.isArray(data.journal))throw Error('invalid');
+   data.version=Number(data.version);
    if(!confirm('현재 이 기기의 게임 기록을 백업 파일로 교체할까요?'))return;
    S=data;save();location.reload();
   }catch{toast('올바른 THE VERDICT 저장 파일이 아닙니다.')}
@@ -853,7 +857,7 @@ function init(){
  document.addEventListener('change',e=>{if(e.target?.id==='importFile')importSave(e.target.files?.[0]);if(e.target?.id==='casePackFile')importCasePack(e.target.files?.[0])});
  document.addEventListener('input',e=>{if(e.target?.id==='personalNotes'){S.notes=e.target.value;save()}});
  worldTick();
- if(window.__VERDICT_STARTER_PACK&&!S.removedPackIds.includes(window.__VERDICT_STARTER_PACK.packId)){const r=CasePackEngine.install(S,window.__VERDICT_STARTER_PACK);if(r.ok)log('콘텐츠 업데이트','기본 사건팩 설치',`${r.count}개 원형 · ${window.__VERDICT_STARTER_PACK.version}`);}
+ if(window.__VERDICT_STARTER_PACK&&!S.removedPackIds.includes(window.__VERDICT_STARTER_PACK.packId)){const r=CasePackEngine.install(S,window.__VERDICT_STARTER_PACK);if(r.ok&&packNew(window.__VERDICT_STARTER_PACK))log('콘텐츠 업데이트','기본 사건팩 설치',`${r.count}개 원형 · ${window.__VERDICT_STARTER_PACK.version}`);}
  save();render();if(!S.name)setup();
  if(location.protocol==='http:'||location.protocol==='https:')loadPackManifest(false);
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
