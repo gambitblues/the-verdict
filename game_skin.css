@@ -421,7 +421,7 @@ body:has(.mo-hub.pre) .main{padding-bottom:16px!important;margin-left:0!importan
 .mo-acts.five{grid-template-columns:repeat(5,minmax(0,1fr))!important}.mo-acts.five b{font-size:12px;letter-spacing:-.04em}.mo-acts.five small{font-size:11px}
 /* ---------- v15 campus: map, timetable, rings, departures (campus.js) ---------- */
 .ca-map{position:relative;aspect-ratio:9/10;margin:0 -6px;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px #0003}@media(min-aspect-ratio:1/1){.ca-map{width:min(100%,calc((100dvh - 250px)*.9));margin:0 auto}}
-.ca-map>svg{position:absolute;inset:0;width:100%;height:100%}
+.ca-map>svg,.ca-map>.mk-ground{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mk-pin .st{width:100%;height:100%;border-radius:inherit;object-fit:cover}
 .ca-map button{position:absolute;display:grid;justify-items:center;gap:0;min-width:74px;min-height:44px;padding:0;border:0;background:none;font:inherit;transform:translate(-50%,-58%);touch-action:manipulation}
 .ca-map button b{padding:5px 11px;border-radius:999px;background:rgba(14,20,29,.9);box-shadow:0 2px 6px #0007;color:#fff;font-size:13px;white-space:nowrap}.ca-map button:active{transform:translate(-50%,-55%)}.ca-map button:focus-visible{outline:3px solid #f0c869;border-radius:14px}
 .ca-who{display:flex;margin-bottom:-5px}.ca-who .ca-ring+.ca-ring{margin-left:-12px}
