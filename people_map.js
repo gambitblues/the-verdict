@@ -42,7 +42,7 @@ function circles(){
   if(g.press.length>=8)break;g.press.push({id,name:r.name,role:r.outlet+' 기자',trust:trust(id),act:`data-action="reporter" data-i="${i}"`})}
  return g;
 }
-const GROUPS=[['court','법원 동료','#b08a3e',-90],['bar','법정의 법조인','#5b6b82',20],['press','언론','#3f7f72',160]];
+const GROUPS=[['court','법원 동료','#80601f',-90],['bar','법정의 법조인','#5b6b82',20],['press','언론','#2f6a5e',160]];
 const lineColor=v=>v>=55?'#3f8f5a':v>=20?'#a8a399':'#c8442f';
 
 /* ---------- 관계도 ---------- */
@@ -55,10 +55,10 @@ function radial(g){
   const spread=Math.min(key==='court'?80:100,(n-1)*22);
   items.forEach((p,k)=>{
    const a=(angle+(n>1?-spread/2+spread*k/(n-1):0))*Math.PI/180;
-   const r=Math.min(138,Math.max(66,132-p.trust*0.8)+(k%2?20:0)),x=C+Math.cos(a)*r,y=C+Math.sin(a)*r*0.9;
+   const r=Math.min(146,Math.max(66,126-p.trust*0.7)+(k%2?36:0)),x=C+Math.cos(a)*r,y=C+Math.sin(a)*r*0.9;
    out.push(`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${lineColor(p.trust)}" stroke-width="${(1+p.trust/35).toFixed(1)}" ${p.trust<20?'stroke-dasharray="4 3"':''} opacity=".75"/>`);
-   const w=12+p.name.length*11;
-   nodes.push(`<g class="pm-node" ${p.act}><rect x="${(x-w/2).toFixed(1)}" y="${(y-11).toFixed(1)}" width="${w}" height="22" rx="11" fill="${color}" stroke="#fffdf7" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" class="pm-init">${esc(p.name)}</text></g>`);
+   const w=14+p.name.length*13;
+   nodes.push(`<g class="pm-node" ${p.act}><rect x="${(x-w/2).toFixed(1)}" y="${(y-12).toFixed(1)}" width="${w}" height="24" rx="12" fill="${color}" stroke="#fffdf7" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+4.6).toFixed(1)}" class="pm-init">${esc(p.name)}</text></g>`);
   });
  }
  const me=`<g><circle cx="${C}" cy="${C}" r="24" fill="#1f2d40" stroke="#d9b56a" stroke-width="3"/><text x="${C}" y="${C+5}" class="pm-me">나</text></g>`;
@@ -91,7 +91,7 @@ function caseMap(c){
  let wit='';
  ws.forEach((w,i)=>{const lean=leanOf(c,i,cur),x=wx(i);
   edges+=lean==='p'?ln(x,wy-22,68,220,'#c8442f',true):lean==='d'?ln(x,wy-22,292,220,'#2f62a8',true):ln(x,wy-22,180,240,'#9a9790',true);
-  wit+=box(w.id,x,wy,'증인 · '+String(w.role).slice(0,8),lean)});
+  wit+=box(w.id,x,wy,(r=>r.length>8?r.slice(0,7)+'…':r)(String(w.role).trim()),lean)});if(n)wit+=`<text x="22" y="${wy-30}" class="pm-role">증인</text>`;
  const body=`<svg class="pm-svg pm-case" viewBox="0 0 360 ${H}" role="img" aria-label="${esc(short(c))} 인물관계도">
   ${edges}
   <g><rect x="140" y="14" width="80" height="38" rx="10" fill="#1f2d40"/><text x="180" y="38" class="pm-me" style="font-size:13px">재판장 (나)</text></g>

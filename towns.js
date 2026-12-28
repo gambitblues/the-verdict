@@ -18,7 +18,7 @@ for(const [a,[n,p,g,s]] of Object.entries(REST))GRADE.forEach(([gn,sub,m,tag,dg]
 /* homes of an older save: the average of a place */
 for(const [a,n,p,g,s] of [[S,'서울',[125000,29000,38000],.031,.17],[G,'경기',[56000,20000,21000],.026,.18],...Object.entries(REST).map(([a,v])=>[a,...v])])T[a]={a,n,p,g,s,e:1,out:0,hide:1};
 /* what a tag does, said plainly */
-const TAG={재건축:['오래된 단지예요. 3년 넘게 갖고 있으면 재건축 얘기가 나올 수 있어요','#b8402f'],한강:['창밖에 강이 보여요. 살면 스트레스가 조금씩 줄어요','#2f6ea8'],숲:['뒤가 산이에요. 살면 스트레스가 조금씩 줄어요','#2f7d4f'],학군:['학원 버스가 줄을 서요. 아이와 살면 더 가까워져요','#7a4fb0'],역세권:['지하철이 코앞이에요. 세를 더 받아요','#9a6a10'],신도시:['길이 넓고 새 건물이 많아요. 청약이 자주 나와요','#0f7f86']};
+const TAG={재건축:['오래된 단지예요. 3년 넘게 갖고 있으면 재건축 얘기가 나올 수 있어요','#b8402f'],한강:['창밖에 강이 보여요. 살면 스트레스가 조금씩 줄어요','#285f92'],숲:['뒤가 산이에요. 살면 스트레스가 조금씩 줄어요','#276b43'],학군:['학원 버스가 줄을 서요. 아이와 살면 더 가까워져요','#7a4fb0'],역세권:['지하철이 코앞이에요. 세를 더 받아요','#7d540a'],신도시:['길이 넓고 새 건물이 많아요. 청약이 자주 나와요','#0b656b']};
 const api={TOWN:T,TAG,list:a=>Object.keys(T).filter(k=>!T[k].hide&&T[k].a===a),areaOf:k=>T[k]?.a};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictTowns=api;
 })(typeof window!=='undefined'?window:globalThis);
