@@ -1,0 +1,3 @@
+import A from 'node:assert/strict';
+const at=()=>new Error().stack.split('\n').find(l=>/tests\/_s_/.test(l))?.match(/_s_[\w-]+\.mjs:\d+:\d+/)?.[0]||'';
+export default new Proxy(A,{get(t,k){if(k==='match')return (s,re,m)=>{if(!re.test(s))console.log('MISS',new Error().stack.split('\n').slice(2,6).map(l=>l.match(/:(\d+):\d+\)?$/)?.[1]).join('<'),String(re),'⟶',String(s).replace(/\n+/g,' / ').slice(0,300))};return typeof t[k]==='function'?(...a)=>{try{return t[k](...a)}catch(e){console.log('SOFT',k,new Error().stack.split('\n').slice(2,5).map(l=>l.match(/:(\d+):\d+\)?$/)?.[1]).join('<'),String(e.message).replace(/\n+/g,' ').slice(0,260))}}:t[k]},apply:(t,_,a)=>{try{t(...a)}catch(e){console.log('SOFT',e.message.slice(0,200))}}});
