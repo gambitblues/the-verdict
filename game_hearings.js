@@ -25,7 +25,7 @@ const busy=()=>new Set(openCases().map(c=>c.contentPack?.archetypeId).filter(Boo
  * When every case has been seen (late in a long career) the oldest decided ones come back first; a case in progress
  * or in another open offer never does. */
 const normTitle=s=>String(s||'').replace(/\s+/g,'');
-let titles_=null,titlesOf='';
+let titles_=null,titlesOf=null;
 const titleOf=id=>{const k=(S.casePacks||[]).map(p=>p.packId+p.version+(p.enabled!==false)+(p.archetypes||[]).length).join();if(k!==titlesOf){titlesOf=k;titles_=new Map(candidates().map(y=>[y.a.id,normTitle(y.a.title)]))}return titles_.get(id)||''};
 function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const id=c.contentPack?.archetypeId;if(!id)return;ids.set(id,i);const tt=titleOf(id);if(tt)titles.add(tt)});for(const id of window.VerdictWorkPlay?.seen()||[])if(!ids.has(id))ids.set(id,0);return {ids,titles}}
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
