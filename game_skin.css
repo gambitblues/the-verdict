@@ -683,3 +683,4 @@ body:has(.mo-hub.pre) .sidebar{display:none!important}
  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
  .po-d{animation:none!important;opacity:1;transform:none}
 }
+.hs-town .mo-date{padding:5px 6px 5px 12px;left:8px;top:8px;border-radius:999px;background:rgba(8,12,19,.78);text-shadow:none}.hs-town .mo-date b{font-size:16px}
