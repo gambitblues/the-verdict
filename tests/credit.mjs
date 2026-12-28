@@ -16,7 +16,7 @@ try{const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'blo
  await p.evaluate(()=>{S.turn.w.loan.l3=5000});await shop();assert.ok(await p.locator('#modal-root [data-action="mkBuy"][data-k="lvbrief"]').isDisabled());
  await p.evaluate(()=>{ui.modal=null;const e=document.createElement('button');e.dataset.action='mkGo';e.dataset.k='bank';document.body.append(e);e.click();e.remove()});await tap('mkBank','[data-k="loan"]').catch(async()=>{await p.locator('#modal-root .mk-tabs button').last().click()});await look(/신용 점수/);await shot('bank');
  /* the sheet, and money put aside before anything else */
- await p.evaluate(()=>{S.turn.w.loan={};S.turn.k.debt=0;S.cash=1000;S.salary=400;ui.modal=null;render()});await p.locator('.mo-hub [data-action="bookMoney"]').click();await look(/현금[\s\S]*자산[\s\S]*빚[\s\S]*순자산[\s\S]*먼저 떼어 두기/);await tap('bkSave','[data-i="2"]');await shot('book');
+ await p.evaluate(()=>{S.turn.w.loan={};S.turn.k.debt=0;S.cash=1000;S.salary=400;ui.modal=null;render()});await p.locator('.mo-hub [data-action="bookMoney"]').click();await look(/현금[\s\S]*자산[\s\S]*빚[\s\S]*순자산[\s\S]*비상금 떼어 두기/);await p.locator('#modal-root details[data-bk="pot"]>summary').click();await tap('bkSave','[data-i="2"]');await shot('book');
  const n0=await p.evaluate(()=>VerdictMarket.net());await p.evaluate(()=>{S.turn.d.q=[];VerdictBook.month(S.turn.m)});assert.ok(await p.evaluate(()=>S.turn.bk.pot)>=60);assert.ok(await p.evaluate(()=>VerdictMarket.net())>n0-400);
  await p.evaluate(()=>{S.cash=-40;VerdictBook.month(S.turn.m)});assert.equal(await p.evaluate(()=>Math.round(S.turn.k.debt)),0,'the money put aside goes first');
  /* the machine that writes: every day, every way; the empty precedent; and a company through all its days */

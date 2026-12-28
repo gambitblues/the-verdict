@@ -200,5 +200,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
   - **신문은 무엇이 움직였는지만 말하고 무엇을 사라고 하지 않는다.** 방향은 통찰 50부터. 새 업종이나 회사를 더하면 `LEAN`에 기대는 것을 적고 `tests/bourse.test.cjs`(커플링·규모별 흔들림·2027년 뒤 수·원석 비율)와 `balance.cjs`를 돌린다. 이름은 계속 가명이고 `tests/bourse.test.cjs`가 실제 이름을 막는다.
   - 판사는 투자할 수 있지만 회사 일을 맡지는 못한다(`helpsOf`). 투자한 회사의 사건은 회피가 원칙이고 숨기면 `SEED.held`.
 - v16.5.1(기획자: "글자 크기랑 대비는 먼저 고쳐서"): **글자는 12px 이상, 대비는 4.5 이상.** 새 화면을 만들면 `tests/legible.mjs`의 목록에 넣고 돌린다(200장 넘게 띄워 잰다). 오름은 `#b8322a`, 내림은 `#2c5db8`, 알림 바탕은 `#c9342a`.
+- v16.5.2(기획자: "한 화면에 글이 많은지도 ui랑 접근성 측면에서"): **고르기 전에 읽을 글은 한 줄로.** 설명은 `<details>`로 접고(`ui.ivOpenD`·`ui.bkOpen`이 열린 상태를 기억), 목록에는 이름·종류·숫자만, 소개는 눌렀을 때. 손실 안내는 금액 버튼 앞에 둔다. 창의 이름·초점·`aria-current`는 `polish.js` `reader()` 한 곳이 맡는다. 옛 세이브 옮기기는 `market.js` `W()`가 처음 불릴 때 `VerdictBourse.upgrade()`가 한 번 한다. 상장 전 투자를 더할 때는 `more`, 상장할 때는 `toMarket`, 팔 때 받는 돈은 `net1` 하나만 쓴다.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.

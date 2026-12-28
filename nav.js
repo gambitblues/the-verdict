@@ -31,7 +31,7 @@ const priorTablet=tablet;tablet=function(){return pre()&&!ui.nvSet?youngTablet()
 const page=tab=>!T()||S.ended?empty(tab==='shop'?'쇼핑':'투자','지금은 갈 수 없어요.'):tab==='shop'?shop():invest();
 const priorRender=render;render=function(){priorRender.apply(this,arguments);document.body.classList.toggle('young',!!S?.name&&pre())};
 /* ---- to and fro */
-const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,FROM={left:[36,0],right:[-36,0],up:[0,36],down:[0,-36]};
+const calm=()=>root.VerdictPolish?.still()??matchMedia('(prefers-reduced-motion: reduce)').matches,FROM={left:[36,0],right:[-36,0],up:[0,36],down:[0,-36]};
 function go(tab,dir){changeTab(tab);const m=document.querySelector('.main');if(m&&dir&&!calm()&&m.animate)m.animate([{transform:`translate(${FROM[dir].map(v=>v+'px').join(',')})`,opacity:.35},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
 const free=()=>typeof ui!=='undefined'&&!ui.modal&&S?.name&&!document.querySelector('#verdict-entry,.t4-sheet-veil')&&ui.tab!=='court'&&!root.VerdictStart?.open;
 const sideways=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.matches?.('.t4-pager,input,textarea,select,[contenteditable]'))return true;if(n.scrollWidth>n.clientWidth+8&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true}return false};
