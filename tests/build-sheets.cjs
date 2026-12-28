@@ -64,7 +64,8 @@ const hooks=fs.existsSync(path.join(root,'world-sheets','hooks.json'))?JSON.pars
 /* v13.7: authored story pages per case — beats ("그날") and spoken claims ("엇갈린 말"), world-sheets/story.json; tests/story-text.test.cjs */
 const story=fs.existsSync(path.join(root,'world-sheets','story.json'))?JSON.parse(fs.readFileSync(path.join(root,'world-sheets','story.json'),'utf8')):{};
 const idx='/* THE VERDICT — world-sheet index (built by node tests/build-sheets.cjs; do not edit). Full sheets: case-data/sheet-<id>.json. */\n'
- +'window.VerdictSheets={cases:'+JSON.stringify(stub)+',\npack:'+JSON.stringify(pack)+',\nlinked:'+JSON.stringify(linked)+',\nhooks:'+JSON.stringify(hooks)+',\nstory:'+JSON.stringify(story)+',lazy:true};\n';
+ +'window.VerdictSheets={cases:'+JSON.stringify(stub)+',\npack:'+JSON.stringify(pack)+',\nlinked:'+JSON.stringify(linked)+',\nhooks:'+JSON.stringify(hooks)+',\nstory:'+JSON.stringify(Object.fromEntries(Object.entries(story).map(([k,v])=>[k,{claimA:v.claimA,claimB:v.claimB}])))+   /* the beats were for the scene pages, gone since v16.4 */
+ ',lazy:true};\n';
 const files={[file]:out,[path.join(root,'world_sheets_index.js')]:idx};
 for(const [id,g] of Object.entries(sheets))files[path.join(root,'case-data','sheet-'+id+'.json')]=JSON.stringify(g)+'\n';
 /* every file the game may fetch, for the service worker to keep offline (case-data/manifest.json) */

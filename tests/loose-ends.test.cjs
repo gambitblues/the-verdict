@@ -8,6 +8,8 @@ const painted=new Set(JSON.parse(fs.readFileSync('art/painted.js','utf8').match(
 /* what the game loads is what the worker keeps for offline play, and nothing is left on the shelf */
 for(const f of L)A.ok(sw.includes(`./${f}'`)||f==='viewport_fix.js'&&sw.includes('viewport_fix'),f+' is not kept for offline play');
 const TOOLS=/^(advanced_|curated_cases|world_sheets\.js|sw\.js|match_engine|case_afterlife_engine)/;for(const f of fs.readdirSync('.').filter(f=>/\.(js|css)$/.test(f)))A.ok(L.includes(f)||html.includes(f)||TOOLS.test(f),`${f} is loaded by nobody`);
+/* a mark of nature.js that lost its ‖ would be read aloud as an English word */
+for(const f of L){const m=T[f].match(/[가-힣] ?(?:goal|ask|hide|care|rule|check|bold|gain|ease|frank)(?=[<"'`]| )/);A.ok(!m,`${f}: an English word on a button: ${m?.[0]}`)}
 /* buttons */
 const E={};for(const f of L)for(const re of [/data-action=\\?["']([a-zA-Z]\w*)/g,/(?:btn|quiet|opt|card|tile)\('([a-zA-Z][a-zA-Z0-9]*)'/g])for(const m of T[f].matchAll(re))E[m[1]]??=f;let n=0;
 for(const [k,f] of Object.entries(E)){n++;A.ok(new RegExp(`case ?["']${k}["']|===?["']${k}["']|(?<![\\w.$])${k}[:,}]|\\[[^\\]]*["']${k}["'][^\\]]*\\]\\.includes|data-action=\\\\?.${k}\\\\?.\\]`).test(all),`the button ${k} (${f}) is answered by nobody`)}

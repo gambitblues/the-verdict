@@ -784,7 +784,7 @@
 }
 
 /* the dull brass everywhere money or a purchase is confirmed; no gloss */
-.mk-st button,.ci-cash button,.mk-shop button.buy,.mk-wind button,.mk-big button:not(:disabled),.po-undo button{border:1px solid #7d5d21!important;background:linear-gradient(180deg,var(--c-brass-top),var(--c-brass-bot))!important;color:#211606!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.42),0 3px 0 var(--c-brass-edge)!important}
+.mk-st button,.ci-cash button,.mk-big button:not(:disabled),.po-undo button{border:1px solid #7d5d21!important;background:linear-gradient(180deg,var(--c-brass-top),var(--c-brass-bot))!important;color:#211606!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.42),0 3px 0 var(--c-brass-edge)!important}
 .bk-open{border:1px solid #d5c39c;border-left:3.5px solid #b48a3b;border-radius:5px 12px 12px 5px;background:linear-gradient(180deg,#fffdf8,#f3e8d2);box-shadow:inset 0 1px 0 #fff,0 2px 0 #cfc09b;touch-action:manipulation;transition:transform 110ms cubic-bezier(.2,0,0,1)}.bk-open:active{transform:translateY(2px)}
 /* everything still on one screen: the richer frame is paid for by the picture and the tiles */
 .mo-hub{gap:7px;padding:9px}.mo-top>*{min-height:46px;padding:5px}.mo-stats{padding:6px 2px}.mo-days{padding:5px 8px}.mo-days button{min-height:44px;padding:3px 9px}.mo-acts button{min-height:76px;padding:6px 3px 5px}.mo-acts img{width:36px;height:36px}.mo-go button{min-height:58px!important}
@@ -811,3 +811,5 @@ html{overscroll-behavior-y:none}
 /* before the first job the bar is there too: the pictures give it their room */
 @media(max-width:639px),(max-width:1100px) and (max-aspect-ratio:6/5){.mo-hub.pre .mo-scene{height:clamp(120px,calc(100dvh - 592px),420px)}.mo-hub.pre.high>.hs-town{height:clamp(214px,calc(100dvh - 584px),440px)}body:has(.mo-hub.pre) .main{padding-bottom:calc(var(--nav-total) + 14px)!important}}
 @media(prefers-reduced-motion:reduce){.nv-card{transition:none}}
+.t4-case.one .t4-brief{margin-top:0}.court-play:has(.t4-case.one) .t4-filebar .t4-tabs{display:none}
+.t4-dock.one{padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}.t4-dock.one::before,.t4-dock.one::after{display:none}.t4-dock.one .btn{width:100%;min-height:52px;flex:1}

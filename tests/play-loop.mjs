@@ -32,15 +32,14 @@ try{
  assert.equal(await page.evaluate(()=>{const cs=getComputedStyle(document.querySelector('#toast'));return parseFloat(cs.top)<80}),true,'a toast comes in at the top, away from the buttons');
  // one tap → the first hearing is open and the story is on screen
  await page.locator('[data-action="firstTrial"]').click();
- await page.waitForFunction(()=>/사건의 내막/.test(document.querySelector('#modal-root .modal')?.innerText||''));
- const st=await page.evaluate(()=>({tab:ui.tab,id:ui.caseId,on:S.timelineTrial,open:S.cases[ui.caseId].trial4.dates?.[S.cases[ui.caseId].trial4.day]!=null,truth:S.cases[ui.caseId].trial4.truth}));
- assert.deepEqual([st.tab,st.id,st.on,st.open],['court',pick.id,true,true]);await shot('2-story');
+ await page.waitForFunction(()=>{const t=S.cases[ui.caseId]?.trial4;return ui.tab==='court'&&t?.dates?.[t.day]!=null});
+ const st=await page.evaluate(()=>({tab:ui.tab,id:ui.caseId,open:S.cases[ui.caseId].trial4.dates?.[S.cases[ui.caseId].trial4.day]!=null,truth:S.cases[ui.caseId].trial4.truth}));
+ assert.deepEqual([st.tab,st.id,st.open],['court',pick.id,true]);await shot('2-story');
  // pause: the player can leave, and the card now offers to go on from the same place
- await page.locator('#modal-root [data-do="stop"]').click();
+ await page.evaluate(()=>{ui.modal=null;render()});
  assert.ok(await page.locator('.t4-opening').isVisible(),'the two sides speak on the first day');await shot('3-court');
  await page.evaluate(()=>changeTab('courtList'));assert.match(await page.locator('.pl-first').innerText(),/이어서 재판하기/);
- await page.locator('[data-action="firstTrial"]').click();assert.match(await text(),/사건의 내막/);
- await page.locator('#modal-root [data-do="stop"]').click();
+ await page.locator('[data-action="firstTrial"]').click();assert.equal(await page.evaluate(()=>ui.tab),'court');await page.evaluate(()=>{ui.modal=null;render()});
  console.log('  ✓ first trial: one recommended case, one tap into the first hearing, resumes from the same place');
  // sentence it (a sexual-offence case has no card to share, so then a killing is sentenced instead)
  await page.evaluate(()=>{const c=CASES.find(x=>x.id===ui.caseId);if(!/추행|강간|성폭력|촬영|스토킹|sexual/.test([c.tag,c.name,c.contentPack.category].join(' ')))return;S.cases[c.id].referred=true;

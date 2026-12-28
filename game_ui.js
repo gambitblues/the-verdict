@@ -170,7 +170,7 @@ tabletInner=function(){
  if(ui.tabletTab==='career')return careerChronicle();
  if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2><p class="muted small">언론사 이름은 실제지만 기사와 사건은 모두 지어낸 이야기예요.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
  if(ui.tabletTab==='social')return '<h2>시민광장 · 여론</h2><p class="muted small">가상 이용자들의 의견입니다. 댓글 수나 여론은 증거가 아닙니다.</p>'+(window.VerdictMedia?.socialFeed(90)||'');
- if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 로그인하면 다른 기기에서도 이어서 할 수 있습니다.</p>';
+ if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><div class="t4-row">'+(window.VerdictJuice?.chip?.()||'')+'</div><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 로그인하면 다른 기기에서도 이어서 할 수 있습니다.</p>';
  return tabletBase();
 };
 tablet=function(){

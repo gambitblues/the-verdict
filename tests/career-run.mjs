@@ -16,7 +16,7 @@ const judge=async w=>{await p.evaluate(()=>{const c=CASES.find(x=>x.id===ui.case
  await p.locator('[data-action="t4confirm"]').click();await p.waitForFunction(()=>!!S.cases[ui.caseId].verdict)};
 // 1) the docket always has two pairs, and the next hearing opens at once
 assert.equal(await p.evaluate(()=>S.realtimeInbox.offers.filter(o=>o.status==='available').length),2);
-await open('adv-cr-028','didnt');await p.evaluate(()=>{S.timelineTrial=true;VerdictTrialPlay.start()});await p.locator('#modal-root [data-do="stop"]').click();
+await open('adv-cr-028','didnt');await p.evaluate(()=>{VerdictTrialPlay.start();ui.modal=null;render()});
 await p.evaluate(()=>{S.cases[ui.caseId].trial4.cards=[];render()});await p.locator('.t4-dock [data-action="t4end"]').click();if(await p.locator('#modal-root [data-action="t4end"]').count())await p.locator('#modal-root [data-action="t4end"]').click();
 assert.ok(!/분 뒤|현실 시각/.test(await modal()));await s('1-end');await p.locator('[data-action="t4next"]').click();
 assert.deepEqual(await p.evaluate(()=>{const t=S.cases[ui.caseId].trial4;return [t.day,t.dates[2]!=null,t.dates[2]>t.dates[1]]}),[2,true,true],'the next hearing opens at once, on a later game day');
