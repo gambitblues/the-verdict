@@ -25,7 +25,7 @@ function numbers(){const hub=$('.mo-hub:not(.high)');if(!hub||$('#modal-root .mo
 function roll(el,a,b){const t0=performance.now(),f=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/520),k=1-Math.pow(1-p,3);el.textContent=Math.round(a+(b-a)*k);if(p<1)requestAnimationFrame(f);else el.textContent=b};el.textContent=a;requestAnimationFrame(f)}
 /* ---- a shut door says why */
 const WHY=[[/지원할 수 있어요|부터$|쯤이면|했어요|갔어요|들었어요|다 들|반년에 한 번|떨어졌|필요해요|조용해요/,x=>x],[/만 원|억/,()=>'가진 돈으로는 아직 모자라요.']];
-function why(b){if(b.dataset.why)return b.dataset.why;const line=[...b.querySelectorAll('small,b,em')].map(x=>x.innerText.split('\n')[0].trim()).find(x=>WHY.some(([re])=>re.test(x)));if(b.title)return b.title;if(line)for(const [re,f] of WHY)if(re.test(line))return f(line);if(S.turn&&b.closest('.mo-hub'))return S.turn.ap<1?'이번 달 날짜를 다 썼어요.':'지금은 날짜나 능력이 모자라요.';return '지금은 고를 수 없어요.'}
+function why(b){if(b.dataset.why)return b.dataset.why;const line=[...b.querySelectorAll('small,b,em')].map(x=>x.innerText.split('\n')[0].trim()).find(x=>WHY.some(([re])=>re.test(x)));if(b.title)return b.title;if(line)for(const [re,f] of WHY)if(re.test(line))return f(line);if(S.turn&&b.closest('.mo-hub'))return S.turn.ap<1?'이번 달에 쓸 수 있는 날을 다 썼어요.':'남은 날이 부족하거나 능력치가 낮아서 지금은 고를 수 없어요.';return '지금은 고를 수 없어요.'}
 addEventListener('pointerup',e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('button:disabled');if(!b||!at||Math.hypot(at.x-e.clientX,at.y-e.clientY)>12||b.closest('.hs-left'))return;toast(why(b))},{passive:true});
 /* ---- done already, and undone if asked */
 let bar=null,timer=0;

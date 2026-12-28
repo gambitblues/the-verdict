@@ -40,7 +40,7 @@ for(const id of IDS)for(let s=0;s<9;s++){const a=M.homeWorth(id,2025.95,s),b=M.h
 /* the road to work: next door is one, the far end four, a car saves one */
 A.equal(M.far('seoul','seoul'),0);A.equal(M.far('seoul','gyeonggi'),1);A.equal(M.far('seoul','jeonnam'),4);A.equal(M.far('jeju','seoul'),4);for(const a in M.AREA)for(const b in M.AREA)A.equal(M.far(a,b),M.far(b,a),a+b);A.equal(M.road(0,false),0);A.ok(M.road(1,true)<M.road(1,false));A.ok(M.road(4,false)<=4);
 /* a rotten deposit: villas most, and a register read by somebody who knows the law tells */
-{const rate=k=>mean(Array.from({length:4000},(_,s)=>+M.rotten(s,'ilsan-'+k,2030)));A.ok(rate('villa')>rate('off')&&rate('off')>rate('apt')&&rate('villa')<.3);const tells=l=>mean(Array.from({length:2000},(_,s)=>+/떼어 보니/.test(M.register(s,'mia-villa',2030,l))));A.ok(tells(70)>.8&&tells(35)<.4)}
+{const rate=k=>mean(Array.from({length:4000},(_,s)=>+M.rotten(s,'ilsan-'+k,2030)));A.ok(rate('villa')>rate('off')&&rate('off')>rate('apt')&&rate('villa')<.3);const tells=l=>mean(Array.from({length:2000},(_,s)=>+!/한눈에 파악하기/.test(M.register(s,'mia-villa',2030,l))));A.ok(tells(70)>.8&&tells(35)<.4)}
 {let now='seoul',n={};for(let s=0;s<300;s++)for(let i=1;i<13;i++){const p=M.posting(s,i,now);A.ok(M.AREA[p]&&p!==now);n[p]=(n[p]||0)+1;now=p}A.equal(Object.keys(n).length,10);A.ok(n.seoul/3600>.12&&n.seoul/3600<.4)}
 {const all=[...M.PAST,...M.NEXT];A.ok(all.length>=200,all.length+' written by hand');A.equal(new Set(all.map(f=>f[1])).size,all.length);A.equal(new Set(all.map(f=>f[3])).size,all.length);for(const f of all)A.ok(M.IND[X.ind(f[0])],f[0])}
 /* a lot, an old block, the bank */

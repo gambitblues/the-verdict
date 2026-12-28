@@ -28,7 +28,7 @@ modal=function(t,b,f){let x=paint(b,me());
  if(pend&&T()){const k=pend,c=T().na??={},l=level(c[k]);pend=null;c[k]=(c[k]||0)+1;const up=level(c[k])>l;x+=`<p class="way-up ${up?'big':''}"><b>${KIND[k][0]}</b>${up?`${KIND[k][2]}이 됐어요. ${KIND[k][4]}`:`+1`}</p>`}
  return raw(plain(t),x,paint(f,me()))};
 const before=clicker;
-clicker=function(e){const b=e.target.closest?.('.qk-opt,.t4-q');pend=b&&!b.disabled&&!b.dataset.short?b.querySelector('.way')?.dataset.w||null:null;try{return before(e)}finally{if(pend)pend=null}};
+clicker=function(e){const b=e.target.closest?.('.qk-opt,.t4-q,.choice');pend=b&&!b.disabled&&!b.dataset.short?b.querySelector('.way')?.dataset.w||null:null;try{return before(e)}finally{if(pend)pend=null}};
 /* beside the age, everywhere there is a home */
 const chip=()=>{const k=me();return k?`<button type="button" class="way-me" data-action="statOpen" aria-label="내 성격: ${KIND[k][1]}">${KIND[k][0]}</button>`:''};
 const panel=()=>{const c=C(),L=KINDS.filter(k=>c[k]).sort((a,b)=>c[b]-c[a]).slice(0,5);if(!L.length)return '';const m=me();

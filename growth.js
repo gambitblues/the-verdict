@@ -11,11 +11,11 @@
 (root=>{
 'use strict';
 const K5=['insight','law','heart','body','fame'],TIER=[30,45,60,80],MAXUP=10;
-const RANK={insight:['보이는 만큼 본다','얼굴을 본다','손을 본다','안 한 말을 듣는다','거짓말이 들린다'],
- law:['조문을 찾는다','조문이 떠오른다','빈틈이 보인다','한 줄로 쓴다','법이 못 본 데를 안다'],
+const RANK={insight:['보이는 만큼 본다','얼굴을 본다','손을 본다','속마음을 읽는다','거짓말이 들린다'],
+ law:['조문을 찾는다','조문이 떠오른다','빈틈이 보인다','한 줄로 쓴다','법의 한계를 안다'],
  heart:['미안해한다','옆에 앉는다','끝까지 듣는다','같이 버틴다','말없이도 안다'],
  body:['숨이 찬다','계단을 오른다','밤을 버틴다','첫차를 탄다','먼저 도착한다'],
- fame:['아무도 모른다','복도에서 인사받는다','이름을 묻는다','이름으로 찾아온다','이름이 먼저 도착한다']};
+ fame:['아무도 모른다','복도에서 인사받는다','이름을 묻는다','이름으로 찾아온다','어딜 가도 알아본다']};
 const tierOf=v=>TIER.filter(x=>v>=x).length;
 /* [title, text, three ways]: 30 is a first time, 80 the same place again */
 const WALL={
@@ -106,7 +106,7 @@ const WALL={
    ['제 옛날 글부터 같이 볼까요?‖ease','내가 예전에 쓴 글을 보여 주자 둘이 배를 잡고 웃었습니다. 나도 이제야 그 글을 보며 웃을 수 있었습니다.',{stress:-17,heart:4,top:1},'calm']]]};
 /* the one thing. Four scenes: school · before the robe · on the bench · years later (two endings). way: hard faces it (2) · warm asks for a hand (1) · calm hides it (0) */
 const WEAK={
- insight:{n:'사람을 못 알아보는 일',s:[
+ insight:{n:'사람 속을 잘 못 읽는 일',s:[
   ['나만 몰랐던 일','같은 방을 쓰는 하늘이가 방값을 내느라 한 달 동안 끼니를 거른 걸 이제야 알았습니다. 나만 모르고 있었습니다.‖하늘이 일을 알고 뭘 먼저 할까요?',
    ['그동안 놓친 게 뭔지 짚어 본다‖check','돌이켜 보니 하늘이가 “먹었어”라고 한 스물두 번을 다 믿었습니다. 수첩에 ‘두 번 묻기’라고 적었습니다.',{insight:9,stress:5},'hard'],
    ['재하에게 어떻게 알았는지 묻는다‖ask','재하가 “허리띠 구멍이 하나 늘었잖아”라고 했습니다. 그 뒤로 재하 옆에 앉아 친구들한테 어떤 변화가 있는지 살피는 법을 배웠습니다.',{insight:6,heart:5},'warm'],
@@ -119,7 +119,7 @@ const WEAK={
    ['그때 왜 말 안 했는지 묻는다‖frank','“너무 믿고 계셔서요”라는 답을 듣고 그날부터 함께 재판하는 판사들에게 먼저 의견을 물었습니다. 내 생각은 맨 마지막에 말합니다.',{insight:10,law:3,stress:6},'hard'],
    ['옆 판사에게 증인을 함께 봐 달랜다‖ask','부탁한 뒤로 증인에게 질문을 마칠 때마다 옆 판사가 쪽지를 건넵니다. ‘세 번째 대답 때 시계 봄’처럼 내가 놓친 점이 적혀 있습니다.',{insight:6,heart:6},'warm'],
    ['그 판결문은 다시 읽지 않는다‖hide','판결문 파일을 닫고 그 뒤로는 우는 증인이 나오면 서류만 봤습니다. 눈물을 보면 또 그 말을 믿을까 봐서였습니다.',{stress:9,law:4},'calm']],
-  ['두 번 묻기',['젊은 사람이 묻습니다. “어떻게 그렇게 사람을 잘 보세요?” 웃음이 나왔습니다. 제일 못하던 일입니다. 낡은 수첩 첫 장에 아직 적혀 있습니다. ‘두 번 묻기.’','또 속았습니다. 이번에는 세탁소 주인이었습니다. 평생 이렇습니다. 집에 오는 길에 하늘이에게 전화했더니 한참 웃습니다. “너는 그래서 좋아. 의심을 못 하잖아.”']]]},
+  ['두 번 묻기',['젊은 사람이 “어떻게 그렇게 사람을 잘 보세요?”라고 묻자 예전에 사람 속을 잘 못 읽던 때가 떠올라 웃었습니다. 낡은 수첩 첫 장에는 아직도 ‘두 번 묻기’라고 적혀 있습니다.‖사람 보는 눈을 키운 얘기를 어떻게 할까요?','이번에는 세탁소 주인에게 또 속았습니다. 집에 오는 길에 하늘이에게 전화했더니 한참 웃더니 말했습니다. “너는 그래서 좋아. 의심을 못 하잖아.”‖아직도 남의 말을 잘 믿는데 뭘 할까요?']]]},
  law:{n:'외워지지 않는 법',s:[
   ['열 번 읽은 한 쪽','옆자리 재하는 벌써 다음 장을 읽는데 나는 같은 쪽을 열 번 읽고도 책을 덮으면 아무것도 기억나지 않습니다.‖기억에 안 남는 쪽을 어떻게 할까요?',
    ['열한 번째로 다시 읽는다‖goal','계속 읽으니 스무 번째에 첫 줄이 기억났습니다. 한 줄에 스무 번씩 읽어도 졸업 전까지는 간신히 다 읽을 수 있었습니다.',{law:9,stress:6},'hard'],
@@ -133,7 +133,7 @@ const WEAK={
    ['네, 지금 같이 고치죠‖check','그 자리에서 고치며 “또 있나?” 하고 물으니 하나 더 나왔습니다. 그날부터 초안 맨 위에 ‘틀린 데를 찾아 주십시오’라고 씁니다.',{law:10,heart:3,stress:4},'hard'],
    ['네, 저한테 좀 가르쳐 주세요‖ask','점심마다 법 조항 하나를 이야기로 풀어 달라고 부탁했습니다. 막내 판사가 “저도 말하다 보니 이제 알겠어요” 하고 웃었습니다.',{law:7,heart:5},'warm'],
    ['고마워요, 혼자 볼게요‖hide','문을 닫고 혼자 법전을 펴 보니 아는 조항이었습니다. 아는 걸 틀렸다는 게 더 속상했습니다.',{law:5,stress:7},'calm']],
-  ['귀로 외운 법',['로스쿨에서 강의를 부탁합니다. 제목은 ‘법을 쉽게 말하는 법’. 떡과 그릇 이야기를 했더니 맨 뒤에서 누가 웁니다. 열 번 읽어도 안 외워지는 학생이었습니다.','여전히 조문 번호를 틀립니다. 같이 일하는 사람들이 돌아가며 찾아 줍니다. 이제는 놀이가 됐습니다. 못 찾은 사람이 커피를 삽니다.']]]},
+  ['귀로 외운 법',['로스쿨에서 ‘법을 쉽게 말하는 법’이라는 제목으로 강의하며 재하에게 배운 떡과 그릇 이야기를 했습니다. 맨 뒷자리에서 법을 열 번 읽어도 못 외운다는 학생이 울었습니다.‖법을 쉽게 외우게 된 얘기를 어떻게 할까요?','여전히 법 조항 번호를 틀려서 동료들이 돌아가며 맞는 번호를 찾아 줍니다. 이제는 번호를 못 찾은 사람이 커피를 사는 놀이가 됐습니다.‖아직도 법 조항 번호를 틀리니 뭘 할까요?']]]},
  heart:{n:'위로를 못 하는 일',s:[
   ['장례식장에서 한 말','재하 할머니 장례식장에서 무슨 말을 해야 할지 몰라 재하에게 “시험 범위 나왔어”라고 했습니다. 재하가 나를 쳐다보고 하늘이가 내 발을 밟았습니다.‖재하에게 어떻게 마음을 전할까요?',
    ['다음 날 찾아가 솔직히 말한다‖frank','이튿날 “할 말을 몰라서 그랬어”라고 털어놓자 재하가 웃었습니다. “알아. 네가 제일 늦게까지 있었잖아.”',{heart:9,stress:3},'hard'],
@@ -147,7 +147,7 @@ const WEAK={
    ['저녁에 유족에게 편지를 쓴다‖care','그날 저녁 유족에게 편지를 썼지만 판사라서 보내지는 못했습니다. 다음 선고부터는 마지막에 10초 동안 아무 말 없이 기다렸습니다.',{heart:10,stress:5},'hard'],
    ['법정 경위에게 조언을 구한다‖ask','30년 일한 법정 경위가 “저는 문을 천천히 닫습니다”라고 했습니다. 다음부터 나도 선고가 끝나면 서류를 천천히 덮었습니다.',{heart:7,insight:4},'warm'],
    ['규정대로 했으니 넘어간다‖rule','규정대로 했다고 생각하면서도 집에 올 때까지 ‘틀린 건 없었다’는 말을 다섯 번 되뇌었습니다.',{law:4,stress:8},'calm']],
-  ['10초',['어려운 말을 하고 나면 10초를 비웁니다. 이제는 주변 사람들도 그렇게 합니다. 누가 시작했는지 아무도 모릅니다. 오늘은 그 10초에 맞은편 할머니가 고개를 숙였습니다. 나도 숙였습니다.','결국 말로 하는 위로는 못 배웠습니다. 대신 재하 할머니 장례식 때처럼 늘 끝까지 앉아 있습니다. 하늘이가 말합니다. “네가 있으면 다들 늦게까지 있어도 되는 줄 알아.”']]]},
+  ['10초',['상대가 듣기 힘든 말을 한 뒤에는 나도 주변 사람들도 10초 동안 말없이 기다립니다. 오늘은 그 10초 동안 맞은편 할머니가 고개를 숙여서 나도 함께 숙였습니다.‖10초씩 기다리게 된 얘기를 어떻게 할까요?','여전히 위로할 말을 잘 못 찾아서 재하 할머니 장례식 때처럼 끝까지 곁에 앉아 있습니다. 하늘이가 말합니다. “네가 있으면 다들 늦게까지 있어도 되는 줄 알아.”‖위로할 말이 아직도 어렵다면 뭘 할까요?']]]},
  body:{n:'먼저 지치는 몸',s:[
   ['약수터에 혼자 남다','학교에서 단체로 등산을 왔는데 다들 정상에 도착하고 나만 아직 약수터에 있습니다. 정상에서 친구들이 내 이름을 부릅니다.‖약수터에서 정상까지 어떻게 갈까요?',
    ['혼자서라도 끝까지 올라간다‖goal','끝까지 올라가 보니 다들 내려가고 정상에는 아무도 없었습니다. 해가 지는 모습을 제일 좋은 자리에서 혼자 봤습니다.',{body:10,stress:4},'hard'],
@@ -161,7 +161,7 @@ const WEAK={
    ['5분만 쉬었다 가자고 한다‖frank','쉬자고 하자 다들 기다렸다는 듯 주저앉았습니다. 앉은 곳은 증인이 창문을 봤다고 한 자리였는데 거기선 창문이 보이지 않았습니다.',{body:7,insight:7,stress:2},'hard'],
    ['피고인이 내민 손을 잡는다‖ask','손을 잡자 피고인이 “여기 40년 살아서 아는데 이쪽이 덜 가팔라요”라며 길을 안내했습니다. 기록에 없던 그 길로는 12분이 걸렸습니다.',{heart:7,insight:4},'warm'],
    ['이를 악물고 계속 올라간다‖bold','억지로 올라갔더니 숨을 고르느라 현장을 하나도 살피지 못했습니다. 이튿날 혼자 다시 갔습니다.',{body:4,stress:8},'calm']],
-  ['제일 좋은 자리',['산악회에서 맨 뒤를 맡았습니다. 제일 늦는 사람과 걷는 자리입니다. 정상에 닿으니 다들 내려간 뒤였습니다. 해가 집니다. 옆 사람이 말합니다. “여기가 제일 좋은 자리네요.”','몸은 끝까지 남들만큼은 안 됐습니다. 대신 언제 쉬어야 하는지는 누구보다 잘 압니다. 같이 일하는 사람들이 내가 물을 마시면 다 같이 마십니다.']]]},
+  ['제일 좋은 자리',['산악회에서 맨 뒤를 맡아 가장 느린 사람과 함께 정상에 오르니 다들 내려간 뒤였습니다. 지는 해를 보며 옆 사람이 말합니다. “여기가 제일 좋은 자리네요.”‖끝까지 산을 오르게 된 얘기를 어떻게 할까요?','여전히 남들보다 빨리 지치지만 언제 쉬어야 하는지는 누구보다 잘 압니다. 내가 물을 마시면 같이 일하는 사람들도 다 같이 물을 마십니다.‖아직도 쉽게 지치는데 뭘 할까요?']]]},
  fame:{n:'사람들 앞에 서는 일',s:[
   ['떨리는 발표 원고','학생들 앞에서 발표하려는데 손이 떨려 원고 글씨가 안 보입니다. 맨 앞자리 학생에게는 종이가 떨리는 소리까지 들립니다.‖떨리는 손으로 발표를 어떻게 시작할까요?',
    ['긴장했다고 먼저 말한다‖frank','“지금 많이 떨립니다”라고 하자 다들 웃었고 손도 떨리지 않았습니다. 발표가 끝날 무렵엔 목소리도 커졌습니다.',{fame:9,stress:3},'hard'],
@@ -175,10 +175,10 @@ const WEAK={
    ['종이를 내려놓고 말한다‖bold','종이를 내려놓고 피고인을 보며 외운 데까지만 말했습니다. 이튿날 신문에는 ‘판사는 카메라를 한 번도 보지 않았다’고 실렸습니다.',{fame:9,heart:4,stress:4},'hard'],
    ['옆 판사에게 종이를 잡아 달랜다‖ask','옆 판사와 종이 한 장을 같이 잡자 화면에 두 사람의 손이 나왔습니다. 사람들은 그 장면을 가장 오래 이야기했습니다.',{fame:6,heart:6},'warm'],
    ['떨리는 티가 안 나게 빨리 읽는다‖hide','4분 걸릴 내용을 2분 만에 읽었더니 방청석에서 누군가 물었습니다. “유죄야, 무죄야?”',{stress:8,law:2},'calm']],
-  ['떨리는 목소리',['졸업식 축사를 부탁받았습니다. 천 명입니다. 마이크 앞에서 말했습니다. “지금 많이 떨립니다.” 천 명이 웃었습니다. 스무 해 넘게 같은 말로 시작했고, 이제 떨리지 않습니다. 그래도 그 말로 시작합니다.','끝내 사람들 앞은 무섭습니다. 축사는 늘 거절합니다. 대신 편지를 씁니다. 학교 벽에 그 편지가 붙어 있답니다. 가 보지는 못했습니다.']]]}};
+  ['떨리는 목소리',['졸업식 축사를 “지금 많이 떨립니다”로 시작하자 천 명이 웃었습니다. 스무 해 넘게 이 말로 시작하다 보니 이제는 떨리지 않지만 첫마디는 그대로입니다.‖긴장을 이겨 낸 얘기를 어떻게 할까요?','여전히 사람들 앞에 서기가 무서워 축사를 부탁받으면 거절하고 편지를 써 보냅니다. 학교 벽에 그 편지가 붙어 있다는데 직접 가 보지는 못했습니다.‖아직도 남들 앞에 서기 어렵다면 뭘 할까요?']]]}};
 /* the last of the four: three ways to keep it, whichever way it went */
-const LAST={open:[['이 얘기를 처음부터 해 준다','제일 못하던 일로 시작하는 얘기는 다들 끝까지 들었습니다. 다 듣고 누가 말했습니다. “저도 되겠네요.”',{fame:9,top:10},'hard'],['그때 옆에 있던 사람에게 전화한다','“기억나?” “그걸 어떻게 잊어.” 혼자 한 일이 아니었습니다. 전화기 두 대가 같이 뜨거워졌습니다.',{heart:12,top:10},'warm'],['혼자 웃고 만다','아무도 모르는 승리가 제일 달았습니다. 창문에 비친 얼굴이 조금 어려 보였습니다.',{stress:-20,top:10},'calm']],
- keep:[['그래도 하나만 더 해 본다','잘되지는 않았습니다. 어제보다 하나 나았습니다. 이 나이에 그런 게 남아 있다는 게 좋았습니다.',{stress:-4,top:6},'hard'],['곁에 있는 사람에게 고맙다고 한다','“이제 와서?” 그러면서도 전화를 안 끊었습니다. 못하는 게 있어서 생긴 사람들입니다.',{heart:12,top:3},'warm'],['그냥 이런 사람이라고 한다','말하고 나니 어깨가 내려갔습니다. 평생 들고 있던 걸 그제야 봤습니다.',{stress:-22,top:3},'calm']]};
+const LAST={open:[['처음부터 다 이야기한다‖frank','처음엔 얼마나 서툴렀는지부터 얘기했더니 다들 끝까지 들었습니다. 한 사람이 “저도 할 수 있겠네요”라고 했습니다.',{fame:9,top:10},'hard'],['그때 곁에 있던 사람에게 전화한다‖care','그때 곁에 있던 사람에게 전화해 “기억나?”라고 묻자 “그걸 어떻게 잊어”라는 답이 돌아왔습니다. 둘이 휴대폰이 뜨거워질 때까지 그때 얘기를 했습니다.',{heart:12,top:10},'warm'],['혼자 웃고 만다‖hide','예전에는 못하던 일을 이제는 해낸다는 생각에 혼자 웃었습니다. 창문에 비친 내 얼굴이 조금 어려 보였습니다.',{stress:-20,top:10},'calm']],
+ keep:[['한 번 더 도전한다‖bold','한 번 더 해 봤더니 여전히 서툴러도 어제보다는 조금 나아졌습니다. 이 나이에도 실력이 늘 수 있다는 게 좋았습니다.',{stress:-4,top:6},'hard'],['곁에 있어 줘서 고맙다고 한다‖care','내가 서툴 때마다 도와준 사람에게 전화로 고맙다고 했습니다. “이제 와서?”라고 하면서도 전화를 끊지 않았습니다.',{heart:12,top:3},'warm'],['원래 이런 사람이라고 말한다‖frank','원래 이런 사람이라고 입 밖에 내고 나니 마음이 편해졌습니다. 평생 이걸 꼭 잘해야 한다고 생각하며 살았습니다.',{stress:-22,top:3},'calm']]};
 /* the gift is wrong */
 const TRAP={
  insight:['표정만 보고 내린 판단','법정에서 한 사람의 표정을 보자마자 거짓말이라고 확신했습니다. 십 년 넘게 사람을 봐 왔는데 이번엔 사건 기록이 내 판단과 맞지 않습니다.‖표정과 기록 중 무엇을 믿을까요?',
@@ -192,23 +192,23 @@ const TRAP={
  fame:['선고 전부터 난 기사','선고를 앞두고 내 판결을 기대하는 사람들이 법정 앞에 모였습니다. 기사에는 ‘이번에도 시원한 판결 기대’라고 났지만 사건 기록을 보면 기대대로 판결하기 어렵습니다.‖사람들의 기대에 어떻게 대응할까요?',
   ['사건 기록대로 선고한다‖rule','기록대로 선고하자 처음으로 야유를 들었습니다. 넉 달 뒤 진상이 밝혀져 내 판단이 옳았다는 걸 알았지만 그때는 아무도 법정에 오지 않았습니다.',{law:9,insight:5,fame:-3,stress:6},'hard'],['판결 이유를 쉽게 풀어 쓴다‖care','판결문 앞에 ‘기대와 다른 판결을 내린 이유’라는 글을 한 장 붙였습니다. 화가 난 사람들이 그 한 장을 돌려 읽었습니다.',{heart:8,law:5},'warm'],['한 달 동안 기사를 안 본다‖hide','기사를 안 보겠다고 하자 배석 판사가 신문을 숨겨 줬습니다. 한 달 뒤 신문을 펼쳐 보니 내 이름이 없었습니다. 그날은 잠이 잘 왔습니다.',{stress:-14,insight:3},'calm']]};
 /* what people call this judge: strongest ability × the way of choosing */
-const NICK={insight:{hard:'숨길 수 없는 판사',warm:'눈을 맞추는 판사',calm:'가만히 보는 판사'},law:{hard:'한 줄도 안 넘기는 판사',warm:'쉽게 말해 주는 판사',calm:'걸어 다니는 법전'},heart:{hard:'자리를 안 뜨는 판사',warm:'손수건 판사',calm:'오래 듣는 판사'},body:{hard:'불이 안 꺼지는 방',warm:'현장에 먼저 온 판사',calm:'걸어서 오는 판사'},fame:{hard:'할 말은 하는 판사',warm:'동네가 아는 판사',calm:'이름보다 조용한 판사'}};
-const PERK={hard:'한 번 틀려도 연속이 지켜져요',warm:'누굴 만나든 조금 더 가까워져요',calm:'달마다 스트레스가 1 줄어요'};
-const CALLED=[[30,'구내식당 줄에서 뒷사람들이 내 얘기를 합니다. 내가 앞에 있는 줄 모릅니다. “그 있잖아, ‘{N}’.”','구내식당'],[112,'택시를 탔는데 기사가 거울로 봅니다. “혹시 그분 아니세요? 우리 동생이 재판받고 와서 그러던데. ‘{N}’이라고.”','택시 기사'],[222,'새로 온 판사들이 방마다 별명을 적은 종이를 돌려 봅니다. 내 방 옆에는 ‘{N}’이라고 적혀 있습니다.','신입 판사들'],[340,'초등학생들이 법원 견학을 왔습니다. 한 아이가 손을 듭니다. “우리 할머니가요, 여기 ‘{N}’ 있다고 했어요. 누구예요?”','견학 온 아이']];
+const NICK={insight:{hard:'거짓말을 알아채는 판사',warm:'눈을 맞추는 판사',calm:'가만히 보는 판사'},law:{hard:'한 줄도 놓치지 않는 판사',warm:'쉽게 말해 주는 판사',calm:'걸어 다니는 법전'},heart:{hard:'자리를 안 뜨는 판사',warm:'손수건 판사',calm:'오래 듣는 판사'},body:{hard:'밤늦게까지 일하는 판사',warm:'현장에 먼저 온 판사',calm:'걸어서 오는 판사'},fame:{hard:'할 말은 하는 판사',warm:'동네가 아는 판사',calm:'유명해도 조용한 판사'}};
+const PERK={hard:'한 번 틀려도 연속 정답 기록이 유지돼요',warm:'누굴 만나든 조금 더 가까워져요',calm:'달마다 스트레스가 1 줄어요'};
+const CALLED=[[30,'구내식당에서 줄을 서 있는데 뒤에 선 사람들이 나를 못 보고 내 별명을 부릅니다. “그 있잖아, ‘{N}’.”‖이 별명으로 계속 불리고 싶나요?','구내식당'],[112,'택시 기사가 거울로 나를 보며 말합니다. “우리 동생이 재판받고 와서 ‘{N}’ 얘기를 하던데, 그분 맞죠?”‖이 별명으로 계속 불리고 싶나요?','택시 기사'],[222,'새로 온 판사들이 방 번호마다 별명을 적어 놓은 종이를 돌려 봅니다. 내 방 번호 옆에는 ‘{N}’이라고 적혀 있습니다.‖이 별명으로 계속 불리고 싶나요?','신입 판사들'],[340,'법원에 견학 온 초등학생 한 명이 손을 듭니다. “우리 할머니가 여기 ‘{N}’ 있다고 했어요. 누구예요?”‖이 별명으로 계속 불리고 싶나요?','견학 온 아이']];
 const wayOf=w=>['hard','warm','calm'].sort((a,b)=>(w[b]||0)-(w[a]||0))[0];
 const nickOf=(st,w)=>NICK[K5.slice().sort((a,b)=>st[b]-st[a])[0]][wayOf(w)];
 /* three years, one promise. x = now, b = the day it was made: {st,n,right,wrong,streak,close,trips,scar,cash,stress}. at the end only: fin */
 const VOWS=[
- ...K5.map(k=>({id:'up_'+k,k,need:4,say:{insight:'현장에 더 자주 가겠다',law:'법전을 처음부터 다시 떼겠다',heart:'사람을 더 만나겠다',body:'몸을 새로 만들겠다',fame:'할 말을 글로 남기겠다'}[k],goal:`${{insight:'통찰',law:'법리',heart:'공감',body:'체력',fame:'평판'}[k]} 4 올리기`,if:(x,top)=>top[k]-x.st[k]>=14,p:(x,b)=>x.st[k]-b.st[k]})),
- {id:'clean',k:'law',need:8,say:'한 사람도 잘못 보내지 않겠다',goal:'오판 없이 판결 8번',p:(x,b)=>x.wrong>b.wrong?-1:x.n-b.n},
+ ...K5.map(k=>({id:'up_'+k,k,need:4,say:{insight:'현장에 더 자주 가겠다',law:'법전을 처음부터 끝까지 다시 읽겠다',heart:'사람을 더 만나겠다',body:'운동해서 체력을 기르겠다',fame:'할 말을 글로 남기겠다'}[k],goal:`${{insight:'통찰',law:'법리',heart:'공감',body:'체력',fame:'평판'}[k]} 4 올리기`,if:(x,top)=>top[k]-x.st[k]>=14,p:(x,b)=>x.st[k]-b.st[k]})),
+ {id:'clean',k:'law',need:8,say:'한 번도 잘못된 판결을 내리지 않겠다',goal:'오판 없이 판결 8번',p:(x,b)=>x.wrong>b.wrong?-1:x.n-b.n},
  {id:'right',k:'insight',need:10,say:'진실을 끝까지 가려내겠다',goal:'진실 10번 가려내기',p:(x,b)=>x.right-b.right},
- {id:'close',k:'heart',need:2,say:'곁에 남을 사람을 만들겠다',goal:'친한 사람 2명 더',p:(x,b)=>x.close-b.close},
- {id:'trip',k:'heart',need:3,say:'해마다 한 번은 떠나겠다',goal:'여행 3번',p:(x,b)=>x.trips-b.trips},
+ {id:'close',k:'heart',need:2,say:'오래 친하게 지낼 사람을 사귀겠다',goal:'친한 사람 2명 더',p:(x,b)=>x.close-b.close},
+ {id:'trip',k:'heart',need:3,say:'해마다 한 번은 여행을 가겠다',goal:'여행 3번',p:(x,b)=>x.trips-b.trips},
  {id:'stand',k:'body',need:1,say:'쓰러지지 않겠다',goal:'3년 동안 쓰러지지 않기',fin:true,p:(x,b)=>x.scar>b.scar?-1:1},
- {id:'light',k:'body',need:1,say:'가볍게 살아 보겠다',goal:'3년 뒤 스트레스 35 아래',fin:true,p:x=>x.stress<35?1:0},
+ {id:'light',k:'body',need:1,say:'스트레스를 줄이겠다',goal:'3년 뒤 스트레스 35 미만',fin:true,p:x=>x.stress<35?1:0},
  {id:'save',k:'law',need:3000,say:'돈 걱정 없는 집을 만들겠다',goal:'3,000만 원 더 모으기',p:(x,b)=>x.cash-b.cash}
 ];
-const PAGE=['책상 위에 새 수첩이 있습니다. 엄마가 임용장과 같이 사 준 겁니다. 첫 장에 하나만 적어 보기로 했습니다.','수첩을 다 썼습니다. 문구점 주인이 같은 걸 하나 남겨 뒀답니다. 첫 장이 또 비어 있습니다.','배석이 물었습니다. “판사님은 왜 첫 장만 따로 쓰세요?” 대답 대신 새 수첩을 폈습니다.','비가 새서 옛 수첩이 젖었습니다. 말리다 보니 첫 장만 글씨가 살아 있었습니다. 새 첫 장을 폅니다.','하늘이가 수첩을 훔쳐봅니다. “3년 뒤에 내가 검사한다.” 정말로 검사할 사람입니다.','인사 발령 날입니다. 상자를 싸다 말고 앉아서 첫 장을 폈습니다. 방은 바뀌어도 이건 가져갑니다.','문구점이 문을 닫는답니다. 주인이 같은 수첩 열 권을 묶어 줬습니다. “평생 쓰시겠네.” 세어 보니 맞았습니다.','돋보기를 끼고 첫 장을 폅니다. 예전에는 작게 썼는데 이제 크게 씁니다. 한 줄이면 꽉 찹니다.','재하가 웃습니다. “그 나이에 아직도 다짐을 하냐.” 그러더니 자기도 한 장 찢어 달랍니다.','서랍에 수첩이 줄지어 있습니다. 첫 장만 모아 읽으니 내가 어떤 사람이 되고 싶었는지 보입니다.','젊은 판사가 똑같은 수첩을 들고 다닙니다. 어디서 샀느냐고 하니 귀가 빨개집니다. 나도 새 첫 장을 폅니다.','묶음에서 마지막 수첩을 꺼냈습니다. 첫 장 앞에서 전보다 오래 걸렸습니다.'];
+const PAGE=['책상 위에 엄마가 임용장을 받던 날 사 준 새 수첩이 있습니다. 첫 장에 다짐을 하나만 적기로 했습니다.‖앞으로 3년 동안 뭘 해낼까요?','수첩을 다 쓰고 문구점에 갔더니 주인이 같은 수첩을 한 권 남겨 뒀다고 합니다. 새 수첩의 첫 장을 폅니다.‖앞으로 3년 동안 뭘 해낼까요?','같이 재판하는 판사가 수첩 첫 장만 따로 쓰는 이유를 물었습니다. 대답 대신 새 수첩을 폈습니다.‖첫 장에 어떤 다짐을 적을까요?','비가 새서 예전 수첩이 젖었습니다. 말리고 보니 첫 장에 적은 다짐만 읽을 수 있었습니다.‖새 수첩에는 어떤 다짐을 적을까요?','하늘이가 내 수첩을 훔쳐보며 말합니다. “3년 뒤에 내가 진짜 지켰는지 검사한다.”‖이번엔 어떤 다짐을 적을까요?','인사 발령을 받고 짐을 싸다가 새 수첩의 첫 장을 폈습니다. 새 집무실에도 이 수첩을 가져갈 겁니다.‖앞으로 3년 동안 뭘 해낼까요?','문구점이 문을 닫는다며 주인이 늘 쓰던 수첩 열 권을 묶어 줬습니다. “이 정도면 평생 쓰시겠네.”‖이번 수첩에는 어떤 다짐을 적을까요?','돋보기를 끼고 수첩 첫 장을 폅니다. 이제는 글씨를 크게 써서 한 줄만 써도 첫 장이 꽉 찹니다.‖그 한 줄에 어떤 다짐을 적을까요?','재하가 수첩을 보더니 이 나이에도 다짐을 하냐며 웃습니다. 그러더니 자기도 한 장 찢어 달랍니다.‖이번엔 어떤 다짐을 적을까요?','서랍에 모아 둔 수첩들의 첫 장을 읽어 봤습니다. 그동안 내가 어떤 사람이 되고 싶었는지 적혀 있습니다.‖새 수첩에는 어떤 다짐을 적을까요?','젊은 판사가 나와 똑같은 수첩을 들고 다닙니다. 어디서 샀느냐고 물으니 귀가 빨개집니다.‖내 새 수첩에는 어떤 다짐을 적을까요?','문구점에서 사 둔 수첩 중 마지막 한 권을 꺼냈습니다. 첫 장에 뭘 적을지 전보다 오래 고민했습니다.‖마지막 수첩에는 어떤 다짐을 적을까요?'];
 const vow=id=>VOWS.find(v=>v.id===id),VOWT=36;
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 const vowsFor=(seed,n,x,top,last)=>VOWS.filter(v=>v.id!==last&&(!v.if||v.if(x,top))).sort((a,b)=>hash(seed,'v',n,a.id)-hash(seed,'v',n,b.id)).reduce((o,v)=>o.length<3&&!(v.id.startsWith('up_')&&o.filter(z=>z.id.startsWith('up_')).length>1)?[...o,v]:o,[]);
@@ -257,7 +257,7 @@ function pop(){const t=T();if(!t||S.ended||!pre()&&!root.VerdictRun.on())return 
  if(!pre()){const v=vowDue(g);if(v){g.at=now();save();v();return true}}
  const q=due(g,t.st,time());if(!q||q[0]==='wall'&&!pre()&&now()-g.at<3)return false;g.at=now();g.q=q;save();show();return true}
 function show(){const g=G(),q=g.q;if(!q){Mo().hub();return}
- if(q[0]==='nick'){const [,x]=CALLED[q[1]],n=nickOf(T().st,g.way),w=wayOf(g.way);g.cand=[n,w];return modal('나를 부르는 말',`${J('witness')}<p class="fi-lead">${esc(x.replace('{N}',n))}</p><p class="gr-nick">${esc(n)}</p>${opts('grNick',[['마음에 든다',PERK[w]],['다르게 불리고 싶다','앞으로 다르게 살아 보려고요'],['뭐라고 부르든 상관없다','스트레스가 줄어요']])}`,NO)}
+ if(q[0]==='nick'){const [,x]=CALLED[q[1]],n=nickOf(T().st,g.way),w=wayOf(g.way);g.cand=[n,w];return modal('나를 부르는 말',`${J('witness')}<p class="fi-lead">${esc(x.replace('{N}',n))}</p><p class="gr-nick">${esc(n)}</p>${opts('grNick',[['마음에 든다',PERK[w]],['다른 별명을 얻고 싶다‖goal','앞으로 다르게 살아 보려고요'],['뭐라고 부르든 상관없다‖ease','스트레스가 줄어요']])}`,NO)}
  const s=sceneOf(g,q),[n,c]=ST()[s.k];
  const tag=q[0]==='wall'?`<p class="qk-tag gr-tag" style="--c:${c}">${n} ${TIER[q[2]]}</p>`:`<p class="qk-tag gr-tag" style="--c:${c}">${q[0]==='weak'?`내가 못하는 것 · ${esc(WEAK[g.weak].n)}`:`내가 잘하는 것 · ${n}`}</p>`;
  modal(s.title,`${J(q[0]==='wall'?'order':'witness')}${tag}<p class="fi-lead">${esc(s.text)}</p>${opts('grPick',s.a.map(c=>[c[0],lift(c)]))}`,NO)}
@@ -268,8 +268,8 @@ function pick(i){const t=T(),g=G(),q=g.q;if(!q||q[0]==='nick')return;const r=tak
 const topNow=k=>topsOf(base(),G())[k];
 function nick(i){const t=T(),g=G(),q=g.q;if(q?.[0]!=='nick')return;const [n,w]=g.cand||[nickOf(t.st,g.way),wayOf(g.way)];g.q=null;g.nn++;let d={},x;
  if(i===0){g.nick={n,p:w,y:yr()};x=`돌아서서 한 번 불러 봤습니다. ‘${n}’. 나쁘지 않았습니다.`}
- else if(i===1){const o=['hard','warm','calm'].filter(v=>v!==w).sort((a,b)=>(g.way[a]||0)-(g.way[b]||0))[0];g.way[o]=(g.way[w]||0)+1;g.nick={n:nickOf(t.st,g.way),p:o,y:yr()};x=`이름은 남이 붙이지만 고르는 건 나였습니다. 해가 바뀔 무렵에는 다들 다르게 불렀습니다. ‘${g.nick.n}’.`}
- else{d=Mo().change(t.st,{stress:-14},D().RATE.judgeTale);x='듣지 못한 척했습니다. 이름은 나 없이도 잘 다녔습니다. 발걸음이 가벼웠습니다.'}
+ else if(i===1){const o=['hard','warm','calm'].filter(v=>v!==w).sort((a,b)=>(g.way[a]||0)-(g.way[b]||0))[0];g.way[o]=(g.way[w]||0)+1;g.nick={n:nickOf(t.st,g.way),p:o,y:yr()};x=`별명을 바꾸고 싶어 평소와 다르게 행동했습니다. 해가 바뀔 무렵에는 다들 새 별명으로 불렀습니다. ‘${g.nick.n}’.`}
+ else{d=Mo().change(t.st,{stress:-14},D().RATE.judgeTale);x='못 들은 척했더니 사람들은 계속 그 별명으로 나를 불렀습니다. 신경 쓰지 않으니 마음이 편했습니다.'}
  g.log.push(['nick','n'+q[1],i===2?'이름 없이':g.nick.n,'']);if(i<2)root.VerdictCircle?.note(`‘${g.nick.n}’라고 불리기 시작한 해`);save();
  modal(i===2?'나를 부르는 말':g.nick.n,`${J(i===2?'echo':'season')}${quote(x)}${i<2?`<p class="gr-lift">${PERK[g.nick.p]}</p>`:`<p class="mo-fx">${Mo().FXhtml(d)}</p>`}`,on())}
 /* ---- three years */
@@ -277,10 +277,10 @@ function vowDue(g){const m=mon();if(g.vow){const r=vowNow(g.vow,snap());if(r.ok)
  return m>=6&&m>=(g.vm??6)&&486-T().m>40?askVow:null}
 function askVow(){const g=G(),L=vowsFor(root.VerdictDestiny.state().seed,g.vn,snap(),topsOf(base(),g),g.vl);g.vq=L.map(v=>v.id);save();
  modal('앞으로 3년',`${J('order')}<p class="fi-lead">${esc(PAGE[Math.min(g.vn,PAGE.length-1)])}</p>${opts('grVow',L.map(v=>[v.say,`${v.goal} · 지키면 ${ST()[v.k][0]} 한도 +2`]))}`,NO)}
-function swear(i){const g=G(),id=g.vq?.[i];if(!id||g.vow)return;g.vow={id,m:mon(),b:snap()};g.vq=null;g.vn++;g.vl=id;save();modal('첫 장에 적었습니다',`${J('order')}<p class="cr-result">${esc(vow(id).say)}</p><p class="small">집무실에서 얼마나 지켰는지 볼 수 있어요. 3년 안에 지키면 바로 끝나요.</p>`,on())}
+function swear(i){const g=G(),id=g.vq?.[i];if(!id||g.vow)return;g.vow={id,m:mon(),b:snap()};g.vq=null;g.vn++;g.vl=id;save();modal('첫 장에 적었습니다',`${J('order')}<p class="cr-result">${esc(vow(id).say)}</p><p class="small">집무실에서 다짐을 얼마나 지켰는지 확인할 수 있어요. 3년이 되기 전에 목표를 이루면 그때 다짐이 끝나요.</p>`,on())}
 function vowEnd(ok){const t=T(),g=G(),v=vow(g.vow.id),[n,c]=ST()[v.k],m=mon();let d={},up=0;if(ok){g.vd++;up=raise(g,v.k,2);d=Mo().change(t.st,{[v.k]:8,stress:-10},D().RATE.judgeTale)}else d=Mo().change(t.st,{insight:3,stress:3},D().RATE.judgeTale);
  g.vm=Math.max(m+2,g.vow.m+VOWT+1);g.vow=null;g.log.push(['vow',v.id,v.say,ok?'지켰다':'못 지켰다']);if(ok)root.VerdictCircle?.note(`수첩 첫 장: ${v.say}`);save();
- modal(ok?'수첩 첫 장':'못 지킨 다짐',`${J(ok?'season':'echo')}<p class="gr-vow ${ok?'ok':''}">${esc(v.say)}</p>${quote(ok?['줄을 하나 그었습니다. 지워진 게 아니라 끝난 줄입니다.','아무한테도 말하지 않았는데 배석이 물었습니다. “오늘 좋은 일 있으세요?”','수첩을 덮었다가 한 번 더 폈습니다. 정말로 줄이 그어져 있었습니다.'][g.vd%3]:'줄을 긋지 못했습니다. 왜 못 지켰는지 밑에 한 줄 적었습니다. 그 한 줄이 다음 장을 만듭니다.')}${up?`<p class="gr-lift" style="--c:${c}">${n} 한도 <b>+${up}</b></p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,on())}
+ modal(ok?'수첩 첫 장':'못 지킨 다짐',`${J(ok?'season':'echo')}<p class="gr-vow ${ok?'ok':''}">${esc(v.say)}</p>${quote(ok?['다짐을 지켜서 수첩에 적어 둔 다짐에 줄을 그었습니다.','다짐을 지켰다고 아무한테도 말하지 않았는데 같이 재판하는 판사가 물었습니다. “오늘 좋은 일 있으세요?”','다짐을 지켜서 수첩에 줄을 그었습니다. 수첩을 덮었다가 그 줄을 한 번 더 보려고 다시 폈습니다.'][g.vd%3]:'다짐을 지키지 못해 줄을 긋지 못했습니다. 그 아래에 왜 못 지켰는지 한 줄 적었습니다.')}${up?`<p class="gr-lift" style="--c:${c}">${n} 한도 <b>+${up}</b></p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,on())}
 /* ---- on other screens */
 const chip=()=>{const g=S.turn?.gr;if(!g||pre())return '';const r=g.vow&&vowNow(g.vow,snap());if(!g.nick&&!r)return '';return `<button class="mo-who" data-action="statOpen">${g.nick?`<b>${esc(g.nick.n)}</b>`:''}${r?`<small>${esc(r.v.goal)}${r.v.need>1&&r.v.need<100&&!r.v.fin?` · ${r.p}/${r.v.need}`:''}</small>${r.v.fin?'':`<i aria-hidden="true"><u style="transform:scaleX(${(r.p/r.v.need).toFixed(3)})"></u></i>`}`:''}</button>`};
 /* the five lines of a life */
@@ -288,7 +288,7 @@ function chart(){const g=G(),L=[...g.yr.filter(r=>r[0]!==yr()),[yr(),...K5.map(k
  return `<figure class="gr-line"><svg viewBox="-4 -4 ${W+8} ${H+8}" role="img" aria-label="${L[0][0]}년부터 지금까지 다섯 능력이 자란 모습">${TIER.map(v=>`<path d="M0 ${y(v)}H${W}" stroke="rgba(255,255,255,.12)"/>`).join('')}${K5.map((k,j)=>`<polyline fill="none" stroke="${ST()[k][1]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${L.map((r,i)=>x(i)+','+y(r[j+1])).join(' ')}"/><circle cx="${W}" cy="${y(L.at(-1)[j+1])}" r="3.5" fill="${ST()[k][1]}"/>`).join('')}</svg><figcaption><span>${L[0][0]}</span><span>${L.at(-1)[0]}</span></figcaption></figure>`}
 const wallAt=k=>{const v=T().st[k],n=TIER.find(x=>x>v&&TIER.indexOf(x)>=G().w[k]);return n&&n<=topNow(k)?n:0};
 const rank=k=>RANK[k][Math.max(G().w[k],0)]||'',nextWall=k=>{const v=T().st[k],n=TIER.find(x=>x>v&&TIER.indexOf(x)>=G().w[k]);return n&&n<=topNow(k)?`다음 벽 ${n}까지 ${n-v}`:n?`한도가 ${topNow(k)}이에요`:'다 넘었어요'};
-const weakLine=()=>{const g=G();return g.wn>=4?opened(g)?`${WEAK[g.weak].n}은 이제 옛날얘기예요.`:`${WEAK[g.weak].n}은 데리고 살기로 했어요.`:g.wn?`${WEAK[g.weak].n}이 아직 어려워요.`:''};
+const weakLine=()=>{const g=G();return g.wn>=4?opened(g)?`${WEAK[g.weak].n}은 이제 옛날얘기예요.`:`${WEAK[g.weak].n}은 그대로 받아들이기로 했어요.`:g.wn?`${WEAK[g.weak].n}이 아직 어려워요.`:''};
 function self(){const g=G();return {chart:chart(),nick:g.nick?.n||'',perk:g.nick?PERK[g.nick.p]:'',vow:g.vow?(r=>`${r.v.say} · ${r.v.goal}`)(vowNow(g.vow,snap())):'',weak:weakLine(),gift:g.gift,low:g.weak,rank,wall:wallAt,next:nextWall,kept:g.vd,log:g.log}}
 /* for the last look back: who came in, who goes out */
 function grown(){const g=S.turn?.gr;if(!g?.yr.length)return '';const a=g.yr[0],s=T().st;return `<h4>그때의 나, 지금의 나</h4>${chart()}<div class="gr-then">${K5.map((k,i)=>`<div style="--c:${ST()[k][1]}"><small>${ST()[k][0]}</small><span>${a[i+1]}</span><b>${s[k]}</b></div>`).join('')}</div>${g.nick||g.wn>=4?`<p class="small">${[g.nick&&`사람들은 ‘${esc(g.nick.n)}’라고 불렀어요.`,g.wn>=4&&esc(weakLine()),g.vd&&`수첩 첫 장에 지킨 다짐이 ${g.vd}개 있어요.`,...(root.VerdictCrisis?.lines()||[]).map(x=>esc(x)+'.')].filter(Boolean).join(' ')}</p>`:''}`}

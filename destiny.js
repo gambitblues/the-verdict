@@ -25,13 +25,13 @@ const KEY={law:'l',pol:'p',prof:'f',pros:'s',solo:'o',pub:'b',corp:'c',cons:'n'}
 const GOALS=[['r1','부장판사'],['r2','고등법원 판사'],['r3','법원장'],['r4','대법관'],['r5','대법원장'],['s1','부장검사'],['s3','검사장'],['s4','검찰총장'],['l1','파트너 변호사'],['l2','로펌 대표'],['o1','이름난 변호사'],['o3','변호사협회장'],['b1','공익법률센터장'],['c2','법무실장'],['c3','최고법률책임자'],['f1','로스쿨 원장'],['n1','헌법재판소장'],['p1','국회의원'],['p2','장관'],['p4','대통령'],['fall','징계나 수사']];
 /* the other doors, open to whoever has worked long enough. x adds {job, yrs (years at work), stay (years in this job), tried} */
 const DOORS=[
- {k:'judge',n:'경력 판사로 지원한다',from:['law','solo','pub','corp','pros','prof'],yrs:x=>x.need,p:x=>30+(x.st.law-50)*1.1+x.rate*22+(x.st.heart-45)*.3-(x.d.marks?.disc||0)*30-(x.age>50?20:0),say:'법원이 경력을 봐요. 재판을 직접 결론 내리는 자리예요'},
- {k:'pros',n:'경력 검사로 지원한다',from:['law','solo','pub','corp'],yrs:()=>2,p:x=>38+(x.st.law-50)*.8+(x.st.insight-45)*.8-(x.d.marks?.disc||0)*30-(x.age>45?25:0),say:'경찰 기록을 보고 재판에 넘길지 정해요'},
+ {k:'judge',n:'경력 판사로 지원한다',from:['law','solo','pub','corp','pros','prof'],yrs:x=>x.need,p:x=>30+(x.st.law-50)*1.1+x.rate*22+(x.st.heart-45)*.3-(x.d.marks?.disc||0)*30-(x.age>50?20:0),say:'법원이 경력을 심사해요. 판사가 되면 직접 판결을 내려요'},
+ {k:'pros',n:'경력 검사로 지원한다',from:['law','solo','pub','corp'],yrs:()=>2,p:x=>38+(x.st.law-50)*.8+(x.st.insight-45)*.8-(x.d.marks?.disc||0)*30-(x.age>45?25:0),say:'경찰 수사 기록을 보고 사건을 재판에 넘길지 정해요'},
  {k:'law',n:'대형 로펌으로 옮긴다',from:['judge','pros','solo','pub','corp','prof'],yrs:()=>0,p:x=>34+(x.st.law-45)*.9+(x.st.fame-15)*.7+(x.job==='judge'||x.job==='pros'?22:0),r:x=>x.rank>=1&&(x.job==='judge'||x.job==='pros')?1:0,say:'월급이 제일 많고 퇴근이 제일 늦어요'},
- {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons'],yrs:()=>0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'의뢰인을 내가 고르고, 버는 만큼 벌어요'},
- {k:'pub',n:'국선전담변호사가 된다',from:['law','solo','corp','judge','pros','prof'],yrs:()=>0,p:x=>58+(x.st.heart-40)*1.1,say:'돈이 없는 피고인을 맡아요'},
- {k:'corp',n:'회사 법무팀에 들어간다',from:['law','solo','pub','judge','pros'],yrs:()=>2,p:x=>46+(x.st.law-48)*.7+(x.st.insight-45)*.5,r:x=>x.yrs>=12?1:0,say:'저녁이 있고 휴가가 있어요. 편은 하나예요'},
- {k:'prof',n:'로스쿨 교수가 된다',from:['judge','pros','law','solo','pub','corp','cons'],yrs:()=>8,p:x=>12+(x.st.law-60)*1.2+(x.st.fame-20)*.3,say:'가르치고 쓰는 자리예요'},
+ {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons'],yrs:()=>0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'의뢰인을 직접 고르고 맡은 일에 따라 수입이 달라져요'},
+ {k:'pub',n:'국선전담변호사가 된다',from:['law','solo','corp','judge','pros','prof'],yrs:()=>0,p:x=>58+(x.st.heart-40)*1.1,say:'변호사를 선임할 돈이 없는 피고인을 변호해요'},
+ {k:'corp',n:'회사 법무팀에 들어간다',from:['law','solo','pub','judge','pros'],yrs:()=>2,p:x=>46+(x.st.law-48)*.7+(x.st.insight-45)*.5,r:x=>x.yrs>=12?1:0,say:'저녁에 퇴근하고 휴가도 쓸 수 있어요. 회사 일만 맡아요'},
+ {k:'prof',n:'로스쿨 교수가 된다',from:['judge','pros','law','solo','pub','corp','cons'],yrs:()=>8,p:x=>12+(x.st.law-60)*1.2+(x.st.fame-20)*.3,say:'학생들에게 법을 가르치고 논문을 써요'},
  {k:'cons',n:'헌법재판관 후보로 추천받는다',from:['judge','pros','law','solo','prof'],yrs:()=>15,p:x=>Math.min(12,-6+(x.st.law-60)*.35+(x.st.fame-40)*.15+x.rank*2),say:'아홉 자리뿐이에요. 임기는 6년이에요'},
  {k:'pol',n:'정치를 시작한다',from:['judge','pros','law','solo','pub','corp','prof'],yrs:()=>5,p:()=>100,say:'선거에 이기기 전까지는 월급이 거의 없어요'}];
 const doors=x=>DOORS.filter(o=>o.from.includes(x.job)).map(o=>{const wait=Math.max(0,o.yrs(x)-x.yrs);return {k:o.k,n:o.n,say:o.say,r:o.r?.(x)||0,wait,p:o.k==='solo'||o.k==='pol'?100:Math.round(cap(o.p(x),2,o.k==='cons'?12:92))}});
@@ -43,36 +43,36 @@ const track=d=>d.out?OUT[d.out.k]:BENCH,rungOf=d=>d.out?d.out.r:d.rank,postOf=d=
 
 /* what lies in the ground. w: 0 a kindness · 1 talk · 2 a warning · 3 discipline · 4 an investigation. p: chance a year */
 const SEED={
- report:{n:'대학 때 대신 써 준 리포트',w:1,p:.02,b:'‘판사님이 써 준 리포트, 아직 갖고 있습니다.’ 익명 글이 동창 게시판에 올라왔습니다. 문장 습관이 지금 판결문과 똑같습니다.'},
- paper:{n:'미리 본 시험지',w:2,p:.02,b:'그해 시험지를 빼돌린 조교가 다른 일로 붙잡혔습니다. 명단에 이름이 여섯 개 있었습니다. 넷째 줄이 나였습니다.'},
+ report:{n:'대학 때 대신 써 준 리포트',w:1,p:.02,b:'동창 게시판에 “판사님이 대신 써 준 리포트, 아직 갖고 있습니다”라는 익명 글이 올라왔습니다. 리포트의 문체가 지금 내 판결문과 똑같습니다.'},
+ paper:{n:'미리 본 시험지',w:2,p:.02,b:'그해 시험지를 빼돌린 조교가 다른 일로 붙잡혔습니다. 시험지를 미리 본 여섯 명의 명단에 내 이름이 네 번째로 적혀 있었습니다.'},
  camp:{n:'선거 캠프에서 받은 봉투',w:2,p:.025,b:'그때 후보의 회계 장부가 공개됐습니다. ‘학생 아르바이트, 현금’ 옆에 내 이름이 연필로 적혀 있습니다.'},
- hide:{n:'상대편에 알리지 않은 자료',w:3,p:.03,b:'변호사 시절 진 쪽이 재심을 청구했습니다. 그때 내 서류함에 있던 자료 한 장이 이유였습니다.'},
- glass:{n:'윗사람에게 간 비싼 술',w:2,p:.04,b:'그 방 책장에 있던 빈 병이 감사 사진에 찍혔습니다. 병마다 누가 가져왔는지 적은 쪽지가 붙어 있었습니다. 내 이름은 위에서 둘째 칸이었습니다.'},
- shark:{n:'사채 장부',w:2,p:.05,b:'사채업자가 잡혔습니다. 장부에 이름이 이백 개. 직업 칸에 ‘판사’라고 적힌 줄이 하나 있습니다. 기자가 그 줄만 물어봅니다.'},
- meal:{n:'변호사가 낸 국밥값',w:1,p:.03,b:'그 변호사가 다른 일로 조사를 받았습니다. 수첩에 식당 이름과 날짜가 적혀 있었습니다. ‘판사님, 국밥 특.’ 9천 원 때문에 소명서를 썼습니다.'},
- tour:{n:'남이 내 준 여행',w:2,p:.055,b:'여행사 장부가 증거로 나왔습니다. 두 사람 이름에 카드는 하나였습니다. 그 카드 주인의 회사가 지금 우리 법원에서 재판을 받습니다.'},
- insider:{n:'기록에서 보고 산 주식',w:4,p:.075,b:'거래소가 이상한 날짜를 찾아냈습니다. 발표 두 달 전, 점심시간, 휴대폰으로 산 사람. 접속한 곳이 법원 와이파이였습니다.'},
- leak:{n:'친구에게 흘린 한마디',w:3,p:.06,b:'친구가 다른 자리에서 자랑을 했습니다. “내 친구가 판사인데.” 그 자리에 기자가 있었습니다. 그 말이 제목이 됐습니다.'},
- noted:{n:'기록을 보고 적어 둔 쪽지',w:0,p:.12,b:'그 사건의 정보가 샜다는 조사가 시작됐습니다. 기록을 본 사람 아홉 명 중 날짜와 쪽수를 적어 둔 사람은 나뿐이었습니다. 조사관이 쪽지를 복사해 갔습니다.'},
+ hide:{n:'상대편에 알리지 않은 자료',w:3,p:.03,b:'내가 변호사로 맡았던 사건에서 진 상대편이 재판을 다시 해 달라고 했습니다. 그때 내가 서류함에 넣어 두고 상대편에 알리지 않은 자료 한 장 때문입니다.'},
+ glass:{n:'윗사람에게 간 비싼 술',w:2,p:.04,b:'감사 때 찍은 사진에 윗사람의 책장에 놓인 빈 술병들이 나왔습니다. 병마다 가져온 사람의 이름이 적혀 있었고, 위에서 둘째 칸에 내 이름이 있었습니다.'},
+ shark:{n:'사채 장부',w:2,p:.05,b:'붙잡힌 사채업자의 장부에 이백 명의 이름이 적혀 있습니다. 그중 직업이 ‘판사’인 사람은 한 명뿐이라 기자가 그 사람에 관해서만 묻습니다.'},
+ meal:{n:'변호사가 낸 국밥값',w:1,p:.03,b:'다른 일로 조사받던 변호사의 수첩에서 식당 이름과 날짜, ‘판사님, 국밥 특’이라는 메모가 나왔습니다. 국밥값 9천 원을 왜 대신 내 줬는지 설명하는 글을 냈습니다.'},
+ tour:{n:'남이 내 준 여행비',w:2,p:.055,b:'증거로 나온 여행사 장부를 보니 두 사람의 여행비를 카드 한 장으로 결제했습니다. 그 카드 주인의 회사가 지금 우리 법원에서 재판을 받습니다.'},
+ insider:{n:'사건 기록을 보고 산 주식',w:4,p:.075,b:'거래소가 발표 두 달 전에 내가 주식을 산 기록을 찾아냈습니다. 점심시간에 휴대폰으로 법원 와이파이에 접속해 산 기록입니다.'},
+ leak:{n:'친구에게 흘린 한마디',w:3,p:.06,b:'친구가 기자가 있는 자리에서 “내 친구가 판사인데”라며 내가 해 준 말을 자랑했습니다. 기자는 그 말을 기사 제목으로 썼습니다.'},
+ noted:{n:'기록을 보고 적어 둔 쪽지',w:0,p:.12,b:'사건 정보가 어디서 새어 나갔는지 조사하러 온 조사관이 내 쪽지를 복사해 갔습니다. 기록을 본 아홉 명 중 날짜와 쪽수를 적어 둔 사람은 나뿐이었습니다.'},
  golf:{n:'골프장 단체 사진',w:2,p:.05,b:'사진 한 장이 기사에 실렸습니다. 다섯 명 가운데 한 명은 어제 구속된 건설사 회장이고, 그 옆에서 웃는 사람이 나입니다.'},
- box:{n:'과일 상자 밑 봉투',w:4,p:.045,b:'심부름한 운전기사가 입을 열었습니다. 날짜, 시간, 아파트 동 호수까지 맞습니다. 아침 일곱 시에 초인종이 울렸습니다.'},
- call:{n:'선배에게 알려 준 재판 일정',w:3,p:.04,b:'통화 녹음이 나왔습니다. “다음 주에 결론 날 겁니다.” 내 목소리입니다.'},
+ box:{n:'과일 상자 밑 봉투',w:4,p:.045,b:'과일 상자를 배달한 운전기사가 배달 날짜와 시간, 아파트 동 호수를 정확히 밝혔습니다. 아침 일곱 시에 우리 집 초인종이 울렸습니다.'},
+ call:{n:'선배에게 알려 준 재판 일정',w:3,p:.04,b:'선배에게 재판 일정을 알려 준 통화 녹음이 나왔습니다. “다음 주에 결론 날 겁니다”라고 말한 사람은 나였습니다.'},
  drive:{n:'술 마시고 잡은 운전대',w:3,p:.06,b:'그날 접촉 사고를 덮어 준 가게 주인이 이번에는 다른 일로 화가 났습니다. 주차장 영상을 방송국에 보냈습니다.'},
  post:{n:'익명 계정',w:1,p:.06,b:'익명 계정의 주인이 밝혀졌습니다. ‘요즘 검사들 수준’이라고 쓴 사람이 현직 판사였다고요. 댓글이 4천 개입니다.'},
- job:{n:'조카의 취직',w:2,p:.035,b:'회사 채용 비리 재판에서 표 한 장이 나왔습니다. ‘판사 조카, 면접 점수 조정.’ 부탁한 적은 없습니다. 말린 적도 없습니다.'},
- land:{n:'개발되기 전에 산 땅',w:3,p:.035,b:'신도시 땅 주인 명단이 공개됐습니다. 발표 두 달 전에 산 사람이 열아홉 명. 가족 이름으로 된 필지가 하나 있습니다.'},
- fee:{n:'한 번에 천만 원짜리 강연',w:2,p:.045,b:'강연을 연 회사가 재판에 넘어갔습니다. 배당된 재판부가 내 옆방입니다. 기자가 강연료를 묻습니다.'},
- pump:{n:'귓속말 듣고 산 주식',w:2,p:.03,b:'주가를 부풀린 사람들이 붙잡혔습니다. 단체방 명단이 증거로 나왔습니다. 삼백 명 가운데 직업 칸이 채워진 사람은 셋입니다. 그중 하나가 나입니다. 언제 사고 언제 팔았는지 표로 그려서 냈습니다.'},
- stake:{n:'친구 회사에서 싸게 산 지분',w:3,p:.045,b:'상장 직전 지분을 나눠 준 명단이 나왔습니다. 스물두 명. 판사는 한 명입니다. 은율이가 전화로 말했습니다. “미안. 내가 욕심냈어.”'},
+ job:{n:'조카의 취직',w:2,p:.035,b:'회사 채용 비리 재판에서 ‘판사 조카, 면접 점수 조정’이라고 적힌 표가 나왔습니다. 내가 점수를 올려 달라고 부탁하지는 않았지만 말리지도 않았습니다.'},
+ land:{n:'개발되기 전에 산 땅',w:3,p:.035,b:'공개된 신도시 땅 주인 명단을 보니 발표 두 달 전에 땅을 산 사람이 열아홉 명이었습니다. 그중 땅 한 곳은 내 가족 이름으로 돼 있습니다.'},
+ fee:{n:'한 번에 천만 원짜리 강연',w:2,p:.045,b:'내가 강연한 회사의 재판을 옆방 판사들이 맡았습니다. 기자가 그 회사에서 강연료를 얼마 받았는지 묻습니다.'},
+ pump:{n:'귓속말 듣고 산 주식',w:2,p:.03,b:'주가를 부풀리다 붙잡힌 사람들의 단체 대화방 명단이 증거로 나왔습니다. 삼백 명 중 직업이 적힌 셋에 내가 포함돼 주식을 사고판 날짜를 표로 만들어 냈습니다.'},
+ stake:{n:'친구 회사에서 싸게 산 지분',w:3,p:.045,b:'친구 회사가 상장 직전에 지분을 나눠 준 스물두 명의 명단이 나왔습니다. 판사는 나뿐이었습니다. 은율이가 전화로 말했습니다. “미안. 내가 욕심냈어.”'},
  note:{n:'베껴 쓴 논문 두 쪽',w:2,p:.03,b:'대학원생이 표 두 개를 나란히 놓고 글을 올렸습니다. 왼쪽이 다른 사람 논문, 오른쪽이 내 것입니다. 오타까지 같습니다.'},
- favor:{n:'미뤄 준 재판 하나',w:3,p:.035,b:'미뤄 준 석 달 동안 피해 회사가 문을 닫았습니다. 직원 서른 명이 법원 앞에 섰습니다. 현수막에 내 이름이 있습니다.'},
- donor:{n:'이름 없는 후원금',w:4,p:.06,b:'쪼개서 들어온 후원금 스물한 건의 계좌가 한 회사로 이어졌습니다. 보좌관이 먼저 불려 갔습니다.'},
- promise:{n:'선거 때 한 약속',w:1,p:.2,b:'‘다리를 놓겠다’고 한 동네에서 버스 두 대가 올라왔습니다. 다리는 아직 없습니다.'},
- aide:{n:'눈감아 준 비서관',w:4,p:.12,b:'비서관이 체포됐습니다. 수첩 첫 장에 ‘보고드림’이라고 적혀 있습니다. 보고받은 게 맞습니다.'},
- kind1:{n:'돌려보낸 상자',w:0,p:.12,b:'8년 전 상자를 돌려받은 회사에서 일하던 사람이 편지를 보냈습니다. ‘저는 그날 처음으로 우리 회장님이 지는 걸 봤습니다.’ 신문이 그 편지를 실었습니다.'},
- kind2:{n:'밤새 봐준 후배',w:0,p:.12,b:'그때 울던 후배가 인사 담당이 됐습니다. 추천서 마지막 줄에 이렇게 썼습니다. ‘제가 아는 가장 늦게 퇴근한 사람.’'},
+ favor:{n:'미뤄 준 재판 하나',w:3,p:.035,b:'내가 재판을 미뤄 준 석 달 동안 피해 회사가 문을 닫았습니다. 직원 서른 명이 내 이름을 적은 현수막을 들고 법원 앞에 섰습니다.'},
+ donor:{n:'이름 없는 후원금',w:4,p:.06,b:'스물한 건으로 나눠 보낸 후원금이 모두 한 회사에서 나온 돈으로 밝혀졌습니다. 보좌관이 먼저 조사를 받으러 불려 갔습니다.'},
+ promise:{n:'선거 때 한 약속',w:1,p:.2,b:'내가 다리를 놓겠다고 약속한 동네 주민들이 버스 두 대를 타고 찾아왔습니다. 다리는 아직 놓이지 않았습니다.'},
+ aide:{n:'눈감아 준 비서관',w:4,p:.12,b:'체포된 비서관의 수첩 첫 장에 ‘보고드림’이라고 적혀 있었습니다. 나도 그 일을 보고받고 그냥 넘겼습니다.'},
+ kind1:{n:'돌려보낸 상자',w:0,p:.12,b:'8년 전 내가 상자를 돌려보낸 회사의 전 직원이 보낸 편지가 신문에 실렸습니다. “저는 그날 처음으로 우리 회장님이 지는 걸 봤습니다.”'},
+ kind2:{n:'밤새 봐준 후배',w:0,p:.12,b:'그때 울던 후배가 인사 담당이 돼서 내 추천서를 썼습니다. 마지막 줄에는 “제가 아는 사람 중 가장 늦게까지 남아 일하던 분입니다”라고 적었습니다.'},
  kind3:{n:'먼저 밝힌 실수',w:0,p:.12,b:'내가 먼저 잘못을 밝힌 일이 신임 판사 교육 교재에 실렸습니다. 이름은 가렸는데 다들 압니다.'},
- kind4:{n:'끊은 전화',w:0,p:.1,b:'재판 청탁 수사에서 통화 목록이 공개됐습니다. 다른 판사들은 십 분씩, 나는 9초였습니다. 9초가 별명이 됐습니다.'}
+ kind4:{n:'끊은 전화',w:0,p:.1,b:'재판 청탁을 수사하던 중 공개된 통화 목록을 보니 다른 판사들은 십 분씩 통화했지만 나는 9초 만에 끊었습니다. 그 뒤로 내 별명은 ‘9초’가 됐습니다.'}
 };
 /* somebody at the door. s: 'judge' bench · 'law' · 'prof' · 'pol' · 'pres' · 'any' (outside). if: who may meet it
  * option: [label, what happened, effects, {seed, go, mark}] */
@@ -349,18 +349,18 @@ const TEMPT=[
 const kind=d=>d.seeds.filter(s=>s.up&&SEED[s.id].w===0).length;
 function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Math.round(v);if(v)o.push([l,v])},acc=x.n>=4?x.right/x.n:null,m=d.marks||{};
  if(!k){if(acc!==null)add(acc>=.5?'진실을 가려낸 판결들':'자주 틀린 판결',(acc-.5)*44);add('이름이 알려진 정도',(st.fame-25)*.22);add(st.law>=50?'법리 실력':'법리가 약함',(st.law-50)*.32);add('쌓인 신뢰',Math.min(10,(x.step-1)*1.6));if(rung<=3)add(f.chief>0?'법원장이 좋게 봄':'법원장과 틀어짐',cap((f.chief||0)*3,-9,9));if(f.path===1&&!f.won)add('저수지 의견서를 냄',-6);if(f.won)add('오병수의 무죄를 받아 냄',9);if(m.elite&&rung>=2)add('대법원 연구관 출신',12)}
- if(k==='law'){add('법리 실력',(st.law-50)*.35);add('이름값',(st.fame-20)*.3);if(f.job===3)add('로펌에서 시작한 경험',8);if((d.rank||0)>=2)add(`${BENCH[d.rank].n} 출신`,8)}
+ if(k==='law'){add('법리 실력',(st.law-50)*.35);add('이름값',(st.fame-20)*.3);if(f.job===3)add('로펌에서 처음 일한 경험',8);if((d.rank||0)>=2)add(`${BENCH[d.rank].n} 출신`,8)}
  if(k==='pros'){if(x.n>=4)add(x.right/x.n>=.5?'맞게 처리한 사건들':'자주 틀린 결정',(x.right/x.n-.5)*44);add('이름이 알려진 정도',(st.fame-25)*.2);add(st.insight>=50?'수사를 보는 눈':'눈썰미가 약함',(st.insight-50)*.3);add('법리 실력',(st.law-50)*.2);if(f.won)add('오병수의 무죄를 받아 냄',5)}
  if(k==='solo'){if(x.n>=4)add(x.right/x.n>=.5?'이긴 사건들':'진 사건이 많음',(x.right/x.n-.5)*40);add('이름값',(st.fame-22)*.55);if((d.rank||0)>=1)add(`${BENCH[d.rank].n} 출신`,8);if(f.won)add('오병수의 무죄를 받아 냄',9)}
  if(k==='pub'){add('사람 말을 들음',(st.heart-45)*.45);if(x.n>=4)add('지켜 낸 피고인들',(x.right/x.n-.4)*30)}
  if(k==='corp'){add('법리 실력',(st.law-50)*.35);add('앞을 내다봄',(st.insight-48)*.35);add('이름값',(st.fame-25)*.15)}
  if(k==='cons'){add('법리 실력',(st.law-60)*.4);add('이름값',(st.fame-40)*.3)}
  if(k==='prof'){add('법리 실력',(st.law-50)*.4);add('학생들이 따름',(st.heart-45)*.25)}
- if(k==='pol'){add('이름이 알려진 정도',(st.fame-40)*.6);add(st.heart>=45?'사람들 말을 들음':'차갑다는 평',(st.heart-45)*.25);if(f.job===1&&rung===1)add('국선변호인 시절',6);if(f.job===2&&rung===2)add('검사 시절',8);if((f.jaeha||0)>=2)add('재하가 밀어 줌',4);if(m.alone)add('당에 맞선 적 있음',rung===4?8:-5);if(f.won)add('오병수의 무죄를 받아 냄',8);if(d.out?.lost)add('떨어져도 다시 나옴',d.out.lost*4)}
- if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.flash)add(x.flash>1?'주차장에서 도는 말':'값비싼 손목',x.flash>1?-9:-3);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('집에서 밀어 주는 힘',4);if(x.toast&&rung<=3)add('윗자리와 나눈 잔',x.toast);
- if(x.old)add('요즘 도구를 안 쓴다는 말',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
+ if(k==='pol'){add('이름이 알려진 정도',(st.fame-40)*.6);add(st.heart>=45?'사람들 말을 들음':'차갑다는 평',(st.heart-45)*.25);if(f.job===1&&rung===1)add('국선변호인 시절',6);if(f.job===2&&rung===2)add('검사 시절',8);if((f.jaeha||0)>=2)add('재하가 밀어 줌',4);if(m.alone)add('당에 맞선 적 있음',rung===4?8:-5);if(f.won)add('오병수의 무죄를 받아 냄',8);if(d.out?.lost)add('낙선해도 다시 출마함',d.out.lost*4)}
+ if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.flash)add(x.flash>1?'주차장에서 도는 소문':'값비싼 손목',x.flash>1?-9:-3);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('가족의 도움',4);if(x.toast&&rung<=3)add('윗사람과 술자리',x.toast);
+ if(x.old)add('새 도구를 안 쓴다는 소문',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
  return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
-function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,miss=(x.d.out||x.d).miss||0;if(miss&&!T.vote)why.push(['후배들이 먼저 올라감',-Math.min(18,miss*3)/w]);const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,T.top)}}
+function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,miss=(x.d.out||x.d).miss||0;if(miss&&!T.vote)why.push(['후배들이 먼저 승진함',-Math.min(18,miss*3)/w]);const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,T.top)}}
 /* may the next rung be decided this year */
 function due(x){const d=x.d,T=track(d)[rungOf(d)+1];if(!T)return false;if(d.frozen>x.year)return false;const sat=x.year-(d.out?d.out.since:d.since);if(sat<(T.need||0))return false;if(T.vote===4)return general(x.year);if(T.vote===5)return presidential(x.year);return true}
 /* what a hearing digs up: everything still in the ground, more often than not */
@@ -405,7 +405,7 @@ function tick(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return;
  if(x.year>d.y){d.y=x.year;const b=bloom(d,x.year,u);if(b){b.up=x.year;d.q.push(['bloom',b.id])}if(due(x))d.q.push(['odds']);if(d.out?.k==='pol'&&d.out.r===4&&x.year-d.out.since>=5||d.out?.k==='cons'&&x.year-d.out.since>=6)d.q.push(['term'])}
  const gap=gapOf(t.m-(t.m0||0),d.out);if(t.m-d.at>=gap&&!d.q.some(q=>q[0]==='tempt')&&t.m>=2){const c=tempt(x);if(c&&!d.q.some(q=>q[0]==='term')){d.q.push(['tempt',c.id]);d.at=t.m}}}
 const pending=()=>!S.ended&&!T()?.pre&&!!T()?.d?.q.length;
-const NAME={bloom:'옛일이 돌아왔어요',odds:'인사 발표',tempt:'누가 부탁해요',hear:'인사청문회',term:'임기 마지막 날'};
+const NAME={bloom:'다시 불거진 옛일',odds:'인사 발표',tempt:'누가 부탁해요',hear:'인사청문회',term:'임기 마지막 날'};
 const chip=()=>{const q=T()?.d?.q[0];if(!q||S.ended)return '';const v=q[0]==='odds'&&out()&&track(state())[rungOf(state())+1]?.vote?'선거 날':q[0]==='tempt'?TEMPT.find(t=>t.id===q[1])?.title:NAME[q[0]];if(q[0]==='c')return `<button class="tale" data-action="dsNext"><small>${esc(root.VerdictCircle.sub(q))}</small>${esc(root.VerdictCircle.title(q))}</button>`;return `<button class="tale" data-action="dsNext"><small>${q[0]==='tempt'?'누가 찾아왔어요':'인생'}</small>${esc(v)}</button>`};
 const shift=()=>{state().q.shift();save()};
 function next(){const d=T()?.d,q=d?.q[0];if(!q||S.ended){Mo().hub();return}({bloom:showBloom,odds:showOdds,tempt:showTempt,hear:showHear,term:showTerm,c:q=>root.VerdictCircle.show(q)})[q[0]](q)}
@@ -413,7 +413,7 @@ function next(){const d=T()?.d,q=d?.q[0];if(!q||S.ended){Mo().hub();return}({blo
 const pardon=()=>{const f=(S.fates||[]).filter(f=>NPC[f.id]&&/교도소/.test(f.text)).at(-1);return f?NPC[f.id].name:'김영수'};
 const fill=t=>/\{P/.test(t)?t.replace(/\{P\|([^}]+)\}/g,(_,j)=>P(pardon(),j)):t;
 function showTempt(q){const t=TEMPT.find(t=>t.id===q[1]);if(!t){shift();return next()}
- modal(t.title,`${J('witness')}${faceOf(t.who)}<p class="fi-lead">${esc(fill(t.t))}</p><div class="qk-opts">${t.a.map((o,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsPick" data-i="${i}"><span><span>${esc(o[0])}</span>${o[3]?.go?`<b>${out()?`${OUT[o[3].go][0].n} · 월급 ${root.VerdictWorkPlay.offer(o[3].go).toLocaleString()}만 원${o[3].go==='solo'?' + 수임료':''}`:'법복을 벗어요'}</b>`:''}</span></button>`).join('')}</div>`,'<p class="se-note">지금은 아무도 몰라요. 나중 일은 모르는 거고요.</p>')}
+ modal(t.title,`${J('witness')}${faceOf(t.who)}<p class="fi-lead">${esc(fill(t.t))}</p><div class="qk-opts">${t.a.map((o,i)=>`<button class="qk-opt" style="--i:${i}" data-action="dsPick" data-i="${i}"><span><span>${esc(o[0])}</span>${o[3]?.go?`<b>${out()?`${OUT[o[3].go][0].n} · 월급 ${root.VerdictWorkPlay.offer(o[3].go).toLocaleString()}만 원${o[3].go==='solo'?' + 수임료':''}`:'법복을 벗어요'}</b>`:''}</span></button>`).join('')}</div>`,'<p class="se-note">지금은 아무도 모르지만 나중에 알려질 수 있어요.</p>')}
 function pick(i){const d=state(),q=d.q[0],t=q?.[0]==='tempt'&&TEMPT.find(t=>t.id===q[1]),o=t?.a[i];if(!o)return;shift();d.done=[...d.done,t.id].slice(-90);
  const ch=Mo().change(T().st,o[2]);root.VerdictStory.flags(T().f,o[2]);const x=o[3]||{};if(x.seed)plant(d,x.seed,yr());if(x.mark)d.marks[x.mark]=1;d.moved=1;(T().book??=[]).push(['d:'+t.id,i,T().m,String(o[0]).replace(/‖.*$/,'')]);if(x.go)leave(x.go);save();
  modal(t.title,`${J(x.go?'season':'echo')}${quote(fill(o[1]))}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,x.go?go('새 명함을 받는다 ▶'):stack())}
@@ -425,26 +425,26 @@ function leave(k,r=0,first){const d=state();if(!first)was();d.out={k,r,since:yr(
 function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first){const d=state();if(k!=='judge')return leave(k,r,first);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
- if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`재판을 직접 결론 내리는 자리로 갔다.`,'법조일보')}
+ if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법조일보')}
 /* ---- what lay in the ground */
 function showBloom(q){const s=SEED[q[1]],d=state(),y=d.seeds.find(v=>v.id===q[1])?.y,good=s.w===0;
- if(s.w===4)return modal('일곱 시 초인종',`${J('exclude')}<p class="qk-tag bad">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="fi-lead">수사관이 묻습니다. “같이 가시겠습니까.”</p><div class="qk-opts"><button class="qk-opt" data-action="dsOwn" data-v="own"><span><span>있었던 일을 다 말한다</span><b>징계 기록이 남아요. 자리는 지킬 수 있어요</b></span></button><button class="qk-opt" style="--i:1" data-action="dsOwn" data-v="fight"><span><span>재판에서 다툰다</span><b>이길 확률 ${fightP()}% · 지면 자리를 잃어요</b></span></button></div>`,'<p class="se-note">이번에는 내가 피고인이에요</p>');
+ if(s.w===4)return modal('일곱 시 초인종',`${J('exclude')}<p class="qk-tag bad">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="fi-lead">수사관이 찾아와 “같이 가시겠습니까?”라고 묻습니다.‖이번 사건에 어떻게 대응할까요?</p><div class="qk-opts"><button class="qk-opt" data-action="dsOwn" data-v="own"><span><span>있었던 일을 다 말한다‖frank</span><b>징계 기록이 남아요. 자리는 지킬 수 있어요</b></span></button><button class="qk-opt" style="--i:1" data-action="dsOwn" data-v="fight"><span><span>재판에서 다툰다‖bold</span><b>이길 확률 ${fightP()}% · 지면 자리를 잃어요</b></span></button></div>`,'<p class="se-note">이번에는 내가 피고인이에요</p>');
  shift();hurt(d,s.w,yr());const fined=s.w>=2?root.VerdictWorkPlay.fine(s.w):null,took=root.VerdictCircle?.seize?.(q[1])||0,ch=Mo().change(T().st,good?{fame:9,heart:3,stress:-6}:s.w===1?{fame:-5,stress:7}:s.w===2?{fame:-8,stress:10}:{fame:-14,stress:16});d.moved=1;save();
- modal(good?'오래전 일':'옛일이 돌아왔습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':fined.say+(s.w===2?' 다음 인사에 따라다녀요.':' 2년 동안 승진도 없어요.')}${took?`<br>추징금 ${took.toLocaleString()}만 원이 나갔어요. 번 돈보다 많아요.`:''}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
+ modal(good?'오래전 일':'예전 일이 드러났습니다',`${J(good?'order':'exclude')}<p class="qk-tag ${good?'good':'bad'}">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="cr-result">${good?'인사 때마다 이 얘기가 나올 거예요.':s.w===1?'며칠 시끄럽다가 조용해졌어요.':fined.say+(s.w===2?' 다음 인사 때 이 일도 고려해요.':' 2년 동안 승진도 없어요.')}${took?`<br>추징금 ${took.toLocaleString()}만 원을 냈어요. 이 일로 번 돈보다 더 많이 냈어요.`:''}</p><p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 const fightP=()=>cap(Math.round(18+T().st.law*.45),15,60);
 function own(v){const d=state(),q=d.q[0];if(q?.[0]!=='bloom')return;shift();const win=v==='fight'&&u('fight',yr())*100<fightP();
- if(v==='own'){hurt(d,3,yr());root.VerdictWorkPlay.fine(4);d.moved=1;const ch=Mo().change(T().st,{fame:-12,stress:10,heart:4});save();return modal('조서 열두 장',`${J('echo')}${quote('하나도 빼지 않고 말했습니다. 수사관이 도중에 볼펜을 바꿨습니다. 벌금과 정직. 마지막 장에 지장을 찍는데, 내가 받아 온 수많은 지장이 떠올랐습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
+ if(v==='own'){hurt(d,3,yr());root.VerdictWorkPlay.fine(4);d.moved=1;const ch=Mo().change(T().st,{fame:-12,stress:10,heart:4});save();return modal('조서 열두 장',`${J('echo')}${quote('수사관에게 있었던 일을 다 털어놓고 벌금과 정직 처분을 받았습니다. 진술서 마지막 장에 손도장을 찍으니 그동안 내가 손도장을 받았던 사람들이 떠올랐습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
  const ch=Mo().change(T().st,win?{fame:-4,stress:18}:{fame:-24,stress:22});if(!win){d.marks.disc=(d.marks.disc||0)+2;d.fell=yr();leave('solo');d.barred=yr()}d.moved=1;save();
- modal('피고인석',`${J('verdict')}<img class="mo-art wide" src="./art/courtroom.jpg" alt="">${quote(win?'앉아 보니 의자가 낮았습니다. 재판장이 까마득히 높아 보였습니다. “피고인은 무죄.” 그 말이 이렇게 짧은 줄 몰랐습니다.':'앉아 보니 의자가 낮았습니다. “징역 1년, 집행유예 2년.” 재판장이 내 이름을 두 번 읽었습니다. 2년 동안 아무 일도 못 했습니다. 그 뒤에 작은 사무실을 얻었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,win?stack():go('간판 없는 사무실로 ▶'))}
+ modal('피고인석',`${J('verdict')}<img class="mo-art wide" src="./art/courtroom.jpg" alt="">${quote(win?'재판에서 무죄 판결을 받았습니다. 피고인석에 앉아 들은 “피고인은 무죄”라는 말은 생각보다 짧았습니다.':'재판에서 징역 1년에 집행유예 2년을 선고받고 일자리를 잃었습니다. 2년 동안 아무 일도 못 하다가 작은 사무실을 얻었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,win?stack():go('간판 없는 사무실로 ▶'))}
 /* ---- the chance, with its reasons, and then the answer */
 const seat=r=>{const s=SEATS.find(v=>v[0]===r.s);return r.s==='judge'?'판사 3,122명':s?`${s[3]?s[3]+' ':'전국에 '}${s[2].toLocaleString()}${s[0]==='pres'?'명뿐':'명'}`:''};
 const why=L=>`<ul class="ds-why">${L.slice(0,7).map(([l,v])=>`<li class="${v>0?'up':'down'}"><span>${esc(l)}</span><b>${v>0?'+':''}${v}</b></li>`).join('')}</ul>`;
 const dial=p=>`<div class="ds-dial" style="--p:${Math.round(p)}"><b data-count="${Math.round(p)}">${Math.round(p)}</b><small>%</small></div>`;
 function showOdds(){const x=xNow(),o=odds(x);if(!o||!due(x)){shift();return next()}const vote=o.to.vote;
- modal(vote===5?(o.rung===4?'대통령 선거':'당내 경선'):vote?'국회의원 선거':'인사 발표 전날',`${J('evidence')}<div class="ds-goal"><div><small>${esc(postOf(x.d))}에서</small><b>${esc(o.to.n)}</b><small>${seat(o.to)}</small></div>${dial(o.p)}</div>${why(o.why)}${o.to.hear?'<p class="small">뽑히면 국회 청문회가 열려요. 지난 일을 모두 꺼내 봐요.</p>':''}`,`${btn('dsRoll',vote?'개표 방송을 켠다 ▶':'발표를 본다 ▶')}`)}
-const NO=['전화는 오지 않았습니다. 명단을 두 번 읽었습니다. 같은 성을 가진 사람이 한 명 있었습니다.','옆방에서 박수 소리가 났습니다. 축하한다고 말하러 갔습니다. 진심이었습니다. 반쯤은.','명단 맨 아래까지 내려갔다가 다시 올라왔습니다. 배석이 말없이 커피를 놓고 갔습니다.'];
-const NOV=['자정에 숫자가 멈췄습니다. 천이백 표. 현수막을 직접 뗐습니다.','새벽 세 시에 텔레비전을 껐습니다. 시장 할머니가 문자를 보냈습니다. ‘밥은 먹고 다녀요.’','졌습니다. 축하 전화를 먼저 걸었습니다. 상대도 목이 쉬어 있었습니다.'];
-const YES={s1:'방이 생겼습니다. 후배 검사 넷이 결재판을 들고 줄을 섰습니다. 맨 앞 후배 손이 떨렸습니다.',s2:'결재 도장이 무거워졌습니다. 찍는 것보다 안 찍는 게 어렵습니다.',s3:'청사 현관에 직원들이 나와 있었습니다. 다음부터는 나오지 말라고 한 게 첫 지시였습니다.',s4:'취임 첫날 전화가 서른 통 왔습니다. 축하는 넷이고 나머지는 부탁이었습니다. 넷에게만 답했습니다.',o1:'검색하면 내 이름이 먼저 나옵니다. 엄마가 매일 검색해서 그렇답니다.',o2:'간판에 이름이 세 개가 됐습니다. 순서를 정하느라 가위바위보를 했습니다. 졌습니다.',o3:'변호사 삼만 칠천 명이 회원입니다. 첫날 민원이 사백 건 왔습니다. 절반은 주차 문제였습니다.',b1:'사무실은 작아졌고 창문은 커졌습니다. 직원 다섯 명이 화분을 하나씩 가져왔습니다.',c1:'팀원이 셋입니다. 첫날 점심을 샀습니다. 다들 제일 싼 걸 골랐습니다. 다음 날은 메뉴를 내가 골랐습니다.',c2:'임원 주차 자리가 생겼습니다. 지하철로 다녀서 비어 있습니다. 경비 아저씨가 거기 화분을 놓았습니다.',c3:'이사회 끝자리에 앉았습니다. 다들 숫자를 말할 때 나 혼자 “안 됩니다”를 말하는 자리입니다.',f1:'새 방 열쇠를 받았습니다. 학생들이 문 앞에 화분을 놓고 갔습니다.',n1:'가운데 자리에 앉았습니다. 여덟 명이 나를 보고, 나는 시계를 봤습니다. 7분 늦은 시계였습니다. 고치라고 했습니다.',r1:'가운데 자리에 앉았습니다. 양옆에 배석이 둘 생겼습니다. 의자가 조금 더 삐걱거립니다.',r2:'고등법원 기록은 지방법원 것보다 두 배 두껍습니다. 남이 쓴 판결문을 고치는 자리입니다.',r3:'넓은 방에 혼자 앉았습니다. 첫날 한 일은 방문을 열어 두라고 한 것입니다.',r4:'열두 자리 가운데 하나입니다. 여기서 틀리면 고쳐 줄 사람이 없습니다.',r5:'취임사를 네 번 고쳐 썼습니다. 결국 한 줄만 읽었습니다. “끝까지 듣겠습니다.”',l1:'명패가 금색으로 바뀌었습니다. 창밖으로 옛 법원이 보입니다.',l2:'회의실 맨 끝 자리입니다. 다들 내가 먼저 말하기를 기다립니다.',p1:'가슴에 배지를 달았습니다. 무겁지 않은데 자꾸 만지게 됩니다.',p2:'내가 판결로 고치지 못한 것들을 적은 종이를 첫 회의에 가져갔습니다.',p3:'무대 조명이 뜨거웠습니다. 앞줄에 하늘이가 카메라를 들고 서 있었습니다. 웃지 않으려고 애쓰고 있었습니다.',p4:'새벽 두 시, 전화기가 뜨거워졌습니다. 엄마 가게에 사람들이 몰렸답니다. 엄마는 떡볶이를 공짜로 나눠 줬습니다.'};
+ modal(vote===5?(o.rung===4?'대통령 선거':'당내 경선'):vote?'국회의원 선거':'인사 발표 전날',`${J('evidence')}<div class="ds-goal"><div><small>${esc(postOf(x.d))}에서</small><b>${esc(o.to.n)}</b><small>${seat(o.to)}</small></div>${dial(o.p)}</div>${why(o.why)}${o.to.hear?'<p class="small">뽑히면 국회 청문회에서 의원들이 예전에 한 일을 하나하나 물어봐요.</p>':''}`,`${btn('dsRoll',vote?'개표 방송을 켠다 ▶':'발표를 본다 ▶')}`)}
+const NO=['뽑혔다는 전화가 오지 않아 명단을 두 번 읽어 봤습니다. 나와 성이 같은 사람은 한 명 있었지만 내 이름은 없었습니다.','나는 뽑히지 않았고 옆방에서는 박수 소리가 났습니다. 옆방에 가서 축하한다고 말했지만 솔직히 부럽기도 했습니다.','명단을 처음부터 끝까지 두 번 훑어봤지만 내 이름은 없었습니다. 함께 재판하는 판사가 말없이 커피를 놓고 갔습니다.'];
+const NOV=['자정에 개표가 끝났고 나는 천이백 표를 얻고 떨어졌습니다. 선거 현수막을 직접 뗐습니다.','선거에서 진 걸 확인하고 새벽 세 시에 텔레비전을 껐습니다. 시장 할머니가 “밥은 먹고 다녀요”라고 문자를 보냈습니다.','졌습니다. 축하 전화를 먼저 걸었습니다. 상대도 목이 쉬어 있었습니다.'];
+const YES={s1:'방이 생겼습니다. 후배 검사 넷이 결재판을 들고 줄을 섰습니다. 맨 앞 후배 손이 떨렸습니다.',s2:'이제 내가 서류를 검토하고 승인합니다. 승인할 수 없다고 말하는 게 도장을 찍어 주는 것보다 어렵습니다.',s3:'청사 현관에 직원들이 나와 있었습니다. 다음부터는 나오지 말라고 한 게 첫 지시였습니다.',s4:'취임 첫날 전화가 서른 통 왔습니다. 축하는 넷이고 나머지는 부탁이었습니다. 넷에게만 답했습니다.',o1:'검색하면 내 이름이 먼저 나옵니다. 엄마가 매일 검색해서 그렇답니다.',o2:'간판에 이름이 세 개가 됐습니다. 순서를 정하느라 가위바위보를 했습니다. 졌습니다.',o3:'변호사 삼만 칠천 명이 회원입니다. 첫날 민원이 사백 건 왔습니다. 절반은 주차 문제였습니다.',b1:'사무실은 작아졌고 창문은 커졌습니다. 직원 다섯 명이 화분을 하나씩 가져왔습니다.',c1:'팀원이 셋입니다. 첫날 점심을 샀습니다. 다들 제일 싼 걸 골랐습니다. 다음 날은 메뉴를 내가 골랐습니다.',c2:'임원 주차 자리가 생겼습니다. 지하철로 다녀서 비어 있습니다. 경비 아저씨가 거기 화분을 놓았습니다.',c3:'이사회에서 내 자리는 맨 끝입니다. 다들 돈 얘기를 할 때 법에 어긋나는 일이라면 나 혼자라도 “안 됩니다”라고 말해야 합니다.',f1:'새 방 열쇠를 받았습니다. 학생들이 문 앞에 화분을 놓고 갔습니다.',n1:'회의에서 가운데 자리에 앉자 여덟 명이 나를 바라봤습니다. 시계를 보니 7분 늦게 가고 있어서 고쳐 달라고 했습니다.',r1:'재판장이 되어 가운데에 앉고 양옆에는 함께 재판할 판사 둘이 앉았습니다. 새 의자는 전보다 조금 더 삐걱거립니다.',r2:'고등법원에서 지방법원 판결이 맞는지 다시 살피게 됐습니다. 사건 기록은 지방법원 때보다 두 배 두껍습니다.',r3:'넓은 방에 혼자 앉았습니다. 첫날 한 일은 방문을 열어 두라고 한 것입니다.',r4:'열두 자리 중 한 자리를 맡아 최종 판결을 내리게 됐습니다. 여기서 잘못 판단해도 다음 재판에서 바로잡을 수 없습니다.',r5:'취임사를 네 번 고쳐 썼습니다. 결국 한 줄만 읽었습니다. “끝까지 듣겠습니다.”',l1:'명패가 금색으로 바뀌었습니다. 창밖으로 옛 법원이 보입니다.',l2:'회의실 맨 끝 자리입니다. 다들 내가 먼저 말하기를 기다립니다.',p1:'가슴에 배지를 달았습니다. 무겁지 않은데 자꾸 만지게 됩니다.',p2:'내가 판결로 고치지 못한 것들을 적은 종이를 첫 회의에 가져갔습니다.',p3:'무대 조명이 뜨거웠습니다. 앞줄에 하늘이가 카메라를 들고 서 있었습니다. 웃지 않으려고 애쓰고 있었습니다.',p4:'새벽 두 시, 전화기가 뜨거워졌습니다. 엄마 가게에 사람들이 몰렸답니다. 엄마는 떡볶이를 공짜로 나눠 줬습니다.'};
 
 function roll(){const d=state(),x=xNow(),o=odds(x);if(d.q[0]?.[0]!=='odds'||!o)return;const hit=u('roll',yr(),o.rung)*100<o.p;if(hit&&o.to.hear){const L=dig(d,(...a)=>u('hear',yr(),...a)).map(s=>s.id);d.q[0]=['hear',L,0,0];save();return showHear(d.q[0])}
  shift();if(hit)return win();const L=o.to.vote?NOV:NO;if(o.to.vote&&d.out)d.out.lost=(d.out.lost||0)+1;const ch=Mo().change(T().st,o.to.vote?{stress:14,fame:3}:{stress:6});(d.out||d).miss=((d.out||d).miss||0)+1;d.moved=1;save();
@@ -453,16 +453,16 @@ function win(){const d=state(),k=d.out?KEY[d.out.k]:'r';(d.out||d).miss=0;if(d.o
  if(typeof news==='function')news(`${S.name}, ${me}${d.out?.r===4&&d.out.k==='pol'?' 당선':''}`,`법조인 5만 명 가운데 한 사람.`,'법조일보');save();const pw=BENCHPOWER[d.out?0:d.rank];
  modal(me,`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(me)}</span></div><p class="fi-lead fi-center">${esc(YES[id]||'새 방 열쇠를 받았습니다. 학생들이 문 앞에 화분을 놓고 갔습니다.')}</p>${pw?`<p class="cr-result">${pw[2]}</p>`:''}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 /* a higher bench sees more: career_run.js power() adds this */
-const BENCHPOWER=[null,['ask',1,'사건마다 한 번 더 살펴볼 수 있어요'],['ear',1,'숨기는 증인을 더 잘 알아봐요'],['paper',1,'요구할 만한 자료가 보여요'],['steady',1,'한 번 틀려도 연속이 지켜져요'],['ask',1,'사건마다 한 번 더 살펴볼 수 있어요']];
+const BENCHPOWER=[null,['ask',1,'사건마다 한 번 더 살펴볼 수 있어요'],['ear',1,'뭔가 숨기는 증인을 더 잘 알아봐요'],['paper',1,'어떤 자료를 더 달라고 할지 알 수 있어요'],['steady',1,'한 번 틀려도 연속 정답 기록이 유지돼요'],['ask',1,'사건마다 한 번 더 살펴볼 수 있어요']];
 const power=k=>{const d=T()?.d;return !d||d.out?0:BENCHPOWER.slice(1,d.rank+1).filter(p=>p[0]===k).length};
 /* ---- the hearing: q = ['hear', what they found, which, how much it cost] */
-function showHear(q){const [,L,i,cost]=q,to=track(state())[rungOf(state())+1];if(i>=L.length){const p=cap(90-cost,8,92);return modal('인사청문회',`${J('evidence')}<img class="mo-art wide" src="./art/tile-public.jpg" alt=""><p class="fi-lead">${L.length?'의원들이 자리로 돌아갔습니다. 표결만 남았습니다.':'두 시간 동안 아무것도 나오지 않았습니다. 의원 한 명이 물었습니다. “취미가 뭡니까?” 대답할 게 없었습니다.'}</p><div class="ds-goal"><div><small>국회 표결</small><b>${esc(to.n)}</b></div>${dial(p)}</div>`,btn('dsVote','표결을 기다린다 ▶'))}
- const s=SEED[L[i]];modal('인사청문회',`${J('witness')}<p class="qk-tag bad">${i+1}번째 질문</p><p class="fi-lead">의원이 종이를 듭니다. “후보자, <b>${esc(s.n)}</b>. 이게 뭡니까?”</p><div class="qk-opts"><button class="qk-opt" data-action="dsAns" data-v="own"><span><span>제가 했습니다. 잘못했습니다</span><b>표결 확률 −${8+s.w*4}</b></span></button><button class="qk-opt" style="--i:1" data-action="dsAns" data-v="deny"><span><span>기억나지 않습니다</span><b>믿으면 그대로, 들키면 −${20+s.w*8}</b></span></button></div>`,'<p class="se-note">생중계 중이에요</p>')}
+function showHear(q){const [,L,i,cost]=q,to=track(state())[rungOf(state())+1];if(i>=L.length){const p=cap(90-cost,8,92);return modal('인사청문회',`${J('evidence')}<img class="mo-art wide" src="./art/tile-public.jpg" alt=""><p class="fi-lead">${L.length?'의원들이 자리로 돌아갔습니다. 표결만 남았습니다.':'청문회에서 두 시간 동안 내게 문제 될 만한 일이 나오지 않았습니다. 의원 한 명이 “취미가 뭡니까?”라고 물었는데 대답할 게 없었습니다.'}</p><div class="ds-goal"><div><small>국회 표결</small><b>${esc(to.n)}</b></div>${dial(p)}</div>`,btn('dsVote','표결을 기다린다 ▶'))}
+ const s=SEED[L[i]];modal('인사청문회',`${J('witness')}<p class="qk-tag bad">${i+1}번째 질문</p><p class="fi-lead">의원이 종이에 적힌 내용을 읽습니다. “후보자, <b>${esc(s.n)}</b>.”‖이 일을 어떻게 설명하시겠습니까?</p><div class="qk-opts"><button class="qk-opt" data-action="dsAns" data-v="own"><span><span>제가 했습니다. 잘못했습니다‖frank</span><b>표결 확률 −${8+s.w*4}</b></span></button><button class="qk-opt" style="--i:1" data-action="dsAns" data-v="deny"><span><span>기억나지 않습니다‖hide</span><b>의원이 믿으면 그대로, 거짓말이 들키면 −${20+s.w*8}</b></span></button></div>`,'<p class="se-note">생중계 중이에요</p>')}
 function answer(v){const d=state(),q=d.q[0];if(q?.[0]!=='hear'||q[2]>=q[1].length)return;const id=q[1][q[2]],s=SEED[id],y=d.seeds.find(z=>z.id===id&&!z.up);if(y)y.up=yr();const caught=v==='deny'&&u('deny',yr(),id)<.55;q[3]+=v==='own'?8+s.w*4:caught?20+s.w*8:0;q[2]++;const ch=Mo().change(T().st,v==='own'?{fame:-3,heart:3,stress:6}:caught?{fame:-9,stress:12}:{stress:7});save();
- modal('인사청문회',`${J(caught?'exclude':'echo')}${quote(v==='own'?'회의장이 조용해졌습니다. 의원이 종이를 내려놓았습니다. “다음 질문 하겠습니다.”':caught?'화면에 사진이 떴습니다. 날짜와 얼굴이 다 보였습니다. “이래도 기억이 안 나십니까?” 물컵을 들었는데 비어 있었습니다.':'의원이 한참 나를 봤습니다. 시간이 다 됐다는 종이 울렸습니다. 셔츠 등이 젖어 있었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,go())}
+ modal('인사청문회',`${J(caught?'exclude':'echo')}${quote(v==='own'?'잘못을 인정하자 회의장이 조용해졌습니다. 의원이 종이를 내려놓으며 “다음 질문 하겠습니다”라고 했습니다.':caught?'기억나지 않는다고 하자 화면에 날짜와 내 얼굴이 선명한 사진이 떴습니다. 의원이 “이래도 기억이 안 나십니까?”라고 물었습니다.':'기억나지 않는다고 하자 의원이 한참 나를 바라보다가 질문 시간이 끝나 더 묻지 못했습니다. 셔츠 등이 땀으로 젖어 있었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,go())}
 function voted(){const d=state(),q=d.q[0];if(q?.[0]!=='hear'||q[2]<q[1].length)return;const p=cap(90-q[3],8,92),ok=u('vote',yr())*100<p;shift();if(ok)return win();const ch=Mo().change(T().st,{fame:-6,stress:14});d.frozen=yr()+2;d.moved=1;save();
- modal('부결',`${J('flip')}<p class="qk-tag bad">${Math.round(p)}% 가능성 · 부결</p>${quote('전광판에 반대가 더 많았습니다. 차에 타자 기사님이 라디오를 껐습니다. 집까지 아무 말도 하지 않았습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
-function showTerm(){const c=out()?.k==='cons';modal('임기 마지막 날',`${J('season')}<div class="fi-self">${avatar('self',S.style)}</div>${quote(c?'6년이 끝났습니다. 둥근 탁자에서 내 의자만 빠졌습니다. 연구관이 결정문 묶음을 건넸습니다. 내가 진 쪽 의견이 더 두꺼웠습니다.':'다섯 해가 끝났습니다. 관저 문 앞에서 돌아봤습니다. 다음 사람의 차가 들어오고 있었습니다.')}`,c?`${btn('dsTerm','내 사무실을 연다 ▶','data-k="solo"')}<button class="qk-close" data-action="dsTerm" data-k="prof">학교로 간다</button>`:btn('dsEnd','집으로 간다 ▶'))}
+ modal('부결',`${J('flip')}<p class="qk-tag bad">${Math.round(p)}% 가능성 · 부결</p>${quote('표결에서 반대표가 더 많아 임명이 무산됐습니다. 차에 타자 기사님이 라디오를 껐고 집에 갈 때까지 둘 다 말이 없었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
+function showTerm(){const c=out()?.k==='cons';modal('임기 마지막 날',`${J('season')}<div class="fi-self">${avatar('self',S.style)}</div>${quote(c?'6년 임기를 마치자 연구관이 그동안 내가 쓴 결정문을 묶어 건넸습니다. 다른 재판관들과 의견이 갈렸을 때 내 의견이 채택되지 않은 결정문 묶음이 더 두꺼웠습니다.':'다섯 해 임기를 마치고 관저를 나서다 뒤를 돌아봤습니다. 다음 사람의 차가 들어오고 있었습니다.')}`,c?`${btn('dsTerm','내 사무실을 연다 ▶','data-k="solo"')}<button class="qk-close" data-action="dsTerm" data-k="prof">학교로 간다</button>`:btn('dsEnd','집으로 간다 ▶'))}
 /* ---- 51,742 people */
 function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),was=d.seen||{},o=odds(x),on=due({...x,year:x.year+1}),mx=Math.log10(40000),c=cohort(d.seed,Math.max(0,x.year-(x.y0||2012))),cnt=k=>c.filter(v=>k.includes(v)).length;d.seen=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v.toFixed(2)]));d.moved=0;save();
  const pc=v=>v<=0?'0%':v<1?'1% 아래':Math.round(v)+'%',mine=d.out?KEY[d.out.k]:'r',goals=GOALS.filter(([k])=>k==='fall'||k[0]===mine&&+k[1]>rungOf(d)||(!d.out&&/^(l2|p1|p4)$/.test(k))||(d.out&&d.out.k!=='pol'&&/^(p1|p4)$/.test(k)));

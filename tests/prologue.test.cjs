@@ -32,7 +32,7 @@ A.deepEqual(C.offer(3,'univ',7),C.offer(3,'univ',7));A.equal(C.major({crim:2}),n
 for(const c of P.TALKS)A.equal(c.length,6);
 /* an exam is a chance that study moves, thrown once; every scene offers three ways or more; a year of work is two turns like any other */
 {const at=(l,x={})=>P.odds({_:{law:l,insight:30,body:50,stress:10,...x}},37,0);let was=0;for(let l=0;l<=98;l+=7){const o=at(l);A.ok(o>=was&&o>=.03&&o<=.97);was=o}A.ok(Math.abs(at(37)-.5)<.01&&at(20)<.1&&at(50)>.9);A.ok(at(37,{stress:85})<.25,'a worn-out mind costs');
- const e=P.PRE.find(c=>c.id==='exam2');for(let d=0;d<50;d++){const f={_:{law:37,insight:30,body:50,stress:10},_d:d};A.deepEqual(e.a[0][2](f),e.a[0][2](f));A.equal(!!e.a[0][2](f).f_pt,e.a[0][1](f).startsWith('명단에'),'the words match the result')}}
+ const e=P.PRE.find(c=>c.id==='exam2');for(let d=0;d<50;d++){const f={_:{law:37,insight:30,body:50,stress:10},_d:d};A.deepEqual(e.a[0][2](f),e.a[0][2](f));A.equal(!!e.a[0][2](f).f_pt,!/떨어졌/.test(e.a[0][1](f)),'the words match the result')}}
 for(const c of P.PRE)A.ok(c.a.length>=3,c.id+' three ways');
 A.equal(P.lastOf({pt:11}),15);A.equal(P.way({way:2,again:1}).end,16);A.equal(P.phase(8,{pt:5}),'wait');A.equal(P.phase(15,{pt:11}),'inst');
 console.log(`prologue tests passed · ${P.PRE.length} chapters · straight to the bench ${Math.round(rate('공부함')*100)}% with study, ${Math.round(rate('놈')*100)}% without · ${Math.round(stat.love/30)}% married · law ${avg('law').toFixed(0)} · ${JSON.stringify(stat.robe)} · ${JSON.stringify(stat.mj)}`);

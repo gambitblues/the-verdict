@@ -211,7 +211,7 @@ const next=(m,done,f={},out=false)=>STORY.find(s=>!done.includes(s.id)&&m>=when(
 const SET=['path','lover','job','way','why','said','late','pass','ls'];   // these are what they are; the rest add up
 const flags=(f,fx)=>{for(const [k,v] of Object.entries(fx))if(k.startsWith('f_')){const n=k.slice(2);f[n]=SET.includes(n)?v:(f[n]||0)+v}return f};
 /* where the child is, for the last look back */
-const childNow=(f,done)=>done.includes('last')?(f.law?'내가 쓰던 방에서 판사로 일해요':'화원을 하며 가끔 화분을 보내와요'):done.includes('rule')?(f.law?'판사가 됐어요. 한 번 더 물어보는 판사요':'화원을 하며 가끔 화분을 보내와요'):done.includes('court')?(f.law?'검사가 됐어요':'집행유예를 마치고 다시 시작했어요'):done.includes('choice18')?(f.law?'법대에 다녀요':'소식이 끊겼어요'):done.includes('corridor')?'아직 복도 그 의자를 기억해요':'';
+const childNow=(f,done)=>done.includes('last')?(f.law?'내가 쓰던 방에서 판사로 일해요':'화원을 하며 가끔 화분을 보내와요'):done.includes('rule')?(f.law?'판사가 됐어요. 사람들 말을 듣고 꼭 한 번 더 물어봐요':'화원을 하며 가끔 화분을 보내와요'):done.includes('court')?(f.law?'검사가 됐어요':'집행유예를 마치고 다시 시작했어요'):done.includes('choice18')?(f.law?'법대에 다녀요':'소식이 끊겼어요'):done.includes('corridor')?'아직도 복도에 있던 그 의자를 기억해요':'';
 const api={STORY,val,next,when,caseYear,flags,childNow};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictStory=api;
 })(typeof window!=='undefined'?window:globalThis);

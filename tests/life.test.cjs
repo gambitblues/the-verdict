@@ -23,7 +23,7 @@ for(const c of CARDS){
  assert.ok(c.choices.some(x=>x.id===c.auto),c.id+' auto exists');
  assert.ok(!/살인|피해|죽|시체|강간|자살/.test(c.title+c.text+c.choices.map(x=>x.label+x.hint).join('')),c.id+' non-graphic');
  for(const ch of c.choices){
-  assert.ok(ch.label.length<=16&&ch.hint.length<=60,c.id+'/'+ch.id+' label/hint length');
+  assert.ok(ch.label.replace(/‖.*/,'').length<=16&&ch.hint.length<=60,c.id+'/'+ch.id+' label/hint length');
   assert.ok(!/\d/.test(ch.label+ch.hint),c.id+'/'+ch.id+' no numbers shown to players');
   const v=Life.vectorOf(ch);const later=(ch.later?ch.later.outcomes:[]).map(o=>Life.vectorOf({fx:o.fx}));
   const gain=v.some(x=>x>0)||later.some(l=>l.some(x=>x>0)),loss=v.some(x=>x<0);

@@ -10,7 +10,7 @@
 (function(root){'use strict';
 const NODE=typeof module!=='undefined'&&module.exports,cap=(v,a,b)=>Math.max(a,Math.min(b,v)),hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash;
 /* [name on the card, what others call you, place, the button that opens the main work] */
-const JOB={judge:['판사','판사','집무실','재판하러 가기'],pros:['검사','검사','검사실','사건 기록 보기'],law:['로펌 변호사','변호사','로펌','맡은 사건 보기'],solo:['개업 변호사','변호사','내 사무실','의뢰인 만나기'],pub:['국선전담변호사','변호사','국선 사무실','배당된 사건 보기'],
+const JOB={judge:['판사','판사','집무실','재판하러 가기'],pros:['검사','검사','검사실','사건 기록 보기'],law:['로펌 변호사','변호사','로펌','맡은 사건 보기'],solo:['개업 변호사','변호사','내 사무실','의뢰인 만나기'],pub:['국선전담변호사','변호사','국선 사무실','새로 맡은 사건 보기'],
  corp:['사내변호사','변호사','법무팀','회의 들어가기'],prof:['로스쿨 교수','교수','연구실','강의하러 가기'],pol:['정치인','의원','사무실','현장에 나가기'],cons:['헌법재판관','재판관','헌법재판소','결정문 쓰기']};
 const FILES=['pros','law','solo','pub'],isFile=k=>FILES.includes(k);
 /* from 2 October 2026 the prosecution office is gone: the 공소청 only decides on charges and asks others to look again */
@@ -35,10 +35,10 @@ const punish=(k,w,times)=>k==='judge'||k==='pros'||k==='cons'?w<3?{n:'견책',m:
 /* ================= the first door ================= */
 const FIRST=[
  ['judge','판사로 지원한다','재판을 하고 직접 결론을 내려요',s=>50+(s.law-40)*3.1+s.fame*.4-Math.max(0,s.stress-50)*.3],
- ['pros','검사로 지원한다','경찰 기록을 보고 재판에 넘길지 정해요',s=>56+(s.law-40)*2.2+(s.insight-34)*.9-Math.max(0,s.stress-50)*.3],
+ ['pros','검사로 지원한다','경찰 수사 기록을 보고 재판에 넘길지 정해요',s=>56+(s.law-40)*2.2+(s.insight-34)*.9-Math.max(0,s.stress-50)*.3],
  ['law','대형 로펌에 지원한다','월급이 제일 많고 퇴근이 제일 늦어요',s=>46+(s.law-42)*2.4+s.fame*.5+(s.heart-32)*.3],
- ['pub','국선전담변호사에 지원한다','돈이 없는 피고인을 맡아요',s=>62+(s.heart-34)*1.3+(s.law-40)*.8],
- ['solo','사무실을 연다','간판부터 내가 달아요. 버는 만큼 벌어요',()=>100]];
+ ['pub','국선전담변호사에 지원한다','변호사를 구할 형편이 안 되는 피고인을 변호해요',s=>62+(s.heart-34)*1.3+(s.law-40)*.8],
+ ['solo','사무실을 연다','직접 사무실을 열고 맡은 사건에 따라 수입이 달라져요',()=>100]];
 /* what the diploma says: it opens a tower's door a little, and nobody else asks for long */
 const paper=(k,f={})=>{const g=f.gpa?f.gpa-3.2:0,u=f.uni===undefined?0:f.uni-1.5;return k==='law'?u*5+g*10:k==='judge'?g*5:k==='pros'?g*5+u*1.5:0};
 const firstP=(k,s,f)=>k==='solo'?100:Math.round(cap(FIRST.find(f=>f[0]===k)[3](s)+paper(k,f),6,94));
@@ -58,10 +58,10 @@ const truthOf=(id,seed)=>{const u=hash(seed,'truth',id);return u<.44?'did':u<.76
 const table=(cur,t,seed)=>{const L=items(cur,t),docs=L.filter(x=>x.kind==='doc'),says=L.filter(x=>x.kind==='say'),open=[...docs.slice(0,2),...says.slice(0,1)];return {open,more:L.filter(x=>!open.includes(x)).sort((a,b)=>(a.side==='n')-(b.side==='n')||hash(seed,a.k)-hash(seed,b.k))}};
 const tilt=L=>{let p=0,d=0;for(const x of L){const w=x.weak?.5:1;if(x.side==='p')p+=w;else if(x.side==='d')d+=w}return (p-d)/(p+d+1.5)};
 /* the prosecutor's answer against what happened: S A B C F. `part`: the third truth is guilt of something less */
-const CHARGE=[['charge','재판에 넘긴다'],['less','죄를 낮춰 넘긴다'],['drop','재판에 넘기지 않는다']];
+const CHARGE=[['charge','재판에 넘긴다‖bold'],['less','더 가벼운 죄로 넘긴다‖check'],['drop','재판에 넘기지 않는다‖rule']];
 const judged=(v,t,part)=>t==='did'?{charge:'A',less:'B',drop:'F'}[v]:t==='didnt'?{charge:'F',less:'F',drop:'A'}[v]:part?{charge:'C',less:'A',drop:'C'}[v]:{charge:'F',less:'C',drop:'A'}[v];
 /* a lawyer's chance is made of what lies on the table, the method and the work, never of the hidden truth */
-const EFFORT=[['best','최선을 다한다',3,14,{stress:9,law:3}],['same','하던 대로 한다',2,0,{stress:4,law:1}],['lazy','적당히 한다',1,-17,{stress:-1}]];
+const EFFORT=[['best','최선을 다한다‖goal',3,14,{stress:9,law:3}],['same','하던 대로 한다‖ease',2,0,{stress:4,law:1}],['lazy','적당히 한다',1,-17,{stress:-1}]];
 /* mine: 'p' the accuser's or the plaintiff's side · 'd' the accused or the defendant */
 const METHOD=(L,mine)=>{const bad=L.filter(x=>x.side&&x.side!==mine&&x.side!=='n').sort((a,b)=>b.weak-a.weak)[0],good=L.find(x=>x.side===mine);return {bad,good}};
 const winP=({L,mine,method,effort,law,deal})=>{const s=(mine==='p'?1:-1)*tilt(L),m=METHOD(L,mine),fit=method==='hit'?(m.bad?m.bad.weak?13:3:-6):method==='show'?(m.good?9:-8):0;return Math.round(cap((deal?70:47)+s*(deal?8:30)+fit+(law-50)*.35+EFFORT.find(e=>e[0]===effort)[3]*(deal?.4:1),4,95))};
