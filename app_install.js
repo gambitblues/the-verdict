@@ -12,7 +12,7 @@ const iosChrome=ios&&/CriOS/.test(ua);
 const inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
 const standalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
 let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(ui?.tab==='home'&&!ui.modal)render()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(ui?.tab==='tablet'&&!ui.modal)render()});
 window.addEventListener('appinstalled',()=>{deferred=null;try{localStorage.setItem(KEY,'1')}catch{}render()});
 const hidden=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}};
 
@@ -32,8 +32,9 @@ function card(){
  <div class="row">${deferred?'<button class="btn primary mini" data-action="installPrompt">앱 설치</button>':''}${ios&&hasSave?'<button class="btn outline mini" data-action="export">백업 파일 저장</button>':''}<button class="btn outline mini" data-action="installHide">닫기</button></div></section>`;
 }
 
-const priorHome=home;
-home=function(){return card()+priorHome()};
+/* shown on the settings page of the tablet: the old home screen it stood on is gone */
+const priorTablet=tabletInner;
+tabletInner=function(){return (ui.tabletTab==='settings'?card():'')+priorTablet()};
 
 const priorClick=clicker;
 clicker=function(e){

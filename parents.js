@@ -46,7 +46,7 @@ const api={DO,GIVE,HOME,HOMES,SHOP,SC,BYE,SAID,MOOD,dadAge,dadGoes,wear,chanceOf
 if(NODE){module.exports=api;return}
 
 /* ================= on the page ================= */
-const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,Mk=()=>root.VerdictMarket,Bk=()=>root.VerdictBook,Ci=()=>root.VerdictCircle,N=()=>root.VerdictNature,K=()=>Ci()?.state?.();
+const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,Mk=()=>root.VerdictMarket,Bk=()=>root.VerdictBook,Ci=()=>root.VerdictCircle,K=()=>Ci()?.state?.();
 const pre=()=>!!T()?.pre,m=()=>T().m,tick=()=>pre()?-100+T().pre.t*6:m(),rel=()=>m()-(T().m0||0),seed=()=>pre()?T().pre.seed||1:Ds().state().seed??1;
 function P(){const t=T(),p=t.pa??={dad:{hp:66},mom:{v:62,hp:80,last:tick()},home:0,seen:[],u:{},at:tick(),said:null};
  if(!t.pre&&!p.on){p.on=1;p.u={};p.at=rel();if(t.kn&&t.tale?.length>4)t.kn.mom.hp=cap(p.mom.hp,40,96);

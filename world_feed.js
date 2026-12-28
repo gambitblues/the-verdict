@@ -106,9 +106,6 @@ function reporterNote(i){const r=REPORTERS[i];if(!r)return '';
  const tone=`<p>내 재판 기사 ${mine.length}편을 썼다.</p>`;
  return `<h4>📰 기자 수첩</h4><div class="detail"><p><b>${esc(r.outlet)}</b> · ${esc(STYLE_LABEL[r.style]||'')} · ${r.side==='p'?'검찰·원고 쪽에서 보는 편':'변호인·피고 쪽에서 보는 편'}</p><p>${esc(r.bio)}. ${esc(r.voice)}.</p>${tone}</div>${mine.length?`<h4>쓴 기사</h4>${mine.slice(0,5).map(a=>`<p class="small">· ${esc(a.title)}</p>`).join('')}`:''}`}
 function reporterPair(c){const Pr=REPORTERS.filter(r=>r.side==='p'),Dr=REPORTERS.filter(r=>r.side==='d');return [Pr[hash(c.id+'rp')%Pr.length],Dr[hash(c.id+'rd')%Dr.length]]}
-const Pj=(w,p)=>window.VerdictCurated?VerdictCurated.particle(w,p):w+p;
-const cop=x=>{x=String(x);const ch=x.charCodeAt(x.length-1);return x+(ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이다':'다')};
-const cut=(x,n=38)=>{x=String(x||'').replace(/[.。]$/,'');return x.length>n?x.slice(0,n-1)+'…':x};
 /* Only cases on my own bench (assigned to me, not handed on): no coverage of cases I never took,
  * handed to another bench, or never took. Newest activity first. */
 /* My bench: cases assigned to me and not handed on. Before the first hearing they already draw forecast articles. */
@@ -443,51 +440,12 @@ document.head.appendChild(articleStyle);
 
 /* ---------- hooks ---------- */
 if(window.VerdictMedia){window.VerdictMedia.articles=articles;window.VerdictMedia.unseenArticles=unseenArticles;window.VerdictMedia.markArticlesSeen=markArticlesSeen;window.VerdictMedia.newsFeed=newsFeed;window.VerdictMedia.setNewsPage=setNewsPage;window.VerdictMedia.socialFeed=()=>opinionFeed();window.VerdictMedia.previewArticle=a=>{const c=CASES.find(x=>x.id===a.caseId);return c?articlePreview(a,c):{headline:a.title,summary:a.body}}}
-/* Read-only P4 bridge: the native news tablet receives the same canonical
- * public chronology as the shared courtroom. Local personal articles are kept
- * separate and personal relations/saves never become shared world authority.
- * Every field is escaped and every event came through the invited-player API.
- */
-function sharedWorldTabletNews(){
- if(window.VERDICT_CONFIG?.p4SharedWorld!==true||
-    !window.VerdictAuth?.online||!window.VerdictSharedWorld)return '';
- const shared=window.VerdictSharedWorld;
- const news=(shared.events||[]).filter(ev=>ev&&
-  ['incident_reported','investigation_opened','indictment_filed','case_assigned',
-   'hearing_opened','judgment_published','appeal_reported','aftermath_published',
-   'npc_public_update'].includes(ev.event_type)).slice(-30).reverse();
- const people=(shared.npcs||[]).slice(0,18);
- if(!news.length&&!people.length)return '';
- const titles={incident_reported:'사건 발생',investigation_opened:'수사 개시',
-  indictment_filed:'기소',case_assigned:'사건 배당',hearing_opened:'공판 개정',
-  judgment_published:'판결 선고',appeal_reported:'항소',aftermath_published:'후일담',
-  npc_public_update:'인물 변화'};
- return '<section class="wf-shared-chronology" aria-label="공유 세계 공식 기록">'+
-  '<h3>🌐 공유 세계 공식 기록</h3><p class="muted small">두 판사에게 공통으로 일어난 일이에요. 각자 맡은 재판 기사·인물 관계는 따로 기록돼요.</p>'+
-  news.map(ev=>{
-   const title=String(ev.public_data?.title||ev.public_data?.eventLabel||titles[ev.event_type]);
-   const summary=String(ev.public_data?.summary||ev.public_data?.judgment||'');
-   return '<article class="feed"><small>세계 '+esc(ev.game_day)+'일 · '+
-    esc(titles[ev.event_type])+'</small><b>'+esc(title)+'</b>'+
-    (summary?'<p>'+esc(summary)+'</p>':'')+'</article>';
-  }).join('')+
-  (people.length?'<details><summary>공통 세계 인물 '+esc(people.length)+'명 · 공개 근황</summary>'+
-   people.map(p=>'<p>'+esc(p.public_profile?.name||p.npc_id)+' · '+
-    esc(p.public_profile?.profession||p.public_profile?.publicRole||'')+' · '+
-    esc(p.life_status==='dead'?'사망':p.life_status==='alive'?'생존':'상태 미상')+'</p>').join('')+
-   '</details>':'')+'</section>';
-}
 const priorTablet=tabletInner;
 tabletInner=function(){
  if(ui.tabletTab==='messages')return messagesView();
  if(ui.tabletTab==='social'){ui.tabletTab='news';}
- if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 법정에서 일이 있을 때마다 올라옵니다.</p>'+sharedWorldTabletNews()+newsFeed(60);
+ if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 법정에서 일이 있을 때마다 올라옵니다.</p>'+newsFeed(60);
  return priorTablet();
-};
-const priorHome=home;
-home=function(){
- const waiting=threads().filter(x=>!x.picked).length;
- return (waiting?`<button class="wf-home" data-action="tablet" data-sub="messages">💬 답장을 기다리는 문자 ${waiting}건</button>`:'')+priorHome();
 };
 const priorPopup=popupNPC;
 popupNPC=function(id){priorPopup(id);const p=NPC[id];if(p&&p.reporter!=null&&window.VerdictTrialPlay?.addToModal)VerdictTrialPlay.addToModal(reporterNote(p.reporter))};

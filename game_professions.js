@@ -201,11 +201,6 @@ courtStep=function(index){
 };
 const prevAdvance=advanceWeek;
 advanceWeek=function(...args){const out=prevAdvance(...args);if(S.name&&out!==false)yearlyCareer();return out};
-function roster(){
- const w=world(),n=Object.keys(w.cases).length;return '<section class="panel legal-world"><h3>⚖ 법조인 생태계</h3><p class="small muted">활성 사건 대비 법관 0.6배 · 검사 1배 · 변호사 2배를 목표로 인력이 생성되며, 판사는 플레이어를 포함합니다.</p>'+
- '<div class="legal-world-metrics">'+[['판사',pool('judge').length+1],['검사',pool('prosecutor').length],['변호사',pool('lawyer').length],['로펌',FIRMS.length-1]].map(([a,b])=>'<div><b>'+b+'</b><small>'+a+'</small></div>').join('')+'</div>'+
- '<details><summary>로펌·국선변호인 명부</summary>'+FIRMS.map(f=>'<p class="small"><strong>'+f.name+'</strong> · '+f.kind+' · 등급 '+f.tier+'/5 · 조사 지원 '+f.research+'</p>').join('')+'</details></section>';
-}
 const previousLegalNPC=popupNPC;
 popupNPC=function(id){
  const p=NPC[id],lc=p?.legalCareer;
@@ -218,27 +213,6 @@ popupNPC=function(id){
   '<p><strong>업계 수임 평판</strong> '+lc.demand+'/100 · <strong>직업 윤리</strong> '+lc.ethics+'/100</p>'+
   '<details><summary>법조인 경력 변천</summary>'+trail+'</details></div>';
  modal(p.name+' · '+p.career,panel,'<button class="btn primary full" data-action="dismiss">닫기</button>');
-};
-const previousPeople=people;
-people=function(){
- const base=previousPeople(),list=world().people.filter(id=>NPC[id]?.legalCareer).sort((a,b)=>NPC[b].legalCareer.demand-NPC[a].legalCareer.demand);
- const panel='<section class="panel legal-profession-network"><h3>⚖ 살아있는 법조인 네트워크</h3><p class="small muted">판사·검사·변호사는 이직 후에도 같은 NPC ID와 과거 재판 기록을 유지합니다.</p><div class="legal-network-grid">'+
- list.slice(0,30).map(id=>{const p=NPC[id],c=p.legalCareer,f=FIRMS.find(x=>x.id===c.firmId);return '<button class="legal-network-person" data-action="npc" data-id="'+h(id)+'"><b>'+h(p.name)+'</b><span>'+h(p.career)+' · '+c.years+'년</span><small>'+(f?h(f.name)+' · ':'')+'공판·변론 '+c.trialSkill+'/100</small></button>'}).join('')+'</div></section>';
- return base+panel;
-};
-const prevHome=home;
-home=function(){return prevHome()+roster()};
-const prevCourt=court;
-court=function(){
- let html=prevCourt(),c=CASES.find(x=>x.id===ui.caseId);if(!c?.legalRepresentation)return html;
- const r=c.legalRepresentation,def=NPC[r.defendant],pro=NPC[r.prosecutor];
- const x='<section class="panel counsel-ability"><h3>🧑‍⚖️ 법조인 구성과 변론력</h3>'+
- (pro?'<div><b>담당 검사</b> '+h(pro.name)+' · 경력 '+r.prosecutorExperience+'년 · 공소 수행 '+r.prosecutorSkill+'/100</div>':'')+
- '<div><b>피고 측 변호사</b> '+h(def?.name||'미상')+' · '+h(r.arrangement)+' · '+h(r.firmName)+' ('+r.attorneyTier+'/5)</div>'+
- '<p class="small">변론 평가 '+r.quality+'/100 · 경력 '+r.experience+'년 · 추가 반박 '+r.challengePoints.length+'건</p>'+
- '<details><summary>증거별 반박 검토</summary>'+r.challengePoints.map(v=>'<p class="small"><b>'+h(v.evidence)+'</b> — '+h(v.point)+' · 조사력 '+v.strength+'</p>').join('')+'</details></section>';
- const mark='<section class="panel action-panel">';
- return html.includes(mark)?html.replace(mark,x+mark):x+html;
 };
 })();
 
@@ -323,7 +297,7 @@ else if(isNew())firstFour().catch(err=>console.warn(err));
 /* THE VERDICT v2.8 — fame, career legacy, media visibility and reputation */
 'use strict';
 (()=>{
- const priorConclude=conclude,priorHome=home,priorPeople=people,priorNPC=popupNPC;
+ const priorConclude=conclude,priorNPC=popupNPC;
  const cap=v=>Math.min(100,Math.max(0,Math.round(v)));
  const htm=v=>h(String(v??''));
  function award(id,caseObj,grade,role,success){
@@ -358,22 +332,6 @@ else if(isNew())firstFour().catch(err=>console.warn(err));
   S.legalWorld.playerNotableCases=S.legalWorld.playerNotableCases.slice(0,60);
   save();return ret;
  };
- function leaders(){
-  const members=(S.legalWorld?.people||[]).filter(id=>NPC[id]?.legalCareer);
-  return members.sort((a,b)=>(NPC[b].legalCareer.fame||0)-(NPC[a].legalCareer.fame||0))
-   .slice(0,5).map((id,i)=>{
-     const p=NPC[id],lc=p.legalCareer;
-     return '<button class="court-fame-person" data-action="npc" data-id="'+htm(id)+'"><span>'+String(i+1)+'.</span><b>'+htm(p.name)+'</b><small>'+htm(p.career)+' · 인지도 '+(lc.fame||0)+'/100</small></button>';
-   }).join('');
- }
- home=function(){
-  const html=priorHome(),f=Math.round(S.legalWorld?.playerFame||0);
-  return html+'<section class="panel court-fame-summary"><div class="row between"><h3>🏅 법조계 평판</h3><span class="chip">나의 인지도 '+f+'/100</span></div><p class="muted small">유명세는 재판의 규모·언론 노출·경력으로 쌓이고 시간이 지나면 줄어듭니다. 공정한 판단력과는 별도입니다.</p><details><summary>주목받는 법조인 TOP 5</summary>'+leaders()+'</details></section>';
- };
- people=function(){
-  const html=priorPeople();
-  return html+'<section class="panel court-fame-directory"><h3>📣 법조계 인지도</h3><p class="muted small">잘 알려진 검사와 변호사도 무조건 유능하거나 옳은 것은 아닙니다.</p>'+leaders()+'</section>';
- };
  popupNPC=function(id){
   const p=NPC[id],lc=p?.legalCareer;
   if(!lc)return priorNPC(id);
@@ -388,96 +346,3 @@ else if(isNew())firstFour().catch(err=>console.warn(err));
  };
 })();
 
-;/* court_gameplay_v27.js */
-/* THE VERDICT v2.7 — focused courtroom user interface
-   Keeps original court controls and events; rearranges their existing DOM nodes. */
-'use strict';
-(()=>{
- const priorCourt=court,priorClick=clicker;
- const tabs=[['hearing','⚖','심리·판결'],['arguments','📄','양측 주장'],['evidence','🔎','증거·증인'],['history','▤','재판 기록']];
- const esc=v=>h(String(v??''));
- let lastCase=null;
- function element(tag,className,html){
-  const e=document.createElement(tag);if(className)e.className=className;if(html!==undefined)e.innerHTML=html;return e;
- }
- function findAll(root,selector){return Array.from(root.querySelectorAll(selector))}
- function move(target,node){if(node&&node.isConnected!==false)target.appendChild(node)}
- function groupDisclosure(title,node){
-  const wrapper=element('details','court-detail-archive');
-  wrapper.innerHTML='<summary>'+esc(title)+'</summary>';
-  wrapper.appendChild(node);return wrapper;
- }
- court=function(){
-  const prior=priorCourt(),c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];
-  if(!c||!st||!prior.includes('beta-court'))return prior;
-  // Parse DOM, move each interactive existing component only once.
-  const temp=document.createElement('template');temp.innerHTML=prior;
-  const original=temp.content.querySelector('.beta-court');if(!original)return prior;
-  if(lastCase!==c.id){ui.courtFocus='hearing';lastCase=c.id}
-  const focus=tabs.some(t=>t[0]===ui.courtFocus)?ui.courtFocus:'hearing';
-  const claim=original.querySelector('.case-advocates.editorial-advocates')||original.querySelector('.case-advocates');
-  const overview=original.querySelector('.case-narrative');
-  const action=original.querySelector('.action-panel');
-  const hearing=original.querySelector('.live-hearing-panel');
-  const counsel=original.querySelector('.counsel-ability');
-  const parties=original.querySelector('.lawsuit-parties');
-  const witnessSummary=original.querySelector('.compact-case-witness');
-  const evidence=original.querySelector('.evidence-panel');
-  // Identify the interactive witness panel by contents instead of a brittle CSS class name.
-  const special=findAll(original,'section.panel').filter(x=>
-   x!==overview&&x!==claim&&x!==action&&x!==hearing&&x!==counsel&&x!==parties&&x!==witnessSummary&&x!==evidence);
-  const hearingExtra=special.filter(x=>!!x.querySelector('[data-action="witnessQuestion"],[data-action="dramaAsk"],[data-action="activateWitnesses"]'));
-  const metadata=special.filter(x=>x.classList.contains('new-hearing-briefs')||x.classList.contains('verdict-arc')||x.classList.contains('deep-drama')||x.classList.contains('verdict-narrative-layer'));
-  const logPanels=special.filter(x=>!hearingExtra.includes(x)&&!metadata.includes(x)&&!x.classList.contains('calendar-panel'));
-  const ready=(st.hearingHistory||[]).filter(x=>x.kind==='resumed').length;
-  const status=st.verdict?'선고 완료':st.liveHearing&&!st.liveHearing.done&&Date.now()<st.liveHearing.until?'다음 기일 대기':st.phase>=3?'선고 검토':'심리 '+Math.min(3,st.phase+1)+'/3';
-  const header=element('header','court-play-header',
-   '<div class="court-header-row"><div class="court-case-kicker">THE VERDICT <span>·</span> '+esc(c.kind==='criminal'?'형사 재판':'민사·가사 재판')+'</div><button class="btn outline mini" data-action="tab" data-tab="courtList">사건 목록</button></div>'+
-   '<div class="court-play-title"><h2>'+esc(String(c.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,''))+'</h2></div>'+
-   '');
-  const page=element('div','court-play');
-  page.appendChild(header);
-  if(overview){overview.classList.add('court-play-overview');page.appendChild(overview)}
-  const nav=element('nav','court-play-tabs');
-  nav.setAttribute('aria-label','재판 화면 메뉴');
-  for(const [key,icon,label] of tabs){
-   const b=element('button','court-play-tab'+(focus===key?' active':''),'<span aria-hidden="true">'+icon+'</span> '+label);
-   b.type='button';b.dataset.action='courtFocus';b.dataset.focus=key;b.setAttribute('aria-pressed',String(focus===key));
-   nav.appendChild(b);
-  }
-  page.appendChild(nav);
-  const screens={};
-  for(const [key] of tabs){
-   const panel=element('section','court-screen court-screen-'+key);panel.hidden=focus!==key;
-   panel.setAttribute('aria-label',tabs.find(x=>x[0]===key)[2]);page.appendChild(panel);screens[key]=panel;
-  }
-  if(hearing)screens.hearing.appendChild(hearing);
-  if(action)screens.hearing.appendChild(action);
-  if(!hearing&&!action)screens.hearing.appendChild(element('section','panel','<p>현재 진행할 심리가 없습니다. 사건 기록을 확인해 주세요.</p>'));
-  if(claim)screens.arguments.appendChild(claim);
-  if(parties)screens.arguments.appendChild(groupDisclosure('당사자·대리인 확인',parties));
-  if(counsel)screens.arguments.appendChild(groupDisclosure('검사·변호사 경력과 능력',counsel));
-  if(evidence)screens.evidence.appendChild(evidence);
-  if(witnessSummary)screens.evidence.appendChild(witnessSummary);
-  for(const x of hearingExtra)screens.evidence.appendChild(x);
-  for(const x of metadata)if(!x.parentElement?.closest('.court-screen'))screens.history.appendChild(groupDisclosure(x.querySelector('h3')?.textContent||'사건 추가 자료',x));
-  const extras=findAll(original,'section.panel').filter(x=>
-   x!==overview&&x!==claim&&x!==hearing&&x!==action&&x!==parties&&x!==counsel&&x!==witnessSummary&&x!==evidence&&
-   !hearingExtra.includes(x)&&!metadata.includes(x)&&!x.classList.contains('calendar-panel')&&
-   !x.closest('.court-screen'));
-  for(const node of [...logPanels,...extras])if(node.parentElement&&!node.closest('.court-screen')&&!node.classList.contains('calendar-panel'))
-    screens.history.appendChild(groupDisclosure(node.querySelector('h3')?.textContent||'추가 기록',node));
-  if(!screens.history.children.length)screens.history.appendChild(element('section','panel','<p>진행된 기일과 조사 기록이 쌓이면 여기에 표시됩니다.</p>'));
-  if(!screens.evidence.children.length)screens.evidence.appendChild(element('section','panel','<p>추가 조사 자료가 아직 없습니다.</p>'));
-  // On rerender, reset view focus only when a new case is selected.
-  return page.outerHTML;
- };
- clicker=function(e){
-  const b=e.target.closest('[data-action]');
-  if(b?.dataset.action==='courtFocus'){
-   if(!tabs.some(x=>x[0]===b.dataset.focus))return;
-   ui.courtFocus=b.dataset.focus;render();return;
-  }
-  return priorClick(e);
- };
-})();

@@ -85,9 +85,9 @@ try{
  await answer();
  await courtUI(page).openSheet();await page.locator('.t4-verdict [data-action="t4verdict"]').last().click();for(let k=0;k<4&&!(await page.locator('.t4-sheet .t4-cite').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();await page.locator('.t4-sheet .t4-cite').first().click();for(let k=0;k<4&&!(await page.locator('.t4-verdict [data-action="t4confirm"]').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();await page.locator('.t4-verdict [data-action="t4confirm"]').click();
  await page.locator('.t4-headline').first().waitFor();
- const verdict=await page.evaluate(id=>({v:S.cases[id].verdict,final:!!S.cases[id].trial4.final,heads:S.cases[id].trial4.final.headlines.length,dir:S.cases[id].trial4.final.dir}),cid);
+ const verdict=await page.evaluate(id=>({v:S.cases[id].verdict,final:!!S.cases[id].trial4.final,heads:S.cases[id].trial4.final.desk?.summary?.length||0,dir:S.cases[id].trial4.final.dir}),cid);
  assert.ok(verdict.v&&verdict.final,'verdict not recorded through the v4 loop');
- assert.ok(verdict.heads>=1,'no press headlines');
+ assert.ok(verdict.heads>=1,'no summary of the verdict');
  assert.ok(['acquit','respondent','partial'].includes(verdict.dir),'last verdict option should be a defence-side outcome: '+verdict.dir);
  await page.locator('#modal-root [data-action="dismiss"]').click();
  await page.locator('.bottom-nav [data-action="tab"][data-tab="tablet"]').click();

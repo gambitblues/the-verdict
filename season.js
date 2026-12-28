@@ -89,7 +89,6 @@ function options(){
 function nextCase(){
  if(S.ended)return root.VerdictFinale.open();if(S.turn?.d?.out)return root.VerdictMonth.hub();
  root.VerdictDocket?.sync();const L=options();if(!L.length){ui.modal=null;changeTab('courtList');return}
- const fill=x=>root.VerdictCurated?.fill?.(x,{A:'피고인',B:'상대방'})||x;
  modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">사건을 맞게 판단하면 신뢰가 크게 올라요. 틀리면 신뢰가 떨어져요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
 }
 /* on the list: how far into the half-year, what is in force, and the seasons so far */

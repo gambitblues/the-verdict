@@ -272,7 +272,7 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
 /* money below nothing is a debt: interest, a slice of the salary, sleep, and in the end the house */
 const owe=()=>{const k=K(),b=T().bk;if(S.cash<0&&b?.pot>0){const u=Math.min(b.pot,-S.cash);b.pot-=u;S.cash+=u;root.VerdictBook.line('inv',u);b.used=k.m}if(S.cash<0){k.debt=(k.debt||0)-S.cash;S.cash=0}};
 /* what leaves every month by itself */
-const Dy=()=>root.VerdictDays,upkeep=k=>Dy().keep({house:k.house,child:k.child?Math.floor((k.m-k.child.m)/12):-1,pet:!!k.pet&&!k.pet.gone}),interestOf=k=>Dy().interest(k.debt||0,k.loan||0);
+const Dy=()=>root.VerdictDays,upkeep=k=>Dy().keep({house:k.house,child:k.child?Math.floor((k.m-k.child.m)/12):-1,pet:!!k.pet&&!k.pet.gone});
 function bills(k){const a=upkeep(k),h=Dy().keep({house:k.house}),p=k.pet&&!k.pet.gone?Dy().keep({pet:true}):0,B=root.VerdictBook;S.cash-=a;B?.line('keep',-h);B?.line('pet',-p);B?.line('kid',-(a-h-p));owe()}
 /* what was gained by a secret is taken back, and half again */
 function seize(id){const k=K();if(!['land','stake','insider','leak'].includes(id)||!(k.dirty>0))return 0;const a=Math.round(k.dirty*1.5);k.dirty=0;S.cash-=a;owe();save();return a}

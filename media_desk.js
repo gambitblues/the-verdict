@@ -17,7 +17,6 @@
 const hash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
  h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0};
 const unit=s=>hash(s)/4294967296;
-const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,Number(n)||0));
 
 /* Korean particles: 이/가, 은/는, 을/를, 과/와, (으)로 */
 function batchim(word){const w=String(word).trim(),last=w.slice(-1);

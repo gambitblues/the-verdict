@@ -7,7 +7,7 @@ const W=root.VerdictWork,esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp
 const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,V=()=>root.VerdictCurated,PR=()=>root.VerdictPrologue;
 const K=()=>{const w=(T().wk??=W.blank());w.by??={};return w};
 const job=()=>Ds()?.out()?.k||'judge',rung=()=>{const d=T()?.d;return d?(d.out?d.out.r:d.rank):0},never=()=>!!T()?.d?.out&&!T().d.left;
-const yr=()=>Ds().yr(),y0=()=>2012+Math.floor(((T().m0||0)+2)/12),yrs=()=>Math.max(0,Math.floor((T().m-(T().m0||0))/12),T().wk?.y0?yr()-T().wk.y0:0),mon=()=>(T().m+2)%12+1;
+const yr=()=>Ds().yr(),yrs=()=>Math.max(0,Math.floor((T().m-(T().m0||0))/12),T().wk?.y0?yr()-T().wk.y0:0),mon=()=>(T().m+2)%12+1;
 const J=k=>`<i data-juice="${k}" hidden></i>`,btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,quit='<button class="qk-close" data-action="wkLater">나중에 이어서 하기</button>';
 const quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`,won=n=>`${Math.round(n).toLocaleString()}만 원`;
 const cut=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();if(x.length<=n)return x;const s=x.split(/(?<=[.?!])\s+/);let o=s[0];for(let i=1;i<s.length&&(o+' '+s[i]).length<=n;i++)o+=' '+s[i];return o.length<=n?o:o.slice(0,n-1).trim()+'…'};
@@ -116,7 +116,6 @@ function finish(f,title,tag,ok,text,after,fx,extra,j){const w=K();w.log=[...w.lo
  modal(title,`${J(j)}${job()==='pros'?`<div class="j-stamped"><span class="j-stamp seal">${esc(SEAL[title]||'판결')}</span></div>`:''}${quote(text)}<p class="qk-tag ${ok?'good':'bad'}">${esc(tag)}</p><div class="cr-truth-panel"><h4>그날 실제로 있었던 일</h4><p>${esc(cut(truth,230))}</p>${after?`<p class="cr-verdictline"><b>${esc(after)}</b></p>`:''}</div>${extra}<p class="mo-fx">${Mo().FXhtml(lv)}</p>`,`<div class="t4-stack">${w.cur||T().ap<cost()?'':btn('wkGo',`다음 사건 · ${cost()*(T().len||3)}일 ▶`)+`<p class="se-note">${T().ap-cost()>0?`끝나면 ${(T().ap-cost())*(T().len||3)}일 남아요`:'이번 달 마지막 일이 돼요'}</p>`}<button class="${T().ap<cost()?'btn primary full':'qk-close'}" data-action="hubGo">돌아가기${T().ap<cost()?' ▶':''}</button></div>`)}
 
 /* ---------- the small thing of the day ---------- */
-const deskKey=()=>{const k=job();return k==='solo'&&K().n%2&&(K().sc.law||[]).length<W.DESK.law.length?'law':k};
 const deskAt=()=>{const w=K(),k=job(),L=W.DESK[k],s=w.sc[k]||[],left=L.map((_,i)=>i).filter(i=>!s.includes(i));return left.length?left[Math.floor(W.hash(seed(),'dk',k,s.length)*left.length)]:null};
 const deskOpen=()=>!K().cut&&(job()!=='judge'||W.hash(seed(),'dt',T().m)<.3)&&(deskAt()!=null||T().m-(K().deskEnd??-99)>=20);
 function desk(){const t=T();if(t.ap<1||t.done.desk||!deskOpen())return;const w=K(),k=job();if(deskAt()==null)w.sc[k]=[];const i=deskAt(),s=W.DESK[k][i];ui.act='desk:'+i;

@@ -23,11 +23,11 @@ const sh=f=>f&&f.re?2:0;
 const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8+sh(f)),w=a+6+(f.again?2:0);return {a,w,end:w}}if(!f.pt)return null;const a=Math.max(10,f.pt+(f.pt<14?sh(f):0)+1);return {a,w:a+4,end:a+4}};
 const phase=(t,f)=>{if(t<8+sh(f))return 'univ';const w=way(f);return !w?'exam':t<w.a?f.pt&&f.way!==2?'wait':'exam':f.way===2?'school':'inst'};
 const lastOf=f=>{const w=way(f);return w?w.end-1:99},isLast=(t,f)=>t>=lastOf(f);
-const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,W=f=>way(f)?.w??99,A=f=>way(f)?.a??99;
+const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,A=f=>way(f)?.a??99;
 const RN=typeof module!=='undefined'&&module.exports?require('./real_names.js'):root.VerdictReal,ofWoman=()=>typeof S!=='undefined'&&S.judgeAvatar?.gender==='feminine',schoolOf=f=>RN.UNI[RN.schoolOf(f)]?.[0]||'',lsOf=f=>RN.uni(RN.lawSchool(f,f?.sat||7,ofWoman()));
 const PLACE={univ:'법학과',exam:'신림동 고시촌',school:'로스쿨',inst:'사법연수원',wait:'연수원 입소를 기다리며',new:'새내기 변호사',work:'변호사'};
 const place=(t,f)=>(t<8+sh(f)&&f.uni!==undefined?schoolOf(f)+' 법학과':phase(t,f)==='school'?lsOf(f)+' 로스쿨':PLACE[phase(t,f)])+(t<8+sh(f)?` ${Math.floor((t-sh(f))/2)+1}학년`:'');
-const law=f=>f._?.law||0,ins=f=>f._?.insight||0,hrt=f=>f._?.heart||0;
+const law=f=>f._?.law||0,ins=f=>f._?.insight||0;
 /* v15.8 an exam is a chance, and the study moves it (planner, 2026-12-27: "시험은 노력여하에 따라 확률로 합격").
  * LINE = the 법리 that makes it even: the first try while still at school · the second · the later ones · the bar exam.
  * Three ways to sit it lean on 통찰, 체력, or nothing but the work; a worn-out mind costs. The dice (f._d) are thrown once per exam, so a reload changes nothing. */

@@ -15,7 +15,6 @@ const hash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charC
 const unit=k=>{let x=hash(k)||1;x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296};
 const roll=(k,n=20)=>1+Math.floor(unit(k)*n);
 const pick=(arr,k)=>arr[Math.floor(unit(k)*arr.length)%arr.length];
-const clone=x=>JSON.parse(JSON.stringify(x));
 const WORD={'높음':16,'강함':16,'보통':11,'낮음':6,'약함':6};
 const num=(v,d=11)=>{const s=String(v||'');for(const [w,n] of Object.entries(WORD))if(s.startsWith(w))return n;return d};
 const sideOf=by=>/검찰|원고|신청/.test(by||'')?'p':'d';

@@ -25,8 +25,7 @@ const hashOf=v=>{let x=2166136261;for(const ch of String(v))x=Math.imul(x^ch.cha
 const pick=(arr,seed)=>arr[hashOf(seed)%arr.length];
 const P=(w,p)=>window.VerdictCurated?.particle?window.VerdictCurated.particle(w,p):w+p;
 const today=()=>window.VerdictCalendar?.today?.()??((S.week||0)*7);
-const shortName=c=>String(c?.name||'').split(' · ')[0].replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim();
-const given=n=>{n=String(n||'');return n.length>=3?n.slice(1):n};   // 정상봉 → 상봉
+const shortName=c=>String(c?.name||'').split(' · ')[0].replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim();   // 정상봉 → 상봉
 const careerYears=()=>Math.floor(today()/365);
 const mine=()=>(typeof completed==='function'?completed():[]).filter(c=>S.cases[c.id]?.trial4&&!S.cases[c.id].referred);
 

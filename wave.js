@@ -33,7 +33,6 @@ const BIZ={
  fix:['다툼 말리는 회사','재판 전에 양쪽이 온라인으로 합의하도록 도와요',12000,2018,'heart',.018],
  chain:['동네 법률 가게','전국 지점에서 같은 간판을 쓰고 상담료를 미리 알려 줘요',35000,2016,'law',.017],
  trust:['상속·노후 맡는 회사','노후에 돈을 관리하고 사망 후에는 약속대로 재산을 나눠 줘요',90000,2020,'law',.015]};
-const need=b=>40;
 const holder=job=>['law','solo','pub','corp','prof'].includes(job);
 /* a month: what it is worth and what is left over. q 0..100 how well it is run */
 const pass=(v,q,base,seed,m)=>{const g=(q-60)*.00013+(hash(seed,'bz',m)-.5)*.13+(hash(seed,'by',Math.floor(m/18))-.5)*.045;return {v:Math.max(0,v*(1+g)),p:v*base*(q-40)/110}};

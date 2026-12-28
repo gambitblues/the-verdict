@@ -289,6 +289,7 @@ function boot(){
  ensurePack();growLegal();bench();fitPeople();pressureTick();seasonTick();
 }
 if(typeof clicker==='function'){const prior=clicker;clicker=function(e){const el=e.target.closest('[data-action="v6dept"]');if(el){e.preventDefault();chooseDept(el.dataset.dept);return}return prior(e)}}
+if(typeof S!=='undefined'&&S?.name)ensurePack();   // not in the save any more: read at once
 setTimeout(boot,1200);setInterval(()=>{try{boot()}catch(e){console.warn(e)}},60000);
 window.VerdictV6={onSessionOpen,onReply,pressureTick,seasonTick,chooseDept,deptWeight,deptLabel,yearbook,DEPTS,ensurePack,growLegal,expertFor,registerExpert,bench,benchAdvice,officerName,onVerdict,yearsSince,tellTruth,truthPanel,legalTarget};
 })();

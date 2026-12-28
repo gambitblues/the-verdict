@@ -90,6 +90,7 @@ node tests/again.test.cjs            # 내가 맡았던 사람이 돌아오는 �
 node tests/nature.test.cjs           # 질문·성격 표시
 node tests/scenes.test.cjs           # 모든 대화창이 상황‖질문·선택‖성격 형식인지
 node tests/mates.test.cjs            # 고3 친구의 앞날·학원비·첫사랑
+node tests/loose-ends.test.cjs       # 아무도 안 받는 버튼·없는 파일·선언 안 된 이름·안 쓰는 파일
 node tests/parents.test.cjs          # 부모님 이벤트·아빠의 수명·가게는 돈벌이가 아닌지
 node tests/build-short.cjs --check   # case-data/short.json·short_index.js가 shorts/와 같은지
 node tests/more.test.cjs             # 매달 장면: 계절·나이에 맞는지, 다 읽기 전에 되풀이되지 않는지
@@ -191,5 +192,6 @@ ln -sfn "$(npm root -g)" node_modules && node tests/browser-smoke.mjs; node test
   - `parents.js`: 부모님 화면(전화·용돈·검진·보약·밥·여행·집·가게)과 이벤트 `SC`, 저장 `S.turn.pa`, 줄 `['c','pa…',…]`. 대학 때 검진을 받게 하면 아빠가 산다(`f.dadok`). 아빠가 살아 있을 수도 있으니 글에서 '돌아가신 아빠'를 단정하지 않는다(`VerdictParents.dadHere()`).
   - 고3 친구는 취직하면 `circle.js` `PEOPLE`에 들어와 '내 사람들'이 된다(`mates.js` join). 동문은 `kin.js` `alum`, 법조인의 학교는 `real_names.js` `schoolFor`.
   - `nav.js`: **아래 메뉴는 언제나 다섯 개, 쇼핑·인맥·법정·태블릿·투자(기획자 확정). 자리와 순서를 바꾸지 않는다.** 법정에서 밀기: 왼쪽 투자, 오른쪽 쇼핑, 위 인맥, 아래 태블릿, 반대로 밀면 법정. 새 기능은 이 다섯 곳 가운데 하나에 넣는다.
+  - **정리(기획자: "이제는 쓰지않는 옛날거도 정리 … 메모리 … 조용한 에러도 한번 더 잡자 큰 업뎃일수록 두드려서 가야해"):** 공유 법정 화면(`shared_world.js`, P4·P5 스위치)은 지웠다(서버 코드와 DB는 남아 있음). 법정 화면은 `trial_play.js` `court` 하나, 인맥은 `people_map.js` 하나이며 덮어쓰기로 겹치지 않는다. `match_engine.js`는 게임이 읽지 않고 `dev/`와 테스트만 쓴다. 세이브에 넣지 않는 사건팩은 `game_runtime.js` `BUILT_IN`, 끝난 사건에서 덜어내는 칸은 `SPENT`: 새 칸을 만들면 선고 반년 뒤에도 읽는지 보고 아니면 여기에 적는다. 큰 업데이트 뒤에는 `tests/loose-ends.test.cjs`와 40년 세이브 크기를 본다.
 - 문장 말투(기획자 요청 humanizer): 플레이어가 읽는 글은 `.claude/rules/korean-voice.md`를 따른다. humanizer 스킬 자체는 설치돼 있지 않아 규칙을 직접 정리한 것.
 - 다음 후보 아이디어: 기자와의 관계를 문자·인터뷰 외 이벤트로 확장.
