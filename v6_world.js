@@ -111,7 +111,7 @@ function onVerdict(c,t){
    const next=k==='assoc'?'단독판사':(T().unit(x.id+':move')<0.5?'판사':'변호사');
    p.role=next;p.career=next;(p.jobHistory??=[]).push({year:year(),job:next,reason:k==='assoc'?'단독판사로 전보':'재판연구원 근무를 마침'});
    b.alumni.push({id:x.id,was:k==='assoc'?'배석판사':'재판연구원',now:next,year:year()});b.alumni=b.alumni.slice(-20);
-   news(`법원 인사 · ${p.name} ${next}`,`${S.name||'재판장'} 재판부에서 ${k==='assoc'?'배석판사':'재판연구원'}로 ${x.cases}건을 함께 맡았던 ${p.name}이(가) ${next}로 자리를 옮긴다.`,'법조일보');
+   news(`법원 인사 · ${p.name} ${next}`,`${S.name||'재판장'} 재판부에서 ${k==='assoc'?'배석판사':'재판연구원'}로 ${x.cases}건을 함께 맡았던 ${p.name}이(가) ${next}로 자리를 옮긴다.`,'법률신문');
    message(x.id,k==='assoc'?'단독 재판부로 갑니다. 재판장님 옆에서 기록 보는 법을 제일 많이 배웠어요.':'재판연구원 근무를 마치게 됐습니다. 그동안 정말 감사했습니다.');
    remember(x.id,'인사',`${S.name||'재판장'} 재판부를 떠나 ${next}로`,null);
    b[k]=makeBench(k);
@@ -155,7 +155,8 @@ function senderFor(kind){
  const pr=P();
  if(kind==='exjudge'){
   /* a lawyer old enough to have left the bench: the oldest in practice, or a newly registered one if none is old enough */
-  let pool=(S.legalWorld?.people||[]).filter(id=>NPC[id]?.legalCareer?.role==='lawyer'&&NPC[id].alive!==false&&year()-(NPC[id].bornYear||year())>=52);
+  const mine=window.VerdictReal&&S.turn?VerdictReal.schoolOf(S.turn.f):-1;let pool=(S.legalWorld?.people||[]).filter(id=>NPC[id]?.legalCareer?.role==='lawyer'&&NPC[id].alive!==false&&year()-(NPC[id].bornYear||year())>=52);
+  {const same=pool.filter(id=>NPC[id].school===mine);if(mine>=0&&same.length)pool=same}   /* whoever asks a favour begins with the old school */
   let id=pool.length?pool[T().hash('exjudge:'+(S.caseSerial||0))%pool.length]:null;
   if(!id&&window.VerdictProfessions?.generate){id=window.VerdictProfessions.generate('lawyer');const p=NPC[id];p.bornYear=year()-(55+Math.floor(rand()*9));p.ageAtStart=year()-p.bornYear;
    p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});p.legalCareer.startedYear=year()-26;p.legalCareer.years=26}
@@ -163,7 +164,7 @@ function senderFor(kind){
   kind='local'}
  const key=kind==='classmate'?'classmate':'local';
  if(pr[key]&&NPC[pr[key]]&&NPC[pr[key]].alive!==false)return pr[key];
- const role=kind==='classmate'?'대학 동기 · 사업가':'지역 건설사 회장';
+ const my=window.VerdictReal&&S.turn?VerdictReal.uni(VerdictReal.schoolOf(S.turn.f)):'',role=kind==='classmate'?`${my?my+' ':'대학 '}동기 · 사업가`:'지역 건설사 회장';
  const id=freshNPC(role,Math.max(1,S.caseSerial||1),'contract'),p=NPC[id];p.role=role;p.career=kind==='classmate'?'중소기업 대표':'건설사 회장';
  if(kind==='classmate'){p.bornYear=year()-(typeof age==='function'?age():35);}else p.bornYear=year()-(58+Math.floor(rand()*12));
  p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});S.relations[id]??=(kind==='classmate'?55:30);
@@ -188,8 +189,8 @@ function onReply(th,choice,c){
  const p=NPC[th.from],mod=(id,v)=>{S.relations[id]=Math.max(0,Math.min(100,(S.relations[id]??30)+v))};
  if(choice==='refuse'){window.VerdictTraits?.addIntegrity(S,3);mod(th.from,-6);S.professional=Math.min(100,(S.professional||50)+1);remember(th.from,'청탁',`${short(c)} 사건 부탁을 재판장이 정중히 거절함`,c?.id)}
  else if(choice==='report'){window.VerdictTraits?.addIntegrity(S,5);mod(th.from,-22);S.professional=Math.min(100,(S.professional||50)+2);S.publicity=Math.min(100,(S.publicity||0)+2);
-  if(p?.legalCareer){p.legalStatus='징계 절차 중';news(`변호사 ${p.name}, 재판에 영향 주려 한 의혹으로 징계 심사 받아`,`${short(c)} 사건 재판장에게 따로 연락해 너그럽게 판결해 달라고 부탁한 의혹을 받고 있다. 재판장이 법원 감사 담당자에게 보고했다.`,'법조일보')}
-  else news(`법원, ${short(c)} 사건 청탁 시도에 경고`,`법원은 재판장에게 사적으로 부탁한 사실을 확인하고 부탁한 사람에게 경고장을 보냈다.`,'법조일보');
+  if(p?.legalCareer){p.legalStatus='징계 절차 중';news(`변호사 ${p.name}, 재판에 영향 주려 한 의혹으로 징계 심사 받아`,`${short(c)} 사건 재판장에게 따로 연락해 너그럽게 판결해 달라고 부탁한 의혹을 받고 있다. 재판장이 법원 감사 담당자에게 보고했다.`,'법률신문')}
+  else news(`법원, ${short(c)} 사건 청탁 시도에 경고`,`법원은 재판장에게 사적으로 부탁한 사실을 확인하고 부탁한 사람에게 경고장을 보냈다.`,'법률신문');
   remember(th.from,'청탁',`${short(c)} 사건 부탁이 재판장의 보고로 공개됨`,c?.id);p.grudge=(p.grudge||0)+1}
  else if(choice==='ignore'){pr.ignored.push(th.caseId);remember(th.from,'청탁',`${short(c)} 사건 부탁에 재판장이 답하지 않음`,c?.id)}
 }
@@ -238,7 +239,7 @@ function seasonTick(){
 function chooseDept(k){const s=SEASON(),y=s.pending;if(!y)return;s.asked[y]=true;s.pending=null;const was=s.dept;s.dept=DEPTS.some(x=>x[0]===k)?k:was;
  const label=DEPTS.find(x=>x[0]===s.dept)?.[1];
  log('커리어',`${y}년 정기 인사`,`${label?label+' 배치':'재판부 희망 없음'} · 지난해 선고 ${s.books[y-1]?.n||0}건`);
- if(label&&label!==DEPTS.find(x=>x[0]===was)?.[1])news(`${y}년 법원 정기 인사`,`${S.name||'한 법관'} 판사가 ${label}에 배치됐다.`,'법조일보');
+ if(label&&label!==DEPTS.find(x=>x[0]===was)?.[1])news(`${y}년 법원 정기 인사`,`${S.name||'한 법관'} 판사가 ${label}에 배치됐다.`,'법률신문');
  ui.modal=null;save();render()}
 const deptLabel=()=>DEPTS.find(x=>x[0]===SEASON().dept)?.[1]||'';
 
@@ -272,6 +273,7 @@ function fitPeople(){
    if(field)p.educationField=field;else if(k==='research'&&!p.educationField)p.educationField='인문';
    let deg=degs[h%degs.length];if(k==='law')deg=p.bornYear>=1986?'석사':'학사';
    if(!degs.includes(p.degree))p.degree=deg;
+   if(k==='law'&&window.VerdictReal){p.school=VerdictReal.schoolFor(id,/여/.test(p.gender||''));p.education=`${VerdictReal.uni(p.school)} ${p.bornYear>=1986?'로스쿨':'법학과'} 졸업`}
    if(k==='trade'&&['고졸','전문학사'].includes(p.degree))p.educationField=p.degree==='고졸'?'고등학교':(p.educationField||'기술');
    if(k==='law'&&p.degree==='석사')p.lawSchool=true}
   else if(p.degree==='박사')p.degree=a>=30?'석사':'학사';

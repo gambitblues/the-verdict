@@ -29,8 +29,8 @@ const was=n=>n+(batchim(n)?'이었다':'였다');
 const ro=n=>n+(batchim(n)&&!rieul(n)?'으로':'로');
 
 const OUTLETS=Object.freeze({
- column:{outlet:'리걸포커스',desk:'판결 분석',writer:'마지훈'},
- beat:{outlet:'데일리법조',desk:'법원 출입기자',writer:'구태오'},
+ column:{outlet:'법률저널',desk:'판결 분석',writer:'마지훈'},
+ beat:{outlet:'법률신문',desk:'법원 출입기자',writer:'구태오'},
  community:{outlet:'시민광장',desk:'실시간 반응'}
 });
 

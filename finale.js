@@ -67,7 +67,7 @@ function ask(){const n=openCases().filter(c=>c.generated).length;
 function retire(force){
  if(S.ended||!force&&!may())return;S.ended=true;const f=facts();
  if(typeof log==='function')log('은퇴',`${age()}세`,`${cnt(f.n)}을 남기고 일을 그만뒀다.`);
- news(`${S.name} ${me()} 은퇴`,off()?`${f.years}년 동안 사건 ${f.n}건을 맡았다.`:`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법조일보');open()}
+ news(`${S.name} ${me()} 은퇴`,off()?`${f.years}년 동안 사건 ${f.n}건을 맡았다.`:`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법률신문');open()}
 /* wherever the player left off */
 function open(){
  if(!S.ended||!root.VerdictRun.on()){ui.modal=null;render();return}

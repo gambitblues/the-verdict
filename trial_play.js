@@ -32,11 +32,11 @@ fetch(new URL('./content-packs/drama-100-v1.json',location.href)).then(r=>r.ok?r
 
 /* ---------- press desk ---------- */
 const REPORTERS=[
- {id:'reporter',name:null,style:'law',outlet:'법조일보',label:'법리 중심'},
- {id:'rep_victim',name:'서은채',style:'victim',outlet:'중앙사회신문',label:'피해자 중심'},
+ {id:'reporter',name:null,style:'law',outlet:'법률신문',label:'법리 중심'},
+ {id:'rep_victim',name:'서은채',style:'victim',outlet:'한겨레',label:'피해자 중심'},
  {id:'rep_tabloid',name:'구태오',style:'tabloid',outlet:'데일리이슈',label:'화제성 중심'},
  {id:'rep_probe',name:'윤도경',style:'probe',outlet:'탐사저널K',label:'탐사 보도'},
- {id:'rep_social',name:'마지훈',style:'balance',outlet:'오늘의법',label:'사회부'}
+ {id:'rep_social',name:'마지훈',style:'balance',outlet:'KBS',label:'사회부'}
 ];
 function desk(){
  S.press4??={reporters:{},nickname:null,reviews:[]};
@@ -1006,7 +1006,7 @@ function handoff(c,st){
  if(ui.handoffArm!==c.id){ui.handoffArm=c.id;toast('한 번 더 누르면 이 사건을 다른 재판부로 넘겨요.');setTimeout(()=>{if(ui.handoffArm===c.id)ui.handoffArm=null},6000);return}
  ui.handoffArm=null;S.handoffDay=dk;st.referred=true;
  const db=S.realtimeInbox;if(db){db.otherCourt.push({slot:'handoff-'+c.id,title:c.name,day:dk,kind:c.kind,category:c.contentPack?.category,at:Date.now()})}
- news(`${shortName(c)}, 다른 재판부로 재배당`,'담당 재판부의 요청으로 사건이 다른 재판부로 넘어갔다. 결과는 추후 전해진다.','법조일보');
+ news(`${shortName(c)}, 다른 재판부로 재배당`,'담당 재판부의 요청으로 사건이 다른 재판부로 넘어갔다. 결과는 추후 전해진다.','법률신문');
  save();toast('사건을 다른 재판부로 넘겼어요.');ui.tab='courtList';render();
 }
 /* The record, short: one line per session with what mattered, then where each issue stands. */
@@ -1774,7 +1774,7 @@ function nickname(){
  const acquit=list.filter(x=>x.side===-1).length/list.length,convict=list.filter(x=>x.side===1).length/list.length;
  const against=list.filter(x=>x.match<40).length/list.length,skill=list.reduce((a,x)=>a+x.skill,0)/list.length;
  const name=skill>=78?'원칙의 판사':against>=0.5?'여론에 흔들리지 않는 판사':acquit>=0.6?'의심의 재판장':convict>=0.7?'철벽 판사':'균형의 재판장';
- if(d.nickname!==name){d.nickname=name;news(`법조계가 부르는 이름 · "${name}"`,`${S.name||'재판장'} 판사의 판결 경향을 두고 언론이 붙인 별명이다.`,'법조일보')}
+ if(d.nickname!==name){d.nickname=name;news(`법조계가 부르는 이름 · "${name}"`,`${S.name||'재판장'} 판사의 판결 경향을 두고 언론이 붙인 별명이다.`,'법률신문')}
 }
 function tick(){
  if(!S?.name)return false;
@@ -1784,7 +1784,7 @@ function tick(){
   if(!t.final.reviewShown&&t0>=t.final.reviewAt){
    t.final.reviewShown=true;changed=true;
    const d=desk();d.reviews.push({caseId:c.id,skill:t.final.skill,review:t.final.review,match:t.final.match,side:T.sideOf(t.final.dir)});d.reviews=d.reviews.slice(-60);
-   news(`판결 기록 검토 · ${shortName(c)}`,`법조계는 해당 판결의 논증과 증거 검토 과정을 살펴보고 있다. 개별 평가 점수는 공개하지 않고 정기 법관 평가에 누적한다.`,'법조일보');
+   news(`판결 기록 검토 · ${shortName(c)}`,`법조계는 해당 판결의 논증과 증거 검토 과정을 살펴보고 있다. 개별 평가 점수는 공개하지 않고 정기 법관 평가에 누적한다.`,'법률신문');
    nickname();
   }
   if(!t.truthShown&&t.revealAt&&t0>=t.revealAt&&(window.VerdictV6?.yearsSince?.(t)??9)>=1){

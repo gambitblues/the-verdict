@@ -73,26 +73,26 @@ function threadView(list){
 /* side p = writes from the prosecution or claimant's side, d = from the defence or respondent's side.
  * style decides how they build a headline and which facts they reach for first. */
 const REPORTERS=[
- {name:'서은채',g:'여',outlet:'중앙사회신문',side:'p',style:'victim',bio:'피해자 지원센터 취재로 이름을 알린 사회부 12년 차',voice:'사건 뒤 피해자의 일상이 어떻게 달라졌는지부터 쓴다'},
- {name:'이재석',g:'남',outlet:'서울법정일보',side:'p',style:'police',bio:'경찰서 출입 9년, 수사 기록을 가장 먼저 읽는 기자',voice:'수사팀이 모은 증거를 신뢰한다'},
+ {name:'서은채',g:'여',outlet:'한겨레',side:'p',style:'victim',bio:'피해자 지원센터 취재로 이름을 알린 사회부 12년 차',voice:'사건 뒤 피해자의 일상이 어떻게 달라졌는지부터 쓴다'},
+ {name:'이재석',g:'남',outlet:'연합뉴스',side:'p',style:'police',bio:'경찰서 출입 9년, 수사 기록을 가장 먼저 읽는 기자',voice:'수사팀이 모은 증거를 신뢰한다'},
  {name:'구태오',g:'남',outlet:'민생24',side:'p',style:'hot',bio:'화제가 될 만한 기사를 써서 조회수 1위를 놓친 적 없는 기자',voice:'재판을 지켜본 사람들이 왜 화가 났는지 그대로 쓴다'},
- {name:'정하린',g:'여',outlet:'한빛경제',side:'p',style:'money',bio:'소비자·노동 분쟁을 오래 취재한 경제사회부 기자',voice:'힘이 약한 쪽의 손해가 얼마인지 묻는다'},
- {name:'오세진',g:'남',outlet:'사회안전통신',side:'p',style:'safety',bio:'산업재해와 안전사고만 8년째 쓰는 기자',voice:'같은 일이 또 일어날 수 있는지를 따진다'},
- {name:'남궁윤',g:'여',outlet:'라디오정의',side:'p',style:'voice',bio:'라디오 시사 프로그램 출신, 당사자 인터뷰를 즐겨 싣는다',voice:'당사자가 한 말을 그대로 기사에 싣는다'},
- {name:'김다온',g:'여',outlet:'청년프레스',side:'p',style:'young',bio:'2년 차 막내 기자, 같은 또래 피해자 사건에 마음이 쓰인다',voice:'청년들이 이 사건을 어떻게 보는지 묻는다'},
- {name:'류태민',g:'남',outlet:'현장타임즈',side:'p',style:'scene',bio:'사건이 나면 현장부터 찾아가는 기자',voice:'기사 첫머리에 현장 모습을 묘사한다'},
- {name:'홍지아',g:'여',outlet:'동부종합일보',side:'p',style:'local',bio:'20년째 지역 소식을 다루는 편집 책임자',voice:'사건이 동네 사람들의 생활에 어떤 영향을 줬는지 쓴다'},
- {name:'황보람',g:'여',outlet:'오늘의쟁점',side:'p',style:'opinion',bio:'논설위원 출신, 단호한 문장으로 유명하다',voice:'누구에게 책임이 있는지 분명히 밝히라고 쓴다'},
- {name:'윤도경',g:'남',outlet:'시사돋보기',side:'d',style:'probe',bio:'수사 과정에서 억지로 진술을 받아낸 일을 보도해 상을 받은 탐사 기자',voice:'증거를 어떻게 얻었는지부터 의심한다'},
- {name:'박서윤',g:'여',outlet:'코리아재판뉴스',side:'d',style:'rights',bio:'국선 변호인 출신으로 피고인 인권을 다뤄 온 법조 기자',voice:'“아직 증명되지 않았다”는 말을 자주 쓴다'},
- {name:'마지훈',g:'남',outlet:'데이터사회',side:'d',style:'data',bio:'판결문에 나온 수치와 판단 과정을 분석하는 데이터 기자',voice:'증거마다 아직 확인되지 않은 부분이 몇 개인지 센다'},
- {name:'한민지',g:'여',outlet:'재판브리핑',side:'d',style:'court',bio:'법원 출입 10년 차, 양쪽 말을 다 들어야 쓰는 기자',voice:'여론보다 절차를 먼저 본다'},
- {name:'차은호',g:'남',outlet:'팩트노트',side:'d',style:'fact',bio:'사실 확인을 맡아 기사에 정보의 출처를 빠짐없이 밝히는 기자',voice:'확인된 사실과 소문을 따로 구분해 적는다'},
- {name:'선우진',g:'남',outlet:'산업과법',side:'d',style:'company',bio:'기업의 법률 문제를 맡아 계약서를 끝까지 읽는 기자',voice:'계약과 규정에 무엇이 적혀 있는지 본다'},
- {name:'제갈현',g:'남',outlet:'대한저널',side:'d',style:'history',bio:'법원이 잘못 내린 판결을 꾸준히 소개해 온 사법 전문기자',voice:'과거에 법원이 잘못 판단한 사건과 비슷한 점을 찾는다'},
- {name:'민예린',g:'여',outlet:'시민포커스',side:'d',style:'family',bio:'가족과 돌봄 문제를 다루는 생활부 기자',voice:'피고인의 가족과 삶도 함께 보라고 쓴다'},
- {name:'곽도윤',g:'남',outlet:'로컬이슈',side:'d',style:'online',bio:'온라인 여론과 가짜뉴스를 추적하는 기자',voice:'인터넷에서 사람들이 확신하는 내용이 법정에서도 증거로 확인됐는지 묻는다'},
- {name:'설하준',g:'남',outlet:'오늘의법',side:'d',style:'scholar',bio:'법학 박사 출신 객원 기자',voice:'법에 적힌 내용을 실제로 어떻게 지켜야 하는지 쉽게 쓴다'}
+ {name:'정하린',g:'여',outlet:'매일경제',side:'p',style:'money',bio:'소비자·노동 분쟁을 오래 취재한 경제사회부 기자',voice:'힘이 약한 쪽의 손해가 얼마인지 묻는다'},
+ {name:'오세진',g:'남',outlet:'YTN',side:'p',style:'safety',bio:'산업재해와 안전사고만 8년째 쓰는 기자',voice:'같은 일이 또 일어날 수 있는지를 따진다'},
+ {name:'남궁윤',g:'여',outlet:'CBS',side:'p',style:'voice',bio:'라디오 시사 프로그램 출신, 당사자 인터뷰를 즐겨 싣는다',voice:'당사자가 한 말을 그대로 기사에 싣는다'},
+ {name:'김다온',g:'여',outlet:'경향신문',side:'p',style:'young',bio:'2년 차 막내 기자, 같은 또래 피해자 사건에 마음이 쓰인다',voice:'청년들이 이 사건을 어떻게 보는지 묻는다'},
+ {name:'류태민',g:'남',outlet:'SBS',side:'p',style:'scene',bio:'사건이 나면 현장부터 찾아가는 기자',voice:'기사 첫머리에 현장 모습을 묘사한다'},
+ {name:'홍지아',g:'여',outlet:'부산일보',side:'p',style:'local',bio:'20년째 지역 소식을 다루는 편집 책임자',voice:'사건이 동네 사람들의 생활에 어떤 영향을 줬는지 쓴다'},
+ {name:'황보람',g:'여',outlet:'동아일보',side:'p',style:'opinion',bio:'논설위원 출신, 단호한 문장으로 유명하다',voice:'누구에게 책임이 있는지 분명히 밝히라고 쓴다'},
+ {name:'윤도경',g:'남',outlet:'MBC',side:'d',style:'probe',bio:'수사 과정에서 억지로 진술을 받아낸 일을 보도해 상을 받은 탐사 기자',voice:'증거를 어떻게 얻었는지부터 의심한다'},
+ {name:'박서윤',g:'여',outlet:'한국일보',side:'d',style:'rights',bio:'국선 변호인 출신으로 피고인 인권을 다뤄 온 법조 기자',voice:'“아직 증명되지 않았다”는 말을 자주 쓴다'},
+ {name:'마지훈',g:'남',outlet:'중앙일보',side:'d',style:'data',bio:'판결문에 나온 수치와 판단 과정을 분석하는 데이터 기자',voice:'증거마다 아직 확인되지 않은 부분이 몇 개인지 센다'},
+ {name:'한민지',g:'여',outlet:'서울신문',side:'d',style:'court',bio:'법원 출입 10년 차, 양쪽 말을 다 들어야 쓰는 기자',voice:'여론보다 절차를 먼저 본다'},
+ {name:'차은호',g:'남',outlet:'JTBC',side:'d',style:'fact',bio:'사실 확인을 맡아 기사에 정보의 출처를 빠짐없이 밝히는 기자',voice:'확인된 사실과 소문을 따로 구분해 적는다'},
+ {name:'선우진',g:'남',outlet:'한국경제',side:'d',style:'company',bio:'기업의 법률 문제를 맡아 계약서를 끝까지 읽는 기자',voice:'계약과 규정에 무엇이 적혀 있는지 본다'},
+ {name:'제갈현',g:'남',outlet:'조선일보',side:'d',style:'history',bio:'법원이 잘못 내린 판결을 꾸준히 소개해 온 사법 전문기자',voice:'과거에 법원이 잘못 판단한 사건과 비슷한 점을 찾는다'},
+ {name:'민예린',g:'여',outlet:'국민일보',side:'d',style:'family',bio:'가족과 돌봄 문제를 다루는 생활부 기자',voice:'피고인의 가족과 삶도 함께 보라고 쓴다'},
+ {name:'곽도윤',g:'남',outlet:'세계일보',side:'d',style:'online',bio:'온라인 여론과 가짜뉴스를 추적하는 기자',voice:'인터넷에서 사람들이 확신하는 내용이 법정에서도 증거로 확인됐는지 묻는다'},
+ {name:'설하준',g:'남',outlet:'KBS',side:'d',style:'scholar',bio:'법학 박사 출신 객원 기자',voice:'법에 적힌 내용을 실제로 어떻게 지켜야 하는지 쉽게 쓴다'}
 ];
 const STYLE_LABEL={victim:'피해자 시선',police:'수사 기록',hot:'화제성',money:'경제·생활',safety:'안전·재발 방지',voice:'당사자 인터뷰',young:'청년 시선',scene:'현장 르포',local:'지역 사회',opinion:'사설',probe:'탐사 보도',rights:'피고인 인권',data:'데이터 분석',court:'법원 출입',fact:'팩트체크',company:'기업·계약',history:'오판 연구',family:'가족·돌봄',online:'온라인 여론',scholar:'법률 해설'};
 /* A reporter becomes a real person the first time the player opens their card. */
@@ -148,7 +148,7 @@ function articleSet(){
  // (2026-11-08) court news: a colleague judge's verdict, a separately indicted witness's own trial (colleague_court.js)
  out.push(...(window.VerdictColleagues?.articles?.()||[]));
  /* other news of my world (a case moved to another bench, a nickname in the press …) */
- (S.news||[]).slice(0,12).forEach((n,i)=>out.push({outlet:n.category||'법조일보',title:n.title,body:n.body,day:n.week,index:'n'+i,frame:'소식',lean:''}));
+ (S.news||[]).slice(0,12).forEach((n,i)=>out.push({outlet:n.category||'법률신문',title:n.title,body:n.body,day:n.week,index:'n'+i,frame:'소식',lean:''}));
  return {out,pending:[]};
 }
 const articles=()=>articleSet().out;
@@ -303,9 +303,9 @@ function interviewStep(th,choiceId,c){
  if(S.press4?.reporters)for(const x of Object.values(S.press4.reporters))x.mood=Math.max(0,Math.min(100,(x.mood??50)+Math.round(trust/2)));
  const tone=trust>=8?'공감':trust>=3?'담담':'논란';
  const title=tone==='공감'?`[인터뷰] ${S.name||'재판장'} 판사 "${cutQ(SAY[th.answers[0]](c))}"`:tone==='담담'?`[인터뷰] ${shortName(c)} 재판장이 말한 판결의 이유`:`[인터뷰] ${shortName(c)} 재판장 “보도가 사실과 달라”… 법조계 “부적절”`;
- const body=`${r?.outlet||'법조일보'} ${r?.name||''} 기자가 ${shortName(c)} 사건을 맡은 ${S.name||'재판장'} 판사를 만났다. 판결할 때 무엇을 가장 중요하게 봤느냐고 묻자 “${SAY[th.answers[0]](c)}”라고 답했다. 판결을 비판하는 사람들에게는 “${SAY[th.answers[1]](c)}"라고 말했다. ${tone==='공감'?'인터뷰가 실린 뒤 판결을 다시 읽어 보겠다는 반응이 이어졌다.':tone==='담담'?'짧은 인터뷰였지만 판사에게 직접 판결 이유를 들어서 좋았다는 반응이 나왔다.':'판사가 직접 언론을 비판한 건 적절하지 않았다는 지적이 나온다.'}`;
- if(f){f.interviews??=[];f.interviews.push({outlet:r?.outlet||'법조일보',reporter:r?.name||'',title,body,tone,trust})}
- news(title,body,r?.outlet||'법조일보');
+ const body=`${r?.outlet||'법률신문'} ${r?.name||''} 기자가 ${shortName(c)} 사건을 맡은 ${S.name||'재판장'} 판사를 만났다. 판결할 때 무엇을 가장 중요하게 봤느냐고 묻자 “${SAY[th.answers[0]](c)}”라고 답했다. 판결을 비판하는 사람들에게는 “${SAY[th.answers[1]](c)}"라고 말했다. ${tone==='공감'?'인터뷰가 실린 뒤 판결을 다시 읽어 보겠다는 반응이 이어졌다.':tone==='담담'?'짧은 인터뷰였지만 판사에게 직접 판결 이유를 들어서 좋았다는 반응이 나왔다.':'판사가 직접 언론을 비판한 건 적절하지 않았다는 지적이 나온다.'}`;
+ if(f){f.interviews??=[];f.interviews.push({outlet:r?.outlet||'법률신문',reporter:r?.name||'',title,body,tone,trust})}
+ news(title,body,r?.outlet||'법률신문');
  th.lines.push({me:false,text:tone==='논란'?'말씀 그대로 싣겠습니다. 반응이 클 것 같습니다.':'감사합니다. 내일 아침 기사로 나갑니다.'});
  if(typeof remember==='function')remember(th.from,'인터뷰',`${shortName(c)} 판결 인터뷰 · ${tone}`,c.id);
  return true;
@@ -357,7 +357,7 @@ function answer(id,choiceId){
  S.relations[th.from]=Math.max(0,Math.min(100,(S.relations[th.from]??30)+(eff.rel||0)));
  if(eff.press&&S.press4?.reporters)for(const r of Object.values(S.press4.reporters))r.mood=Math.max(0,Math.min(100,(r.mood??50)+eff.press));
  const t=c&&S.cases[c.id]?.trial4;if(eff.heat&&t)t.media.H=Math.min(100,t.media.H+eff.heat);
- if(eff.news&&c){const rr=NPC[th.from]?.reporter!=null?REPORTERS[NPC[th.from].reporter]:null;const [title,body]=eff.news(c,rr);news(title,body,rr?.outlet||'법조일보')}
+ if(eff.news&&c){const rr=NPC[th.from]?.reporter!=null?REPORTERS[NPC[th.from].reporter]:null;const [title,body]=eff.news(c,rr);news(title,body,rr?.outlet||'법률신문')}
  window.VerdictV6?.onReply?.(th,choiceId,c);
  if(typeof remember==='function'){if(eff.memo)remember(th.from,'인연',eff.memo,c?.id||null);else remember(th.from,'문자',c?`${shortName(c)}에 대해 "${ch[1]}"라고 답함`:`"${ch[1]}"라고 답함`,c?.id||null)}
  save();render();

@@ -10,7 +10,7 @@
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n)),hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 /* how much older or younger than the judge: people_facts.js */
 const Fc=typeof module!=='undefined'&&module.exports?require('./people_facts.js'):root.VerdictFacts,AGE=Fc.GAP;
-const SCHOOL=['jaeha','haneul','sechan','narae','eunyul','jinsol','dohyeong','sori','danbi','gyuri','eunchan'];
+const SCHOOL=['jaeha','haneul','sechan','narae','eunyul','jinsol','dohyeong','sori','danbi','gyuri','eunchan','duchan','haerin','junseo','yuri','taeung','daeun','gipyo','saebom','seoha'];
 const ageWord=d=>d===0?'동갑':d<0?`${-d}살 아래`:`${d}살 위`;
 
 /* ================= twelve people ================= */
@@ -69,7 +69,7 @@ const SEAT={
  pub:['술집',9,'hearty',['{N|이} 노래가 나오자 잔을 두드렸습니다. 박자가 다 틀렸습니다. 나도 틀리게 두드렸습니다.','마지막 잔에서 {N|이} 말했습니다. “나 사실 술 별로 안 좋아해. 이 시간이 좋은 거지.”'],'옆자리가 시끄러워서 서로 “뭐?”만 스무 번 했습니다. {N|이} 고개를 끄덕였는데 뭘 들은 건지 모르겠습니다.'],
  bar:['조용한 바',24,'fancy',['얼음이 녹는 소리가 들렸습니다. {N|이} 잔을 돌리며 아무한테도 안 한 얘기를 했습니다. 바텐더가 음악을 조금 키워 줬습니다.','{N|이} 이름 모를 술을 시켰습니다. 서로 잔을 바꿔 마셔 보니 둘 다 상대가 시킨 술이 더 맛있었습니다.'],'의자가 높아서 {N}의 발이 바닥에 닿지 않았습니다. 다들 작은 소리로 얘기하는 곳이라 우리도 말을 꺼내기 어려웠습니다.']};
 /* what each likes; the rich are not always who one thinks */
-const TASTE={eunyul:'humble',myeongsik:'humble',seongu:'fancy',sangwoo:'hearty',munjeong:'humble',danbi:'hearty',sera:'fancy',jaeha:'hearty',haneul:'humble',sechan:'humble',narae:'hearty',jinsol:'humble',dohyeong:'hearty',sori:'humble',oh:'humble',gyuri:'hearty',jeongu:'hearty',eunju:'humble',dusik:'humble',chaewon:'hearty',eunbyeol:'hearty',
+const TASTE={duchan:'hearty',haerin:'humble',junseo:'humble',yuri:'fancy',taeung:'hearty',daeun:'humble',gipyo:'fancy',saebom:'humble',seoha:'hearty',eunyul:'humble',myeongsik:'humble',seongu:'fancy',sangwoo:'hearty',munjeong:'humble',danbi:'hearty',sera:'fancy',jaeha:'hearty',haneul:'humble',sechan:'humble',narae:'hearty',jinsol:'humble',dohyeong:'hearty',sori:'humble',oh:'humble',gyuri:'hearty',jeongu:'hearty',eunju:'humble',dusik:'humble',chaewon:'hearty',eunbyeol:'hearty',
  eunchan:'humble',gicheol:'hearty',taeo:'humble',yunseul:'humble',dogyeom:'fancy',boram:'humble',manseok:'hearty',jihye:'humble',hyungu:'fancy',sunja:'humble',minho:'hearty',gyutae:'hearty',
  seou:'fancy',noeul:'humble',haram:'hearty',jian:'fancy',garam:'fancy',sion:'humble',daon:'hearty',yeoreum:'humble',doyun:'fancy',ideun:'hearty'};
 /* how much nearer. A close friend is happy anywhere; the first grand dinner frightens */

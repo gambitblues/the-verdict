@@ -24,9 +24,9 @@ const way=f=>{if(f.way===2){const a=f.ls||(f.late2?14:8+sh(f)),w=a+6+(f.again?2:
 const phase=(t,f)=>{if(t<8+sh(f))return 'univ';const w=way(f);return !w?'exam':t<w.a?f.pt&&f.way!==2?'wait':'exam':f.way===2?'school':'inst'};
 const lastOf=f=>{const w=way(f);return w?w.end-1:99},isLast=(t,f)=>t>=lastOf(f);
 const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,W=f=>way(f)?.w??99,A=f=>way(f)?.a??99;
-const UNIN=['지방 국립대 법학과','수도권 법학과','서울 안 법학과','이름난 대학 법학과'];
+const RN=typeof module!=='undefined'&&module.exports?require('./real_names.js'):root.VerdictReal,ofWoman=()=>typeof S!=='undefined'&&S.judgeAvatar?.gender==='feminine',schoolOf=f=>RN.UNI[RN.schoolOf(f)]?.[0]||'',lsOf=f=>RN.uni(RN.lawSchool(f,f?.sat||7,ofWoman()));
 const PLACE={univ:'법학과',exam:'신림동 고시촌',school:'로스쿨',inst:'사법연수원',wait:'연수원 입소를 기다리며',new:'새내기 변호사',work:'변호사'};
-const place=(t,f)=>(t<8+sh(f)&&f.uni!==undefined?UNIN[f.uni].replace(' 국립대','').replace(' 법학과',''):PLACE[phase(t,f)])+(t<8+sh(f)?` ${Math.floor((t-sh(f))/2)+1}학년`:'');
+const place=(t,f)=>(t<8+sh(f)&&f.uni!==undefined?schoolOf(f)+' 법학과':phase(t,f)==='school'?lsOf(f)+' 로스쿨':PLACE[phase(t,f)])+(t<8+sh(f)?` ${Math.floor((t-sh(f))/2)+1}학년`:'');
 const law=f=>f._?.law||0,ins=f=>f._?.insight||0,hrt=f=>f._?.heart||0;
 /* v15.8 an exam is a chance, and the study moves it (planner, 2026-12-27: "시험은 노력여하에 따라 확률로 합격").
  * LINE = the 법리 that makes it even: the first try while still at school · the second · the later ones · the bar exam.
@@ -202,7 +202,12 @@ const PRE=[
   a:[['집에서 미역국 한 그릇 더 먹지 뭐‖ease','둘이 미역국을 먹고 나서 엄마가 설거지를 하며 말했습니다. “혼자여도 괜찮아. 밥만 거르지 마.”',{heart:7,stress:-12,f_mom:2}],
      ['엄마가 먹고 싶은 거 먹으러 가자‖care','같이 나가서 엄마가 고른 돈가스를 먹었습니다. “칼질하는 데 한번 가 보고 싶었어.” 미역국은 다음 날 아침에 먹었습니다.',{heart:6,stress:-10,f_mom:2}],
      ['옆집이랑 미역국 나눠 먹을까?‖bold','미역국을 나눠 주려고 처음으로 옆집 문을 두드렸더니 그 집도 생일이었습니다. 케이크 반쪽과 미역국 한 그릇을 바꿨습니다.',{heart:6,stress:-9,fame:1}]]},
- {id:'dad',at:11,title:'마지막 손님',who:['아빠','택시 기사',F.dad],
+ {id:'dadok',at:11,when:f=>!!f.dadok,title:'마지막 손님',who:['아빠','택시 기사',F.dad],
+  t:'아빠가 운전대를 놓기로 했습니다. 검진에서 일찍 찾은 폐의 점은 수술로 떼어 냈지만 이제 밤샘 운전은 무리랍니다. 마지막 날, 뒷자리에 내가 탔습니다.‖“손님, 어디까지 모실까요?”',
+  a:[['한강 한 바퀴 돌아 주세요‖ease','미터기가 8만 4천 원을 찍었습니다. 아빠가 끝까지 받겠다고 해서 카드를 긁었습니다. 그 영수증은 아직 지갑에 있습니다. 다음 날 아빠는 늦잠을 잤습니다. 30년 만에 처음이랍니다.',{heart:8,stress:-6,f_dad:2}],
+     ['제가 운전할게요, 뒤에 타세요‖care','아빠가 처음으로 뒷자리에 앉았습니다. “손님, 어디로 모실까요?” 하고 물으니 한참 만에 “집.”이라고 했습니다. 엄마가 가게 앞에 나와 손을 흔들고 있었습니다.',{heart:8,body:2,stress:-5,f_dad:2}],
+     ['병원에 일찍 가길 잘했어요‖check','아빠가 룸미러로 나를 봤습니다. “네가 끌고 가서 간 거지.” 신호등이 파란불로 바뀌었는데 아빠는 뒤차가 울릴 때까지 가만히 있었습니다.',{heart:7,insight:3,stress:-5,f_dad:3}]]},
+ {id:'dad',at:11,when:f=>!f.dadok,title:'마지막 손님',who:['아빠','택시 기사',F.dad],
   t:f=>`아빠가 운전대를 놓기로 했습니다. 폐가 안 좋답니다. 마지막 날, 뒷자리에 내가 탔습니다. ${(f.dad||0)>=3?'“네가 그 신호등 찍어 온 날 있잖아. 그날 내가 택시 하길 잘했다 싶었어.”':'“그 교차로 말이야. 진짜 파란불이었어.” 아빠는 룸미러로 나를 보고 말했습니다.'}`,
   a:[['한강을 한 바퀴 돌자고 한다','미터기가 8만 4천 원을 찍었습니다. 아빠는 끝까지 받겠다고 했고 나는 카드를 긁었습니다. 그해 가을, 아빠가 돌아가셨습니다. 영수증을 지갑에 넣고 다닙니다.',{heart:9,stress:12,f_dad:2}],
      [f=>(f.dad||0)>=3?'고맙다고 말한다':'믿는다고 말한다','아빠는 와이퍼를 켰습니다. 비는 오지 않았습니다. 그해 가을, 아빠가 돌아가셨습니다. 조수석 서랍에 신호등 사진이 열두 장 있었습니다.',{heart:8,insight:3,stress:12,f_dad:3}],

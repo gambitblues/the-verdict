@@ -39,7 +39,7 @@ const LEAVE=.026;      // 571 judges left in seven and a half years: about 80 of
 const general=y=>y>=2012&&(y-2012)%4===0,presidential=y=>[2012,2017,2022,2025].includes(y)||y>=2030&&(y-2030)%5===0;
 const cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
-const track=d=>d.out?OUT[d.out.k]:BENCH,rungOf=d=>d.out?d.out.r:d.rank,postOf=d=>track(d)[rungOf(d)].n;
+const track=d=>d.out?OUT[d.out.k]:BENCH,rungOf=d=>d.out?d.out.r:d.rank,postOf=d=>{const n=track(d)[rungOf(d)].n,f=d.out?.k==='law'&&d.out.firm!=null&&root.VerdictReal?.firmShort(d.out.firm);return f?`${f} ${n.replace(/^로펌 /,'')}`:n};
 
 /* what lies in the ground. w: 0 a kindness · 1 talk · 2 a warning · 3 discipline · 4 an investigation. p: chance a year */
 const SEED={
@@ -421,11 +421,11 @@ const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아
 /* ---- the robe comes off */
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
 function leave(k,r=0,first){const d=state();if(!first)was();d.out={k,r,since:yr(),lost:0};settle();
- if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법조일보')}
+ if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법률신문')}
 function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first){const d=state();if(k!=='judge')return leave(k,r,first);const y=yr();d.out=null;d.rank=d.left?Math.min(1,d.left.rank):0;d.since=y-Math.min(5,y-(d.join??y));d.back=y;settle();root.VerdictDocket?.sync();
- if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법조일보')}
+ if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법률신문')}
 /* ---- what lay in the ground */
 function showBloom(q){const s=SEED[q[1]],d=state(),y=d.seeds.find(v=>v.id===q[1])?.y,good=s.w===0;
  if(s.w===4)return modal('일곱 시 초인종',`${J('exclude')}<p class="qk-tag bad">${yr()-y||1}년 전 · ${esc(s.n)}</p>${quote(s.b)}<p class="fi-lead">수사관이 찾아와 “같이 가시겠습니까?”라고 묻습니다.‖이번 사건에 어떻게 대응할까요?</p><div class="qk-opts"><button class="qk-opt" data-action="dsOwn" data-v="own"><span><span>있었던 일을 다 말한다‖frank</span><b>징계 기록이 남아요. 자리는 지킬 수 있어요</b></span></button><button class="qk-opt" style="--i:1" data-action="dsOwn" data-v="fight"><span><span>재판에서 다툰다‖bold</span><b>이길 확률 ${fightP()}% · 지면 자리를 잃어요</b></span></button></div>`,'<p class="se-note">이번에는 내가 피고인이에요</p>');
@@ -450,7 +450,7 @@ function roll(){const d=state(),x=xNow(),o=odds(x);if(d.q[0]?.[0]!=='odds'||!o)r
  shift();if(hit)return win();const L=o.to.vote?NOV:NO;if(o.to.vote&&d.out)d.out.lost=(d.out.lost||0)+1;const ch=Mo().change(T().st,o.to.vote?{stress:14,fame:3}:{stress:6});(d.out||d).miss=((d.out||d).miss||0)+1;d.moved=1;save();
  modal(o.to.vote?'낙선':'이번에는 아닙니다',`${J('flip')}<p class="qk-tag bad">${Math.round(o.p)}% 가능성 · 되지 않음</p>${quote(L[Math.floor(u('no',yr())*L.length)])}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 function win(){const d=state(),k=d.out?KEY[d.out.k]:'r';(d.out||d).miss=0;if(d.out){d.out.r++;d.out.since=yr()}else{d.rank++;d.since=yr()}reach();root.VerdictCircle?.note(`${postOf(d)}${(postOf(d).charCodeAt(postOf(d).length-1)-44032)%28?'이':'가'} 된 날`);root.VerdictWorkPlay?.wage();const id=k+rungOf(d),me=postOf(d),ch=Mo().change(T().st,{fame:8+rungOf(d)*2,stress:4});d.moved=1;
- if(typeof news==='function')news(`${S.name}, ${me}${d.out?.r===4&&d.out.k==='pol'?' 당선':''}`,`법조인 5만 명 가운데 한 사람.`,'법조일보');save();const pw=BENCHPOWER[d.out?0:d.rank];
+ if(typeof news==='function')news(`${S.name}, ${me}${d.out?.r===4&&d.out.k==='pol'?' 당선':''}`,`법조인 5만 명 가운데 한 사람.`,'법률신문');save();const pw=BENCHPOWER[d.out?0:d.rank];
  modal(me,`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(me)}</span></div><p class="fi-lead fi-center">${esc(YES[id]||'새 방 열쇠를 받았습니다. 학생들이 문 앞에 화분을 놓고 갔습니다.')}</p>${pw?`<p class="cr-result">${pw[2]}</p>`:''}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
 /* a higher bench sees more: career_run.js power() adds this */
 const BENCHPOWER=[null,['ask',1,'사건마다 한 번 더 살펴볼 수 있어요'],['ear',1,'뭔가 숨기는 증인을 더 잘 알아봐요'],['paper',1,'어떤 자료를 더 달라고 할지 알 수 있어요'],['steady',1,'한 번 틀려도 연속 정답 기록이 유지돼요'],['ask',1,'사건마다 한 번 더 살펴볼 수 있어요']];

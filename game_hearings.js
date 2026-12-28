@@ -62,7 +62,7 @@ conclude=function(v){
  if(!x||!x.st.verdict||x.d.postVerdict)return;
  x.d.postVerdict=true;
  for(const id of x.d.castIds)remember(id,'재판 종결',c.name+' 판결 선고 사실을 통지받음',c.id);
- S.news.unshift({week:S.week,title:'판결 이후의 관계 · '+c.name,body:x.a.consequences.network,category:'법조일보'});
+ S.news.unshift({week:S.week,title:'판결 이후의 관계 · '+c.name,body:x.a.consequences.network,category:'법률신문'});
  save();
 };
 const st=document.createElement('style');
@@ -333,7 +333,7 @@ function resolveCourts(){
   const connection=null;
   const record={slot:entry.slot,title:entry.title,day:entry.day,result,week:S.week,connection,category:'법원 판결'};
   db.resolvedSlots[entry.slot]=true;db.otherCourtDecisions.push(record);entry.result=result;
-  if(updated<3||connection){news(entry.title.replace(/\s*·.*$/,'')+', 다른 재판부에서 '+result,'내가 고르지 않았던 사건이다. 다른 재판부의 결론은 "'+result+'"였다.','법조일보');}
+  if(updated<3||connection){news(entry.title.replace(/\s*·.*$/,'')+', 다른 재판부에서 '+result,'내가 고르지 않았던 사건이다. 다른 재판부의 결론은 "'+result+'"였다.','법률신문');}
   updated++;
  }
  if(updated){db.otherCourtDecisions=db.otherCourtDecisions.slice(-300);save();}

@@ -5,11 +5,11 @@
 'use strict';
 (()=>{
 const FIRMS=[
-{id:'haeon',name:'법무법인 해온',tier:5,kind:'대형',research:94,fee:90},
-{id:'seojin',name:'법무법인 서진',tier:5,kind:'대형',research:91,fee:87},
-{id:'yulrim',name:'법무법인 율림',tier:4,kind:'중대형',research:84,fee:74},
-{id:'mirae',name:'법무법인 미래',tier:4,kind:'중대형',research:79,fee:71},
-{id:'jipyeong',name:'법무법인 가온길',tier:3,kind:'중형',research:72,fee:54},
+{id:'haeon',name:'김앤장 법률사무소',tier:5,kind:'대형',research:94,fee:90},
+{id:'seojin',name:'법무법인 태평양',tier:5,kind:'대형',research:91,fee:87},
+{id:'yulrim',name:'법무법인 광장',tier:4,kind:'중대형',research:84,fee:74},
+{id:'mirae',name:'법무법인 세종',tier:4,kind:'중대형',research:79,fee:71},
+{id:'jipyeong',name:'법무법인 지평',tier:3,kind:'중형',research:72,fee:54},
 {id:'jungwon',name:'법률사무소 정원',tier:3,kind:'전문',research:69,fee:46},
 {id:'nurim',name:'법률사무소 누림',tier:2,kind:'소형',research:58,fee:31},
 {id:'sarang',name:'법률사무소 새길',tier:2,kind:'소형',research:51,fee:25},

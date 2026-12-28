@@ -14,8 +14,8 @@ const PLACE={home:['우리 집',21,27],school:['학교',55,16],read:['독서실'
 const LESSON={net:['인터넷 강의','집에서 봐요. 원하는 과목을 골라요',4,1.25,9,'pick'],one:['단과 학원','제일 약한 과목 하나를 봐줘요',20,1.55,3,'low'],all:['종합 학원','약한 과목 둘을 한 번에 봐줘요',45,1.1,2,'two'],tutor:['대학생 과외','한 과목을 옆에서 가르쳐요',50,2,2,'pick'],pro:['전문 과외','이름난 선생님. 한 달 월급만큼 비싸요',120,2.7,1,'pick']};
 /* what each kind of home can pay in one page of the calendar without borrowing */
 const FREE=[15,35,90],owed=(use,home)=>Math.max(0,Math.round(use-FREE[home]));
-const MATE={duchan:['강두찬','h-duchan','snack',['고깃집 체인 대표','동네 고깃집 사장','빚을 갚는 중']],haerin:['윤해린','h-haerin','read',['줄 서는 빵집 주인','대학병원 의사','잠시 쉬는 중']],junseo:['마준서','h-junseo','pc',['게임 회사 대표','은행 전산실 직원','새 일을 찾는 중']],yuri:['안유리','h-yuri','park',['유명 가수','보컬 학원 원장','기획사와 다투는 중']],
- taeung:['서태웅','h-taeung','gym',['국가대표 코치','경찰관','택배 기사']],daeun:['구다은','h-daeun','school',['웹툰 작가','중학교 미술 선생님','누명을 벗으려 소송 중']],gipyo:['홍기표','h-gipyo','aca',['국회의원','보험 지점 1등','재판을 받는 중']],saebom:['임새봄','h-saebom','home',['병원 수간호사','구청 공무원','몸을 돌보며 쉬는 중']],seoha:['진서하','h-seoha','park',['동물병원 원장','동물원 수의사','꿈을 접고 회사원']]};
+const MATE={duchan:['강두찬','h-duchan','snack',['고깃집 체인 대표','동네 고깃집 사장','빚을 갚는 중']],haerin:['윤해린','h-haerin','read',['줄 서는 빵집 주인','서울대병원 의사','잠시 쉬는 중']],junseo:['마준서','h-junseo','pc',['게임 회사 대표','국민은행 전산실 직원','새 일을 찾는 중']],yuri:['안유리','h-yuri','park',['유명 가수','보컬 학원 원장','기획사와 다투는 중']],
+ taeung:['서태웅','h-taeung','gym',['국가대표 코치','경찰관','택배 기사']],daeun:['구다은','h-daeun','school',['웹툰 작가','중학교 미술 선생님','누명을 벗으려 소송 중']],gipyo:['홍기표','h-gipyo','aca',['국회의원','보험 지점 1등','재판을 받는 중']],saebom:['임새봄','h-saebom','home',['세브란스병원 수간호사','구청 공무원','몸을 돌보며 쉬는 중']],seoha:['진서하','h-seoha','park',['동물병원 원장','동물원 수의사','꿈을 접고 회사원']]};
 /* whose face it is; 진서하 is of the other sex, whoever plays */
 const SEX={duchan:'m',haerin:'f',junseo:'m',yuri:'f',taeung:'m',daeun:'f',gipyo:'m',saebom:'f'};
 const MATES=Object.keys(MATE);
@@ -111,10 +111,15 @@ if(NODE){module.exports=api;return}
 const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`;
 const R=()=>{const m=T().hm??={v:{},s:{},x:{},seen:{},lent:[],f:{r:{}},debt:0};return m},seed=()=>T().hm?.seed??(R().seed=T().pre?.hs?.seed??T().pre?.seed??T().d?.seed??1);
 const other=()=>S.judgeAvatar?.gender==='feminine'?'m':'f',imgOf=id=>id==='seoha'?`h-seoha-${other()}`:MATE[id][1],nameOf=id=>MATE[id][0],have=()=>new Set(root.VERDICT_ART||[]);
-const FACE={duchan:'m1-3',haerin:'f1-1',junseo:'m1-9',yuri:'f1-7',taeung:'m1-16',daeun:'f1-3',gipyo:'m1-5',saebom:'f1-2'},faceId=id=>have().has('people/'+imgOf(id))?imgOf(id):FACE[id]||(other()==='f'?'f1-5':'m1-14'),pic=id=>`./art/people/${faceId(id)}.webp`;
+const FACE={duchan:'m1-3',haerin:'f1-1',junseo:'m1-9',yuri:'f1-7',taeung:'m1-16',daeun:'f1-3',gipyo:'m1-5',saebom:'f1-2'},/* a school face while we are young, a grown one after that */
+faceId=id=>[imgOf(id)+(T()?.pre?'':'-a')].find(x=>have().has('people/'+x))||FACE[id]||(other()==='f'?'f1-5':'m1-14'),pic=id=>`./art/people/${faceId(id)}.webp`;
 const jong=w=>{const c=String(w).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28>0},P2={이:['이','가'],은:['은','는'],을:['을','를'],과:['과','와']},won=n=>root.VerdictMarket?.won?.(n)||`${n.toLocaleString()}만 원`;
 const say=(t,id,d)=>String(t).replace(/\{J(?:\|(.))?\}/g,(_,p)=>{const j=NOW(id);return j+(p?P2[p][jong(j)?0:1]:'')}).replace(/\{N(?:\|(.))?\}/g,(_,p)=>nameOf(id)+(p?P2[p][jong(nameOf(id))?0:1]:'')).replace(/\{D\}/g,d!=null?won(d):'');
-const NOW=(id)=>{const m=R();return m.seen[id]!=null?MATE[id][3][m.seen[id]]:'소식을 기다리는 중'};
+const RN=root.VerdictReal,NOW=(id)=>{const m=R();return m.seen[id]!=null?MATE[id][3][m.seen[id]]:T()?.pre?RN.goesTo(id):'고등학교 친구'};
+/* who stayed close goes on into the years of work as one of my people (circle.js): calls, evenings, favours, and drifting apart. The heart is kept there from then on */
+const Ci=()=>root.VerdictCircle,NAT={duchan:'deed',haerin:'frank',junseo:'warm',yuri:'fun',taeung:'deed',daeun:'warm',gipyo:'fun',saebom:'warm',seoha:'frank'};
+for(const id of MATES){const p=[MATE[id][0],'','',NAT[id]];Object.defineProperty(p,1,{enumerable:true,get:()=>NOW(id)});Object.defineProperty(p,2,{enumerable:true,get:()=>faceId(id)});root.VerdictCircle.PEOPLE[id]=p}
+const inCircle=id=>!!S.turn?.k?.met?.[id],join=(id,v)=>{const k=Ci()?.state(),m=T().m;if(!k||k.met[id])return;k.v[id]=cap(v,0,100);k.met[id]=1;k.last[id]=m;k.peak[id]=k.v[id]},sexOf=id=>id==='seoha'?other():SEX[id],same=id=>RN.GOES[id][0]>=0&&RN.schoolOf(T().f)===RN.GOES[id][0];
 const face=(id,sub)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="${pic(id)}" alt=""></span><div><b>${esc(nameOf(id))}</b><small>${esc(sub||'')}</small></div></div>`;
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`;
 const heartP=q=>yesP(R().v[q.id]||0,T().st.heart||0,q.more||0);
@@ -124,7 +129,7 @@ function pickOne(i){const q=ui.mt,o=q?.s[2][i];if(!o)return;ui.mt=null;const m=R
  for(const [k,v] of Object.entries(o.fx||{})){if(['ko','ma','en','so'].includes(k)){if(hs)hs.s[k]=cap(hs.s[k]+v,0,100)}else if(k==='tired'){if(hs)hs.t=cap(hs.t+v,0,100)}else fx[k]=v}
  if(o.k==='say'){const ok=hash(seed(),'heart',id,hs?.i??0)*100<heartP(q),x=HEART[ok?'yes':'no'];title=x[0];text=x[1];j=ok?'verdict':'flip';Object.assign(m.f,{id,st:ok?'on':'no'});b=ok?14:-2;fx.stress=ok?-12:9;fx.heart=3}
  else if(q.heart){m.f.id=id;m.f.st={none:'none',wait:'wait',secret:'secret',end:'end',on:'on',love:'on'}[o.k]||m.f.st;if(o.k==='love')bind(id)}
- let up='';if(id){const was=m.v[id]||0;m.v[id]=cap(was+b+(q.school?10:0),0,100);if(o.x)m.x[id]=1;if(level(m.v[id])!==level(was)&&m.v[id]>was)up=`${nameOf(id)} · ${level(m.v[id])}`}
+ let up='';if(id){const was=m.v[id]||0;m.v[id]=cap(was+b+(q.school?10:0),0,100);if(o.x)m.x[id]=1;if(!t.pre&&!t.k?.gone?.[id]){if(inCircle(id))Ci().bump(t.k,id,b,t.m);else if(m.v[id]>=25)join(id,m.v[id])}if(level(m.v[id])!==level(was)&&m.v[id]>was)up=`${nameOf(id)} · ${level(m.v[id])}`}
  if(o.won){if(t.pre)t.won=Math.max(0,(t.won||0)-o.won);else{S.cash-=o.won;root.VerdictBook?.line?.('give',-o.won)}m.lent.push([id,o.won,t.pre?-1:t.m-(t.m0||0)])}
  q.after?.(o,m);const d=Mo().change(t.st,fx,hs?.5:undefined);if(!t.pre&&id)root.VerdictCircle?.note(`${nameOf(id)}${jong(nameOf(id))?'을':'를'} 다시 만난 날`);
  if(o.k==='again')root.VerdictLove?.again?.(id);save();
@@ -141,9 +146,11 @@ const promised=()=>R().f.st==='wait'?(tell({id:R().f.id,s:HEART.wait,sub:'고3',
 function bill(h){const m=R(),b=HOMEBILL.find(([n],i)=>(h.debt||0)>=n&&!(h.bl||[]).includes(i));if(!b)return false;const i=HOMEBILL.indexOf(b);(h.bl??=[]).push(i);tell({s:b.slice(1),after:o=>{if(o.pay)h.debt=Math.max(0,h.debt-o.pay)}});return true}
 /* ---- between school and work: one a term at most */
 function pop(){const t=T(),m=t.hm;if(!t.pre||t.pre.hs||!m||m.at===t.pre.t)return false;const n=t.pre.t,f=m.f,H=(k,mark)=>({id:f.id,s:HEART[k],sub:'첫사랑',heart:1,love:1,after:()=>f.r[mark]=1}),q=(()=>{if(f.st==='on'&&!f.r.g)return H('part','g');if(['secret','wait'].includes(f.st)&&!f.r.g)return H('secret','g');if(f.st==='on'&&f.r.g&&!f.r.k&&n>=3)return H('far','k');if(f.st==='end'&&f.r.g&&!f.r.r1&&n>=(f.r.k?5:2))return H('r1','r1');
+  {const id=MATES.find(x=>same(x)&&(m.v[x]||0)>=10&&!m.sm);if(id){m.sm=id;m.v[id]=cap(m.v[id]+10,0,100);toast(`${nameOf(id)}도 ${RN.uni(RN.GOES[id][0])}에 다녀요`)}}
   const done=Object.values(m.u||{}).filter(Boolean).length;if(done<U_AT.length&&n>=U_AT[done]){const id=MATES.filter(x=>(m.v[x]||0)>=15&&!m.u?.[x]).sort((a,b)=>m.v[b]-m.v[a])[0];if(id)return {id,s:TEXT.mates[id].u,sub:'고등학교 '+level(m.v[id]),after:()=>{(m.u??={})[id]=1}}}return null})();if(!q)return false;m.at=n;save();tell({...q,tag:q.love?'첫사랑':'고등학교 친구'});return true}
 /* ---- the years at work */
-function month(r){const t=T(),m=t.hm;if(!m||t.pre)return;const Q=Ds().state().q;if(m.pay){m.pay[1]--;S.cash-=m.pay[0];root.VerdictBook?.line?.('give',-m.pay[0]);if(m.pay[1]<=0)delete m.pay}
+function month(r){const t=T(),m=t.hm;if(!m||t.pre)return;if(!m.in){m.in=1;for(const id of MATES.filter(id=>(m.v[id]||0)>=25).sort((a,b)=>m.v[b]-m.v[a]).slice(0,4))join(id,m.v[id])}for(const id of MATES)if(inCircle(id))m.v[id]=t.k.v[id];
+ const Q=Ds().state().q;if(m.pay){m.pay[1]--;S.cash-=m.pay[0];root.VerdictBook?.line?.('give',-m.pay[0]);if(m.pay[1]<=0)delete m.pay}
  if(Q.some(q=>/^mt/.test(q[1])))return;const put=(...q)=>Q.push(['c',...q]);
  if(m.debt>0&&r>=2&&!m.asked){m.asked=1;return put('mtdebt')}
  /* somebody I live with needs no chance meeting: what they became is simply known */
@@ -154,7 +161,7 @@ function month(r){const t=T(),m=t.hm;if(!m||t.pre)return;const Q=Ds().state().q;
 function show(q){const m=R(),sh=()=>Ds().state().q.shift();const f={mtdebt:()=>{const d=Math.round(m.debt*(root.VerdictMarket?.grow?.()||1.4));return {s:DEBT,d,tag:'우리 집',after:o=>{sh();if(o.k==='all'){S.cash-=d;root.VerdictBook?.line?.('give',-d)}else if(o.k==='part')m.pay=[Math.max(1,Math.round(d*1.05/24)),24];m.debt=0}}},
   mtfar:()=>{const id=q[2];return {id,s:TEXT.mates[id]['f'+m.seen[id]],sub:NOW(id),tag:'고등학교 친구',after:sh}},mtback:()=>({id:q[2],s:BACK,d:q[3],sub:NOW(q[2]),tag:'고등학교 친구',after:o=>{sh();S.cash+=o.k==='half'?Math.round(q[3]/2):q[3];root.VerdictBook?.line?.('give',o.k==='half'?Math.round(q[3]/2):q[3])}}),mtfirst:()=>({id:m.f.id,s:HEART[q[2]],sub:'첫사랑',tag:'첫사랑',after:sh})}[q[1]];if(!f){sh();return Ds().next()}tell(f())}
 const title=q=>q[1]==='mtdebt'?DEBT[0]:q[1]==='mtback'?BACK[0]:q[1]==='mtfirst'?HEART[q[2]][0]:TEXT.mates[q[2]]['f'+(R().seen[q[2]]||0)][0],sub=q=>q[1]==='mtdebt'?'우리 집':q[1]==='mtfirst'?'첫사랑':'고등학교 친구';
-const list=()=>{const m=T()?.hm;if(!m)return '';const L=MATES.filter(id=>(m.v[id]||0)>=10).sort((a,b)=>m.v[b]-m.v[a]);if(!L.length)return '';return `<h4>고등학교 친구</h4><ul class="mt-list">${L.map(id=>`<li><img src="${pic(id)}" alt=""><b>${esc(nameOf(id))}</b><span>${m.f.id===id&&['on','end','secret','wait'].includes(m.f.st)?'첫사랑':level(m.v[id])}</span><small>${esc(T().pre?'':NOW(id))}</small></li>`).join('')}</ul>`};
+const list=()=>{const m=T()?.hm;if(!m)return '';const L=MATES.filter(id=>(m.v[id]||0)>=10).sort((a,b)=>m.v[b]-m.v[a]);if(!L.length)return '';return `<h4>고등학교 친구</h4><ul class="mt-list">${L.map(id=>`<li><img src="${pic(id)}" alt=""><b>${esc(nameOf(id))}</b><span>${m.f.id===id&&['on','end','secret','wait'].includes(m.f.st)?'첫사랑':level(m.v[id])}</span><small>${esc(NOW(id))}${T().pre&&same(id)?' · 같은 학교':''}</small></li>`).join('')}</ul>`};
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='mtPick'||el.disabled)return before(e);e.preventDefault();pickOne(+el.dataset.i)};
-root.VerdictMates={...api,state:R,promised,now:NOW,faceId,at,outNow,talk,bill,pop,month,show,title,sub,list,pic,nameOf,close:()=>MATES.some(id=>(T()?.hm?.v?.[id]||0)>=CLOSE)};
+root.VerdictMates={...api,sexOf,state:R,promised,now:NOW,faceId,at,outNow,talk,bill,pop,month,show,title,sub,list,pic,nameOf,close:()=>MATES.some(id=>(T()?.hm?.v?.[id]||0)>=CLOSE)};
 })(typeof window!=='undefined'?window:globalThis);

@@ -28,13 +28,13 @@ test('source links retain only a published case id and public event stage',()=>{
 test('old articles and unknown case identifiers have no navigation target',()=>{
  const {state,emit}=make();
  emit('일상 소식','본문');
- emit('외부 임의 소스','본문','법조일보',{caseId:'wrong',stage:'verdict'});
+ emit('외부 임의 소스','본문','법률신문',{caseId:'wrong',stage:'verdict'});
  assert.equal(state.news[0].caseId,undefined);
  assert.equal(state.news[1].caseId,undefined);
 });
 test('news and community feeds link through the existing court navigation',()=>{
  assert.ok(runtime.includes('S.news.map(n=>'));
- assert.ok(runtime.includes("S.news.filter(x=>x.category!=='법조일보')"));
+ assert.ok(runtime.includes("S.news.filter(x=>!['법률신문','법조일보'].includes(x.category))"));
  assert.ok(runtime.includes('data-action="openCase"'));
  assert.ok(runtime.includes("case'openCase':ui.caseId=el.dataset.id;changeTab('court')"));
 });
