@@ -21,7 +21,7 @@ try{const p=await career();let i=0;const shot=async n=>{if(O){await p.waitForTim
  let x=await go('[data-action="retireAsk"]');assert.match(x,/다시 법정에 설 수 없어요/);await shot('ask');await p.locator('#modal-root .btn.primary').click();assert.equal(await p.evaluate(()=>S.ended),false);
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='retireAsk';document.body.append(b);b.click();b.remove()});x=await go('[data-action="retireGo"]');assert.equal(await p.evaluate(()=>S.ended),true);
  // one wrong verdict, and only one, can be put right
- assert.match(x,/하나뿐/);const wrong=await p.locator('.fi-pick button').count();assert.ok(wrong>=2);await shot('last');x=await go('.fi-pick button');assert.match(x,/누명을 벗었어요/);await shot('mended');
+ assert.match(x,/한 사건만/);const wrong=await p.locator('.fi-pick button').count();assert.ok(wrong>=2);await shot('last');x=await go('.fi-pick button');assert.match(x,/누명을 벗었어요/);await shot('mended');
  assert.equal(await p.evaluate(()=>S.fates.filter(VerdictFinale.canMend).length),wrong-1);
  // a reload in the middle comes back to the same place
  await p.evaluate(()=>{ui.modal=null;save();VerdictStore.flush()});await p.reload({waitUntil:'networkidle'});if(await p.locator('#profile-continue').isVisible())await p.locator('#profile-continue').click();await p.waitForFunction(()=>typeof S!=='undefined'&&S.name==='한결');await p.evaluate(()=>{ui.modal=null;changeTab('courtList')});

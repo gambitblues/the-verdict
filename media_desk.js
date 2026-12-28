@@ -17,7 +17,6 @@
 const hash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
  h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0};
 const unit=s=>hash(s)/4294967296;
-const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,Number(n)||0));
 
 /* Korean particles: 이/가, 은/는, 을/를, 과/와, (으)로 */
 function batchim(word){const w=String(word).trim(),last=w.slice(-1);
@@ -29,8 +28,8 @@ const was=n=>n+(batchim(n)?'이었다':'였다');
 const ro=n=>n+(batchim(n)&&!rieul(n)?'으로':'로');
 
 const OUTLETS=Object.freeze({
- column:{outlet:'리걸포커스',desk:'판결 분석',writer:'마지훈'},
- beat:{outlet:'데일리법조',desk:'법원 출입기자',writer:'구태오'},
+ column:{outlet:'법률저널',desk:'판결 분석',writer:'마지훈'},
+ beat:{outlet:'법률신문',desk:'법원 출입기자',writer:'구태오'},
  community:{outlet:'시민광장',desk:'실시간 반응'}
 });
 

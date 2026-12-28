@@ -53,16 +53,16 @@ function registerExpert(id,role,c){if(!EXPERT.test(role||'')||!S.legalWorld)retu
 /* What the associate judge says about a piece of evidence: a view on how it was obtained (right or wrong depending on
  * their skill) and a remark on what this record can and cannot show. Fixed per evidence, so it does not change on reload. */
 const ADVICE={
- illegal:['확보 경위가 걸립니다. 영장이나 동의 없이 얻었다면 쓰기 어려울 수 있어요','{T|을} 누가 무슨 근거로 가져왔는지 기록이 비어 있습니다. 위법하게 모은 자료라면 판단에서 빼야 합니다','내용보다 얻은 방법이 문제일 수 있어요. 동의서나 영장이 있었는지부터 보시죠'],
- source:['누가 만들고 어떻게 보관했는지 원본부터 확인해 보시죠','{T|은} 원본이 아니라 옮겨 적은 것일 수 있어요. 만든 사람과 보관한 사람을 따로 확인해야 합니다','중간에 손댄 사람이 없는지가 관건입니다. 보관 경로가 한 번이라도 끊겼다면 무게가 확 줄어요'],
- timing:['기록된 시각이 정확한지 다른 자료와 한 번 더 맞춰 봐야 할 것 같습니다','{T}의 시계가 맞는지부터 보시죠. 몇 분만 어긋나도 이야기가 완전히 달라집니다','시각이 핵심인 자료인데, 기계 시계는 생각보다 자주 틀립니다. 다른 기록과 대조가 필요해요'],
- none:['출처와 확보 경위에 특별히 걸리는 점은 보이지 않습니다','{T|은} 만들어진 경위가 분명합니다. 이제 내용을 어디까지 믿을지만 따지면 될 것 같아요','형식상 흠은 안 보입니다. 쓰셔도 절차 문제는 없을 겁니다']};
+ illegal:['이 자료를 어떻게 얻었는지 마음에 걸립니다. 영장이나 동의 없이 얻었다면 증거로 쓰기 어려울 수 있어요','{T|을} 누가 무슨 근거로 가져왔는지 기록에 없습니다. 법을 어기고 모은 자료라면 판단에서 빼야 합니다','내용보다 얻은 방법이 문제일 수 있어요. 동의서나 영장이 있었는지부터 보시죠'],
+ source:['누가 만들고 어떻게 보관했는지 원본부터 확인해 보시죠','{T|은} 원본이 아니라 옮겨 적은 것일 수 있어요. 만든 사람과 보관한 사람을 따로 확인해야 합니다','누군가 중간에 자료를 바꿨는지 확인해야 합니다. 누가 보관했는지 알 수 없는 때가 한 번이라도 있으면 믿기 어려워요'],
+ timing:['기록된 시각이 정확한지 다른 자료와 한 번 더 맞춰 보시죠','{T}의 시계가 맞는지부터 보시죠. 몇 분만 틀려도 사건이 일어난 순서가 달라질 수 있어요','이 자료는 시각이 중요한데 기계에 표시된 시간이 틀릴 때가 많아요. 다른 기록과 맞춰 보시죠'],
+ none:['이 자료가 어디서 나왔고 어떻게 얻었는지 살펴봤는데 특별한 문제는 없습니다','{T|은} 어떻게 만들어졌는지 분명합니다. 이제 내용을 어디까지 믿을 수 있는지 따져 보시죠','자료 형식에는 문제가 없어 보입니다. 증거로 써도 절차상 문제는 없을 겁니다']};
 const ADVICE2=[
- (e)=>e.scope?`다만 이 자료가 말해 주는 건 "${cutA(e.scope)}"까지예요. 그 이상은 다른 근거가 필요합니다`:'',
+ (e)=>e.scope?`다만 이 자료로 확인할 수 있는 건 "${cutA(e.scope)}"까지예요. 그 이상은 다른 근거가 필요합니다`:'',
  (e)=>e.note?`한계도 분명합니다. ${cutA(e.note)}`:'',
- ()=>'증인들 말과 맞춰 보면 무게가 더 분명해질 것 같습니다',
+ ()=>'증인들 말과 맞춰 보면 이 자료를 얼마나 믿을 수 있을지 더 분명해질 겁니다',
  (e)=>e.scope?`이게 맞다면 "${cutA(e.scope)}"는 거의 확실해지는데, 반대쪽이 그 점을 어떻게 설명할지 들어 보시죠`:'',
- ()=>'이것 하나로 결론을 내기보다 쟁점 하나를 좁히는 데 쓰시는 게 좋겠습니다'];
+ ()=>'이 자료만으로 결론을 내리기보다는 양쪽 말이 엇갈리는 부분을 하나씩 확인하는 데 쓰시죠'];
 const cutA=(x,n=40)=>{x=String(x||'').replace(/[.。]$/,'');return x.length>n?x.slice(0,n-1)+'…':x};
 function makeBench(kind){
  const role={assoc:'배석판사',clerk:'재판연구원',officer:'법원 참여관'}[kind];
@@ -82,7 +82,7 @@ function bench(){
  const o=b.officer&&NPC[b.officer.id];
  if(o&&o.alive!==false&&year()-o.bornYear>=60){o.role='퇴직 참여관';o.career='퇴직';(o.jobHistory??=[]).push({year:year(),job:'퇴직',reason:'정년퇴직'});
   b.alumni.push({id:b.officer.id,was:'참여관',now:'정년퇴직',year:year()});b.alumni=b.alumni.slice(-20);
-  message(b.officer.id,'오늘로 법원을 떠납니다. 재판장님 기록은 늘 반듯해서 정리하는 맛이 있었어요.');b.officer=null}
+  message(b.officer.id,'오늘로 법원을 떠납니다. 재판장님은 늘 기록을 꼼꼼히 남겨 주셔서 정리하기 좋았어요.');b.officer=null}
  for(const k of ['assoc','clerk','officer'])if(!b[k]||!NPC[b[k].id]||NPC[b[k].id].alive===false)b[k]=makeBench(k);
  return b;
 }
@@ -111,7 +111,7 @@ function onVerdict(c,t){
    const next=k==='assoc'?'단독판사':(T().unit(x.id+':move')<0.5?'판사':'변호사');
    p.role=next;p.career=next;(p.jobHistory??=[]).push({year:year(),job:next,reason:k==='assoc'?'단독판사로 전보':'재판연구원 근무를 마침'});
    b.alumni.push({id:x.id,was:k==='assoc'?'배석판사':'재판연구원',now:next,year:year()});b.alumni=b.alumni.slice(-20);
-   news(`법원 인사 · ${p.name} ${next}`,`${S.name||'재판장'} 재판부에서 ${k==='assoc'?'배석판사':'재판연구원'}로 ${x.cases}건을 함께 맡았던 ${p.name}이(가) ${next}로 자리를 옮긴다.`,'법조일보');
+   news(`법원 인사 · ${p.name} ${next}`,`${S.name||'재판장'} 재판부에서 ${k==='assoc'?'배석판사':'재판연구원'}로 ${x.cases}건을 함께 맡았던 ${p.name}이(가) ${next}로 자리를 옮긴다.`,'법률신문');
    message(x.id,k==='assoc'?'단독 재판부로 갑니다. 재판장님 옆에서 기록 보는 법을 제일 많이 배웠어요.':'재판연구원 근무를 마치게 됐습니다. 그동안 정말 감사했습니다.');
    remember(x.id,'인사',`${S.name||'재판장'} 재판부를 떠나 ${next}로`,null);
    b[k]=makeBench(k);
@@ -140,7 +140,7 @@ function tellTruth(c,t,fact){
 }
 function truthPanel(c,t){
  const x=t?.truthTold;if(!x)return '';
- const verdictWord=x.match===true?'그때 판결은 실제로 일어난 일과 같은 방향이었어요.':x.match===false?'그때 판결은 실제로 일어난 일과 다른 방향이었어요. 판결은 확정된 그대로예요.':'그때 판결이 다 담지 못한 사정이 있었어요.';
+ const verdictWord=x.match===true?'그때 판결은 실제로 일어난 일과 맞았어요.':x.match===false?'그때 판결은 실제로 일어난 일과 달랐어요. 이미 확정된 판결은 그대로예요.':'그때 판결에 다 반영되지 않은 사정이 있었어요.';
  return `<div class="t4-truth"><b>🕯 몇 년 뒤의 진실</b><p>${esc(NPC[x.id]?.name||'')}이(가) 털어놓았어요. ${esc(x.fact)}.</p><p class="small">${verdictWord}</p></div>`;
 }
 
@@ -155,7 +155,8 @@ function senderFor(kind){
  const pr=P();
  if(kind==='exjudge'){
   /* a lawyer old enough to have left the bench: the oldest in practice, or a newly registered one if none is old enough */
-  let pool=(S.legalWorld?.people||[]).filter(id=>NPC[id]?.legalCareer?.role==='lawyer'&&NPC[id].alive!==false&&year()-(NPC[id].bornYear||year())>=52);
+  const mine=window.VerdictReal&&S.turn?VerdictReal.schoolOf(S.turn.f):-1;let pool=(S.legalWorld?.people||[]).filter(id=>NPC[id]?.legalCareer?.role==='lawyer'&&NPC[id].alive!==false&&year()-(NPC[id].bornYear||year())>=52);
+  {const same=pool.filter(id=>NPC[id].school===mine);if(mine>=0&&same.length)pool=same}   /* whoever asks a favour begins with the old school */
   let id=pool.length?pool[T().hash('exjudge:'+(S.caseSerial||0))%pool.length]:null;
   if(!id&&window.VerdictProfessions?.generate){id=window.VerdictProfessions.generate('lawyer');const p=NPC[id];p.bornYear=year()-(55+Math.floor(rand()*9));p.ageAtStart=year()-p.bornYear;
    p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});p.legalCareer.startedYear=year()-26;p.legalCareer.years=26}
@@ -163,16 +164,16 @@ function senderFor(kind){
   kind='local'}
  const key=kind==='classmate'?'classmate':'local';
  if(pr[key]&&NPC[pr[key]]&&NPC[pr[key]].alive!==false)return pr[key];
- const role=kind==='classmate'?'대학 동기 · 사업가':'지역 건설사 회장';
+ const my=window.VerdictReal&&S.turn?VerdictReal.uni(VerdictReal.schoolOf(S.turn.f)):'',role=kind==='classmate'?`${my?my+' ':'대학 '}동기 · 사업가`:'지역 건설사 회장';
  const id=freshNPC(role,Math.max(1,S.caseSerial||1),'contract'),p=NPC[id];p.role=role;p.career=kind==='classmate'?'중소기업 대표':'건설사 회장';
  if(kind==='classmate'){p.bornYear=year()-(typeof age==='function'?age():35);}else p.bornYear=year()-(58+Math.floor(rand()*12));
  p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});S.relations[id]??=(kind==='classmate'?55:30);
  pr[key]=id;return id;
 }
 const ASK={
- exjudge:(c,side,nm)=>`재판장님, 법원에 있을 때 신세 많이 졌습니다. 이번 ${nm} 사건, ${side} 쪽 사정이 딱해서요. 기록 한 번만 더 너그럽게 봐 주시면 고맙겠습니다. 식사라도 한번 모시죠.`,
- classmate:(c,side,nm)=>`야, 오랜만이다. 다른 게 아니라 ${nm} 사건 ${side} 쪽이 내 거래처 사장 가족이래. 무리한 부탁은 아니고, 그냥 사정 좀 들어 달라는 거야. 동기 좋다는 게 뭐냐.`,
- local:(c,side,nm)=>`판사님, 지역에서 사업하는 사람입니다. ${nm} 사건 ${side} 쪽이 우리 지역에 꼭 필요한 사람이라 한 말씀 드립니다. 지역 여론도 생각해 주시면 좋겠습니다.`};
+ exjudge:(c,side,nm)=>`재판장님, 법원에 있을 때 신세 많이 졌습니다. 이번 ${nm} 사건, ${side} 쪽 사정이 딱해서요. 식사라도 한번 모시죠. 기록을 한 번만 더 너그럽게 봐 주시겠어요?`,
+ classmate:(c,side,nm)=>`야, 오랜만이다. 다른 게 아니라 ${nm} 사건 ${side} 쪽이 내 거래처 사장 가족이래. 동기 좋다는 게 뭐냐. 그쪽 사정 좀 들어 줄 수 있겠어?`,
+ local:(c,side,nm)=>`판사님, 지역에서 사업하는 사람입니다. ${nm} 사건 ${side} 쪽이 우리 지역에 꼭 필요한 사람이라 연락드렸습니다. 지역 여론도 생각해 주시겠습니까?`};
 function onSessionOpen(c,t,force){
  if(!c||c.importance<3||!TP()?.curOf?.(c))return;
  const pr=P();if(pr.seen[c.id]&&!force)return;pr.seen[c.id]=true;
@@ -188,8 +189,8 @@ function onReply(th,choice,c){
  const p=NPC[th.from],mod=(id,v)=>{S.relations[id]=Math.max(0,Math.min(100,(S.relations[id]??30)+v))};
  if(choice==='refuse'){window.VerdictTraits?.addIntegrity(S,3);mod(th.from,-6);S.professional=Math.min(100,(S.professional||50)+1);remember(th.from,'청탁',`${short(c)} 사건 부탁을 재판장이 정중히 거절함`,c?.id)}
  else if(choice==='report'){window.VerdictTraits?.addIntegrity(S,5);mod(th.from,-22);S.professional=Math.min(100,(S.professional||50)+2);S.publicity=Math.min(100,(S.publicity||0)+2);
-  if(p?.legalCareer){p.legalStatus='징계 절차 중';news(`변호사 ${p.name}, 재판 청탁 의혹으로 징계 회부`,`${short(c)} 사건 재판장에게 사적으로 연락해 선처를 부탁한 의혹이다. 재판장이 법원 감사 담당에 보고했다.`,'법조일보')}
-  else news(`법원, ${short(c)} 사건 청탁 시도에 경고`,`재판장이 받은 사적 연락을 법원이 확인하고 연락한 사람에게 경고 서한을 보냈다.`,'법조일보');
+  if(p?.legalCareer){p.legalStatus='징계 절차 중';news(`변호사 ${p.name}, 재판에 영향 주려 한 의혹으로 징계 심사 받아`,`${short(c)} 사건 재판장에게 따로 연락해 너그럽게 판결해 달라고 부탁한 의혹을 받고 있다. 재판장이 법원 감사 담당자에게 보고했다.`,'법률신문')}
+  else news(`법원, ${short(c)} 사건 청탁 시도에 경고`,`법원은 재판장에게 사적으로 부탁한 사실을 확인하고 부탁한 사람에게 경고장을 보냈다.`,'법률신문');
   remember(th.from,'청탁',`${short(c)} 사건 부탁이 재판장의 보고로 공개됨`,c?.id);p.grudge=(p.grudge||0)+1}
  else if(choice==='ignore'){pr.ignored.push(th.caseId);remember(th.from,'청탁',`${short(c)} 사건 부탁에 재판장이 답하지 않음`,c?.id)}
 }
@@ -202,8 +203,8 @@ function pressureTick(){
   const odds=Math.min(0.75,(favoured?0.45:0.2)+0.1*(pr.ignored.length-1));
   e.surfaced=T().unit('surface:'+e.caseId)<odds;if(!e.surfaced)continue;
   window.VerdictTraits?.addIntegrity(S,-8);const c=CASES.find(x=>x.id===e.caseId);S.professional=Math.max(0,(S.professional||50)-(favoured?8:4));S.publicity=Math.min(100,(S.publicity||0)+6);
-  news(`[단독] ${short(c||{name:'한 사건'})} 재판장, 청탁 문자 받고도 보고 안 해`,favoured?`재판 도중 ${NPC[e.from]?.name||'한 인사'}의 부탁 문자를 받았지만 보고하지 않았고, 판결은 부탁한 쪽에 유리하게 나왔다. 법원은 경위를 확인하겠다고 밝혔다.`:`재판 도중 사적인 부탁 문자를 받고도 보고하지 않았다. 판결은 부탁과 반대 방향이었지만 절차를 지키지 않았다는 지적이 나온다.`,'탐사저널K');
-  message('senior','기사 봤다. 그런 문자는 받으면 바로 보고하는 거야. 판결이 맞았어도 절차가 무너지면 같이 무너진다.');
+  news(`[단독] ${short(c||{name:'한 사건'})} 재판장, 청탁 문자 받고도 보고 안 해`,favoured?`재판 도중 ${NPC[e.from]?.name||'한 인사'}의 부탁 문자를 받고도 보고하지 않았고, 판결은 부탁한 쪽에 유리하게 나왔다. 법원은 무슨 일이 있었는지 확인하겠다고 밝혔다.`:`재판 도중 사적인 부탁 문자를 받고도 보고하지 않았다. 부탁한 쪽에 불리한 판결을 내렸지만 보고 절차를 지키지 않았다는 지적이 나온다.`,'탐사저널K');
+  message('senior','기사 봤다. 그런 문자를 받으면 바로 보고해야 해. 판결이 옳아도 절차를 안 지키면 사람들이 판결까지 의심해.');
  }
 }
 
@@ -231,14 +232,14 @@ function bookHtml(b){return b.n?`<div class="v6-book"><b>📘 ${b.y}년 나의 �
 function seasonTick(){
  const y=seasonDue();if(!y||typeof modal!=='function'||ui.modal)return;
  const s=SEASON(),b=yearbook(y);s.books[b.y]=b;s.pending=y;
- modal(`${y}년 법원 정기 인사`,`${bookHtml(b)}<p class="small">올해 일하고 싶은 재판부를 고르세요. 고른 쪽 사건이 더 자주 배당돼요. 다른 사건도 계속 와요.</p>
+ modal(`${y}년 법원 정기 인사`,`${bookHtml(b)}<p class="small">올해 일하고 싶은 재판부를 고르세요. 고른 분야의 사건을 더 자주 맡게 돼요. 다른 사건도 계속 맡아요.</p>
   <div class="v6-depts">${DEPTS.map(([k,l,d])=>`<button class="choice ${s.dept===k?'on':''}" data-action="v6dept" data-dept="${k}"><span class="choice-index">⚖</span><span><strong>${l}</strong><small>${d}</small></span></button>`).join('')}
   <button class="btn outline full mt" data-action="v6dept" data-dept="${s.dept||'none'}">${s.dept?'지금 재판부에 남기':'희망하지 않기'}</button></div>`);
 }
 function chooseDept(k){const s=SEASON(),y=s.pending;if(!y)return;s.asked[y]=true;s.pending=null;const was=s.dept;s.dept=DEPTS.some(x=>x[0]===k)?k:was;
  const label=DEPTS.find(x=>x[0]===s.dept)?.[1];
  log('커리어',`${y}년 정기 인사`,`${label?label+' 배치':'재판부 희망 없음'} · 지난해 선고 ${s.books[y-1]?.n||0}건`);
- if(label&&label!==DEPTS.find(x=>x[0]===was)?.[1])news(`${y}년 법원 정기 인사`,`${S.name||'한 법관'} 판사가 ${label}에 배치됐다.`,'법조일보');
+ if(label&&label!==DEPTS.find(x=>x[0]===was)?.[1])news(`${y}년 법원 정기 인사`,`${S.name||'한 법관'} 판사가 ${label}에 배치됐다.`,'법률신문');
  ui.modal=null;save();render()}
 const deptLabel=()=>DEPTS.find(x=>x[0]===SEASON().dept)?.[1]||'';
 
@@ -272,6 +273,7 @@ function fitPeople(){
    if(field)p.educationField=field;else if(k==='research'&&!p.educationField)p.educationField='인문';
    let deg=degs[h%degs.length];if(k==='law')deg=p.bornYear>=1986?'석사':'학사';
    if(!degs.includes(p.degree))p.degree=deg;
+   if(k==='law'&&window.VerdictReal){p.school=VerdictReal.schoolFor(id,/여/.test(p.gender||''));p.education=`${VerdictReal.uni(p.school)} ${p.bornYear>=1986?'로스쿨':'법학과'} 졸업`}
    if(k==='trade'&&['고졸','전문학사'].includes(p.degree))p.educationField=p.degree==='고졸'?'고등학교':(p.educationField||'기술');
    if(k==='law'&&p.degree==='석사')p.lawSchool=true}
   else if(p.degree==='박사')p.degree=a>=30?'석사':'학사';
@@ -287,6 +289,7 @@ function boot(){
  ensurePack();growLegal();bench();fitPeople();pressureTick();seasonTick();
 }
 if(typeof clicker==='function'){const prior=clicker;clicker=function(e){const el=e.target.closest('[data-action="v6dept"]');if(el){e.preventDefault();chooseDept(el.dataset.dept);return}return prior(e)}}
+if(typeof S!=='undefined'&&S?.name)ensurePack();   // not in the save any more: read at once
 setTimeout(boot,1200);setInterval(()=>{try{boot()}catch(e){console.warn(e)}},60000);
 window.VerdictV6={onSessionOpen,onReply,pressureTick,seasonTick,chooseDept,deptWeight,deptLabel,yearbook,DEPTS,ensurePack,growLegal,expertFor,registerExpert,bench,benchAdvice,officerName,onVerdict,yearsSince,tellTruth,truthPanel,legalTarget};
 })();

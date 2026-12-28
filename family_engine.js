@@ -5,7 +5,7 @@ window.FamilyEngine=(()=>{
  function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h>>>0;}
  function randFor(seed){let n=hash(seed);return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
  function addLink(a,b,kind){if(!a.relationships||typeof a.relationships!=='object'||Array.isArray(a.relationships))a.relationships={};if(!b.relationships||typeof b.relationships!=='object'||Array.isArray(b.relationships))b.relationships={};a.relationships[b.id]={kind};b.relationships[a.id]={kind};a.familyIds??=[];b.familyIds??=[];if(!a.familyIds.includes(b.id))a.familyIds.push(b.id);if(!b.familyIds.includes(a.id))b.familyIds.push(a.id)}
- function makeRelative(S,NPC,base,kind,index,year){const id='family-'+base.id+'-'+kind+'-'+index;if(NPC[id])return NPC[id];const r=randFor(id),age=year-base.bornYear;let by=base.bornYear;
+ function makeRelative(S,NPC,base,kind,index,year){const id='family-'+base.id+'-'+kind+'-'+index;if(NPC[id])return NPC[id];const r=randFor(id);let by=base.bornYear;
   if(kind==='parent')by=base.bornYear-(23+Math.floor(r()*17));
   if(kind==='sibling')by=base.bornYear-8+Math.floor(r()*17);
   if(kind==='spouse')by=base.bornYear-7+Math.floor(r()*15);

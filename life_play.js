@@ -71,7 +71,7 @@ document.addEventListener('click',e=>{
  if(a==='lifeChoose'){
   const res=Life.choose(S,el.dataset.id,el.dataset.c,day());
   ui.modal=null;memo=null;
-  if(res){try{save()}catch{}render();toast(res.choice.label+' · 기록에 남겼어요')}else render();
+  if(res){try{save()}catch{}render();toast(window.VerdictNature.plain(res.choice.label)+' · 기록에 남겼어요')}else render();
   return;
  }
  if(a==='lifeAutoOff'){Life.setAuto(S,false,day());memo=null;try{save()}catch{}render();toast('앞으로는 직접 정해요');return}

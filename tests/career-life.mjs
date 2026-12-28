@@ -109,7 +109,7 @@ try{
   S.cases[old.id].closedWeek=S.week-60;
   const cand=CasePackEngine.pool(S).find(x=>{const v=VerdictCurated.cases[x.a.id];if(!v||x.a.id===old.contentPack?.archetypeId)return false;const c=createGeneratedCase(x);S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const ok=L.tagsOf(c).some(t=>tags.includes(t));if(!ok)S.cases[c.id].referred=true;else window._e=c;return ok});
   const c=window._e;if(!c)return {skip:true};const html=L.echo(c);return {html,names:ids.map(i=>String(CASES.find(x=>x.id===i).name).split(' · ')[0].replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim())}},judged);
- if(!E.skip){assert.match(E.html,/예전에 다룬 쟁점/);const nm=(E.html.match(/예전에 다룬 쟁점 · '([^']+)'/)||[])[1];assert.ok(nm&&E.names.includes(nm),'an old case of mine: '+nm);assert.ok(!E.html.includes('판결:'),'never the old outcome');assert.match(E.html,/같은 결론일 필요는 없어요/)}
+ if(!E.skip){assert.match(E.html,/예전에 다룬 쟁점/);const nm=(E.html.match(/예전에 다룬 쟁점 · '([^']+)'/)||[])[1];assert.ok(nm&&E.names.includes(nm),'an old case of mine: '+nm);assert.ok(!E.html.includes('판결:'),'never the old outcome');assert.match(E.html,/같은 결론을 내리지 않아도 돼요/)}
  console.log('  ✓ E recalled issue: '+(E.skip?'(no shared tag in this run)':'shown without the old outcome'));
  const W=await page.evaluate(()=>{const L=VerdictCareerLife,pool=CasePackEngine.pool(S),w=pool.map(x=>L.issueWeight(x.a));
   const past=completed().filter(c=>S.cases[c.id]?.trial4&&!S.cases[c.id].referred).length;return {past,up:w.filter(x=>x>1).length,n:w.length,max:Math.max(...w)}});

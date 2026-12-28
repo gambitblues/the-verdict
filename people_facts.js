@@ -111,15 +111,15 @@ const lastAge=job=>(LAST.find(x=>x[0].test(job))||[0,63])[1];
 const retired=job=>{const j=clean(job);return /교사|교감|교장/.test(j)?'은퇴한 교사':/경찰|형사/.test(j)?'퇴직 경찰관':/소방|구조/.test(j)?'퇴직 소방관':/공무원|주무관|감독관/.test(j)?'퇴직 공무원':/교수/.test(j)?'명예교수':/의사|전문의/.test(j)?'은퇴한 의사':'은퇴'};
 
 /* ---- the people the judge comes to know: what they are at the age they are ([from age, words]) ---- */
-const CAST={haneul:[[0,'룸메이트, 수습기자'],[29,'룸메이트, 기자'],[46,'신문사 부장'],[60,'은퇴한 기자']],sechan:[[0,'신임 형사'],[31,'강력계 형사'],[44,'강력팀장'],[54,'형사과장'],[60,'퇴직한 형사']],
- narae:[[0,'포렌식 분석관'],[45,'포렌식 센터장'],[60,'은퇴한 분석관']],eunyul:[[0,'그룹 막내, 신입 사원'],[31,'그룹 전략실 상무'],[38,'기업 총수']],jinsol:[[0,'보호소 사회복지사'],[36,'보호소 소장'],[65,'은퇴한 사회복지사']],
+const CAST={haneul:[[0,'룸메이트, 한겨레 수습기자'],[29,'룸메이트, 한겨레 기자'],[46,'한겨레 부장'],[60,'은퇴한 기자']],sechan:[[0,'신임 형사'],[31,'강력계 형사'],[44,'강력팀장'],[54,'형사과장'],[60,'퇴직한 형사']],
+ narae:[[0,'국과수 분석관'],[45,'포렌식 센터장'],[60,'은퇴한 분석관']],eunyul:[[0,'그룹 막내, 신입 사원'],[31,'그룹 전략실 상무'],[38,'기업 총수']],jinsol:[[0,'보호소 사회복지사'],[36,'보호소 소장'],[65,'은퇴한 사회복지사']],
  sori:[[0,'새내기 인권 변호사'],[32,'인권 변호사']],danbi:[[0,'무명 배우'],[33,'배우']],oh:[[0,'학생식당 조리장'],[61,'은퇴한 조리장']],seongu:[[0,'건설회사 과장'],[42,'건설회사 부장'],[49,'건설회사 이사'],[63,'은퇴한 건설회사 이사']],
  jeongu:[[0,'산악구조대원'],[46,'산악구조대장'],[60,'퇴직한 구조대원']],munjeong:[[0,'같은 층 부장판사'],[56,'고등법원 부장판사'],[65,'정년퇴직한 판사']],sangwoo:[[0,'밥 사 주는 선배 판사'],[43,'부장판사가 된 선배'],[65,'정년퇴직한 선배']],
  chaewon:[[0,'임용 동기 판사'],[43,'부장판사가 된 동기']],eunbyeol:[[0,'후배 판사'],[43,'부장판사가 된 후배']],gicheol:[[0,'보험회사 직원'],[60,'보험회사에 다녔던 사람']],yunseul:[[0,'초등학교 선생님'],[55,'초등학교 교감'],[62,'은퇴한 선생님']],
- boram:[[0,'방송 기자'],[50,'방송사 보도국 부장'],[60,'은퇴한 기자']],jihye:[[0,'구청 공무원'],[50,'구청 과장'],[60,'퇴직한 공무원']],minho:[[0,'버스 기사'],[63,'정년퇴직한 버스 기사']],gyutae:[[0,'유도관 관장'],[70,'유도관 원로 관장']],manseok:[[0,'국밥집 사장'],[75,'국밥집을 물려준 사장']],
- seou:[[0,'미술관 학예사'],[45,'미술관 학예실장'],[62,'은퇴한 학예사']],noeul:[[0,'라디오 피디'],[60,'은퇴한 피디']],jian:[[0,'펀드매니저'],[55,'투자회사 고문']],yeoreum:[[0,'병원 전공의'],[31,'응급의학과 의사']],ideun:[[0,'소방관'],[46,'소방서 팀장'],[60,'퇴직한 소방관']]};
+ boram:[[0,'KBS 기자'],[50,'KBS 보도국 부장'],[60,'은퇴한 기자']],jihye:[[0,'구청 공무원'],[50,'구청 과장'],[60,'퇴직한 공무원']],minho:[[0,'버스 기사'],[63,'정년퇴직한 버스 기사']],gyutae:[[0,'유도관 관장'],[70,'유도관 원로 관장']],manseok:[[0,'국밥집 사장'],[75,'국밥집을 물려준 사장']],
+ seou:[[0,'미술관 학예사'],[45,'미술관 학예실장'],[62,'은퇴한 학예사']],noeul:[[0,'CBS 라디오 피디'],[60,'은퇴한 피디']],jian:[[0,'펀드매니저'],[55,'투자회사 고문']],yeoreum:[[0,'서울아산병원 전공의'],[31,'서울아산병원 응급의학과 의사']],ideun:[[0,'소방관'],[46,'소방서 팀장'],[60,'퇴직한 소방관']]};
 /* years older (+) or younger than the judge, who is born in 1986. Friends of school days are never more than four apart; whom one meets later may be any age */
-const GAP={jaeha:0,haneul:0,sechan:1,narae:0,eunyul:0,jinsol:2,dohyeong:4,sori:1,danbi:-1,oh:31,gyuri:0,seongu:9,myeongsik:28,sera:10,jeongu:7,eunju:12,dusik:44,munjeong:16,sangwoo:8,chaewon:0,eunbyeol:-2,eunchan:0,gicheol:2,taeo:3,yunseul:14,dogyeom:13,boram:11,manseok:22,jihye:12,hyungu:1,sunja:38,minho:15,gyutae:9,seou:1,noeul:0,haram:2,jian:3,garam:-1,sion:2,daon:0,yeoreum:0,doyun:0,ideun:1};
+const GAP={duchan:0,haerin:0,junseo:0,yuri:0,taeung:0,daeun:0,gipyo:0,saebom:0,seoha:0,jaeha:0,haneul:0,sechan:1,narae:0,eunyul:0,jinsol:2,dohyeong:4,sori:1,danbi:-1,oh:31,gyuri:0,seongu:9,myeongsik:28,sera:10,jeongu:7,eunju:12,dusik:44,munjeong:16,sangwoo:8,chaewon:0,eunbyeol:-2,eunchan:0,gicheol:2,taeo:3,yunseul:14,dogyeom:13,boram:11,manseok:22,jihye:12,hyungu:1,sunja:38,minho:15,gyutae:9,seou:1,noeul:0,haram:2,jian:3,garam:-1,sion:2,daon:0,yeoreum:0,doyun:0,ideun:1};
 /* month 0 is March 2012, when the judge is 26 */
 const ageAt=(id,m)=>GAP[id]==null?null:26+GAP[id]+Math.floor(m/12);
 /* nobody lives for ever: the month an old friend is no longer there */

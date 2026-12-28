@@ -1,14 +1,8 @@
-name: P4 shared-world focused QA
+name: Server QA (worker and database)
 on:
   push:
     branches: [develop]
     paths:
-      - 'shared_world.js'
-      - 'tests/shared-world-ui.mjs'
-      - 'tests/p5-panel-ui.mjs'
-      - 'tests/p5-dual-judge-ui.mjs'
-      - 'trial_play.js'
-      - 'p4_native_court.css'
       - 'server/worker/**'
       - 'server/supabase/**'
       - '.github/workflows/p4-focused-qa.yml'
@@ -31,21 +25,3 @@ jobs:
         run: |
           npm ci
           npm test
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install isolated browser QA
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-      - name: Two judge read and sealed action preview
-        run: node tests/shared-world-ui.mjs
-      - name: Joint bench NPC and finalization native UI
-        run: node tests/p5-panel-ui.mjs
-      - name: Independent judges share records with different roles
-        run: node tests/p5-dual-judge-ui.mjs

@@ -21,7 +21,7 @@ const VerdictStore=(()=>{
  let pending=null,timer=0,first=0,lastSize=0,onError=null,halted=false;
  function flush(){clearTimeout(timer);timer=0;first=0;if(halted){pending=null;return true}if(!pending)return true;const {key,build}=pending;pending=null;
   try{const json=build();lastSize=json.length;localStorage.setItem(key,encode(json));return true}
-  catch(e){if(onError)onError(e);return false}}
+  catch(e){return onError?.(e)===true}}
  // build() returns the JSON text; it runs at write time so a burst of saves serializes only once.
  function save(key,build){if(halted)return true;pending={key,build};if(lastSize<=QUICK)return flush();const now=Date.now();first||=now;clearTimeout(timer);timer=setTimeout(flush,Math.max(0,Math.min(WAIT,first+MAX-now)));return true}
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
@@ -29,3 +29,4 @@ const VerdictStore=(()=>{
  // halt(): used right before a reset, so nothing (not even a pending write on page hide) can bring the old game back
  return {encode,decode,wire,parse,read:key=>parse(localStorage.getItem(key)),save,flush,halt:()=>{halted=true;pending=null;clearTimeout(timer)},onError:fn=>{onError=fn},get pending(){return !!pending}};
 })();
+if(typeof window!=="undefined")window.VerdictStore=VerdictStore;   // auth_gate.js reaches it by name on window; a const alone is not there

@@ -23,7 +23,7 @@ try{
   await p.evaluate(()=>{S.turn.cr.plan=[];S.turn.cr.cur=null});
   /* the promise: chosen, shown on the home, kept, and broken */
   await p.evaluate(()=>{const t=S.turn,g=t.gr;g.q=null;g.wn=4;g.trap=1;g.nn=4;for(const k of VerdictGrowth.K5)g.w[k]=4;g.up={};t.m=20;g.at=-9;g.vm=6;ui.modal=null;if(!VerdictGrowth.pop())throw Error('no promise asked')});
-  assert.match(await p.evaluate(()=>see('vow')),/앞으로 3년/);await p.evaluate(()=>{const g=S.turn.gr;g.vq=['clean','right','trip'];document.querySelector('#modal-root .qk-opt').click()});assert.match(await p.evaluate(()=>see('sworn')),/한 사람도 잘못/);
+  assert.match(await p.evaluate(()=>see('vow')),/앞으로 3년/);await p.evaluate(()=>{const g=S.turn.gr;g.vq=['clean','right','trip'];document.querySelector('#modal-root .qk-opt').click()});assert.match(await p.evaluate(()=>see('sworn')),/한 번도 잘못된 판결/);
   await p.locator('[data-action="hubGo"]').click();assert.match(await p.locator('.mo-who').innerText(),/판결 8번 · 0\/8/);const fit=await p.evaluate(()=>{const a=document.querySelector('.mo-who').getBoundingClientRect(),r=[...document.querySelectorAll('.mo-right button,.mo-left button')].map(e=>e.getBoundingClientRect());return r.every(b=>b.left>=a.right||b.right<=a.left||b.top>=a.bottom||b.bottom<=a.top)});assert.ok(fit,'the name covers nobody');
   assert.equal(await p.evaluate(()=>{S.run.n+=8;S.turn.gr.at=-9;S.turn.m++;const was=S.turn.gr.up.law||0;VerdictGrowth.pop();see('kept');return S.turn.gr.up.law-was}),2);assert.match(await p.locator('#modal-root .modal').innerText(),/수첩 첫 장/);
   assert.ok(await p.evaluate(()=>{const g=S.turn.gr;g.at=-9;S.turn.m+=3;return !VerdictGrowth.pop()}),'one promise in three years');

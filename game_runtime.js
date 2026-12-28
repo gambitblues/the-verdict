@@ -490,7 +490,7 @@ function worldTick(){
 const START=new Date(Date.UTC(2012,2,1));
 // Every new career gets its own world: cases, people and their lives start from a random seed.
 const freshSeed=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return (a[0]>>>0)||37519}catch{return (Date.now()^Math.floor(Math.random()*4294967296))>>>0||37519}};
-const newState=()=>({version:5,casePacks:[],removedPackIds:[],lifeTriggers:[],qaLog:[],generatedCases:[],pendingCases:[],worldIncidents:[],npcDB:{},memories:{},caseSerial:0,nextCaseWeek:14,lastYear:2012,post:'지방법원 판사',milestones:[],ended:false,name:'',style:0,week:0,actions:0,cash:700,salary:260,notes:'',owned:[],equipped:{},romance:{person:null,stage:'single',lastYear:-1},market:Object.fromEntries(SECTORS.map(x=>[x.id,100])),holdings:{},traded:-1,rng:freshSeed(),relations:{hyun:66,senior:48,jiyu:39,seon:32,soo:39,jun:35,reporter:25,tenant:20,owner:18,builder:20,actor:10,singer:10,ceo:10},professional:50,publicity:12,integrity:50,cases:Object.fromEntries(CASES.map(c=>[c.id,{phase:0,actions:[],clues:[],flags:[],verdict:null,grade:null,closedWeek:null}])),journal:[{week:0,type:'커리어',title:'신임 판사 발령',body:'법조인으로서 첫 커리어가 시작되었습니다.'}],news:[{week:0,title:'신임 법관 인사 발령 발표',body:'전국 각급 법원에서 신임 법관이 새로운 업무를 시작했다.',category:'법조일보'}],msgs:[{week:0,from:'hyun',body:'첫 발령 축하해! 서로 잘 버텨보자. 시간 나면 연락해.'}],events:[]});
+const newState=()=>({version:5,casePacks:[],removedPackIds:[],lifeTriggers:[],qaLog:[],generatedCases:[],pendingCases:[],worldIncidents:[],npcDB:{},memories:{},caseSerial:0,nextCaseWeek:14,lastYear:2012,post:'지방법원 판사',milestones:[],ended:false,name:'',style:0,week:0,actions:0,cash:700,salary:260,notes:'',owned:[],equipped:{},romance:{person:null,stage:'single',lastYear:-1},market:Object.fromEntries(SECTORS.map(x=>[x.id,100])),holdings:{},traded:-1,rng:freshSeed(),relations:{hyun:66,senior:48,jiyu:39,seon:32,soo:39,jun:35,reporter:25,tenant:20,owner:18,builder:20,actor:10,singer:10,ceo:10},professional:50,publicity:12,integrity:50,cases:Object.fromEntries(CASES.map(c=>[c.id,{phase:0,actions:[],clues:[],flags:[],verdict:null,grade:null,closedWeek:null}])),journal:[{week:0,type:'커리어',title:'신임 판사 발령',body:'법조인으로서 첫 커리어가 시작되었습니다.'}],news:[{week:0,title:'신임 법관 인사 발령 발표',body:'전국 각급 법원에서 신임 법관이 새로운 업무를 시작했다.',category:'법률신문'}],msgs:[{week:0,from:'hyun',body:'첫 발령 축하해! 서로 잘 버텨보자. 시간 나면 연락해.'}],events:[]});
 let S;
 try{
  const loaded=VerdictStore.read(KEY);
@@ -519,32 +519,32 @@ const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const day=(w=S.week)=>{const d=new Date(START.getTime()+w*604800000);return `${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}`};
 const year=(w=S.week)=>new Date(START.getTime()+w*604800000).getUTCFullYear();
 const month=(w=S.week)=>new Date(START.getTime()+w*604800000).getUTCMonth();
-const actualCases=()=>CASES.filter(c=>c.week<=S.week);
 const caseOpen=c=>c.week<=S.week;
 const completed=()=>CASES.filter(c=>S.cases[c.id]?.verdict);
-const lvl=()=>1+Math.max(0,year()-2012);
 const equippedItem=cat=>ITEMS.find(i=>i.id===S.equipped?.[cat]);
 const mainResidence=()=>equippedItem('집');
 const mainCar=()=>equippedItem('차량');
-const officeItems=()=>S.owned.map(id=>ITEMS.find(i=>i.id===id)).filter(i=>i?.cat==='사무실 집기').slice(-4);
 const actionMax=()=>4; // no fatigue/comfort stat; housing is lifestyle only
 const actionsLeft=()=>Math.max(0,actionMax()-S.actions);
 const cap=(str,max=80)=>str.length>max?str.slice(0,max)+'…':str;
 const grade=(n)=>n>=80?'탄탄한 판단':n>=55?'다툼의 여지':'법리 검토 필요';
 /* Long careers keep every case, but a verdict older than half a year keeps only what the record, the result tab
  * and later cases read. The heavy hearing scripts are dropped so a 40-year save stays well under the browser limit. */
-function archiveOld(all){let n=0;for(const c of S.generatedCases||[]){const st=S.cases?.[c.id];if(c.archived||!st?.verdict||st.closedWeek==null||(!all&&st.closedWeek>S.week-26))continue;
+/* what only the hearing or the making of a case reads, by name */
+const SPENT={story:['timeline','arc','scene','settlement','storyMotif','initialDispute','publicDossier','investigator','validation'],case:['participantSnapshots','qa','continuityAudit','intro','ideal'],final:['items','headlines','evaluators']};
+function archiveOld(all){let n=0;for(const c of S.generatedCases||[]){const st=S.cases?.[c.id];if(c.archived===2||!st?.verdict||st.closedWeek==null||(!all&&st.closedWeek>S.week-26))continue;
  const d=c.story?.deep;if(d)c.story.deep={key:d.key,version:d.version,legalSource:d.legalSource,motivations:d.motivations?{a:{primary:d.motivations.a?.primary},b:{primary:d.motivations.b?.primary}}:undefined,elements:(d.elements||[]).map(e=>({id:e.id,label:e.label}))};
  if(c.story?.evidenceDetails)c.story.evidenceDetails=c.story.evidenceDetails.map(e=>({id:e.id,title:e.title,type:e.type}));
  if(Array.isArray(c.stages))c.stages=c.stages.map(x=>({prompt:x.prompt,actions:[]}));
- delete c.participantSnapshots;
+ for(const k of SPENT.case)delete c[k];if(c.story)for(const k of SPENT.story)delete c.story[k];if(c.legalRepresentation)delete c.legalRepresentation.challengePoints;
+ {const f=st.trial4?.final;if(f){for(const k of SPENT.final)delete f[k];if(f.desk)f.desk={summary:f.desk.summary,community:{mode:f.desk.community?.mode,label:f.desk.community?.label}};if(f.sns)f.sns=f.sns.slice(0,4)}}
  if(st.trial4){const t=st.trial4;t.log=(t.log||[]).slice(-12);if(t.match?.log)t.match.log=t.match.log.filter(l=>['번복','선고','새 자료','제출 거부','일부 인정'].includes(l.tag)).slice(-12)}
- c.archived=true;n++}
+ c.archived=2;n++}
  if(n){FamilyEngine.prune(S,NPC);trimPeople()}return n}
 // Yearly wealth snapshots are kept for the last five years; events with a reason other than the yearly snapshot stay.
 function trimPeople(){const cap=(a,n)=>Array.isArray(a)&&a.length>n?a.slice(-n):a;
  for(const p of Object.values(S.npcDB||{})){if(!p)continue;
-  if(p.financialHistory?.length>8){const yearly=p.financialHistory.filter(x=>x.reason==='연도별 재산 상태 기록');const keep=new Set(yearly.slice(-5));p.financialHistory=cap(p.financialHistory.filter(x=>x.reason!=='연도별 재산 상태 기록'||keep.has(x)),12)}
+  if(p.financialHistory?.length>3){const yearly=p.financialHistory.filter(x=>x.reason==='연도별 재산 상태 기록');const keep=new Set(yearly.slice(-5));p.financialHistory=cap(p.financialHistory.filter((x,i,A)=>x.reason!=='연도별 재산 상태 기록'||keep.has(x)&&A[i-1]?.wealth!==x.wealth),12)}
   p.jobHistory=cap(p.jobHistory,8);p.relationshipHistory=cap(p.relationshipHistory,12);p.familyCaseHistory=cap(p.familyCaseHistory,6)}
  for(const id of Object.keys(S.memories||{}))S.memories[id]=cap(S.memories[id],12)}
 /* Start over on this slot: stop all writes first, then clear the save, its slot copy and its snapshots. */
@@ -554,14 +554,16 @@ function wipeGame(){VerdictStore.halt();
  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(the_verdict|verdict_)/.test(k))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem('verdict_player_active','1')}catch{}
  try{sessionStorage.clear()}catch{}
  const done=()=>location.reload();Promise.race([window.VerdictSnapshots?VerdictSnapshots.clearAll():Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).then(done,done)}
+/* packs that come with the game are never written into a save (they were half of a young one) */
+const BUILT_IN=new Set(['starter-diverse-2026','world-sheets-v1','v6-new-30']);
 function save(){try{window.VerdictCareerBalance?.advanceEvaluations(S,S.week)}catch(e){console.warn('career evaluations',e)}
- const build=()=>JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>p.packId!=='starter-diverse-2026')});
+ const build=()=>JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>!BUILT_IN.has(p.packId))});
  try{archiveOld(false)}catch(e){console.warn('archive',e)}
  VerdictStore.save(KEY,build)}
-VerdictStore.onError(()=>{try{archiveOld(true);S.qaLog=(S.qaLog||[]).slice(-50);S.news=(S.news||[]).slice(0,300);localStorage.setItem(KEY,VerdictStore.encode(JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>p.packId!=='starter-diverse-2026')})));toast('저장 공간을 정리해 저장했습니다.')}catch{toast('브라우저 저장 공간이 가득 찼습니다. 설정에서 백업 파일을 저장해주세요.')}});
+VerdictStore.onError(()=>{try{archiveOld(true);S.qaLog=(S.qaLog||[]).slice(-50);S.news=(S.news||[]).slice(0,300);localStorage.setItem(KEY,VerdictStore.encode(JSON.stringify({...S,casePacks:(S.casePacks||[]).filter(p=>!BUILT_IN.has(p.packId))})));toast('저장 공간을 정리해 저장했습니다.');return true}catch{toast('브라우저 저장 공간이 가득 찼습니다. 설정에서 백업 파일을 저장해주세요.')}});
 function log(type,title,body){S.journal.unshift({week:S.week,type,title,body});/* 30년 커리어 전체 보존 */}
 /* P3: preserve publicly known source, never hidden case facts. */
-function news(title,body,category='법조일보',source=null){
+function news(title,body,category='법률신문',source=null){
  const item={week:S.week,title,body,category};
  if(source?.caseId&&(CASES.some(c=>c.id===source.caseId)||(S.pendingCases||[]).some(x=>x.case?.id===source.caseId)||(S.worldIncidents||[]).some(x=>x.caseId===source.caseId))){
   item.caseId=source.caseId;
@@ -572,7 +574,6 @@ function news(title,body,category='법조일보',source=null){
 function message(from,body){S.msgs.unshift({week:S.week,at:Date.now(),from,body});/* at: v11 unread marks in the conversation list */}
 function modifyRel(id,delta){S.relations[id]=clamp((S.relations[id]||20)+delta,0,100)}
 function rand(){let x=S.rng>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;S.rng=x>>>0;return(S.rng>>>0)/4294967296}
-function abbr(n){return n>=10000?`${(n/10000).toFixed(1)}억`:nice(n)}
 function avatar(id='self',customStyle=null){
  if(window.VerdictAvatars){const person=NPC[id]||NPC.self;const currentAge=id==='self'?age():(person.bornYear?year()-person.bornYear:(person.age||45));const outfit=id==='self'?equippedItem('옷'):null;const coat=outfit?['#3a4e64','#293a53','#354858','#54465a','#5b5c65','#344556','#4d5668','#34383f','#403943','#313f55'][outfit.grade-1]:null;return window.VerdictAvatars.render(id,person,{age:currentAge,coat,hairIndex:customStyle==null?undefined:customStyle,role:/판사/.test(person.role)?'judge':/의사|간호/.test(person.role)?'doctor':'civilian'});}
 
@@ -592,7 +593,7 @@ function avatar(id='self',customStyle=null){
  <path d="M23 112 Q15 82 35 82 L78 82 Q99 84 89 113 L83 116 H29Z" fill="${coat}"/><path d="M46 79 L56 89 L67 79 L73 86 L60 116 H52 L39 86Z" fill="#f9f9f5"/><path d="M56 87l-6 7 6 18 6-18z" fill="${acc?'#9eb8cf':'#c99a5f'}"/><path d="M23 95 Q13 99 18 110 L28 112Z" fill="${skin}"/><path d="M88 96 Q97 101 92 112 L83 111Z" fill="${skin}"/>${watch?`<circle cx="20" cy="108" r="4.2" fill="#d4b567" stroke="#4b5665" stroke-width="1"/>`:""}${bag?`<path d="M84 108 Q111 111 106 143 L84 143Z" fill="${bag.grade>=6?'#513b2d':'#6d5961'}"/><path d="M91 110 Q99 95 105 113" fill="none" stroke="#dcc4a2" stroke-width="3"/>`:""}<rect x="48" y="70" width="16" height="18" rx="7" fill="${skin}"/><ellipse cx="19" cy="53" rx="5" ry="9" fill="${skin}"/><ellipse cx="93" cy="53" rx="5" ry="9" fill="${skin}"/><ellipse cx="56" cy="49" rx="39" ry="37" fill="${skin}"/>${haircap}<path d="M33 51q8-5 16 0M65 51q8-5 16 0" stroke="${hc}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="55" rx="2.7" ry="3.4" fill="#283344"/><ellipse cx="72" cy="55" rx="2.7" ry="3.4" fill="#283344"/><circle cx="37" cy="64" r="6" fill="#e99b96" opacity=".25"/><circle cx="78" cy="64" r="6" fill="#e99b96" opacity=".25"/><path d="${mouth}" stroke="#ac6d67" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>`;
 }
 function shell(content){
- const nav=[['home','⌂','홈'],['court','⚖','법정'],['tablet','▦','태블릿'],['assets','◈','자산'],['people','♟','인맥']];
+ const nav=[['shop','▣','쇼핑'],['people','♟','인맥'],['court','⚖','법정'],['tablet','▦','태블릿'],['invest','◈','투자']];
  return `<div class="shell"><aside class="sidebar"><div><div class="logo"><span class="logo-mark">⚖</span><div>THE VERDICT<div class="tagline">LIFE OF JUSTICE · v${h(window.VERDICT_VERSION)}</div></div></div></div>
  <div class="sidebar-user">${avatar('self')}<div class="side-profile"><strong>${h(S.name||'신임 판사')}</strong><small>${h(S.post)} · ${age()}세</small></div></div>
  <div><div class="side-label">MY CHAMBERS</div><nav class="nav-stack">${nav.map(([id,i,t])=>`<button class="nav-btn ${ui.tab===id?'active':''}" data-action="tab" data-tab="${id}"><i>${NAV_ICON[id]||i}</i>${t}</button>`).join('')}</nav></div>
@@ -605,64 +606,15 @@ function section(title,detail=''){return `<div class="section-title"><h2>${h(tit
 function chips(c){return `<span class="chip">${h(c.tag)}</span>`}
 function status(c){const st=S.cases[c.id];return st.verdict?'판결 완료':st.referred?'타 재판부 진행':st.phase?'심리 진행':'신규 배당'}
 /* v11.4: line icons for the tab bar (stroke follows the text colour) */
-const NAV_ICON={home:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',court:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',people:'<img width="34" height="34" src="./art/ic-people.jpg" alt="">',tablet:'<img width="34" height="34" src="./art/ic-tablet.jpg" alt="">'};
+const NAV_ICON={shop:'<img width="34" height="34" src="./art/street/shop.webp" alt="">',invest:'<img width="34" height="34" src="./art/street/bank.webp" alt="">',home:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',court:'<img width="34" height="34" src="./art/ic-court.jpg" alt="">',people:'<img width="34" height="34" src="./art/ic-people.jpg" alt="">',tablet:'<img width="34" height="34" src="./art/ic-tablet.jpg" alt="">'};
 /* v11.3: a rendered still life per case category (art/cat-<category>.jpg) instead of one emoji */
 const CAT_ART=new Set(['homicide','sexual','violence','financial','property','reputation','civil','family','professional','public']);
 window.verdictCatArt=c=>{const k=c?.contentPack?.category;return CAT_ART.has(k)?`./art/tile-${k}.jpg`:''};
 function caseCard(c){const s=S.cases[c.id],art=window.verdictCatArt(c);return `<div class="case-card"><div class="case-icon${art?' has-art':''}"${art?` style="background-image:url(${art})"`:''}>${art?'':c.icon}</div><div class="case-info"><div class="eyebrow">${h(c.tag)} · ${h(c.id)}</div><h3>${h(c.name)}</h3><p>${h(c.sub)}</p><div class="case-meta"><span class="chip ${c.importance>3?'red':'gold'}">중요도 ${c.importance}</span><span class="chip">${h(status(c))}</span></div></div><div class="case-side"><button class="btn mini ${s.verdict?'outline':'primary'}" data-action="openCase" data-id="${c.id}">${s.verdict?'기록':'재판 진행'} →</button><small>${s.verdict?day(s.closedWeek):'심리 '+s.phase+'/3'}</small></div></div>`}
-function officeScene(){
- const display=officeItems(),home=mainResidence(),car=mainCar(),partner=S.romance.person?NPC[S.romance.person]:null;
- return `<div class="office-scene" aria-label="구매한 집기와 착용 아이템이 표시되는 내 사무실">
- <div class="office-wall"><div class="scene-window"><span>☁</span><span>☀</span></div><div class="scene-nameplate">${h(S.name||'신임 판사')} · ${h(S.post)}</div></div>
- <div class="office-plant"><span>🌿</span></div><div class="office-shelf">${display.map(i=>`<span title="${h(i.name)}">${i.grade>=7?'📚':i.icon}</span>`).join('')||'<span>📚</span><span>🗂️</span>'}</div>
- <div class="office-chair">▤</div><div class="office-person">${avatar('self')}</div><div class="office-desk"><span>📑</span><span>${display.length?display.at(-1).icon:'🖊️'}</span><span>☕</span></div>
- <div class="office-floor"></div><div class="office-overlay"><span>🏠 ${h(home?.name||'현재 기본 숙소')}</span><span>🚘 ${h(car?.name||'개인 차량 없음')}</span>${partner?`<span>♥ ${h(partner.name)} · ${h(({met:'알아가는 중',dating:'연애 중',married:'배우자'})[S.romance.stage]||'지인')}</span>`:''}</div>
- </div>`;
-}
-function home(){const open=openCases();const mainCase=open[0];const prof=Math.round(clamp(S.professional,0,100));const cr=Math.round(clamp(S.publicity,0,100));
- return `<div class="stack" style="gap:16px">
- ${heading('나의 사무실',`${S.post} · ${age()}세 · 법조 경력 ${yearsServed()}년 · ${day()}`)}
- ${officeScene()}
- <div class="row between" style="flex-wrap:wrap;gap:8px"><span class="small muted">소유한 집기와 착용한 옷·가방·시계·구두가 반영됩니다.</span><button class="btn outline mini" data-action="tab" data-tab="assets">사무실·캐릭터 꾸미기 →</button></div>
- <div class="grid four"><div class="stat-card"><label>현재 경력</label><strong>${age()}세</strong><small>${h(S.post)}</small></div><div class="stat-card"><label>보유 현금</label><strong>${abbr(S.cash)}만</strong><small>월 급여 ${money(S.salary)}</small></div><div class="stat-card"><label>법률 전문성</label><strong>${prof}<span class="small"> / 100</span></strong><small>판결과 연구 활동으로 성장</small></div><div class="stat-card"><label>진행 중 사건</label><strong>${open.length}건</strong><small>완료 ${completed().length}건</small></div></div>
- <div class="weekly-banner"><div><strong>◷ 가상 시간 · ${age()}세 / 정년 66세</strong><p>심리 기회 ${actionsLeft()}/${actionMax()} · 미완료 사건 ${open.length}건 · 새로운 사건은 계속 생성</p><div class="mini-track">${Array.from({length:actionMax()},(_,i)=>`<span class="${i<actionsLeft()?'on':''}"></span>`).join('')}</div></div><div class="time-controls"><button class="btn primary" data-action="nextWeek" ${S.ended?'disabled':''}>+1주</button><button class="btn outline" data-action="skip" data-n="4" ${S.ended?'disabled':''}>+4주</button><button class="btn outline" data-action="skip" data-n="13" ${S.ended?'disabled':''}>다음 사건까지</button></div></div>
- ${WEEK_EVENTS[S.week]&&!S.events.includes(WEEK_EVENTS[S.week].id)?`<div class="panel row between"><div><div class="eyebrow">RELATIONSHIP EVENT</div><strong>${h(WEEK_EVENTS[S.week].title)}</strong><div class="small muted">인물과의 관계에 영향을 주는 이벤트</div></div><button class="btn gold mini" data-action="event">확인</button></div>`:''}
- ${section('나의 사건함',`미완료 ${open.length}건`)}<div class="case-list">${open.length?open.slice(0,3).map(caseCard).join(''):'<div class="panel"><b>현재 진행 중인 재판이 없습니다.</b><p class="muted small">다음 주로 이동하면 새 사건이 배당될 수 있습니다.</p></div>'}</div>
- <div class="grid two"><div class="panel"><div class="row between"><b>📰 오늘의 뉴스</b><button class="btn ghost mini" data-action="tablet" data-sub="news">더 보기</button></div>${S.news.slice(0,2).map(n=>`<div class="news-card"><div class="news-icon">▤</div><div><b>${h(n.title)}</b><p>${h(day(n.week))} · ${h(n.category)}</p></div></div>`).join('')}</div>
- <div class="panel"><div class="row between"><b>👥 가까운 사람</b><button class="btn ghost mini" data-action="tab" data-tab="people">관계 보기</button></div>${Object.entries(S.relations).filter(([id])=>['hyun','senior','jiyu'].includes(id)).map(([id,v])=>`<div class="row mt">${avatar(id)}<div style="flex:1"><b class="small">${NPC[id].name}</b><div class="xs muted">${NPC[id].role} · 신뢰 ${v}</div><div class="bar"><span style="width:${v}%"></span></div></div></div>`).join('')}</div></div>
- <div class="notice">인과관계 기반 사건 엔진 v0.4 · 총 접수 ${CASES.length}건 · 생성 ${S.generatedCases.length}건 · 중복 재생성 없음. 자유 입력·실시간 AI API·멀티플레이 없음. 기록은 이 기기에만 저장됩니다.</div>
- </div>`;
-}
 function casesPage(){const available=openCases().sort((a,b)=>b.importance-a.importance||a.week-b.week);const locked=CASES.filter(c=>c.week>S.week);return `${heading('사건 배당함','접수된 사건을 확인하고 이번 주 심리할 사건을 선택하세요.')}
  <div class="grid three mt2"><div class="stat-card"><label>미완료 사건</label><strong>${available.length}건</strong></div><div class="stat-card"><label>완료 사건</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>금주 심리 여력</label><strong>${actionsLeft()}/${actionMax()}</strong></div></div>
  ${section('진행 중인 사건','모든 판결 완료 사건은 태블릿에서 열람')}<div class="case-list">${available.length?available.map(caseCard).join(''):'<div class="panel">배당된 사건이 없습니다. 시간을 진행해 보세요.</div>'}</div>
 `}
-function court(){const available=openCases();let c=CASES.find(x=>x.id===ui.caseId&&caseOpen(x)&&!S.cases[x.id]?.referred);if(!c)c=available[0];if(!c)return `${heading('법정','아직 배당된 사건이 없습니다.')}`;ui.caseId=c.id;const st=S.cases[c.id];const left=actionsLeft();const last=st.actions.at(-1);const p=st.phase;
- let body=st.verdict?resultCase(c):`<div class="panel"><div class="row between"><div class="eyebrow">COURT RECORD / ${h(c.tag)}</div><span class="chip">심리 ${p}/3</span></div>
- <div class="court-backdrop" aria-label="미니어처 법정 장면"><div class="judge-stand">${avatar('self')}<div class="judge-bench">⚖</div></div><div class="side-stand left">${avatar(c.side[0])}<label>${c.tag.includes('형사')?'검사':'원고 측'}</label></div><div class="side-stand right">${avatar(c.side[1])}<label>피고 측</label></div></div>
- <div class="progress-rail">${[0,1,2,3].map(i=>`<span class="${p>=i?'done':''}"></span>`).join('')}</div><p class="court-brief">${h(c.intro)}</p>${c.contentWarning?`<div class="notice">${h(c.contentWarning)} · 실제 증거의 입증 범위를 중심으로 진행</div>`:''}${c.relatedCaseId?`<div class="notice">연관 인물의 별개 사건: ${h(c.relatedCaseId)} · 이전 유무죄로 이번 혐의를 판단하지 않습니다.</div>`:''}${c.precedentId?`<div class="notice">📚 유사 법률 쟁점의 과거 판결: ${h(c.precedentId)} · 기록 참고 가능 (구속력 자동 발생 아님)</div>`:''}
- ${c.story?`<details class="case-dossier"><summary>📋 사건 구성·수사·변호 정보 자세히 보기</summary><div class="dossier-content"><p><b>인물 관계</b> · ${h(c.story.relation)}</p>${c.story.lifeContext?`<p><b>과거 인생 기록</b> · ${h(c.story.lifeContext)}</p>`:''}<p><b>사건 경과</b> · ${h(c.story.arc.begin)} ${h(c.story.arc.development)} ${h(c.story.arc.trial)}</p><p><b>청구·공소 쟁점</b> · ${h(c.story.publicDossier.plea)}</p><p><b>핵심 쟁점</b> · ${h(c.story.publicDossier.issues.join(' / '))}</p><p><b>법률 대리</b> · ${h(NPC[c.side[0]]?.name)} (${c.story.lawyerA.years}년 차, ${h(c.story.lawyerA.funding)}) / ${h(NPC[c.side[1]]?.name)} (${c.story.lawyerB.years}년 차, ${h(c.story.lawyerB.funding)})</p>${c.story.investigator?`<p><b>담당 수사팀</b> · ${h(c.story.investigator.name)} · ${h(c.story.publicDossier.investigators.summary)}</p>`:''}<p><b>관계·경제 상황</b> · 당사자의 경제·가족 환경은 협의와 방어 활동에 영향을 줄 수 있으나 유무죄를 정하지 않습니다.</p><p><b>서면 상황</b> · ${h(c.story.publicDossier.situation)}</p>${c.story.deep?`<p><b>적용 법률(참고)</b> · ${h(c.story.deep.legalSource)}. 조문·판례 적용은 사건 발생 당시 기준으로 별도 검증이 필요합니다.</p><p><b>법률 요건</b> · ${c.story.deep.elements.map(x=>h(x.text)).join(' / ')}</p><p><b>주장에 영향을 주는 동기</b> · ${h(c.story.deep.motivations.a.primary)} / ${h(c.story.deep.motivations.b.primary)}</p><p><b>공개되지 않은 실제 진실</b> · 플레이어에게 제공되지 않으며 사건 기록에 고정</p>`:''}</div></details>`:''}
- ${last?`<div class="dialog">${avatar(last.who)}<div class="speech"><strong>${h(NPC[last.who]?.name||'사건 관계인')} · ${h(NPC[last.who]?.role||'관계인')}</strong><p>${h(last.says)}</p></div></div>`:
- `<div class="dialog">${avatar(c.side[0])}<div class="speech"><strong>${c.tag.includes('형사')?'검사':'원고 측 변호사'}</strong><p>"재판장님, 양측의 제출 자료와 주요 주장을 확인해 주십시오."</p></div></div>`}
- <div class="prompt-label">${p<3?h(c.stages[p].prompt):'최종 변론이 마무리되었습니다'}</div>
- ${p<3?c.stages[p].actions.map((a,i)=>`<button class="choice" data-action="courtStep" data-i="${i}" ${left===0?'disabled':''}><span class="choice-index">${i+1}</span><span><strong>${h(a.label)}</strong><small>${h(a.short)}</small></span><span style="margin-left:auto;color:#9badb0">›</span></button>`).join(''):
- `<div class="detail">검토한 증거와 당사자의 주장으로 판결할 수 있습니다. 중요한 자료를 보지 못했을 수 있다는 점도 고려하세요.</div>${c.verdicts.map((v,i)=>`<button class="choice" data-action="verdict" data-choice="${v.id}" ${left===0?'disabled':''}><span class="choice-index">⚖</span><span><strong>${h(v.label)}</strong><small>${h(v.note)}</small></span><span style="margin-left:auto;color:#9badb0">›</span></button>`).join('')}`}
- ${c.story?.deep&&!c.story.criminal&&p>=2&&p<=3?`<button class="btn outline full mt" data-action="proposeSettlement" ${left===0?'disabled':''}>🤝 양측에 화해·조정 의사 확인</button>`:''}
- ${st.positions?`<div class="detail mt"><b>이번 심리로 바뀐 입장</b><br>원고·검찰: ${h(st.positions.claimant)}<br>피고 측: ${h(st.positions.respondent)}</div>`:''}
- ${left===0?'<div class="notice mt">이번 주 심리 여력을 모두 사용했습니다. 다음 주로 진행한 뒤 계속할 수 있습니다.</div>':''}</div>`;
- return `${heading('나의 법정',`${c.name}`)}<div class="row between mt2" style="flex-wrap:wrap"><button class="btn outline mini" data-action="tab" data-tab="courtList">← 사건 선택</button><span class="pill">이번 주 심리 ${left}/${actionMax()}</span></div><div class="grid two court-columns mt"><div>${body}</div><div class="stack"><div class="panel"><div class="row between"><b>📎 증거함</b><span class="chip">${c.evidence.length+st.clues.length}개 항목</span></div><div class="evidence-list mt">${c.evidence.map((e,i)=>{const d=c.story?.evidenceDetails?.[i];return `<div class="evidence"><b>📄 ${h(e)}</b><small>${d?.available?"기본 제출 자료":"현재 자료 미확보"} · 기록 ${i+1}</small>${d?`<details class="evidence-detail"><summary>증거 정보 확인</summary><div class="xs muted">유형: ${h(d.type)} · 출처: ${h(d.origin)}<br>증명 대상: ${h(d.scope)}<br>작성·보존 상태: ${h(d.chain)}<br>${h(d.status)}<br>${h(d.concern)}${d.elementId?`<br>요건 연결: ${h(d.elementId)} · 제출 상태: ${h(d.collectionStatus)} · 신빙성: ${h(d.reliabilityNote)} · 적법성: ${h(d.admissibility)}`:''}</div></details>`:''}</div>`}).join('')}${st.clues.map((e,i)=>`<div class="evidence" style="background:#f0f6f2;border-color:#cfdfd6"><b>✓ ${h(e)}</b><small>내가 확인한 심리 결과 ${i+1}</small></div>`).join('')}</div></div>
- <div class="panel"><b>👤 사건 관계인</b><div class="grid two mt">${[...c.side,...c.who].filter((x,i,a)=>a.indexOf(x)===i).map(id=>`<div class="row" style="gap:5px">${avatar(id)}<div><b class="small">${h(NPC[id].name)}</b><div class="xs muted">${h(NPC[id].role)}</div></div></div>`).join('')}</div></div>
- <div class="panel"><b>📔 심리 기록</b>${st.actions.length?`<div class="timeline mt">${st.actions.map((a,i)=>`<div class="timeline-item"><small>심리 ${i+1}</small><b>${h(a.label)}</b><p>${h(a.says)}</p></div>`).join('')}</div>`:'<p class="muted small">진행한 심문이 여기에 기록됩니다.</p>'}</div>
- <div class="notice">현실적 법적 쟁점에서 착안한 **완전한 가상 사건**입니다. 재판 절차는 게임 속도에 맞춰 단순화했습니다.</div></div></div>`;
-}
-function resultCase(c){const st=S.cases[c.id];const v=c.verdicts.find(v=>v.id===st.verdict)|| (st.verdict==='settled'?{label:'재판상 화해 성립',note:'양측의 동의에 따른 분쟁 종결'}:null);return `<div class="panel"><div class="result-head"><div class="eyebrow gold-text">JUDGMENT DELIVERED · ${day(st.closedWeek)}</div><h2>⚖ ${h(v?.label||'판결')}</h2><div class="small" style="color:#d5e7e8">${h(c.outcome)}</div></div><div class="grid two mt"><div class="stat-card"><label>판결 평가</label><strong>정기 평가 반영</strong><small>개별 사건의 점수는 비공개</small></div><div class="stat-card"><label>조사한 쟁점</label><strong>${st.clues.length}건</strong><small>선택한 심리 기록</small></div></div><div class="result-note"><b>판결 해설</b><br>${h(st.judgementAnalysis||c.ideal)}<br><br><b>나의 선택:</b> ${h(v?.label||'')}<br><b>사건 처리:</b> ${h(st.review?.status||'최종 판결')}<br><b>참고:</b> 다른 결론에도 합리적인 설명이 있을 수 있으며, 이 평가는 가상 사건용 게임 평가입니다.</div><div class="row mt" style="flex-wrap:wrap"><button class="btn primary" data-action="tab" data-tab="cases">다른 사건 보기 →</button><button class="btn outline" data-action="tablet" data-sub="archives">판결 기록</button></div></div>`}
-function people(){const contacts=['hyun','senior','jiyu','seon','soo','jun','reporter','actor',...Object.keys(WORLD_ROSTER)];const ordered=contacts.sort((a,b)=>(S.relations[b]||0)-(S.relations[a]||0));const p=NPC[ui.npcId]||NPC.hyun;const rel=S.relations[ui.npcId]||0;
- return `${heading('인간관계 네트워크','관계는 판결의 정답을 바꾸지 않지만, 당신의 커리어와 이야기를 바꿉니다.')}
- <div class="grid two mt2"><div class="panel"><div class="eyebrow">SOCIAL PYRAMID</div><h3 style="margin:6px 0 15px">법조계와 사회의 관계망</h3>
- <div class="stack" style="gap:6px;align-items:center">${[['국가 최고위층','대법관 · 장관 · 정치인',50,'#344b68'],['사법·법조 핵심','법원장 · 고위 법조인',65,'#47637c'],['전문직 네트워크','판사 · 검사 · 변호사',80,'#637f91'],['가까운 인연','동기 · 선배 · 대학 친구',92,'#7c9ca1'],['시민·언론·사회','사건 당사자 · 기자',100,'#91a9aa']].map(([name,d,w,c])=>`<div style="width:${w}%;background:${c};border-radius:8px;padding:11px 5px;text-align:center;color:white"><b class="small">${name}</b><div class="xs" style="opacity:.83">${d}</div></div>`).join('')}</div>
- </div>
- <div class="panel"><div class="row between"><b>관계 인물</b><span class="chip">확인된 관계 ${ordered.length}명</span></div><div class="stack mt" style="gap:8px">${ordered.map(id=>`<button class="npc-card" data-action="npc" data-id="${id}" style="text-align:left;width:100%;${id===ui.npcId?'border-color:#80b5aa;background:#f1f7f3':''}">${avatar(id)}<span style="flex:1"><b>${h(NPC[id].name)}</b><small>${h(NPC[id].role)} · 신뢰 ${S.relations[id]||0}</small><span class="bar" style="display:block;margin-top:6px"><span style="width:${S.relations[id]||0}%"></span></span></span><span>›</span></button>`).join('')}</div></div></div>
- <div class="panel mt2"><div class="row align-start">${avatar(ui.npcId)}<div><div class="eyebrow">NPC DOSSIER</div><h2 style="margin:3px 0">${h(p.name)}</h2><span class="chip">${h(p.role)}</span></div><div style="margin-left:auto;text-align:right"><span class="muted xs">관계 신뢰</span><div class="big-number">${rel}</div></div></div><div class="grid three mt2"><div class="detail"><b>성향</b><br>${h(p.personality||'관찰 중')}</div><div class="detail"><b>성장 환경</b><br>${h(p.origin||'정보 없음')}</div><div class="detail"><b>플레이어와의 인연</b><br>${h(p.bond||'아직 정보 없음')}</div></div><p class="muted small mt">혈액형이나 MBTI만으로 인물의 행동을 정하지 않습니다. 가족·경제·교육·과거 경험과 실제 사건의 맥락이 함께 영향을 줍니다.</p></div>`}
 const APPS=[['news','📰','뉴스','#6589b3'],['messages','💬','문자','#55ac9c'],['archives','⚖','판결 기록','#c8a266'],['social','＃','SNS','#947fc0'],['photos','🖼','사진첩','#c57f91'],['career','🎖','커리어','#759a9c'],['packs','📚','사건팩','#5389a1'],['backup','💾','백업·공유','#747caa']];
 function tablet(){return `${heading('나의 태블릿','문자부터 판결문까지. 법조인으로 살아온 모든 순간이 이곳에 쌓입니다.')}
  <div class="panel mt2" style="background:#e9eee9"><div class="row between"><b>THE VERDICT OS</b><span class="chip">${h(day())}</span></div><p class="muted small" style="margin-bottom:0">보관된 사건 기록 ${completed().length}건 · 메시지 ${S.msgs.length}개 · 뉴스 ${S.news.length}개</p></div>
@@ -670,7 +622,7 @@ function tablet(){return `${heading('나의 태블릿','문자부터 판결문�
  <div class="panel mt2">${tabletInner()}</div>`}
 function tabletInner(){switch(ui.tabletTab){
  case 'news':return `<div class="row between"><h3 class="no-margin">📰 뉴스</h3><span class="chip">${S.news.length}건</span></div><div class="feed-list mt">${S.news.map(n=>`<div class="feed"><div class="feed-label">${h(n.category)} · ${day(n.week)}</div><b>${h(n.title)}</b><p>${h(n.body)}</p>${n.caseId&&CASES.some(c=>c.id===n.caseId)?`<button class="btn outline mini" data-action="openCase" data-id="${h(n.caseId)}">${S.cases[n.caseId]?.verdict?'판결 기록 보기':'사건 기록 보기'}</button>`:''}${n.caseId&&(S.pendingCases||[]).some(x=>x.case?.id===n.caseId)?'<p class="small muted">수사·사건 진행 중 · 법원 배당 전</p>':''}${n.caseId&&(S.worldIncidents||[]).some(x=>x.caseId===n.caseId)?'<p class="small muted">법원 배당 없이 종결된 사건</p>':''}</div>`).join('')}</div>`;
- case 'social':return `<h3 class="no-margin">＃ 시민광장</h3><p class="small muted">가상의 온라인 여론입니다. 실제 법률적 판단과 여론의 방향은 다를 수 있습니다.</p>${S.news.filter(x=>x.category!=='법조일보').length?`<div class="feed-list mt">${S.news.filter(x=>x.category!=='법조일보').map(n=>`<div class="feed"><div class="feed-label">${h(n.category)} · ${day(n.week)}</div><b>${h(n.title)}</b><p>${h(n.body)}</p>${n.caseId&&CASES.some(c=>c.id===n.caseId)?`<button class="btn outline mini" data-action="openCase" data-id="${h(n.caseId)}">사건 기록 보기</button>`:''}${n.caseId&&(S.pendingCases||[]).some(x=>x.case?.id===n.caseId)?'<p class="small muted">수사·사건 진행 중 · 법원 배당 전</p>':''}${n.caseId&&(S.worldIncidents||[]).some(x=>x.caseId===n.caseId)?'<p class="small muted">법원 배당 없이 종결된 사건</p>':''}</div>`).join('')}</div>`:'<div class="empty"><i>＃</i><strong>아직 관심을 끄는 게시글이 없습니다.</strong><span class="small">화제성 있는 판결 이후 커뮤니티 글이 올라올 수 있습니다.</span></div>'}`;
+ case 'social':return `<h3 class="no-margin">＃ 시민광장</h3><p class="small muted">가상의 온라인 여론입니다. 실제 법률적 판단과 여론의 방향은 다를 수 있습니다.</p>${S.news.filter(x=>!['법률신문','법조일보'].includes(x.category)).length?`<div class="feed-list mt">${S.news.filter(x=>!['법률신문','법조일보'].includes(x.category)).map(n=>`<div class="feed"><div class="feed-label">${h(n.category)} · ${day(n.week)}</div><b>${h(n.title)}</b><p>${h(n.body)}</p>${n.caseId&&CASES.some(c=>c.id===n.caseId)?`<button class="btn outline mini" data-action="openCase" data-id="${h(n.caseId)}">사건 기록 보기</button>`:''}${n.caseId&&(S.pendingCases||[]).some(x=>x.case?.id===n.caseId)?'<p class="small muted">수사·사건 진행 중 · 법원 배당 전</p>':''}${n.caseId&&(S.worldIncidents||[]).some(x=>x.caseId===n.caseId)?'<p class="small muted">법원 배당 없이 종결된 사건</p>':''}</div>`).join('')}</div>`:'<div class="empty"><i>＃</i><strong>아직 관심을 끄는 게시글이 없습니다.</strong><span class="small">화제성 있는 판결 이후 커뮤니티 글이 올라올 수 있습니다.</span></div>'}`;
  case 'messages':return `<h3 class="no-margin">💬 문자</h3><div class="feed-list mt">${S.msgs.map(m=>`<div class="feed"><div class="row">${avatar(m.from)}<div><b>${h(NPC[m.from]?.name||'알림')}</b><div class="xs muted">${day(m.week)}</div></div></div><p class="mt">${h(m.body)}</p></div>`).join('')}</div>`;
  case 'archives':{
  const q=ui.archiveQuery.trim().toLowerCase();
@@ -695,65 +647,10 @@ function tabletInner(){switch(ui.tabletTab){
  <hr class="muted-line"><b>이 기기에서 새로 시작하기</b><p class="small muted">두 슬롯의 진행 기록과 자동 저장본까지 이 기기의 게임 기록을 모두 삭제합니다. 필요하면 먼저 백업하세요.</p><button class="btn outline mini" data-action="reset">게임 초기화</button>`;
  default:return `<h3>태블릿 앱을 선택하세요.</h3>`;
  }}
-
-// All gameplay below runs locally. Game states never leave the device.
-function people(){
- const ids=Object.keys(NPC).filter(x=>x!=='self').slice(-20);
- const ranks=[['국가 최고위층','대법관 · 장관 · 정치인',50,'#344b68'],['법조 핵심','법원장 · 고위 법조인',65,'#47637c'],['전문직 인맥','판사 · 검사 · 변호사',80,'#637f91'],['가까운 인연','동기 · 선배 · 대학 친구',92,'#7c9ca1'],['시민 · 언론','사건 당사자 · 기자',100,'#91a9aa']];
- return `${heading('인간관계','인물들의 신뢰, 인연, 변화하는 경력이 쌓입니다.')}
- ${romancePanel()}
- <div class="mt2"><div class="panel"><div class="row between"><b>주요 인물</b><span class="chip">${ids.length}명</span></div><div class="stack mt">${ids.map(id=>`<button data-action="npc" data-id="${id}" class="npc-card" style="text-align:left;width:100%;cursor:pointer">${avatar(id)}<span style="flex:1;min-width:0"><b>${h(NPC[id].name)}</b><small>${h(NPC[id].role)} · 신뢰 ${S.relations[id]??20}</small><span class="bar"><span style="width:${S.relations[id]??20}%"></span></span></span><span>›</span></button>`).join('')}</div></div></div>`;
-}
-
-/* Romance is hidden for now; it will return later as a natural story event. Data (S.romance) is kept. */
-const ROMANCE_ON=false;
-function romancePanel(){
- if(!ROMANCE_ON)return '';
- const r=S.romance,person=r.person&&NPC[r.person],stage=r.stage;
- const opts=stage==='single'?`<div class="row" style="flex-wrap:wrap"><button class="btn outline mini" data-action="meetPartner" data-id="mina">서민아와 교류</button><button class="btn outline mini" data-action="meetPartner" data-id="taeo">최태오와 교류</button></div>`:
- stage==='met'?`<button class="btn gold mini" data-action="romanceStep" data-step="dating" ${r.lastYear===year()?'disabled':''}>서로 알아가며 연애 시작</button>`:
- stage==='dating'?`<button class="btn gold mini" data-action="romanceStep" data-step="married" ${r.lastYear===year()?'disabled':''}>결혼에 대한 의견 나누기</button>`:'';
- return `<div class="panel mt2"><div class="row between"><b>♥ 나의 인연</b><span class="chip">${stage==='married'?'결혼':stage==='dating'?'연애':stage==='met'?'알아가는 중':'싱글'}</span></div>
- ${person?`<div class="npc-card mt">${avatar(r.person)}<span><b>${h(person.name)}</b><small>${h(person.career||person.role)} · ${year()-person.bornYear}세</small></span><button class="btn ghost mini" data-action="npc" data-id="${r.person}">기억</button></div>`:`<p class="small muted">연애와 결혼은 선택이에요. 평생 혼자 살아도 커리어 진행에 불이익은 없습니다.</p>`}
- ${stage==='married'?`<p class="small muted">결혼은 사진첩·메시지·커리어 연표에 기록됩니다. 배우자도 자신의 일을 계속합니다.</p>`:`<p class="small muted">관계의 다음 단계는 가상으로 1년 이상 경과한 뒤 선택할 수 있습니다.</p>${opts}`}
- </div>`;
-}
-function meetPartner(id){if(S.romance.stage!=='single'||!['mina','taeo'].includes(id))return;S.romance={person:id,stage:'met',lastYear:year()};modifyRel(id,12);remember(id,'첫 만남',`${S.name||'판사'}와 개인적인 자리에서 알게 됨`,'personal-'+S.week);log('인간관계',`${NPC[id].name}과 만남`,'서로 알아가기 시작했다.');message(id,'오늘 만나서 반가웠어요. 좋은 하루 보내세요.');save();render();}
-function romanceStep(step){let r=S.romance;if(!r.person||r.lastYear>=year())return;const previous=r.stage;if(previous==='met'&&step==='dating'){r.stage='dating';r.lastYear=year();modifyRel(r.person,15);remember(r.person,'연애',`서로의 삶과 일에 대해 더 알아가며 연인이 됨`,'personal-'+S.week);log('인간관계',`${NPC[r.person].name}과 연애 시작`,'일과 별개로 서로의 삶을 존중하며 관계를 이어가기로 했다.');message(r.person,'서로 바쁘더라도 함께할 시간을 만들어보자.');}
- else if(previous==='dating'&&step==='married'){r.stage='married';r.lastYear=year();modifyRel(r.person,10);remember(r.person,'결혼',`${S.name||'판사'}와 결혼`,'personal-'+S.week);log('인생',`${NPC[r.person].name}과 결혼`,'둘이 함께 살아가기로 결정했다.');message(r.person,'우리 앞으로도 서로를 존중하며 살아가자.');news('개인 기록',`${S.name||'한 법관'}의 결혼 소식이 가까운 지인들에게 전해졌다.`,'개인 기록');}
- else return;save();render();toast('관계와 인생 기록에 반영되었습니다.');}
-
-function assetPage(){
- const total=investedValue();
- return `${heading('자산과 소유품','간소한 경제생활. 재판과 커리어가 게임의 중심입니다.')}
- <div class="grid three mt2"><div class="stat-card"><label>보유 현금</label><strong>${money(S.cash)}</strong></div><div class="stat-card"><label>투자자산</label><strong>${money(total)}</strong></div><div class="stat-card"><label>월 급여</label><strong>${money(S.salary)}</strong></div></div>
- <div class="panel mt2"><b>현재 생활·착용</b><p class="small muted">집 ${h(mainResidence()?.name||'기본 숙소')} · 차 ${h(mainCar()?.name||'미보유')}</p><div class="row" style="flex-wrap:wrap">${['옷','시계','가방','액세서리','구두'].map(cat=>`<span class="chip">${cat}: ${h(equippedItem(cat)?.name||'기본')}</span>`).join('')}</div></div>
- <div class="row mt2" style="flex-wrap:wrap"><button class="btn ${ui.assetTab==='shop'?'primary':'outline'}" data-action="assetTab" data-sub="shop">🛍 쇼핑</button><button class="btn ${ui.assetTab==='invest'?'primary':'outline'}" data-action="assetTab" data-sub="invest">📈 섹터 투자</button></div>
- ${ui.assetTab==='invest'?portfolio():shop()}`;
-}
-function shop(){
- const items=ITEMS.filter(x=>x.cat===ui.shopCat);
- return `${section('물건 고르기','카테고리별 10개 · 1~10등급 가상 브랜드')}<div class="shop-tabs">${CATEGORIES.map(cat=>`<button class="shop-tab ${cat===ui.shopCat?'active':''}" data-action="shopCat" data-cat="${h(cat)}">${h(cat)}</button>`).join('')}</div>
- <div class="goods-grid mt">${items.map(item=>`<div class="good-card"><div class="item-visual"><span>${item.icon}</span></div><b>${h(item.name)}</b><small>${h(item.brand)} · ${h(item.desc)}</small><span class="chip">${item.tier} · ${item.grade}등급</span><div class="price">${money(item.price)}</div>${S.owned.includes(item.id)?`<button class="btn ${S.equipped?.[item.cat]===item.id?'outline':'primary'} full mini" data-action="equip" data-id="${item.id}" ${S.equipped?.[item.cat]===item.id?'disabled':''}>${S.equipped?.[item.cat]===item.id?'사용 중':item.cat==='집'?'거주 설정':item.cat==='차량'?'운행 설정':item.cat==='사무실 집기'?'사무실에 배치':'착용하기'}</button>`:`<button class="btn primary full mini" data-action="buy" data-id="${item.id}" ${S.cash<item.price?'disabled':''}>${S.cash<item.price?'잔고 부족':'구매하기'}</button>`}</div>`).join('')}</div>
- <div class="panel mt2"><b>나의 소유품 · ${S.owned.length}개</b><p class="small muted">물건은 판결 능력을 직접 높이지 않습니다. 집과 차량은 생활 편의, 고가 소비는 주변의 주관적 반응에 영향을 줄 수 있습니다.</p><div class="row" style="flex-wrap:wrap">${S.owned.length?S.owned.map(id=>{const i=ITEMS.find(x=>x.id===id);return i?`<span class="chip">${i.icon} ${h(i.name)}</span>`:''}).join(''):'<span class="muted small">아직 구매한 물건이 없습니다.</span>'}</div></div>`;
-}
-function investedValue(){return Object.entries(S.holdings||{}).reduce((a,[id,units])=>a+Number(units||0)*(S.market[id]||100),0)}
-function portfolio(){
- return `<div class="grid two mt2"><div class="stat-card"><label>보유 섹터 평가액</label><strong>${money(investedValue())}</strong><small>가상 주간 시장</small></div><div class="stat-card"><label>이번 주 거래</label><strong>${S.traded===S.week?'완료':'가능'}</strong><small>주 1회 주문만 가능</small></div></div>
- <div class="panel mt2"><b>10개 산업 섹터</b><p class="small muted">개별 기업이 아닌 섹터 지수에 투자합니다. 게임 속 경제가 매주 움직입니다.</p>${SECTORS.map(x=>{const v=S.market[x.id],u=Number(S.holdings[x.id]||0);return `<div class="sector-row"><div class="sector-icon">${x.icon}</div><div style="flex:1"><b>${x.name}</b><small>지수 ${nice(v)} · 보유 ${money(u*v)}</small></div><span class="${v>=100?'up':'down'}">${v>=100?'+':''}${nice((v-100))}%</span></div>`}).join('')}</div>
- <div class="panel mt"><b>이번 주 주문</b><p class="small muted">일주일에 매수 또는 매도 한 번. 주문 후 다음 주까지 기다려야 합니다.</p><div class="form-grid mt"><div class="control-wrap"><label for="sectorSelect">투자 섹터</label><select id="sectorSelect" class="control">${SECTORS.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</select></div><div class="control-wrap"><label for="sectorAmount">금액 · 만 원</label><input id="sectorAmount" type="number" class="control" min="10" max="100000" step="10" value="100" inputmode="decimal"></div></div><div class="grid two mt"><button class="btn primary full" data-action="trade" data-side="buy" ${S.traded===S.week?'disabled':''}>매수</button><button class="btn outline full" data-action="trade" data-side="sell" ${S.traded===S.week?'disabled':''}>매도</button></div></div>`;
-}
-function resultCase(c){
- const st=S.cases[c.id],v=c.verdicts.find(x=>x.id===st.verdict)||c.verdicts[0];
- return `<div class="result-head"><div class="eyebrow" style="color:#cfdfda">판결 선고 · ${h(day(st.closedWeek??S.week))}</div><h2>${h(v.label)}</h2><p>판결 검토 결과: ${grade(st.grade??50)}</p><div class="big-number">${st.grade??0}<span style="font-size:14px"> / 100</span></div></div>
- <div class="result-note"><b>판결 검토 메모</b><p>${h(c.ideal)}</p><p>선택한 판단: ${h(v.note)}</p></div>
- <div class="reaction mt"><strong>📰 판결 후 가상 사회 반응</strong><p>${h(c.name)}에 관한 판결이 알려지며 법조 커뮤니티에서 의견이 나뉘고 있습니다.</p></div>
- <div class="mt"><b>이 사건에서 확인한 내용</b><div class="evidence-list mt">${st.clues.length?st.clues.map(x=>`<div class="evidence">✓ ${h(x)}</div>`).join(''):'<p class="small muted">확인한 단서가 없습니다.</p>'}</div></div>
- <button class="btn outline full mt2" data-action="tab" data-tab="courtList">사건함으로 돌아가기</button>`;
-}
 function courtList(){return casesPage()}
+let court=()=>'',people=()=>'';
 function render(){
- let page='';switch(ui.tab){case'home':page=home();break;case'courtList':page=courtList();break;case'court':page=court();break;case'people':page=people();break;case'assets':page=assetPage();break;case'tablet':page=tablet();break;default:ui.tab='home';page=home()}
+ let page='';if(ui.tab==='home')ui.tab='courtList';switch(ui.tab){case'courtList':page=courtList();break;case'court':page=court();break;case'people':page=people();break;case'tablet':page=tablet();break;case'shop':case'invest':page=window.VerdictNav?window.VerdictNav.page(ui.tab):courtList();break;default:ui.tab='courtList';page=courtList()}
  const root=document.querySelector('#app');if(root)root.innerHTML=shell(page);
  const m=document.querySelector('#modal-root');if(m)m.innerHTML=ui.modal||'';
 }
@@ -766,9 +663,6 @@ function modal(title,body,buttons){
  ui.modal=`<div class="modal-veil" role="presentation"><div class="modal" role="dialog" aria-modal="true"><h2>${h(title)}</h2><div>${body}</div><div class="modal-actions">${buttons||'<button class="btn primary full" data-action="dismiss">확인</button>'}</div></div></div>`;render();
 }
 function popupNPC(id){const x=NPC[id];if(!x)return;const lifeMoment=LifeJustice.latestLifeMoment(x,S.week);modal(x.name,`<div class="row align-start">${avatar(id)}<div style="flex:1"><b>${h(x.role)}</b><p>${x.bornYear?`${year()-x.bornYear}세 · `:''}신뢰 ${S.relations[id]??20} / 100</p></div></div><div class="detail mt"><b>성향</b><br>${h(x.personality||'조용한 성격')}<br><b>성장 배경</b><br>${h(x.origin||'가상 인물')}<br><b>교육·가족</b><br>${h(x.education||'정보 없음')} · ${h(x.family||'정보 없음')}<br><b>현재 직업</b><br>${h(x.career||'정보 없음')}${lifeMoment?`<p class="npc-life-moment">${h(day(lifeMoment.week))} · ${h(lifeMoment.text)}</p>`:''}<br><b>관계 성향</b><br>${h(x.relationships||'정보 없음')}<br><b>나와의 관계</b><br>${h(x.bond||'업무상 인연')}</div><div class="detail mt"><b>개인 생애 정보</b><br>${h(LifeJustice.summary(x,year(),S.week))}<br><b>사법·복역 기록</b><br>${h(LifeJustice.custodySummary(x,S.week))}</div><div class="detail mt"><b>기억 기록 (${(S.memories[id]||[]).length})</b>${(S.memories[id]||[]).slice(-8).reverse().map(m=>`<p>${h(day(m.week))} · ${h(m.type)} · ${h(m.body)}</p>`).join('')||'<p>아직 기록이 없습니다.</p>'}</div>`,null)}
-function popupEvent(){const evt=WEEK_EVENTS[S.week];if(!evt||S.events.includes(evt.id))return;
- modal(evt.title,`<div class="row align-start">${avatar(evt.who)}<p>${h(evt.body)}</p></div><div class="mt">${evt.opts.map((o,i)=>`<button class="choice" data-action="eventChoose" data-i="${i}"><span class="choice-index">${i+1}</span><strong>${h(o.t)}</strong></button>`).join('')}</div>`,`<button class="btn outline full" data-action="dismiss">나중에 결정</button>`);
-}
 function courtStep(index){
  const c=CASES.find(x=>x.id===ui.caseId);if(!c||!caseOpen(c)||S.cases[c.id]?.referred)return;
  const st=S.cases[c.id];if(st.verdict||st.phase>=3||actionsLeft()<1)return;
@@ -790,7 +684,7 @@ function conclude(id){
  S.actions++;window.VerdictCareerBalance.award(S,c.id,st.grade,c.importance,year());
  modifyRel(c.side[0],st.grade>=70?3:-2);modifyRel(c.side[1],st.grade>=70?2:-3);
  const messageText=`${c.name}에서 ${v.label} 판결이 선고됐다. 재판부 판단 요지: ${v.note}.`;
- news(`${c.name} · 최종 선고`,messageText,'법조일보',{caseId:c.id,stage:'verdict'});
+ news(`${c.name} · 최종 선고`,messageText,'법률신문',{caseId:c.id,stage:'verdict'});
  if(c.importance>=4)news(`시민광장 반응: ${c.name}`,`판결 결과를 놓고 네티즌들의 평가가 엇갈리고 있다. 법률적 판단과 대중 여론은 별개라는 목소리도 나온다.`,'시민광장',{caseId:c.id,stage:'reaction'});
  log('판결',c.name,`${v.label} · 검토 점수 ${st.grade}점`);
  for(const npcId of [...new Set([...(c.who||[]),...(c.side||[])])])remember(npcId,'판결',`${c.name} · ${v.label}`,c.id);
@@ -811,20 +705,9 @@ function conclude(id){
  if(completed().length===3){message('senior','벌써 중요한 재판을 여럿 맡았군요. 근거를 잘 정리하는 습관을 유지하세요.');log('커리어','초임 판사 경험 축적','주요 판결 3건을 완료했습니다.');}
  save();render();
 }
-function proposeSettlement(){
- const c=CASES.find(x=>x.id===ui.caseId);if(!c||!c.story?.deep||S.cases[c.id].verdict)return;
- const st=S.cases[c.id],r=DeepCaseEngine.settle(c,st);
- if(!r.ok){modal('화해·조정 검토',`<p>${h(r.reason)}</p><p>양측의 자발적 의사 없이 법원이 조정을 강제할 수는 없습니다.</p>`);return;}
- st.verdict='settled';st.closedWeek=S.week;st.grade=75;st.judgementAnalysis=`${r.amount.toLocaleString('ko-KR')}만 원 지급에 관한 양측 합의가 성립했습니다. 법원의 본안 판단은 없으며 판례로 등록되지 않습니다.`;
- st.review={status:'재판상 화해로 종결',filingDeadline:null};S.actions++;
- log('화해',c.name,st.judgementAnalysis);news('재판상 화해',`${c.name}: 당사자들이 분쟁을 합의로 마무리했다.`,'법원 접수');
- [...new Set([...(c.who||[]),...(c.side||[])])].forEach(id=>remember(id,'화해',`${c.id} 분쟁은 화해로 종결됨`,c.id));
- save();render();toast('화해가 기록됐습니다.');
-}
 function processReviews(){/* v0.7: no simulated appeals. A player's verdict is final within this fictional world. */}
 function advanceWeek(silent=false){
  if(S.ended)return false;
- if(!silent&&WEEK_EVENTS[S.week]&&!S.events.includes(WEEK_EVENTS[S.week].id)){popupEvent();return false;}
  const oldMonth=month(),oldYear=year(),prev=S.week;
  S.week++;S.actions=0;
  if(month()!==oldMonth){
@@ -864,19 +747,8 @@ function fastForward(n){
   if(n>=13&&(S.generatedCases.length>before||openCases().some(c=>c.week===S.week)))break;
  }
  save();render();toast(`${moved}주 진행 · 현재 ${age()}세 / ${day()}`);
- if(!S.ended&&WEEK_EVENTS[S.week]&&!S.events.includes(WEEK_EVENTS[S.week].id)){popupEvent();return;}
  if(S.ended)modal('정년 · THE VERDICT 커리어 엔딩',`<p><b>${h(S.name||'판사')}</b>의 40년 법조 인생이 기록으로 남았습니다.</p><div class="grid two"><div class="stat-card"><label>완료 판결</label><strong>${completed().length}건</strong></div><div class="stat-card"><label>생성 사건</label><strong>${S.generatedCases.length}건</strong></div></div><p>최종 보직: ${h(S.post)} · 남겨진 사건과 인물 기억은 태블릿에서 볼 수 있습니다.</p>`,null);
 }
-function eventChoose(i){const evt=WEEK_EVENTS[S.week],o=evt?.opts[i];if(!o)return;
- Object.entries(o.rel||{}).forEach(([id,v])=>modifyRel(id,v));S.professional=clamp(S.professional+(o.prof||0),0,100);
- S.events.push(evt.id);log('인간관계',evt.title,o.reply);message(evt.who,o.reply);ui.modal=null;save();render();toast('나의 관계 기록에 반영되었습니다.');
-}
-function purchase(id){const item=ITEMS.find(x=>x.id===id);if(!item||S.owned.includes(id)||S.cash<item.price)return;
- S.cash-=item.price;S.owned.push(id);if(item.cat!=='사무실 집기')S.equipped[item.cat]=id;log('소비',`${item.name} 구매`,`${item.brand} · ${money(item.price)}`);
- if(item.flashy&&lvl()<5){modifyRel('senior',-3);modifyRel('hyun',2);message('hyun','그 스포츠카 샀어? 눈에 띄긴 하는데, 출퇴근이 재미있겠네.');}
- save();render();toast(`${item.name} 구매 완료. 사진첩에 기록되었습니다.`);
-}
-function equip(id){const i=ITEMS.find(x=>x.id===id);if(!i||!S.owned.includes(id))return;S.equipped[i.cat]=i.id;log('소유품',`${i.name} 사용 설정`,`${i.cat} · ${i.tier}`);save();render();toast('사무실·캐릭터 화면에 반영했습니다.');}
 function trade(side){
  if(S.traded===S.week)return toast('이번 주 거래 기회를 이미 사용했습니다.');
  const id=document.querySelector('#sectorSelect')?.value,amount=Number(document.querySelector('#sectorAmount')?.value);
@@ -905,7 +777,10 @@ function importCasePack(file){
  };
  reader.readAsText(file);
 }
-async function loadPackManifest(notify){
+/* a pack that comes with the game is installed again at every start; the journal hears of it once per version */
+const packNew=p=>{const v=(S.packSeen??={})[p.packId];S.packSeen[p.packId]=p.version;return v!==p.version};
+async function loadPackManifest(notify){window.VerdictPacks={state:'loading'};try{await packManifest(notify)}finally{window.VerdictPacks={state:'done'}}}
+async function packManifest(notify){
  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
  try{
   const path=new URL('./content-packs/index.json',location.href);
@@ -920,7 +795,7 @@ async function loadPackManifest(notify){
     const pack=await r.json();const old=(S.casePacks||[]).find(x=>x.packId===pack.packId);
     if(S.removedPackIds.includes(pack.packId)||old&&old.version===pack.version)continue;
     const install=CasePackEngine.install(S,pack);
-    if(install.ok){count++;log('콘텐츠 업데이트',`${pack.title} 설치`,`${pack.version} · ${install.count}개 원형`);}else errors.push(...install.errors);
+    if(install.ok){count++;if(packNew(pack))log('콘텐츠 업데이트',`${pack.title} 설치`,`${pack.version} · ${install.count}개 원형`);}else errors.push(...install.errors);
    }catch(e){errors.push(e.message||'팩 불러오기 실패');}
   }
   if(count){save();render();}
@@ -937,6 +812,7 @@ function importSave(file){if(!file)return;
  const reader=new FileReader();reader.onload=()=>{
   try{const parsed=JSON.parse(reader.result);const data=parsed.save||parsed;
    if(![1,2,3,4,5].includes(Number(data.version))||!data.cases||!data.market||!Array.isArray(data.journal))throw Error('invalid');
+   data.version=Number(data.version);
    if(!confirm('현재 이 기기의 게임 기록을 백업 파일로 교체할까요?'))return;
    S=data;save();location.reload();
   }catch{toast('올바른 THE VERDICT 저장 파일이 아닙니다.')}
@@ -956,22 +832,10 @@ function clicker(e){
  case'tab':changeTab(el.dataset.tab);break;
  case'tablet':ui.tabletTab=el.dataset.sub;changeTab('tablet');break;
  case'openCase':ui.caseId=el.dataset.id;changeTab('court');break;
- case'courtStep':courtStep(Number(el.dataset.i));break;
  case'verdict':conclude(el.dataset.choice);break;
- case'proposeSettlement':proposeSettlement();break;
  case'nextWeek':advanceWeek();break;
- case'skip':fastForward(Number(el.dataset.n));break;
  case'archiveSearch':ui.archiveQuery=document.querySelector('#archiveQuery')?.value||'';render();break;
- case'assetTab':ui.assetTab=el.dataset.sub;render();break;
- case'shopCat':ui.shopCat=el.dataset.cat;render();break;
  case'npc':popupNPC(el.dataset.id);break;
- case'meetPartner':meetPartner(el.dataset.id);break;
- case'romanceStep':romanceStep(el.dataset.step);break;
- case'event':popupEvent();break;
- case'eventChoose':eventChoose(Number(el.dataset.i));break;
- case'buy':purchase(el.dataset.id);break;
- case'equip':equip(el.dataset.id);break;
- case'trade':trade(el.dataset.side);break;
  case'dismiss':ui.modal=null;render();break;
  case'export':exportSave();break;
  case'import':document.querySelector('#importFile')?.click();break;
@@ -993,7 +857,7 @@ function init(){
  document.addEventListener('change',e=>{if(e.target?.id==='importFile')importSave(e.target.files?.[0]);if(e.target?.id==='casePackFile')importCasePack(e.target.files?.[0])});
  document.addEventListener('input',e=>{if(e.target?.id==='personalNotes'){S.notes=e.target.value;save()}});
  worldTick();
- if(window.__VERDICT_STARTER_PACK&&!S.removedPackIds.includes(window.__VERDICT_STARTER_PACK.packId)){const r=CasePackEngine.install(S,window.__VERDICT_STARTER_PACK);if(r.ok)log('콘텐츠 업데이트','기본 사건팩 설치',`${r.count}개 원형 · ${window.__VERDICT_STARTER_PACK.version}`);}
+ if(window.__VERDICT_STARTER_PACK&&!S.removedPackIds.includes(window.__VERDICT_STARTER_PACK.packId)){const r=CasePackEngine.install(S,window.__VERDICT_STARTER_PACK);if(r.ok&&packNew(window.__VERDICT_STARTER_PACK))log('콘텐츠 업데이트','기본 사건팩 설치',`${r.count}개 원형 · ${window.__VERDICT_STARTER_PACK.version}`);}
  save();render();if(!S.name)setup();
  if(location.protocol==='http:'||location.protocol==='https:')loadPackManifest(false);
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
@@ -1006,17 +870,10 @@ if(document.readyState==='complete')init();else document.addEventListener('DOMCo
 /* THE VERDICT Beta UX 1.1 — additive, save-compatible UI and hearing scheduling. */
 'use strict';
 (() => {
- const BASE={home, court, shell, tabletInner, popupNPC, advanceWeek, fastForward, courtStep, conclude, clicker, setup};
+ const BASE={shell, tabletInner, popupNPC, advanceWeek, fastForward, courtStep, conclude, clicker, setup};
  Object.assign(NPC,{jiyu:{...NPC.jiyu,gender:'여성'},soo:{...NPC.soo,gender:'여성'},reporter:{...NPC.reporter,gender:'여성'},tenant:{...NPC.tenant,gender:'여성'},singer:{...NPC.singer,gender:'여성'},mina:{...NPC.mina,gender:'여성'},seon:{...NPC.seon,gender:'남성'},jun:{...NPC.jun,gender:'남성'},senior:{...NPC.senior,gender:'남성'},builder:{...NPC.builder,gender:'남성'},owner:{...NPC.owner,gender:'남성'},taeo:{...NPC.taeo,gender:'남성'}});
  const busy=st=>Number.isInteger(st?.nextHearingWeek)&&S.week<st.nextHearingWeek;
  const hash=x=>{let v=2166136261;for(let i=0;i<String(x).length;i++)v=Math.imul(v^String(x).charCodeAt(i),16777619)>>>0;return v>>>0};
- const clockDate=(week=S.week)=>day(week).replaceAll('.','-');
- const caseSummary=c=>{
-  const st=c.story,ar=st?.arc,pack=st?.pack||c.contentPack,incident=pack?.incident;
-  const bits=[c.intro,st?.relation?`당사자 관계: ${st.relation}`:'',incident?.cause?`발단: ${incident.cause}`:'',incident?.action?`사건: ${incident.action}`:'',ar?.begin,ar?.development,ar?.trial,st?.lifeContext].filter(Boolean);
-  return [...new Set(bits)].map(s=>h(s)).join(' ');
- };
- const roleTag=(id,c)=>c.side?.[0]===id?(c.kind==='criminal'?'검사':'원고 대리인'):c.side?.[1]===id?'피고 측 변호인':c.who?.[0]===id?(c.kind==='criminal'?'피고인':'원고'):c.who?.[1]===id?(c.kind==='criminal'?'피해자·관계인':'피고'):'증인·관계인';
  function photo(id){
   if(window.VerdictVisuals){const p=NPC[id]||{};return VerdictVisuals.portrait(id,p,window.VerdictPeopleArt?.ageOf(p)??(p.bornYear?year()-p.bornYear:p.age??45))}
   const p=NPC[id]||NPC.self,seed=hash(id+'-portrait-1'),male=p.gender?/남/.test(p.gender):![4,5].includes(p.hair),yr=p.bornYear||1986,ageN=Math.max(8,Math.min(95,year()-yr));
@@ -1024,41 +881,21 @@ if(document.readyState==='complete')init();else document.addEventListener('DOMCo
   const hair=['#252c32','#3c2d2b','#4c3b35','#302927','#6b4c3e','#85817a'][Math.min(5,Math.floor(ageN/70)+(seed%5))];
   const coat=/(검사|판사|변호사|법원|공직|교수|대표|의원)/.test(p.role||'')?['#1d3553','#283d50','#3d3637'][seed%3]:['#425b69','#755b62','#455350','#62616d'][seed%4];
   const woman=!male,short=ageN<17,senior=ageN>55;
-  const faceW=(seed%3-1)*3,eyeY=86+(seed%4-2),line=senior?`<path d="M41 87L54 87 M99 87L111 86 M55 121l10 2 M92 122l10-2" fill="none" stroke="#a97962" stroke-opacity=".36" stroke-width="1.4"/>`:'';
+  const eyeY=86+(seed%4-2),line=senior?`<path d="M41 87L54 87 M99 87L111 86 M55 121l10 2 M92 122l10-2" fill="none" stroke="#a97962" stroke-opacity=".36" stroke-width="1.4"/>`:'';
   const hairstyle=woman?`<path d="M31 91Q12 22 80 20Q145 22 128 98L136 155Q121 164 111 149L112 58Q80 39 49 63L47 146Q24 160 20 148Z" fill="${hair}"/>`:`<path d="M30 77Q22 39 53 28Q85 12 114 31Q135 49 126 79Q109 60 90 57Q61 66 39 56Z" fill="${hair}"/>`;
   return `<span class="id-portrait" title="${h(p.name)} · ${h(p.role)}" role="img" aria-label="${h(p.name)} 증명사진형 프로필"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 194" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg${seed}" x2="1" y2="1"><stop stop-color="#d8e2e6"/><stop offset="1" stop-color="#a9bdc5"/></linearGradient><linearGradient id="fc${seed}" x2=".75" y2="1"><stop stop-color="${skin}"/><stop offset="1" stop-color="#b97d62"/></linearGradient></defs><rect width="160" height="194" fill="url(#bg${seed})"/><path d="M0 164Q60 152 160 158L160 194H0Z" fill="#f1efeb" opacity=".35"/><path d="M-5 204Q2 150 49 144L111 144Q160 147 167 204Z" fill="${coat}"/><path d="M63 142L80 182L98 142Z" fill="#f7f5f2"/><path d="M80 159l-6 10 6 24 6-24z" fill="${short?'#9ba9ae':'#7c5660'}"/><path d="M67 124L66 151Q80 161 94 151L92 124Z" fill="${skin}"/>${hairstyle}<ellipse cx="80" cy="91" rx="46" ry="60" fill="url(#fc${seed})"/><ellipse cx="35" cy="96" rx="6" ry="12" fill="${skin}"/><ellipse cx="125" cy="96" rx="6" ry="12" fill="${skin}"/>${woman?`<path d="M37 64Q37 29 80 27Q120 25 126 68Q98 48 65 55Q48 66 37 64Z" fill="${hair}"/>`:`<path d="M33 75Q26 31 72 31Q109 25 125 64L122 75Q90 50 65 60Q45 67 33 75Z" fill="${hair}"/>`}<path d="M50 ${eyeY}Q62 ${eyeY-5} 72 ${eyeY} M90 ${eyeY}Q101 ${eyeY-5} 113 ${eyeY}" fill="none" stroke="#4d3e3b" stroke-width="2.6"/><ellipse cx="62" cy="${eyeY+5}" rx="3.1" ry="3.5" fill="#25313a"/><ellipse cx="102" cy="${eyeY+5}" rx="3.1" ry="3.5" fill="#25313a"/><path d="M81 94l-4 17q3 3 9 0" fill="none" stroke="#b1795e" stroke-width="1.8"/><path d="M67 124q13 7 27 0" fill="none" stroke="#9c665f" stroke-width="2.5" stroke-linecap="round"/>${line}${senior?`<path d="M35 108q4 5 7 8 M118 108q-4 6-7 8" stroke="#ab8066" opacity=".4" fill="none"/>`:''}<rect x="0.5" y="0.5" width="159" height="193" stroke="#ffffff" stroke-opacity=".42" fill="none"/></svg></span>`;
  }
  window.verdictPhoto=photo;
- const personButton=(id,c,extra='')=>{const p=NPC[id]||{name:'미상',role:'관계인'};return `<button class="verdict-person" data-action="npc" data-id="${h(id)}">${photo(id)}<span class="person-copy"><strong>${h(p.name)}</strong><span>${h(c?roleTag(id,c):p.role)}</span><small>${p.bornYear?`${year()-p.bornYear}세 · `:''}${h(p.career||p.role||'')}</small>${extra?`<small>${h(extra)}</small>`:''}</span><span class="profile-link">인물 기록 ›</span></button>`};
- function advocates(c,st){
-  const pub=c.story?.publicDossier||{};
-  const left=st.positions?.claimant||pub.plea||`${c.intro} 제출된 자료를 기초로 청구와 공소사실을 인정해 달라는 입장입니다.`;
-  const right=st.positions?.respondent||pub.situation||`상대방은 사실관계와 책임 범위를 다투고 있습니다. 주장별 근거와 반박 증거를 확인해야 합니다.`;
-  return `<div class="adversarial"><article class="adv-card prosecution"><div class="adv-head"><span class="adv-label">${c.kind==='criminal'?'검사 측 의견':'원고 측 주장'}</span>${personButton(c.side[0],c)}</div><p>${h(left)}</p></article><article class="adv-card defense"><div class="adv-head"><span class="adv-label">${c.kind==='criminal'?'변호인 측 의견':'피고 측 반박'}</span>${personButton(c.side[1],c)}</div><p>${h(right)}</p></article></div>`;
- }
- function witnesses(c){const set=new Set(),arr=[];for(const stage of c.stages||[])for(const a of stage.actions||[])if(a.who&&!c.side.includes(a.who)&&!c.who.includes(a.who)&&!set.has(a.who)&&NPC[a.who]){set.add(a.who);arr.push(a.who)};const det=c.story?.investigator?.detective;if(det&&!set.has(det)&&NPC[det])arr.push(det);return arr;}
- function scheduling(c,st){const holding=busy(st);const due=st.nextHearingWeek||0;return `<section class="panel calendar-panel"><div class="row between"><h3 class="no-margin">🗓 기일 관리 · 재판 일정</h3><span class="chip ${holding?'gold':'green'}">${holding?'기일 대기':'심리 가능'}</span></div><div class="hearing-status"><div><small>현재 날짜</small><strong>${h(day())}</strong></div><div><small>다음 기일</small><strong>${holding?h(day(due)):'미지정'}</strong></div><div><small>심리 단계</small><strong>${Math.min(st.phase+1,4)} / 4</strong></div></div>${holding?`<p class="notice">${h(day(due))}에 공판이 재개됩니다. 남은 ${due-S.week}주 동안 사건 기록과 다른 사건을 살펴볼 수 있습니다.</p><button class="btn primary full" data-action="skipHearing" data-id="${h(c.id)}">다음 기일까지 시간 진행 →</button>`:`<p class="muted small">당사자에게 자료를 보완하게 하거나 증인신문을 위한 다음 기일을 지정할 수 있습니다. 새로운 자료는 기존 사건의 사실과 증거 출처에 연결됩니다.</p><div class="hearing-actions"><button class="btn outline mini" data-action="postpone" data-weeks="2">2주 후</button><button class="btn outline mini" data-action="postpone" data-weeks="4">1개월 후</button><button class="btn outline mini" data-action="postpone" data-weeks="8">2개월 후</button></div>`}${(st.hearingHistory||[]).length?`<details class="hearing-history"><summary>과거 기일 ${st.hearingHistory.length}건 보기</summary>${st.hearingHistory.slice(-6).reverse().map(x=>`<p class="small">${h(day(x.week))} · ${h(x.text)}</p>`).join('')}</details>`:''}</section>`;}
- function evidencePanel(c,st){const delivered=new Set(st.deliveredEvidence||[]);return `<section class="panel evidence-panel"><div class="row between"><h3 class="no-margin">📎 제출·확보 증거</h3><span class="chip">${c.evidence.length+st.clues.length}건 기록</span></div><div class="evidence-compact">${c.evidence.map((title,i)=>{const d=c.story?.evidenceDetails?.[i],got=d?.available||delivered.has(i);return `<div class="evidence-row"><div><b>${h(title)}</b><small>${got?'제출·확보':'미확보·추가 확인'} · ${h(d?.origin||'사건 기록')}</small>${d?`<details><summary>입증 범위와 한계</summary><p>${h(d.scope||'')}<br>${h(d.concern||d.status||'')}</p></details>`:''}</div><span class="evidence-status ${got?'complete':''}">${got?'확보':'확인 중'}</span></div>`}).join('')}${st.clues.map((e,i)=>`<div class="evidence-row clue"><span>✓</span><div><b>${h(e)}</b><small>제${i+1}차 심리에서 확인한 기록</small></div></div>`).join('')}</div></section>`;}
- function courtNew(){const available=openCases();let c=CASES.find(x=>x.id===ui.caseId&&caseOpen(x)&&!S.cases[x.id]?.referred);if(!c)c=available[0];if(!c)return heading('법정','배당된 사건이 없습니다.');ui.caseId=c.id;
-  const st=S.cases[c.id],hold=busy(st),p=st.phase,left=actionsLeft(),readOnly=!!st.verdict;
-  const everyone=[...new Set([...c.who,...c.side,...witnesses(c)])];
-  const persons=`<section class="panel"><div class="row between"><h3 class="no-margin">사건 관계인 · 증인</h3><span class="chip">${everyone.length}명</span></div><div class="people-photo-grid">${everyone.map(id=>personButton(id,c)).join('')}</div></section>`;
-  const stage=readOnly?resultCase(c):`<section class="panel action-panel"><div class="row between"><h3 class="no-margin">${p<3?'심리·증거 조사':'판결 선택'}</h3><span class="chip">심리 여력 ${left}/4</span></div><p class="prompt-label">${p<3?h(c.stages[p].prompt):'기존 심리 기록과 법적 요건을 검토하고 판결하세요.'}</p>${hold?`<div class="notice">다음 기일 ${h(day(st.nextHearingWeek))}까지 심리가 일시 정지되었습니다.</div>`:p<3?c.stages[p].actions.map((a,i)=>`<button class="choice" data-action="courtStep" data-i="${i}" ${left===0?'disabled':''}><span class="choice-index">${i+1}</span><span><strong>${h(a.label)}</strong><small>${h(a.short)}</small></span><span class="chevron">›</span></button>`).join(''):`<p class="muted small">실제 사건의 진실과 입증 가능한 사실은 별개입니다. 선고 후 게임에서는 최종 확정됩니다.</p>${c.verdicts.map(v=>`<button class="choice" data-action="verdict" data-choice="${h(v.id)}" ${left===0?'disabled':''}><span class="choice-index">⚖</span><span><strong>${h(v.label)}</strong><small>${h(v.note)}</small></span><span class="chevron">›</span></button>`).join('')}`}${c.story?.deep&&!c.story.criminal&&p>=2&&!hold?`<button class="btn outline full mt" data-action="proposeSettlement" ${left===0?'disabled':''}>당사자 화해·조정 의사 확인</button>`:''}</section>`;
-  return `<div class="beta-court"><div class="row between beta-title"><div>${heading('나의 법정',`사건번호 ${c.id} · ${c.tag}`)}</div><button class="btn outline mini" data-action="tab" data-tab="courtList">다른 사건</button></div><section class="court-hero"><div class="hero-judge">⚖</div><div class="hero-main"><div class="eyebrow">CASE FILE · ${h(c.tag)}</div><h2>${h(c.name)}</h2><p>${h(c.sub)}</p><div class="court-meta"><span>사건 중요도 ${c.importance}/5</span><span>${h(status(c))}</span><span>${h(day(c.week))} 배당</span></div></div></section><section class="panel case-narrative"><div class="row between"><h3 class="no-margin">01 · 무슨 사건인가?</h3><span class="chip">사건 개요</span></div><p>${caseSummary(c)}</p>${c.story?.publicDossier?.issues?.length?`<p class="legal-issue"><strong>핵심 다툼</strong> ${h(c.story.publicDossier.issues.join(' · '))}</p>`:''}${c.contentWarning?`<p class="notice">${h(c.contentWarning)}</p>`:''}${c.relatedCaseId?`<p class="muted small">이전 등장 인물의 별개 사건: ${h(c.relatedCaseId)}. 현재 사건의 유무죄는 독립 판단합니다.</p>`:''}</section><section class="case-advocates"><div class="row between"><h3 class="no-margin">02 · 양측의 주장</h3><span class="chip">쟁점 비교</span></div>${advocates(c,st)}</section><div class="court-new-grid"><div class="court-main-col">${scheduling(c,st)}${stage}${st.actions.length?`<section class="panel"><h3>심리 진행 기록</h3><div class="timeline">${st.actions.map((a,i)=>`<div class="timeline-item"><small>${h(day(a.week))} · 심리 ${i+1}</small><b>${h(a.label)}</b><p>${h(a.says)}</p><button class="btn mini outline" data-action="npc" data-id="${h(a.who)}">${h(NPC[a.who]?.name||'관계인')} 프로필</button></div>`).join('')}</div></section>`:''}</div><div class="court-side-col">${persons}${evidencePanel(c,st)}</div></div></div>`;
- }
- function snsItems(){const base=S.news.slice(0,25),cases=openCases().slice(0,5);const chatter=Array.from({length:Math.min(14,Math.max(1,S.week+1))},(_,i)=>{const c=CASES[(i+S.week)%Math.max(1,CASES.length)]||cases[0];return {week:Math.max(0,S.week-i),title:c?`[의견] ${c.name} 관련 자료가 더 필요할까?`:'[잡담] 오늘 법정 기록',body:c?`${c.sub} 사건을 두고 게시판에서 의견이 갈리고 있습니다. 확인되지 않은 사실은 단정하지 말자는 의견도 있습니다.`:'법원 업무와 사회 이슈를 이야기하는 게시판입니다.',caseId:c?.id||null,src:'시민광장'};});const virtual=[...chatter,...base.map((x,i)=>({week:x.week,title:x.title,body:x.body,caseId:null,src:x.category||'법조일보'})),...cases.map(x=>({week:x.week,title:`[법정] ${x.name}`,body:x.sub,caseId:x.id,src:'사건토론'}))].sort((a,b)=>b.week-a.week);return virtual.slice(0,24);}
+ function snsItems(){const base=S.news.slice(0,25),cases=openCases().slice(0,5);const chatter=Array.from({length:Math.min(14,Math.max(1,S.week+1))},(_,i)=>{const c=CASES[(i+S.week)%Math.max(1,CASES.length)]||cases[0];return {week:Math.max(0,S.week-i),title:c?`[의견] ${c.name} 관련 자료가 더 필요할까?`:'[잡담] 오늘 법정 기록',body:c?`${c.sub} 사건을 두고 게시판에서 의견이 갈리고 있습니다. 확인되지 않은 사실은 단정하지 말자는 의견도 있습니다.`:'법원 업무와 사회 이슈를 이야기하는 게시판입니다.',caseId:c?.id||null,src:'시민광장'};});const virtual=[...chatter,...base.map((x,i)=>({week:x.week,title:x.title,body:x.body,caseId:null,src:x.category||'법률신문'})),...cases.map(x=>({week:x.week,title:`[법정] ${x.name}`,body:x.sub,caseId:x.id,src:'사건토론'}))].sort((a,b)=>b.week-a.week);return virtual.slice(0,24);}
  const nicks=['팩트체크중','유동_법알못','민트초코재판','상식적인사람','퇴근길댓글러','기록주의자','현직은아님','불꽃토론러','지켜보는중','판례찾는사람'];
  const templates=['이건 제목만 보고 판단할 문제가 아님. 증거가 뭔지 봐야지','양쪽 얘기를 다 들어봐야 하는 사건 같은데?','기사에 빠진 사실관계가 꽤 있을 듯','증거가 확실한지부터 따져봐야 하는 거 아님?','현실에서도 이런 분쟁이 많을 것 같음','아직 결론 내리기 이르다고 봄','과거 사정이 이번 사건의 책임을 자동으로 정하진 않지','저 부분은 추가 조사 결과 나오면 봐야겠다','댓글마다 판단이 다르네 ㅋㅋ','법원 기록과 기사 제목은 구분해야 한다고 생각함'];
  function snsFeed(limit=12){return `<div class="sns-feed">${snsItems().slice(0,limit).map((p,i)=>{const seed=hash(p.title+p.week),view=230+(seed%9400),votes=9+(seed%420),comments=3+seed%37;return `<article class="sns-post"><div class="sns-post-top"><span class="forum-label">${h(p.src)} · THE VERDICT 게시판</span><span>${h(day(p.week))}</span></div><h3>${h(p.title)}</h3><p>${h(p.body)}</p><div class="sns-stats">조회 ${view.toLocaleString()} · 추천 ${votes} · 댓글 ${comments}</div><div class="sns-comments">${[0,1,2,3].map(k=>{const n=nicks[(seed+k*3)%nicks.length],msg=templates[(seed+k*5)%templates.length];return `<div class="sns-comment"><span class="sns-vote">▲ ${2+(seed+k)%44}</span><div><b>${h(n)}</b><p>${h(msg)}</p></div></div>`}).join('')}</div></article>`}).join('')}</div>`;}
- function homeNew(){const open=openCases(),next=open.slice().sort((a,b)=>(S.cases[a.id]?.nextHearingWeek||0)-(S.cases[b.id]?.nextHearingWeek||0))[0],due=open.filter(c=>busy(S.cases[c.id]));
-  return `<div class="beta-home"><div class="beta-title">${heading('오늘의 재판 업무',`${h(S.post)}${window.VerdictV6?.deptLabel?.()?' · '+h(window.VerdictV6.deptLabel()):''} · ${age()}세 · 법조 경력 ${yearsServed()}년`)}</div><div class="dashboard-hero"><div><span class="eyebrow">THE VERDICT · JUDICIAL LIFE</span><h2>판결은 끝나도, 사람들의 인생은 계속됩니다.</h2><p>오늘은 ${h(day())}. 처리 중인 사건 ${open.length}건 · 다음 기일 대기 ${due.length}건</p><div class="dashboard-actions"><button class="btn gold" data-action="tab" data-tab="courtList">⚖ 배당 사건 보기</button><button class="btn outline" data-action="tablet" data-sub="social">＃ 시민 반응</button><button class="btn outline" data-action="tablet" data-sub="backup">💾 저장 관리</button></div></div><div class="dashboard-hero-badge">${photo('self')}<small>${h(S.name||'신임 판사')} 판사</small></div></div><div class="metric-grid"><div class="metric"><small>오늘 날짜</small><strong>${h(day())}</strong><span>가상 주간 ${S.week+1}주차</span></div><div class="metric"><small>처리할 사건</small><strong>${open.length}건</strong><span>완료 판결 ${completed().length}건</span></div><div class="metric"><small>주간 심리 여력</small><strong>${actionsLeft()} / ${actionMax()}</strong><span>일주일마다 갱신</span></div><div class="metric"><small>법률 전문성</small><strong>${Math.round(S.professional)} / 100</strong><span>판결 경험으로 성장</span></div></div><section class="panel time-board"><div class="row between"><div><h3 class="no-margin">⏱ 가상 시간과 일정</h3><p class="muted small">${h(day(S.week))} 현재 · 판사는 65세에 커리어 종료</p></div><span class="chip">${age()} / 65세</span></div><div class="timeline-dates"><span>${h(day(Math.max(0,S.week-1)))}</span><strong>${h(day())}</strong><span>${h(day(S.week+1))}</span></div><div class="week-ruler"><span></span><span class="selected"></span><span></span></div>${S.lastAdvance?`<p class="advance-note">최근 진행: ${S.lastAdvance.moved}주 · ${h(day(S.lastAdvance.from))} → ${h(day(S.lastAdvance.to))} · 신규 사건 ${S.lastAdvance.newCases}건</p>`:''}<div class="time-controls"><button class="btn primary" data-action="nextWeek">+ 1주 진행</button><button class="btn outline" data-action="skip" data-n="4">+ 4주 진행</button><button class="btn outline" data-action="skip" data-n="13">다음 사건까지</button></div></section><section><div class="row between section-title"><h2>진행 중인 재판</h2><button class="btn ghost mini" data-action="tab" data-tab="courtList">사건 전체 보기 →</button></div><div class="case-list">${open.length?open.slice(0,4).map(c=>`<div class="beta-case">${caseCard(c)}${busy(S.cases[c.id])?`<small class="date-alert">🗓 ${h(day(S.cases[c.id].nextHearingWeek))} 심리 재개 예정</small>`:''}</div>`).join(''):'<div class="panel">오늘 진행할 사건이 없습니다. 시간을 진행해보세요.</div>'}</div></section><section class="home-sns"><div class="row between section-title"><h2>＃ 오늘의 여론</h2><button class="btn ghost mini" data-action="tablet" data-sub="social">게시판 전체 보기 →</button></div>${snsFeed(2)}</section></div>`;
- }
  /* How person k is related to person x, from x's point of view: 모친, 아들, 배우자 … */
 function kinLabel(x,k){const r=x.relationships?.[k]?.kind,o=NPC[k];if(!r||!o)return '가족';const f=/여/.test(o.gender||'');
  const view=o.familyAnchor===x.id?r:x.familyAnchor===k?({parent:'child',child:'parent'}[r]||r):(x.parentIds||[]).includes(k)?'parent':(o.parentIds||[]).includes(x.id)?'child':r;
  return {parent:f?'모친':'부친',child:f?'딸':'아들',sibling:f?'자매':'형제',spouse:'배우자'}[view]||'가족'}
 function npcModal(id){const x=NPC[id];if(!x)return;FamilyEngine.ensure(S,NPC,id,year());ui.npcId=id;const life=(LifeJustice.summary(x,year(),S.week)),custody=LifeJustice.custodySummary(x,S.week),fam=(x.familyIds||[]).filter(k=>NPC[k]).slice(0,12);const history=(x.jobHistory||[]).slice(-4).reverse();const trust=S.relations[id]??20;
-  modal(`${x.name} · 인물 기록`, `<div class="beta-person-modal"><div class="person-top">${photo(id)}<div><b>${h(x.role||'관계인')}</b><p>${h(x.gender||'성별 미상')} · ${x.bornYear?year()-x.bornYear+'세':'나이 미상'} · ${h(x.maritalStatus||'혼인 미상')}</p><div class="chip">판사와의 관계 ${trust}/100</div></div></div><div class="profile-data"><div><small>성향·성격</small><p>${h(x.personality||'성격 정보는 조사 기록 참조')} · MBTI ${h(x.mbti||'-')}</p></div><div><small>성장·가정</small><p>${h(x.parentsOrigin||x.origin||'미기록')} · 부모 재력 ${x.parentWealth??'미상'}/100</p></div><div><small>학력·직업</small><p>${h(x.degree||x.education||'-')} · ${h(x.educationField||'')} / ${h(x.career||x.role||'')}</p></div><div><small>개인 경제·가족</small><p>재력 ${x.wealth??'미상'}/100${x.residence?` · 사는 곳 ${h(x.residence)}`:''}${x.legalStatus&&x.legalStatus!=='일반 생활'?` · ${h(x.legalStatus)}`:''} · ${h(LifeJustice.sibText(x))} · 자녀 ${x.children??0}명</p></div></div><div class="detail"><b>현재 생애 상태</b><p>${h(life)}</p><b>형 집행 기록</b><p>${h(custody)}</p></div>${fam.length?`<h4>가족·직접 관계</h4><div class="family-cards">${fam.map(k=>`<button class="family-card" data-action="npc" data-id="${h(k)}">${avatar(k)}<span><small>${h(kinLabel(x,k))}</small><b>${h(NPC[k].name)}</b><em>${NPC[k].alive===false?'고인':h(NPC[k].career||NPC[k].role||'')}${NPC[k].bornYear?` · ${year()-NPC[k].bornYear}세`:''}</em></span></button>`).join('')}</div>`:''}${history.length?`<h4>직업 변천</h4>${history.map(j=>`<p class="muted small">${j.year} · ${h(j.job)} — ${h(j.reason)}</p>`).join('')}`:''}<h4>기억과 사건 이력</h4>${(S.memories[id]||[]).slice(-6).reverse().map(m=>`<p class="muted small">${h(day(m.week))} · ${h(m.type)} · ${h(m.body)}</p>`).join('')||'<p class="muted small">기록된 접점 없음</p>'}</div>`);
+  modal(`${x.name} · 인물 기록`, `<div class="beta-person-modal"><div class="person-top">${photo(id)}<div><b>${h(x.role||'관계인')}</b><p>${h(x.gender||'성별 미상')} · ${x.bornYear?year()-x.bornYear+'세':'나이 미상'} · ${h(x.maritalStatus||'혼인 미상')}</p><div class="chip">판사와의 관계 ${trust}/100</div></div></div><div class="profile-data"><div><small>성향·성격</small><p>${h(x.personality||'성격 정보는 조사 기록 참조')} · MBTI ${h(x.mbti||'-')}</p></div><div><small>성장·가정</small><p>${h(x.parentsOrigin||x.origin||'미기록')} · 부모 재력 ${x.parentWealth??'미상'}/100</p></div><div><small>학력·직업</small><p>${x.school!=null&&x.education?h(x.education)+(window.VerdictReal&&S.turn&&VerdictReal.schoolOf(S.turn.f)===x.school?' · <b>동문</b>':''):h(x.degree||x.education||'-')+' · '+h(x.educationField||'')} / ${h(x.career||x.role||'')}</p></div><div><small>개인 경제·가족</small><p>재력 ${x.wealth??'미상'}/100${x.residence?` · 사는 곳 ${h(x.residence)}`:''}${x.legalStatus&&x.legalStatus!=='일반 생활'?` · ${h(x.legalStatus)}`:''} · ${h(LifeJustice.sibText(x))} · 자녀 ${x.children??0}명</p></div></div><div class="detail"><b>현재 생애 상태</b><p>${h(life)}</p><b>형 집행 기록</b><p>${h(custody)}</p></div>${fam.length?`<h4>가족·직접 관계</h4><div class="family-cards">${fam.map(k=>`<button class="family-card" data-action="npc" data-id="${h(k)}">${avatar(k)}<span><small>${h(kinLabel(x,k))}</small><b>${h(NPC[k].name)}</b><em>${NPC[k].alive===false?'고인':h(NPC[k].career||NPC[k].role||'')}${NPC[k].bornYear?` · ${year()-NPC[k].bornYear}세`:''}</em></span></button>`).join('')}</div>`:''}${history.length?`<h4>직업 변천</h4>${history.map(j=>`<p class="muted small">${j.year} · ${h(j.job)} — ${h(j.reason)}</p>`).join('')}`:''}<h4>기억과 사건 이력</h4>${(S.memories[id]||[]).slice(-6).reverse().map(m=>`<p class="muted small">${h(day(m.week))} · ${h(m.type)} · ${h(m.body)}</p>`).join('')||'<p class="muted small">기록된 접점 없음</p>'}</div>`);
  }
  function sessionSetup(){modal('THE VERDICT · 새 커리어',`<p>당신이 내린 판결은 NPC의 생애와 사회에 영향을 줍니다. 2012년, 26세 신임 판사로 시작합니다.</p><div class="control-wrap mt"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" placeholder="예: 정우진" autocomplete="off"></div><p class="muted small">인물 증명사진과 복장은 성별·나이·직업에 따라 자동 생성됩니다. 꾸미기는 베타에서 숨겨졌습니다.</p>`,`<button class="btn primary full" data-action="start">재판 경력 시작하기 →</button>`);}
  function scheduleCase(weeks){const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||st.verdict||busy(st))return;st.nextHearingWeek=S.week+weeks;st.hearingHistory??=[];st.hearingHistory.push({week:S.week,kind:'scheduled',text:`${weeks}주 후(${day(st.nextHearingWeek)}) 기일 지정 · 서면/증인/자료 보완 검토`});st.pendingResearch={requestedWeek:S.week,dueWeek:st.nextHearingWeek,kind:'추가 자료 확인',caseId:c.id};log('재판 일정',`${c.name} 기일 연기`,`${day(st.nextHearingWeek)} 재개 예약`);save();render();toast(`다음 재판 ${day(st.nextHearingWeek)} · ${weeks}주 후`);}
@@ -1068,9 +905,8 @@ function npcModal(id){const x=NPC[id];if(!x)return;FamilyEngine.ensure(S,NPC,id,
   else if(c.stages?.some(stage=>stage.actions?.some(a=>a.who&&!c.side.includes(a.who)&&!c.who.includes(a.who)&&NPC[a.who]))){const w=c.stages.flatMap(stage=>stage.actions||[]).find(a=>a.who&&!c.side.includes(a.who)&&!c.who.includes(a.who)&&NPC[a.who]);desc=`${NPC[w.who].name}의 증인·관계인 조사를 위한 출석 기일이 도래했습니다. 진술 내용은 심리에서 직접 확인해야 합니다.`;}
   st.hearingHistory.push({week:S.week,kind:'resumed',text:desc});st.lastHearingNotice=desc;st.nextHearingWeek=null;st.pendingResearch=null;log('재판 재개',`${c.name} · 기일 도래`,desc);count++;
  }if(count)save();return count;}
- let lastMove=null;
  const alteredAdvance=(silent=false)=>{const before=S.week,count=S.generatedCases?.length||0,ok=BASE.advanceWeek(silent);if(!ok)return false;const resumed=settleDueHearing();S.lastAdvance={from:before,to:S.week,moved:1,newCases:(S.generatedCases?.length||0)-count,resumed};save();if(!silent){render();if(resumed)toast(`${day()} · ${resumed}건의 재판 재개`);}return true;};
- home=homeNew;court=courtNew;popupNPC=npcModal;tabletInner=function(){if(ui.tabletTab==='social')return `<h2>＃ 시민광장 · 커뮤니티 반응</h2><p class="muted small">실제 온라인 게시물과 무관한 가상의 반응입니다. 댓글은 판결이나 증거 사실을 대신하지 않습니다.</p>${snsFeed(18)}`;if(ui.tabletTab==='backup')return `<h2>💾 게임 저장·불러오기</h2><p class="muted small">이 기기에는 자동 저장됩니다. 기기 변경이나 새 게임 시작 전에는 별도의 JSON 백업을 만들어 주세요.</p><div class="save-buttons"><button class="btn primary" data-action="export">💾 세이브 파일 저장</button><button class="btn outline" data-action="import">📂 세이브 불러오기</button><button class="btn outline" data-action="reset">↻ 새 게임 · 판사 초기화</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden"><div class="notice mt">새 게임은 현 기기 기록을 삭제합니다. 판결·NPC·사건팩 기록이 모두 초기화되니 백업이 필요합니다.</div>`;return BASE.tabletInner();};setup=sessionSetup;advanceWeek=alteredAdvance;
+ popupNPC=npcModal;tabletInner=function(){if(ui.tabletTab==='social')return `<h2>＃ 시민광장 · 커뮤니티 반응</h2><p class="muted small">실제 온라인 게시물과 무관한 가상의 반응입니다. 댓글은 판결이나 증거 사실을 대신하지 않습니다.</p>${snsFeed(18)}`;if(ui.tabletTab==='backup')return `<h2>💾 게임 저장·불러오기</h2><p class="muted small">이 기기에는 자동 저장됩니다. 기기 변경이나 새 게임 시작 전에는 별도의 JSON 백업을 만들어 주세요.</p><div class="save-buttons"><button class="btn primary" data-action="export">💾 세이브 파일 저장</button><button class="btn outline" data-action="import">📂 세이브 불러오기</button><button class="btn outline" data-action="reset">↻ 새 게임 · 판사 초기화</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden"><div class="notice mt">새 게임은 현 기기 기록을 삭제합니다. 판결·NPC·사건팩 기록이 모두 초기화되니 백업이 필요합니다.</div>`;return BASE.tabletInner();};setup=sessionSetup;advanceWeek=alteredAdvance;
  fastForward=function(n){const from=S.week,count=S.generatedCases.length;BASE.fastForward(n);if(S.week>from){S.lastAdvance={from,to:S.week,moved:S.week-from,newCases:S.generatedCases.length-count,resumed:0};save();render();toast(`${day(from)} → ${day()} · ${S.week-from}주 진행`);}};
  courtStep=function(i){const st=S.cases[ui.caseId];if(busy(st)){toast('아직 재판 재개 기일이 아닙니다.');return;}BASE.courtStep(i)};
  conclude=function(id){const st=S.cases[ui.caseId];if(busy(st)){toast('다음 기일 이전에는 선고할 수 없습니다.');return;}BASE.conclude(id)};
@@ -1079,143 +915,13 @@ function npcModal(id){const x=NPC[id];if(!x)return;FamilyEngine.ensure(S,NPC,id,
  shell=function(content){const html=BASE.shell(content);return html.replace('<div class="side-label">MY CHAMBERS</div>','<div class="side-label">JUDICIAL DESK</div>').replace(/\['assets','◈','자산'\]/g,'').replace('<header class="topbar">',`<header class="topbar"><div class="quick-top"><button class="btn outline mini" data-action="saveHub">💾 저장·새 게임</button><button class="btn outline mini" data-action="snsHub">＃ SNS</button></div>`).replace(/<button class="nav-btn [^"]*" data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'').replace(/<button data-action="tab" data-tab="assets"[\s\S]*?<\/button>/g,'');};
 })();
 
-;/* source: beta_patch_v12.js */
-'use strict';
-(()=>{
- const formerCourt=court,formerClicker=clicker,formerManifest=loadPackManifest;
- function allocate(){
-   const d=S.cases?.deposit;
-   if(S.firstAllocationVersion||!S.name||S.week!==0||S.generatedCases?.length||d?.verdict||d?.actions?.length)return;
-   S.firstAllocationVersion=12;if(d)d.referred=true;
-   try{let c=createGeneratedCase();if(c){ui.caseId=c.id;S.nextCaseWeek=Math.max(8,S.nextCaseWeek||0)}}
-   catch(e){if(d)d.referred=false;S.firstAllocationVersion=null;console.warn(e)}
-   save();render();
- }
- loadPackManifest=async function(notify){const out=await formerManifest(notify);allocate();return out};
- const get=id=>NPC[id]?.name||'성명 미상';
- const parties=c=>{
-  const criminal=c.kind==='criminal';
-  return '<section class="panel lawsuit-parties"><h3>당사자와 소송대리인 구분</h3><div class="lawsuit-grid"><div><small>'+(criminal?'검사 측':'원고 · 청구인')+'</small><strong>'+h(criminal?get(c.side[0]):get(c.who[0]))+'</strong><p>'+(criminal?'검사 · 공소유지':'원고 본인')+'</p><small>'+h(criminal?'피해자 '+get(c.who[1]):'원고 소송대리인 '+get(c.side[0]))+'</small></div><div><small>'+(criminal?'피고인':'피고 · 청구 상대방')+'</small><strong>'+h(get(criminal?c.who[0]:c.who[1]))+'</strong><p>'+(criminal?'공소사실에 대한 방어':'원고의 청구 상대방')+'</p><small>변호인·대리인 '+h(get(c.side[1]))+'</small></div></div></section>';
- };
- function sheet(c,side){
-   const st=S.cases[c.id]||{},pro=side==='claim',cr=c.kind==='criminal',adv=get(c.side[pro?0:1]),pub=c.story?.publicDossier||{},dets=c.story?.evidenceDetails||[];
-   const title=cr?(pro?'검사 의견서':'변호인 의견서'):(pro?'원고 준비서면':'피고 준비서면');
-   const v=pro?(st.positions?.claimant||pub.plea||c.intro):(st.positions?.respondent||pub.situation||'청구 또는 공소사실 중 입증되지 않은 부분을 다툽니다.');
-   const general=pro?'청구 또는 공소사실을 이루는 개별 요건에 관하여 증명 가능한 사실을 제시하고, 제출자료가 뒷받침하는 범위에서 판단받고자 합니다.':'상대방의 주장과 입증된 사실은 구분되어야 합니다. 제출자료의 작성 경위, 사실 인정의 범위 및 법률상 책임의 연결을 엄격히 심리해 주시기 바랍니다.';
-   const end=pro?'제출된 자료가 인정되는 범위에서 청구 또는 공소사실에 관하여 판단하여 주시기 바랍니다.':'증명되지 않은 부분에 대한 청구나 공소사실은 받아들이지 말아 주시기 바랍니다.';
-   const issues=(pub.issues?.length?pub.issues:[c.sub,c.tag]).filter(Boolean);
-   const evidence=c.evidence.map((e,i)=>'<p><b>자료 '+(i+1)+': '+h(e)+'</b></p><p>관련성: '+h(dets[i]?.scope||'쟁점과 관계된 제출 기록')+'. 확인할 한계: '+h(dets[i]?.concern||dets[i]?.status||'원본성과 작성 시점, 상대방의 다툼을 추가 확인할 필요가 있습니다.')+'</p>').join('');
-   return '<div class="paper-controls"><span>사건 '+h(c.id)+' · '+h(title)+'</span><button class="btn outline mini" data-action="printBrief">인쇄</button></div><article class="statement-paper"><header><small>THE VERDICT · 가상 재판 기록</small><h2>'+h(title)+'</h2><p>사건번호: '+h(c.id)+'</p><p>사건명: '+h(c.name)+'</p><p>민사 당사자 / 형사 관계인: '+h(get(c.who[0]))+' · '+h(get(c.who[1]))+'</p><p>제출자: '+h(adv)+'</p></header><section><h3>1. 서면의 취지</h3><p>'+h(general)+'</p><p>'+h(end)+'</p></section><section><h3>2. 사건의 경위</h3><p>'+h(c.intro)+'</p><p>'+h(c.story?.relation||'당사자 사이 관계 및 관련 행위는 제출된 기록에 따라 확인할 필요가 있습니다.')+'</p></section><section><h3>3. 당사자 측 구체적 주장</h3><p>'+h(v)+'</p><p>'+h(general)+'</p></section><section><h3>4. 법률상 다툼</h3>'+issues.map((x,i)=>'<p><b>쟁점 '+(i+1)+'. </b>'+h(x)+'. 이 쟁점의 판단에 필요한 사실과 증명 책임을 구분할 필요가 있습니다.</p>').join('')+'</section><section><h3>5. 제출 자료별 입증 취지와 한계</h3>'+evidence+'</section><section><h3>6. 필요한 추가 심리</h3><p>자료 원본의 존재 여부, 작성 시점, 관계인의 직접 경험 및 진술 변화, 반대 자료의 신빙성을 각각 확인해야 합니다. 필요할 경우 사실조회·증인신문·감정을 위하여 기일을 속행할 수 있습니다.</p><p>아직 제출되지 않은 자료를 이미 확인된 증거로 취급해서는 안 되며, 행위의 존재와 법적 책임 사이의 인과관계를 독립적으로 검토해 주시기 바랍니다.</p></section><section><h3>7. 결론</h3><p>'+h(end)+'</p><p>본 서면은 이 사건의 당사자 측 주장으로, 재판부의 사실 인정이나 판결을 미리 확정하지 않습니다.</p></section><footer>'+h(day())+'<br>'+h(adv)+'<br><b>THE VERDICT 재판부 귀중</b></footer></article>';
- }
- court=function(){
-  let out=formerCourt(),c=CASES.find(x=>x.id===ui.caseId);
-  if(!c||!out.includes('case-advocates'))return out;
-  out=out.replace('<section class="case-advocates">',parties(c)+'<section class="case-advocates">');
-  for(const [kind,label] of [['prosecution',c.kind==='criminal'?'검사 의견서':'원고 준비서면'],['defense',c.kind==='criminal'?'변호인 의견서':'피고 준비서면']]){
-    const a=out.indexOf('<article class="adv-card '+kind+'">');if(a<0)continue;
-    const e=out.indexOf('</article>',a);if(e<0)continue;
-    out=out.slice(0,e)+'<button class="btn outline full" data-action="openBrief" data-side="'+(kind==='prosecution'?'claim':'respond')+'">📄 '+label+' 전문 읽기 →</button>'+out.slice(e);
-  }return out;
- };
- clicker=function(e){
-  const a=e.target.closest('[data-action]');
-  if(a?.dataset.action==='openBrief'){
-   const c=CASES.find(x=>x.id===ui.caseId);if(c)modal('소송 서면 · '+(a.dataset.side==='claim'?'청구·공소 측':'반박·방어 측'),sheet(c,a.dataset.side),'');
-   return;
-  }if(a?.dataset.action==='printBrief'){window.print();return}
-  formerClicker(e);if(a?.dataset.action==='start')allocate();
- };
- if(S.name&&S.week===0&&S.casePacks?.length)allocate();
-})();
-
-;/* source: beta_patch_v13.js */
-/* THE VERDICT Beta 1.3 — evolving hearings and compact written arguments. */
-'use strict';
-(()=>{
- const priorCourt=court,priorClick=clicker,priorAdvance=advanceWeek,priorFast=fastForward;
- const esc=s=>h(String(s??''));
- function witnessIds(c){const seen=new Set();return (c.stages||[]).flatMap(s=>s.actions||[]).map(a=>a.who).filter(id=>id&&NPC[id]&&!c.who.includes(id)&&!c.side.includes(id)&&!seen.has(id)&&seen.add(id));}
- function sync(c,st){
-  if(!st||st.verdict)return;
-  st.hearingRevelations??=[];
-  const hist=st.hearingHistory||[];
-  const consumed=new Set(st.hearingRevelations.map(e=>e.hearingWeek));
-  for(const ev of hist){if(ev.kind!=='resumed'||consumed.has(ev.week))continue;
-   const n=st.hearingRevelations.length,details=c.story?.evidenceDetails||[];
-   const available=(st.deliveredEvidence||[]).filter(i=>!st.hearingRevelations.some(e=>e.evidenceIndex===i));
-   const i=available.length?available[0]:null;
-   const people=witnessIds(c), witness=people.length?people[n%people.length]:null;
-   let type,body,proof='';
-   if(i!==null){const d=details[i]||{};type='추가 자료';body=`${c.evidence[i]}의 제출·확보 경위가 확인됐습니다. ${d.scope||'사실관계와의 관련성을 검토해야 합니다.'}`;proof=d.concern||'증명력과 작성 경위를 상대방이 다툴 수 있습니다.';}
-   else if(witness){type='증인·관계인';body=`${NPC[witness].name}(${NPC[witness].role||'관계인'})의 출석 및 진술 확인 단계입니다. 기존 기록과 진술의 일치 여부를 신문해야 합니다.`;proof='증인 출석만으로 진술 내용이 사실이라고 인정되지는 않습니다.';}
-   else{type='상대방 반박';body='상대방이 기존 주장과 제출 자료의 신빙성에 대한 추가 검토를 요청했습니다.';proof='별도의 새로운 증거가 입증된 것으로 취급하지 않습니다.';}
-   const item={hearingWeek:ev.week,type,body,proof,evidenceIndex:i,witnessId:witness};
-   st.hearingRevelations.push(item);consumed.add(ev.week);
-  }
- }
- function newArguments(c,st){const pub=c.story?.publicDossier||{};const ev=st.hearingRevelations||[];
-  const claim=st.positions?.claimant||pub.plea||'제출한 자료에 따라 청구 또는 공소사실을 인정해 달라는 입장입니다.';
-  const respond=st.positions?.respondent||pub.situation||'사실관계와 증거의 신빙성 및 책임 범위를 다툽니다.';
-  const latest=ev.slice(-2);const contested=(c.story?.publicDossier?.issues||[]).slice(0,2);
-  const format=(side)=>`<div class="compact-brief"><h3>${side==='claim'?(c.kind==='criminal'?'검사 의견 요약':'원고 준비서면 요약'):(c.kind==='criminal'?'변호인 의견 요약':'피고 준비서면 요약')}</h3><p><strong>주장</strong> ${esc(side==='claim'?claim:respond)}</p><p><strong>쟁점</strong> ${esc(contested.join(' · ')||c.sub||c.tag)}</p><p><strong>증거</strong> ${esc((c.evidence||[]).slice(0,2).join(' · ')||'추가 확인 필요')}</p>${latest.length?`<p><strong>새 기일 업데이트</strong> ${esc(latest.map(x=>x.type+' — '+x.body).join(' / '))}</p><p><strong>${side==='claim'?'입증 보완':'반박·검토'}</strong> ${esc(latest[latest.length-1].proof)}</p>`:'<p class="muted"><strong>진행 상황</strong> 아직 추가 기일의 보완 자료가 없습니다.</p>'}<p class="muted small">요약문은 각 측의 주장이지, 법원이 인정한 사실이나 확정 판결이 아닙니다.</p></div>`;
-  return `<section class="panel new-hearing-briefs"><div class="row between"><h3 class="no-margin">📄 양측 준비서면 · 기일별 갱신</h3><span class="chip">요약본</span></div><div class="two-briefs">${format('claim')}${format('respond')}</div></section>`;
- }
- function chronology(c,st){const ev=st.hearingRevelations||[];return `<section class="panel hearing-progress"><h3>⚖ 기일별 진행기록</h3>${!ev.length?'<p class="muted small">기일을 지정하면 추가 조사 및 반박 상황이 다음 재판에서 기록됩니다.</p>':ev.slice().reverse().map((e,i)=>`<article class="hearing-reveal"><small>${esc(day(e.hearingWeek))} · 제${ev.length-i+1}회 기일 · ${esc(e.type)}</small><p>${esc(e.body)}</p><p class="muted small">입증상 주의: ${esc(e.proof)}</p>${e.witnessId?`<button class="btn outline mini" data-action="npc" data-id="${esc(e.witnessId)}">👤 ${esc(NPC[e.witnessId]?.name)} 프로필</button>`:''}</article>`).join('')}</section>`;}
- court=function(){let out=priorCourt();const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||!out.includes('beta-court'))return out;sync(c,st);
-  const insertion=newArguments(c,st)+chronology(c,st);
-  out=out.replace('<section class="panel action-panel">',insertion+'<section class="panel action-panel">');
-  if(!out.includes('new-hearing-briefs'))out=out.replace('<section class="panel calendar-panel">',insertion+'<section class="panel calendar-panel">');
-  out=out.replace(/<button class="btn outline full brief-open"[\s\S]*?<\/button>/g,'');
-  return out;
- };
- advanceWeek=function(...args){const result=priorAdvance(...args);for(const c of CASES){const st=S.cases[c.id];if(st?.hearingHistory?.length)sync(c,st);}return result;};
- fastForward=function(...args){const r=priorFast(...args);for(const c of CASES){const st=S.cases[c.id];if(st?.hearingHistory?.length)sync(c,st);}save();return r;};
- clicker=function(e){priorClick(e);};
-})();
-
-;/* source: beta_patch_v14.js */
-/* Beta 1.4 witness questioning — uses only existing case testimony. */
-'use strict';
-(()=>{
-const previousCourt=court,previousClick=clicker;
-const escape=s=>h(String(s??''));
-const available=c=>{const seen=new Set();return(c.stages||[]).flatMap(s=>s.actions||[]).filter(a=>a.who&&NPC[a.who]&&!c.who.includes(a.who)&&!c.side.includes(a.who)&&!seen.has(a.who)&&seen.add(a.who));};
-function response(a,type){
-if(type==='account')return {q:'당시 직접 보고 들은 내용은 무엇입니까?',text:a.says||'구체적인 진술은 기록에 기재되지 않았습니다.',note:'기존 기록에 있는 진술입니다. 진위 여부는 아직 판단되지 않았습니다.'};
-if(type==='source')return {q:'그 사실은 어떻게 알게 됐습니까?',text:'기존 기록에서 확인되는 근거: '+(a.clue||'인지 경위 확인 필요'),note:'직접 목격인지 전달받은 내용인지 추가 검토가 필요합니다.'};
-return {q:'이 진술을 뒷받침하는 독립된 증거가 있습니까?',text:'관련 증거: '+(a.clue||'별도로 확인된 자료 없음'),note:'이는 기존 단서이며 진술의 진실성을 자동 입증하지 않습니다.'};
-}
-function panel(c,st){
-const acts=available(c);st.witnessExams??={};
-if(!acts.length)return '<section class="panel"><h3>👥 증인·목격자 신문</h3><p class="muted small">현재 사건에 특정된 증인이 없습니다. 실제 기록과 무관한 인물을 추가하지 않습니다.</p></section>';
-return '<section class="panel witness-exams"><h3>👥 증인·목격자 신문</h3><p class="muted small">기록에 존재하는 진술만 사용합니다. 인물 카드를 누르면 생애 기록을 열 수 있습니다.</p>'+
-acts.map((a,i)=>{const id=a.who,p=NPC[id],records=st.witnessExams[id]||[],done=new Set(records.map(r=>r.type));
-const photo=window.verdictPhoto?.(id)||'👤';
-return '<article class="witness-person"><button class="witness-name" data-action="npc" data-id="'+escape(id)+'">'+photo+'<span><strong>'+escape(p.name)+'</strong><small>'+escape(p.role||'관계인')+' · 프로필 보기 ›</small></span></button><p class="muted small">관련 기록: '+escape(a.short||a.label||'사실관계 확인')+'</p><div class="witness-questions">'+[['account','사건 당시'],['source','인지 경위'],['proof','증거 대조']].map(([type,label])=>'<button class="btn outline mini" data-action="witnessQuestion" data-id="'+escape(id)+'" data-index="'+i+'" data-type="'+type+'" '+(done.has(type)||st.verdict?'disabled':'')+'>'+(done.has(type)?'✓ ':'')+label+' 질문</button>').join('')+'</div>'+records.map(r=>'<div class="witness-answer"><b>Q. '+escape(r.question)+'</b><p>A. '+escape(r.answer)+'</p><small>'+escape(r.note)+' · '+escape(day(r.week))+'</small></div>').join('')+'</article>';}).join('')+'</section>';
-}
-court=function(){let html=previousCourt();const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||!html.includes('beta-court'))return html;return html.replace('<section class="panel action-panel">',panel(c,st)+'<section class="panel action-panel">');};
-clicker=function(e){const b=e.target.closest('[data-action]');if(b?.dataset.action==='witnessQuestion'){
-const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||st.verdict)return;
-if(Number.isInteger(st.nextHearingWeek)&&S.week<st.nextHearingWeek){toast('재판 재개 기일 이후 신문할 수 있습니다.');return;}
-const a=available(c)[Number(b.dataset.index)],id=b.dataset.id,type=b.dataset.type;if(!a||a.who!==id)return;
-st.witnessExams??={};const records=st.witnessExams[id]??=[];if(records.some(r=>r.type===type))return;
-const t=response(a,type);records.push({type,question:t.q,answer:t.text,note:t.note,week:S.week});st.clues.push(NPC[id].name+' 증인신문: '+t.note);save();render();toast('증인신문 기록 저장');return;}previousClick(e);};
-const css='.witness-person{background:#fff;border:1px solid #d5dbdf;border-radius:13px;padding:14px;margin:12px 0}.witness-name{border:0;background:transparent;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;color:inherit}.witness-name .id-portrait{width:48px;height:60px;flex-shrink:0}.witness-name small{display:block;color:#728092}.witness-questions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.witness-answer{padding:11px;margin-top:8px;border-left:3px solid #6d97a7;background:#f0f5f6;border-radius:8px;line-height:1.5}.witness-answer p{margin:8px 0}.witness-answer small{color:#607080}';
-const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
-})();
-
 ;/* source: player_profiles_v20.js */
 /* THE VERDICT multi-profile launcher, device-local until cloud backend configured */
 'use strict';
 (()=>{
 const KEY='the_verdict_alpha_1',ACTIVE='verdict_player_active',slot=id=>'verdict_player_save_'+id;
 const selected=()=>localStorage.getItem(ACTIVE)||'1';
-// The active profile lives only in KEY; its slot copy is written when the player switches profiles.
-// (Copying on every save doubled the storage a long career needs.)
-const backup=()=>{VerdictStore.flush();const main=localStorage.getItem(KEY);if(main)localStorage.setItem(slot(selected()),main);else localStorage.removeItem(slot(selected()));};
 const release=()=>{try{if(localStorage.getItem(KEY))localStorage.removeItem(slot(selected()))}catch{}};
-function profileName(id){try{const s=VerdictStore.parse(localStorage.getItem(id===selected()?KEY:slot(id)));return s?.name||'저장된 게임 없음';}catch{return '저장 파일 확인 필요';}}
-function change(id){if(!['1','2'].includes(id))return;backup();localStorage.setItem(ACTIVE,id);const v=localStorage.getItem(slot(id));if(v)localStorage.setItem(KEY,v);else localStorage.removeItem(KEY);location.reload();}
 const originalSave=save;
 save=function(){originalSave();release()};
 const originalClick=clicker;
@@ -1236,7 +942,7 @@ document.body.appendChild(box);
 const scene=document.createElement('div');scene.className='verdict-brand-scene';scene.setAttribute('aria-hidden','true');scene.innerHTML='<span class="scene-flag">🇰🇷</span><span class="scene-seal">⚖</span><span class="scene-judge">👨🏻‍⚖️</span><span class="scene-bench"></span><span class="scene-caption">THE VERDICT · JUDICIAL LIFE</span>';const subtitle=box.querySelector('.entry-sub');if(subtitle)subtitle.insertAdjacentElement('afterend',scene);
 box.querySelector('#profile-continue').onclick=()=>{box.remove();if(!has&&typeof setup==='function')setup()};
 // no confirm(): some in-app browsers block it silently, which made this button do nothing. Ask with a second tap instead.
-const resetBtn=box.querySelector('#profile-reset');let armed=false;
+const resetBtn=box.querySelector('#profile-reset');
 resetBtn.onclick=()=>{if(box.querySelector('.entry-reset-dialog'))return;
  const dialog=document.createElement('div');dialog.className='entry-reset-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
  dialog.innerHTML='<p><b>새로운 판사 커리어를 시작할까요?</b></p><p>'+(window.VerdictAuth?.user?'지금 기록은 \'보관된 기록\'에 남아서 나중에 되돌릴 수 있어요.':'이 기기의 지금 진행 기록이 새 기록으로 바뀝니다.')+'</p><button type="button" class="entry-btn" data-reset-cancel>닫기 · 이전으로</button><button type="button" class="entry-btn danger" data-reset-confirm>새로 시작</button>';
@@ -1255,40 +961,7 @@ resetBtn.onclick=()=>{if(box.querySelector('.entry-reset-dialog'))return;
  };
 };
 }
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
 })();
 
-;/* source: beta_narrative_v15.js */
-/* Narrative Layer 100 — non-invasive, save-preserving court storyline reader. */
-'use strict';
-(()=>{
-let arcs=new Map(),status='loading';
-function esc(s){return h(String(s??''));}
-async function load(){
- try{const url=new URL('./content-packs/narrative-100-v1.json',location.href);const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
- const j=await r.json();if(j.format!=='the-verdict-narrative-layer/v1'||!Array.isArray(j.arcs)||j.arcs.length!==100)throw Error('서사팩 형식 오류');
- arcs=new Map(j.arcs.map(a=>[a.id,a]));status='ready';if(typeof render==='function')render();
- }catch(e){status='error';console.warn('Narrative pack unavailable:',e);}
-}
-function panel(c,st){
- const a=arcs.get(c.contentPack?.archetypeId||c.story?.pack?.archetypeId||c.story?.packOrigin?.id);
- if(!a)return '';
- const hearings=(st.hearingHistory||[]).filter(x=>x.kind==='resumed').length;
- const sections=[
- [a.act1.label,a.act1.scene,a.act1.pressure],
- [a.act2.label,a.act2.scene,a.act2.question],
- [a.act3.label,a.act3.claim,a.act3.defense+' '+a.act3.issue],
- ];
- if(hearings>=1)sections.push([a.act4.label,a.act4.exhibit,a.act4.counter]);
- if(hearings>=2)sections.push([a.act5.label,a.act5.exhibit,a.act5.turn]);
- const rows=sections.map((s,i)=>'<article class="verdict-arc-act"><strong>'+esc(s[0])+'</strong><p>'+esc(s[1])+'</p><small>'+esc(s[2])+'</small></article>').join('');
- const future=st.verdict?'<article class="verdict-arc-act"><strong>'+esc(a.aftermath.label)+'</strong><p>'+esc(a.aftermath.immediate)+'</p><small>'+esc(a.aftermath.note)+'</small></article>':'<p class="muted small">새 기일을 진행하면 추가 사건 분석이 열립니다. 서사 해석은 증거 자체가 아닙니다.</p>';
- return '<section class="panel verdict-narrative-layer"><h3>📖 사건의 흐름 · 5막 기록</h3><p class="muted small">기록된 사실·쟁점의 스토리 요약이며 판결 정답은 없습니다.</p>'+rows+future+'</section>';
-}
-const prior=court;
-court=function(){const original=prior();const c=CASES.find(x=>x.id===ui.caseId),st=c&&S.cases[c.id];if(!c||!st||!arcs.size)return original;const extra=panel(c,st);if(!extra)return original;const marker='<section class="panel action-panel">';return original.includes(marker)?original.replace(marker,extra+marker):extra+original;};
-const style=document.createElement('style');style.textContent='.verdict-narrative-layer{background:linear-gradient(135deg,#faf8f3,#eff2f3);border:1px solid #ccbca8}.verdict-arc-act{border-left:3px solid #ad8662;margin:12px 0;padding:10px 14px;background:#fff;border-radius:8px}.verdict-arc-act p{margin:8px 0;line-height:1.65}.verdict-arc-act small{color:#61717c;line-height:1.6;display:block}';document.head.appendChild(style);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
-})();

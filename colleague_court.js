@@ -60,7 +60,7 @@ function decideAppeals(){
   const chance=(by==='d'?50:30)+(wrong?(by==='d'?25:30):0);
   if(hashOf(c.id+':appeal')%100>=chance){x.appeal=false;continue}
   x.appeal={by,week:S.week,at:Date.now(),status:'filed'};n++;
-  addNews({outlet:'법조일보',title:`[법원 소식] ${shortName(c)}, ${by==='d'?'피고인':'검찰'} 쪽 항소`,day:S.week+0.5,index:'ap'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소',lean:'',court:true,
+  addNews({outlet:'법률신문',title:`[법원 소식] ${shortName(c)}, ${by==='d'?'피고인':'검찰'} 쪽 항소`,day:S.week+0.5,index:'ap'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소',lean:'',court:true,
    body:`${by==='d'?'피고인 쪽이':'검찰이'} 1심 판결 "${String(f.label||'판결').slice(0,40)}"에 불복해 항소했다. 항소심은 같은 법원의 다른 재판부가 맡는다.`});
  }
  return n;
@@ -76,7 +76,7 @@ function appealTick(){
   const change=hashOf(c.id+':apr')%100<(wrong?70:20),judge=judgeNpcName(c.id+':apj');
   const how=!change?'항소를 기각했다. 1심 판결이 그대로 확정됐다.':side>0?(ts==='d'?'1심 판결을 깨고 무죄를 선고했다.':'1심 판결을 깨고 형을 다시 정했다.'):'1심 판결을 깨고 유죄로 판단했다.';
   ap.status='decided';ap.result={judge,npc:true,changed:change};if(change&&(side<=0||ts==='d'))window.VerdictAgain?.overturned(c.id,side>0);
-  if(addNews({outlet:'법조일보',title:`[법원 소식] ${shortName(c)} 항소심 — ${change?'1심 판결 바뀜':'1심 판결 유지'}`,day:S.week+0.5,index:'apr'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소심',lean:'',court:true,
+  if(addNews({outlet:'법률신문',title:`[법원 소식] ${shortName(c)} 항소심 — ${change?'1심 판결 바뀜':'1심 판결 유지'}`,day:S.week+0.5,index:'apr'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소심',lean:'',court:true,
    body:`${ap.by==='d'?'피고인':'검찰'} 쪽이 항소한 ${shortName(c)} 사건에서 ${judge?`항소심 재판부(${judge} 판사)`:'항소심 재판부'}는 ${how}`}))added++;
  }
  return added;
@@ -121,7 +121,7 @@ function colleagueArticle(r,j){
   days?`${P(kindWord,'은')} 공판 ${days}번 끝에 마무리됐다.`:`${P(kindWord,'이')} 마무리됐다.`,
   pick(['판결 이유는 판결문이 공개된 뒤 법조계에서 다시 읽힐 전망이다.','선고가 끝난 뒤 당사자들은 말없이 법정을 나섰다.',
    '같은 법원 판사들 사이에서도 이 사건의 결론을 두고 이야기가 오갔다.','선고 날 법정 방청석은 일찍부터 가득 찼다.'],seed)].join(' ');
- return {outlet:'법조일보',title:`[법원 소식] ${name} 판사, '${title}' 사건 선고`,body,day:S.week+0.5,index:'cc'+hashOf(seed+r.judged_at),
+ return {outlet:'법률신문',title:`[법원 소식] ${name} 판사, '${title}' 사건 선고`,body,day:S.week+0.5,index:'cc'+hashOf(seed+r.judged_at),
   phase:'after',frame:'법원 소식 · 옆 재판부',lean:'',from:npc||null,court:true};
 }
 function articles(){return mem().news.map(x=>({...x}))}
@@ -150,7 +150,7 @@ function separateTick(){
    const judge=judgeNpcName(k);
    const body=`${shortName(c)} 재판에 증인으로 나왔던 ${role} ${P(name,'이')} 따로 받아 온 ${String(sep.charge||'').trim()} 재판의 결론이 나왔다. `+
     (judge?`같은 법원 ${judge} 판사가 선고했다. `:'')+told;
-   if(addNews({outlet:'법조일보',title:`[법원 소식] ${shortName(c)} 증인 ${name}, 따로 받던 재판 결론`,body,day:S.week+0.5,index:'sep'+hashOf(k),
+   if(addNews({outlet:'법률신문',title:`[법원 소식] ${shortName(c)} 증인 ${name}, 따로 받던 재판 결론`,body,day:S.week+0.5,index:'sep'+hashOf(k),
     phase:'after',frame:'법원 소식 · 그 뒤 이야기',lean:'',court:true}))added++;
    if(typeof remember==='function')try{remember(wid,'관련 사건',`따로 받던 ${sep.charge} 재판의 선고`,c.id)}catch{}
   });

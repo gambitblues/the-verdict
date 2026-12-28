@@ -19,7 +19,7 @@
 (()=>{
 'use strict';
 const CFG=window.VERDICT_CONFIG||{};
-const GAME=['./art/painted.js','./names.js','./people_facts.js','./more.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js','./save_store.js','./court_visuals.js','./career_balance.js','./start_cards.js','./traits.js','./avatar_system.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./chambers_art.js','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./match_engine.js','./world_sheets_index.js','./match_play.js','./short_index.js','./short.js','./npc_court_memory.js','./court_press.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./colleague_court.js','./career_life.js','./life_decisions.js','./life.js','./life_play.js','./ai_bridge.js','./app_install.js','./shared_world.js','./play_loop.js','./career_run.js','./season.js','./finale.js','./story.js','./days.js','./prologue.js','./work.js','./destiny.js','./work_play.js','./precedents.js','./circle.js','./towns.js','./firms.js','./market.js','./pump.js','./shelf.js','./credit.js','./wave.js','./love.js','./wager.js','./growth.js','./crisis.js','./lotto.js','./gear.js','./bond.js','./folk.js','./album.js','./letters.js','./again.js','./viz.js','./book.js','./kin.js','./campus.js','./term.js','./high.js','./month.js','./quick_trial.js','./juice.js','./polish.js'];
+const GAME=['./art/painted.js','./names.js','./people_facts.js','./real_names.js','./more.js','./deep_case_engine.js','./story_engine.js','./case_pack_engine.js','./curated_index.js','./continuity_engine.js','./npc_life_justice.js','./family_engine.js','./save_store.js','./court_visuals.js','./career_balance.js','./start_cards.js','./traits.js','./avatar_system.js','./game_runtime.js','./game_hearings.js','./game_professions.js','./game_ui.js','./trial_core.js','./hearing_events.js','./media_desk.js','./world_sheets_index.js','./match_play.js','./short_index.js','./short.js','./npc_court_memory.js','./court_press.js','./trial_play.js','./world_feed.js','./people_map.js','./people_art.js','./v6_world.js','./colleague_court.js','./career_life.js','./life_decisions.js','./life.js','./life_play.js','./ai_bridge.js','./app_install.js','./play_loop.js','./career_run.js','./season.js','./finale.js','./story.js','./days.js','./prologue.js','./work.js','./destiny.js','./work_play.js','./precedents.js','./circle.js','./towns.js','./firms.js','./market.js','./pump.js','./shelf.js','./wave.js','./mates.js','./love.js','./wager.js','./growth.js','./crisis.js','./lotto.js','./gear.js','./bond.js','./folk.js','./album.js','./letters.js','./again.js','./viz.js','./book.js','./kin.js','./parents.js','./campus.js','./term.js','./high.js','./month.js','./quick_trial.js','./juice.js','./nature.js','./polish.js','./nav.js','./credit.js'];
 const OFFLINE_DAYS=7;
 const SESSION='vauth_session',OWNER='vauth_owner',LEGACY='vauth_legacy_done',VERIFIED='vauth_verified',DEVICE='vauth_device',GUEST='vauth_guest';
 const REV=(u,s)=>`vauth_rev:${u}:${s}`,PUSHED=(u,s)=>`vauth_fp:${u}:${s}`;
@@ -33,10 +33,10 @@ let online=false;   // true once the server confirmed this session in this visit
 
 /* ---------- start the game exactly as the old page did ---------- */
 function profiles(){   // was the inline bootstrap in index.html: the active profile's save goes to the main key
- const active=localStorage.getItem(ACTIVE)||'1',main=localStorage.getItem(KEY);
- if(!localStorage.getItem(ACTIVE)){if(main)localStorage.setItem(slotKey('1'),main);localStorage.setItem(ACTIVE,'1')}
- else if(main&&!localStorage.getItem(slotKey(active)))localStorage.setItem(slotKey(active),main);
- const saved=localStorage.getItem(slotKey(active));if(saved!==null)localStorage.setItem(KEY,saved);else localStorage.removeItem(KEY);
+ /* one copy only: two of a long career do not fit. A slot that holds something (another player's turn, or the cloud's) moves into the main key */
+ const active=localStorage.getItem(ACTIVE)||'1',k=slotKey(active),first=!localStorage.getItem(ACTIVE),saved=first&&localStorage.getItem(KEY)!==null?null:localStorage.getItem(k);
+ localStorage.setItem(ACTIVE,active);if(saved===null)return;
+ localStorage.removeItem(k);try{localStorage.setItem(KEY,saved)}catch(e){try{localStorage.setItem(k,saved)}catch{}console.warn('slot',e)}
 }
 /* The game files expect to run during page load (several wait for DOMContentLoaded). They are added here in order and
  * see a page that is still loading; when the last one has run, DOMContentLoaded fires for them as it used to. */

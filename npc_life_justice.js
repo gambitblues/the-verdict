@@ -62,7 +62,7 @@ window.LifeJustice=(()=>{
     A.wealth=limit(Math.round((A.wealth||40)*(z.type==='prison'?.8:.6))-wealthDelta(z.fine||0),0,100);moveTo(A,'교정시설',yr,`${c.id} 판결`);
     remember(c.who[0],'형 집행',z.type==='prison'?`${c.id} 판결로 징역 ${Math.floor(z.months/12)?Math.floor(z.months/12)+'년':''}${z.months%12?' '+z.months%12+'개월':''} 복역 시작`:z.type==='life'?`${c.id} 판결로 무기징역 복역 시작`:`${c.id} 판결로 사형 확정, 교정시설에 수감`,c.id);
     info.effects.push({npcId:c.who[0],type:z.type==='prison'?'수감':z.type,weeks});
-    if(z.type==='death')news('사형 선고 확정',`${A.name}에게 선고된 사형이 확정됐다. 교정시설에 수감돼 있다.`,'법조일보');
+    if(z.type==='death')news('사형 선고 확정',`${A.name}에게 선고된 사형이 확정됐다. 교정시설에 수감돼 있다.`,'법률신문');
     return info}
    if(z.type==='suspend'){A.legalStatus=`집행유예 ${z.susp}년`;A.probation={until:w+z.susp*52,caseId:c.id};
     if(/공무원|교사|교원|경찰|군인|소방|변호사/.test(A.career||''))(A.previousCareer=A.career,A.career='퇴직 · 재취업 준비',A.jobHistory??=[],A.jobHistory.push({year:yr,job:A.career,reason:`${c.id} 유죄 판결로 자격·직위를 잃음`}));
@@ -105,7 +105,7 @@ window.LifeJustice=(()=>{
    p.custodyHistory??=[];p.custodyHistory.push(sentence);p.legalStatus='복역 중';p.previousCareer=p.career;p.career='복역 중';p.wealth=limit(Math.round((p.wealth||40)*.83),0,100);
    const body=`${c.id} 선고 후 ${Math.round(weeks/52*10)/10}년 상당의 가상 형기 시작 (실제 양형표 아님)`;
    remember(c.who[0],'형 집행',body,c.id);info.effects.push({npcId:c.who[0],type:'수감',weeks});
-   news('판결 후 형 집행',`${p.name} 관련 판결이 게임 세계에서 확정되어 형 집행 상태가 기록됐다.`,'법조일보');
+   news('판결 후 형 집행',`${p.name} 관련 판결이 게임 세계에서 확정되어 형 집행 상태가 기록됐다.`,'법률신문');
   }else if(c.kind==='criminal'&&v.id==='notguilty'&&c.who?.[0]){
    const p=NPC[c.who[0]];p.legalStatus='무죄 확정 · 사회생활';
    remember(c.who[0],'무죄 확정',`${c.id} 사건에서 무죄 판결. 생활·직업 복귀 가능성은 별도`,c.id);
@@ -151,7 +151,7 @@ window.LifeJustice=(()=>{
   // Employment/financial progression stays tied to a dated history.
   for(const p of Object.values(NPC)){
    if(!p||!p.biographyVersion||!isFree(p,w)||p.coupleOwned)continue;
-   if(p.financialHistory?.at(-1)?.year!==yr)p.financialHistory.push({year:yr,wealth:p.wealth||0,reason:'연도별 재산 상태 기록'});
+   if(p.financialHistory?.at(-1)?.year!==yr&&p.financialHistory?.at(-1)?.wealth!==(p.wealth||0))p.financialHistory.push({year:yr,wealth:p.wealth||0,reason:'연도별 재산 상태 기록'});
    if(p.jobHistory?.at(-1)?.job!==p.career)p.jobHistory.push({year:yr,job:p.career||p.role,reason:'직업 상태 변경'});
    if(p.life?.marital&&p.maritalStatus!==p.life.marital){p.maritalStatus=p.life.marital;p.relationshipHistory.push({year:yr,type:'혼인 상태 변화',detail:p.life.marital});}
   }

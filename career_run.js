@@ -7,8 +7,8 @@
 (root=>{
 'use strict';
 const GRADE={S:{name:'명판결',c:'red',xp:120,line:'진실을 가려냈고, 근거도 탄탄했습니다.'},A:{name:'옳은 판결',c:'red',xp:90,line:'진실을 가려냈습니다.'},
- B:{name:'절반의 진실',c:'brass',xp:55,line:'맞은 부분도 있고 놓친 부분도 있습니다.'},C:{name:'기록의 한계',c:'brass',xp:40,line:'법정에 나온 기록이 진실과 반대쪽을 가리켰습니다.'},F:{name:'오판',c:'red',xp:20,line:'진실과 반대로 판결했습니다.'}};
-const STEPS=['새내기 판사','기록을 읽는 판사','이름이 도는 판사','믿고 맡기는 판사','큰 사건을 맡는 판사','법정을 쥔 판사','모두가 지켜보는 판사','시대가 기억할 판사'];
+ B:{name:'절반의 진실',c:'brass',xp:55,line:'맞은 부분도 있고 놓친 부분도 있습니다.'},C:{name:'기록의 한계',c:'brass',xp:40,line:'법정에 나온 기록만 보면 실제와 정반대로 판단하기 쉬웠습니다.'},F:{name:'오판',c:'red',xp:20,line:'진실과 반대로 판결했습니다.'}};
+const STEPS=['새내기 판사','기록을 읽는 판사','이름이 알려진 판사','믿고 맡기는 판사','큰 사건을 맡는 판사','법정을 이끄는 판사','모두가 지켜보는 판사','시대가 기억할 판사'];
 const stepName=n=>STEPS[Math.min(n,STEPS.length)-1]+(n>STEPS.length?` ${'Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ'.split(' ')[Math.min(8,Math.floor((n-STEPS.length-1)/2))]}`:'');
 const need=n=>100+40*(n-1);
 /* side: 1 책임 인정 · .5 일부 · -1/0 인정 안 함.  truth: did · didnt · reason.  reasonAcquits: in 'reason' the law clears the accused */
@@ -38,14 +38,14 @@ function echoKind(x){
  return x.crim?(x.side>0?(x.death?'family':x.b?'victim':null):'freed'):x.side>0?(x.a?'won':null):x.b?'cleared':null;
 }
 /* one of three at every step up; it works from the next trial on */
-const POWERS={ask:{name:'집요한 질문',line:'하루에 한 번 더 물을 수 있어요.',max:2},ear:{name:'눈치',line:'무언가 숨기는 증인을 알아봐요.',max:2},paper:{name:'기록 감각',line:'요구할 만한 자료를 짚어 줘요.',max:1},
- trust:{name:'단단한 신뢰',line:'신뢰가 더 빨리 차올라요.',max:3},steady:{name:'흔들리지 않는 마음',line:'한 번 틀려도 연속이 끊기지 않아요.',max:2},big:{name:'이름값',line:'단계가 오를 때 큰 사건이 두 번 와요.',max:1}};
+const POWERS={ask:{name:'집요한 질문',line:'하루에 한 번 더 물을 수 있어요.',max:2},ear:{name:'눈치',line:'무언가 숨기는 증인을 알아봐요.',max:2},paper:{name:'기록 감각',line:'어떤 자료를 요청하면 좋을지 알려 줘요.',max:1},
+ trust:{name:'단단한 신뢰',line:'신뢰가 더 빨리 올라요.',max:3},steady:{name:'흔들리지 않는 마음',line:'한 번 틀려도 연속 정답 기록이 이어져요.',max:2},big:{name:'이름값',line:'단계가 오를 때 큰 사건이 두 번 와요.',max:1}};
 function draw(have,seed){const L=Object.keys(POWERS).filter(k=>(have[k]||0)<POWERS[k].max),out=[];let h=(seed*2654435761+7)>>>0;while(L.length&&out.length<3){out.push(L.splice(h%L.length,1)[0]);h=(Math.imul(h,1103515245)+12345)>>>0}return out}
 /* the one life a verdict turned, in a line. m: right·part·wrong, z: how it was sentenced */
 function fate({crim,side,m,z={}}){
- if(!crim)return m==='part'?{k:'A',s:'절반만 인정받았어요',tone:'mid'}:side>0?(m==='right'?{k:'A',s:'법원이 손을 들어 줬어요',tone:'good'}:{k:'B',s:'하지 않은 일의 책임을 떠안았어요',tone:'bad'}):m==='right'?{k:'B',s:'억울한 소송에서 벗어났어요',tone:'good'}:{k:'A',s:'사실대로 말했지만 졌어요',tone:'bad'};
- if(side<=0)return m==='part'?{k:'A',s:'절반만 밝혀진 채 집으로 돌아갔어요',tone:'mid'}:m==='wrong'?{k:'A',s:'죄를 짓고도 집으로 돌아갔어요',tone:'bad'}:{k:'A',s:'누명을 벗고 집으로 돌아갔어요',tone:'good'};
- const n=z.months||0,y=Math.floor(n/12),r=n%12,term=[y?y+'년':'',r?r+'개월':''].filter(Boolean).join(' '),how=z.type==='death'?'사형수가 됐어요':z.type==='life'?'평생 교도소에서 나오지 못해요':z.type==='prison'?`${term} 동안 교도소에 있어야 해요`:z.type==='suspend'?'교도소는 면했지만 전과가 남았어요':z.type==='fine'?'벌금을 내고 전과가 남았어요':'유죄 판결을 안고 살아요';
+ if(!crim)return m==='part'?{k:'A',s:'절반만 인정받았어요',tone:'mid'}:side>0?(m==='right'?{k:'A',s:'법원이 이 사람의 주장을 받아들였어요',tone:'good'}:{k:'B',s:'하지 않은 일의 책임을 떠안았어요',tone:'bad'}):m==='right'?{k:'B',s:'억울한 소송에서 벗어났어요',tone:'good'}:{k:'A',s:'사실대로 말했지만 졌어요',tone:'bad'};
+ if(side<=0)return m==='part'?{k:'A',s:'진실이 절반만 밝혀진 채 집으로 돌아갔어요',tone:'mid'}:m==='wrong'?{k:'A',s:'죄를 짓고도 집으로 돌아갔어요',tone:'bad'}:{k:'A',s:'누명을 벗고 집으로 돌아갔어요',tone:'good'};
+ const n=z.months||0,y=Math.floor(n/12),r=n%12,term=[y?y+'년':'',r?r+'개월':''].filter(Boolean).join(' '),how=z.type==='death'?'사형수가 됐어요':z.type==='life'?'평생 교도소에서 나오지 못해요':z.type==='prison'?`${term} 동안 교도소에 있어야 해요`:z.type==='suspend'?'교도소는 면했지만 전과가 남았어요':z.type==='fine'?'벌금을 내고 전과가 남았어요':'유죄 판결을 받고 살아가요';
  return m==='wrong'?{k:'A',s:'하지 않은 일로 '+how,tone:'bad'}:{k:'A',s:how,tone:m==='part'?'mid':'good'};
 }
 const api={GRADE,STEPS,stepName,need,match,grade,fresh,advance,echoKind,fate,POWERS,draw};
@@ -58,7 +58,7 @@ const run=()=>{S.run??=fresh();S.echoes??=[];S.fates??=[];S.powers??={};return S
 const power=k=>(S.powers?.[k]||0)+(root.VerdictSeason?.mod(k)||0)+(root.VerdictMonth?.passiveOf(k)||0)+(root.VerdictDestiny?.power?.(k)||0)+(root.VerdictCircle?.power(k)||0)+(root.VerdictGrowth?.power(k)||0);   // what was chosen for good, and for this half-year
 const climbed=n=>{S.bigCase=(S.bigCase||0)+n*(S.powers?.big?2:1);S.picks=(S.picks||0)+n};
 /* when there is nothing left to learn, a step up is spent on what was left behind: a wrong opened again, a hard case asked for, a week off, a junior taught */
-const LATE={open:{name:'옛 기록을 다시 연다',line:'내가 틀린 판결 하나를 바로잡아요.'},hard:{name:'어려운 사건을 청한다',line:'큰 사건이 두 번 와요.'},teach:{name:'후배를 가르친다',line:'공감과 평판이 올라요.'},rest:{name:'긴 휴가를 쓴다',line:'스트레스가 크게 풀려요.'}};
+const LATE={open:{name:'옛 사건 기록을 다시 본다‖check',line:'내가 잘못 내린 판결 하나를 바로잡아요.'},hard:{name:'어려운 사건을 맡겠다고 한다‖bold',line:'큰 사건이 두 번 와요.'},teach:{name:'후배를 가르친다‖care',line:'공감과 평판이 올라요.'},rest:{name:'긴 휴가를 쓴다‖ease',line:'스트레스가 크게 풀려요.'}};
 const wrongs=()=>root.VerdictAgain?.wrongs?.()||[],late=()=>['open','hard','teach','rest'].filter(k=>k!=='open'||wrongs().length).slice(0,3);
 const choices=()=>{if(!(S.picks>0))return [];const L=draw(S.powers||{},S.run.step*31+S.run.n+S.picks);return L.length?L:late()};
 const short=c=>String(c?.name||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'');
@@ -105,51 +105,51 @@ function livesCard(){const L=(S.fates||[]).filter(f=>NPC[f.id]).slice(-6).revers
 const brief=x=>{const s=String(x).split(/(?<=[.다요])\s+/).filter(Boolean),head=s.slice(0,2).join(' ');return s.length<=3?esc(x):`${esc(head)}<details class="cr-more"><summary>더 보기</summary>${esc(s.slice(2).join(' '))}</details>`};
 /* what was believed, held against what was true: [the verdict was right, it was not] */
 const jo=(x,a,b)=>{const c=String(x).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28?a:b};
-const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞았어요.`,h=>`‘${h}’${jo(h,'은','는')} 사실이었어요. 그런데 다르게 읽었어요.`],weak:[h=>`맞혔지만 ‘${h}’만으로는 알 수 없는 일이었어요.`,h=>`‘${h}’${jo(h,'은','는')} 어느 쪽에서나 나올 수 있는 기록이었어요.`],no:[h=>`맞혔지만 믿은 건 틀렸어요. ‘${h}’${jo(h,'은','는')} 사실이 아니거나 그럴듯했을 뿐이에요.`,h=>`‘${h}’${jo(h,'을','를')} 믿었는데, 그게 함정이었어요.`]};
+const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞았어요.`,h=>`‘${h}’${jo(h,'은','는')} 사실이었어요. 그런데 그 뜻을 잘못 읽었어요.`],weak:[h=>`맞혔지만 ‘${h}’만으로는 알 수 없는 일이었어요.`,h=>`‘${h}’${jo(h,'은','는')} 양쪽 주장에 모두 들어맞는 기록이었어요.`],no:[h=>`판결은 맞았어요. 하지만 가장 믿었던 ‘${h}’${jo(h,'은','는')} 맞는 근거가 아니었어요.`,h=>`‘${h}’${jo(h,'을','를')} 믿었는데, 그 말에 속았어요.`]};
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
  const w=t.quick?.why,good='SA'.includes(f.grade);
  modal(t.quick?'선고했습니다':'그날, 실제로는',`${t.quick?`<div class="cr-said"><p class="cr-order">${esc(t.final.sentence||t.final.label)}</p><p class="cr-out">${esc(root.VerdictSeason.outside(id))}</p></div><h4 class="cr-day">그날, 실제로는</h4>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
     <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
-  ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올라섰어요. 큰 사건이 배당됩니다.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
+  ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올랐어요. 이제 큰 사건을 맡아요.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
   ${w?'':missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
   root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;
- modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">${LATE[L[0]]?'배울 건 다 배웠어요. 이제 무엇을 할까요?':'다음 재판부터 바로 써요. 고르지 않은 둘은 이번엔 놓쳐요.'}</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${(POWERS[k]||LATE[k]).name}</b><span>${k==='open'?`‘${esc(wrongs()[0].t)}’의 ${esc(wrongs()[0].n)}. 다시 열린 재판에서 바로잡아요.`:(POWERS[k]||LATE[k]).line}</span>${S.powers[k]?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
+ modal('하나만 고르세요',`<i data-juice="echo" hidden></i><p class="small">${LATE[L[0]]?'특기를 다 배웠어요.‖이제 어떤 일을 할까요?':'고른 특기는 다음 재판부터 써요. 나머지 두 개는 이번에 배울 수 없어요.'}</p><div class="cr-powers">${L.map((k,i)=>`<button type="button" data-action="powerPick" data-k="${k}" style="--i:${i}"><b>${(POWERS[k]||LATE[k]).name}</b><span>${k==='open'?`‘${esc(wrongs()[0].t)}’의 ${esc(wrongs()[0].n)}. 다시 재판을 열어 잘못된 판결을 바로잡아요.`:(POWERS[k]||LATE[k]).line}</span>${S.powers[k]?'<em>한 번 더</em>':''}</button>`).join('')}</div>`,'<button class="btn outline full" data-action="dismiss">나중에 고르기</button>')}
 function takePower(k){if(!choices().includes(k))return;if(LATE[k]){S.picks--;const w=k==='open'?wrongs()[0]:null;let d=null;if(w)root.VerdictAgain.clear(w);else if(k==='hard')S.bigCase=(S.bigCase||0)+2;else d=root.VerdictMonth?.change(S.turn.st,k==='teach'?{heart:4,fame:3}:{stress:-30});save();
- return modal(LATE[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${w?`${esc(w.n)}의 재판이 다시 열렸어요. 판결문 첫 줄은 내가 썼어요. ‘앞선 판결은 틀렸다.’`:k==='teach'?'후배가 첫 판결문을 들고 왔어요. 빨간 줄을 열두 개 그었고, 마지막 장에는 동그라미를 쳤어요.':k==='rest'?'바다 앞 민박에서 나흘을 잤어요. 휴대폰은 서랍에 있었어요.':'배당 담당자가 두꺼운 기록 두 권을 들고 왔어요. “정말이죠?”'}</p>${d&&Object.keys(d).length?`<p class="mo-fx">${root.VerdictMonth.FXhtml(d)}</p>`:''}`,root.VerdictSeason.foot())}S.powers[k]=(S.powers[k]||0)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
+ return modal(LATE[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${w?`${esc(w.n)}의 재판이 다시 열렸어요. 판결문 첫 줄은 내가 썼어요. ‘앞선 판결은 틀렸다.’`:k==='teach'?'후배가 처음 쓴 판결문을 가져와서 고칠 곳 열두 군데에 빨간 줄을 그었어요. 마지막 장에는 잘 썼다는 뜻으로 동그라미를 쳤어요.':k==='rest'?'바다 앞 민박에서 나흘을 잤어요. 휴대폰은 서랍에 있었어요.':'어려운 사건을 맡겠다고 하자 사건 배정을 맡은 직원이 두꺼운 기록 두 권을 들고 왔어요. “정말 맡으실 거죠?”'}</p>${d&&Object.keys(d).length?`<p class="mo-fx">${root.VerdictMonth.FXhtml(d)}</p>`:''}`,root.VerdictSeason.foot())}S.powers[k]=(S.powers[k]||0)+1;S.picks--;save();ui.modal=null;const c=CASES.find(x=>x.id===ui.caseId);
  modal(POWERS[k].name,`<i data-juice="echo" hidden></i><p class="cr-result">${POWERS[k].line}</p>`,root.VerdictSeason.foot())}
 /* on the list: where I stand, and who is at the door */
 function homeCard(){
  if(S.ended)return root.VerdictFinale?.endedCard()||'';if(!S.run?.n)return '';const r=run(),e=due(),dots=r.last.map(g=>`<i class="g${g}" title="${GRADE[g].name}"></i>`).join('');
- return `${e&&!root.VerdictMonth?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할수록 차오르고, 가득 차면 특기를 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">특기 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
+ return `${e&&!root.VerdictMonth?doorCard(e):''}<section class="cr-card" aria-label="나의 신뢰">${root.VerdictSeason?.due()?root.VerdictSeason.nextButton():''}<div class="cr-top"><b>${esc(stepName(r.step))}</b><span class="cr-dots" aria-label="최근 판결">${dots}</span></div>${bar(r.xp/need(r.step),r.xp/need(r.step),false)}<small>${r.streak>=2?`${r.streak}연속으로 진실을 가려내는 중이에요`:`판결할 때마다 게이지가 차요. 가득 차면 특기를 고르고 큰 사건을 맡아요`}</small>${Object.keys(S.powers||{}).length?`<p class="cr-have">${Object.entries(S.powers).map(([k,n])=>`<span>${POWERS[k].name}${n>1?' ×'+n:''}</span>`).join('')}</p>`:''}${choices().length?'<button class="btn primary full" data-action="powerOpen">특기 고르기 ▶</button>':''}${root.VerdictSeason?.strip()||''}${root.VerdictSeason?.history()||''}</section>`;
 }
 
 /* ---------- the people who come back ---------- */
 const TEXT={
  letter:{t:'{A|이} 보낸 편지',who:'A',say:[['판사님, {A}입니다. 저는 하지 않았습니다. 법정에서도 그렇게 말씀드렸습니다.','안에서는 할 일이 없어서 그날을 자꾸 떠올립니다. 아무리 떠올려도 저는 안 했습니다. {A} 드림.','제가 안 했다는 걸 아는 사람이 이제 저밖에 없습니다. {A|이} 씁니다.'],['{A}입니다. 유죄라는 말이 붙고 나서 일을 못 구합니다. 저는 정말 하지 않았습니다.','벌은 받았습니다. 그런데 제가 안 한 일입니다. {A} 드림.','사람들이 저를 피합니다. 판사님은 그날 제 말을 한 마디라도 믿으셨습니까.']],
   c:[['help','재심에 쓸 기록을 찾아 준다','기록실에서 빠졌던 자료를 찾아 재심 청구서에 붙였어요.',{xp:30,integ:4,rel:15},{next:'retrial',in:2,fate:['재심을 준비하고 있어요','mid']}],['no','확정된 판결이라고 답한다','편지를 접어 서랍에 넣었어요.',{integ:-3,rel:-15},{next:'exposed',in:2,fate:['편지에 답을 받고도 억울함을 풀지 못했어요','bad']}]]},
- retrial:{t:'{A|이} 재심에서 무죄를 받았어요',who:'A',say:[['법정 문 앞에서 기다렸습니다. 고맙다는 말은 못 하겠습니다. 그래도 기록을 찾아 주신 건 알고 있습니다.','무죄라는 말을 듣는 데 이렇게 오래 걸렸습니다. 이제 집에 갑니다.','처음부터 들어 주셨으면 좋았을 겁니다. 그래도 끝까지 모른 척하지는 않으셨네요.']],press:['{case}, 재심에서 무죄','{A|이} 재심에서 무죄를 선고받았다. 1심에서 빠졌던 기록이 새로 제출됐다.'],
-  c:[['ok','미안하다고 말한다','{A|은} 한참 서 있다가 고개를 숙이고 갔어요.',{xp:60,integ:3,rel:20},{fate:['재심에서 무죄를 받고 집으로 돌아갔어요','good']}]]},
- exposed:{t:'편지가 기사로 나왔어요',who:'A',say:[['기자가 물어보길래 다 말했습니다. 편지를 보냈고, 답은 확정됐다는 한 줄이었다고요.','재심을 신청했습니다. 판사님이 도와주지 않으셔서 다른 분을 찾았습니다.','저는 아직도 기다립니다. 이제 저 혼자만 아는 일은 아니지만요.']],press:['{case} 피고인 "편지에 답은 한 줄"','{A|이} 억울하다는 편지를 재판장에게 보냈으나 확정된 판결이라는 답을 받았다고 밝혔다.'],
-  c:[['late','늦었지만 기록을 보낸다','기록을 보냈어요. 늦었지만 재심에는 쓸 수 있대요.',{integ:2,rel:5},{fate:['내가 보낸 기록으로 재심을 준비해요','mid']}],['quiet','아무 말도 하지 않는다','전화가 며칠 더 울리다가 멈췄어요.',{xp:-60,prof:-2,integ:-2},{fate:['내 이름을 말하며 억울함을 알리고 있어요','bad']}]]},
- again:{t:'{A|이} 다시 붙잡혔어요',who:'A',say:[['또 판사님이십니까. 이번에도 저는 할 말이 많습니다.','운이 없네요. 하필 다시 여기라니.','지난번엔 제 말을 믿어 주셨잖습니까.']],note:'‘{case}’ 재판에서 풀려난 사람입니다. 이번 사건은 다른 사건이고, 했는지 안 했는지는 증거로 다시 봐야 해요.',press:['{A|이} 다시 재판에','‘{case}’ 사건에서 풀려났던 {A|이} 다른 혐의로 붙잡혔다.'],
-  c:[['take','이 재판, 내가 맡는다','',{integ:2},{take:true,fate:['내 법정에 피고인으로 다시 섰어요','mid']}],['pass','다른 재판부에 넘긴다','기록이 옆 재판부로 갔어요. 결과는 기사로 알게 되겠죠.',{integ:-1},{fate:['다른 재판부에서 또 재판을 받고 있어요','bad']}]]},
- victim:{t:'{B|이} 찾아왔어요',who:'B',say:[['그날 제 말을 끝까지 들어 주셔서 왔습니다. 요즘은 밤에 잡니다.','판결 듣고 처음으로 울었습니다. 그 말을 하고 싶었습니다.','아무도 안 믿어 줄 줄 알았어요. 고맙습니다.']],
-  c:[['bow','잘 버텼다고 말해 준다','{B|은} 웃으면서 나갔어요. 처음 보는 얼굴이었어요.',{xp:20,rel:12}],['rec','기록이 말해 준 거라고 답한다','{B|은} 고개를 끄덕였어요. "그 기록을 읽어 주셨잖아요."',{xp:20,integ:2,rel:5}]]},
- family:{t:'{B}의 가족이 찾아왔어요',who:null,say:[['판결문을 영정 앞에 놓고 왔습니다. 이제 보내 줄 수 있을 것 같습니다.','돌아오지는 않지요. 그래도 누가 그랬는지는 알게 됐습니다.','{B|이} 마지막에 무슨 일을 겪었는지, 저희는 재판에서 처음 들었습니다.']],
-  c:[['bow','말없이 고개를 숙인다','가족들도 고개를 숙이고 돌아갔어요.',{xp:20,integ:1}],['sit','차를 내고 이야기를 듣는다','한 시간 동안 {B|이} 어떤 사람이었는지 들었어요.',{xp:20,integ:2}]]},
- freed:{t:'{A|이} 인사하러 왔어요',who:'A',say:[['다시 출근합니다. 이거, 별건 아닌데 받아 주세요.','판사님 아니었으면 저 아직 저 안에 있습니다. 작은 선물입니다.','꼭 한번 뵙고 싶었습니다. 빈손으로 오기 뭐해서요.']],
-  c:[['gift','고맙게 받는다','{A|은} 몇 번이나 인사하고 갔어요. 상자는 책상 위에 남았어요.',{integ:-5,rel:14}],['back','마음만 받는다','{A|은} 머쓱하게 웃으며 도로 들고 갔어요.',{xp:20,integ:4,rel:6}]]},
- lost:{t:'{A|이} 법원 앞에서 기다렸어요',who:'A',say:[['돈은 못 받았고 변호사비까지 물었습니다. 정말 제 말이 거짓말로 들리셨습니까.','저는 있는 그대로 말했습니다. 그런데 졌습니다. 왜 진 건지라도 알고 싶습니다.','상대는 웃으면서 나갔습니다. 저는 그날부터 잠을 못 잡니다.']],
-  c:[['tell','왜 그렇게 판단했는지 설명한다','{A|은} 끝까지 들었어요. 맞다고는 하지 않았어요.',{integ:3,rel:5}],['go','할 말이 없다고 한다','{A|은} 한참 그 자리에 서 있었어요.',{integ:-2,rel:-10}]]},
- paid:{t:'{B|이} 편지를 보냈어요',who:'B',say:[['내지 않아도 될 돈을 냈습니다. 그 돈을 마련하느라 살던 집을 내놨습니다.','판결대로 다 냈습니다. 하지만 저는 그런 적이 없습니다.','돈보다 억울한 게 큽니다. 제 자료는 읽어 보셨습니까.']],
-  c:[['read','기록을 다시 꺼내 읽는다','놓친 줄이 있었어요. 다음에는 놓치지 않겠다고 적어 뒀어요.',{xp:20,integ:3}],['go','편지를 돌려보낸다','봉투는 뜯지 않은 채로 돌아갔어요.',{integ:-3,rel:-10}]]},
- won:{t:'{A|이} 소식을 전해 왔어요',who:'A',say:[['돈이 들어왔습니다. 미뤄 둔 치료부터 받았어요.','이겼다고 하니까 이제야 사람들이 제 말을 믿네요.','끝까지 하길 잘했습니다. 중간에 포기하려고 했거든요.']],
-  c:[['ok','다행이라고 답한다','짧은 답장이 왔어요. "네, 정말요."',{xp:15,rel:10}]]},
- cleared:{t:'{B|이} 소식을 전해 왔어요',who:'B',say:[['소송이 끝나고 나서야 밥이 넘어갑니다. 제대로 봐 주셔서 고맙습니다.','2년을 끌려다닐 줄 알았습니다. 빨리 끝내 주셔서 살았습니다.','이겼는데도 기쁘지는 않네요. 그래도 억울하지는 않습니다.']],
-  c:[['ok','수고했다고 답한다','답장 끝에 웃는 얼굴이 하나 붙어 있었어요.',{xp:15,rel:10}]]}
+ retrial:{t:'{A|이} 재심에서 무죄를 받았어요',who:'A',say:[['“법정 문 앞에서 기다렸습니다. 고맙다는 말은 못 하겠지만 기록을 찾아 주신 건 알고 있습니다.”‖무죄를 받은 내게 하실 말씀이 있습니까?','“무죄라는 말을 듣는 데 이렇게 오래 걸렸습니다. 이제 집에 갑니다.”‖제가 가기 전에 하실 말씀 있습니까?','“처음부터 제 말을 들어 주셨으면 좋았을 겁니다. 그래도 결국 도와주셨네요.”‖이제 제게 하실 말씀이 있습니까?']],press:['{case}, 재심에서 무죄','{A|이} 재심에서 무죄를 선고받았다. 1심에서 빠졌던 기록이 새로 제출됐다.'],
+  c:[['ok','미안하다고 말한다‖frank','{A|은} 한참 서 있다가 고개를 숙이고 갔어요.',{xp:60,integ:3,rel:20},{fate:['재심에서 무죄를 받고 집으로 돌아갔어요','good']}]]},
+ exposed:{t:'편지가 기사로 나왔어요',who:'A',say:[['“기자에게 다 말했습니다. 제 편지에 판결이 이미 확정됐다는 답만 한 줄 보내셨다고요.”‖지금이라도 재심을 도와주시겠습니까?','“판사님이 도와주지 않으셔서 다른 분을 찾아 재심을 신청했습니다.”‖지금이라도 기록을 보내 주시겠습니까?','“제 사연이 기사로 나왔지만 저는 아직도 판사님의 도움을 기다립니다.”‖재심에 쓸 기록을 보내 주시겠습니까?']],press:['{case} 피고인 "편지에 답은 한 줄"','{A|이} 억울하다는 편지를 재판장에게 보냈으나 확정된 판결이라는 답을 받았다고 밝혔다.'],
+  c:[['late','늦었지만 기록을 보낸다‖care','기록을 보냈어요. 늦었지만 재심에는 쓸 수 있대요.',{integ:2,rel:5},{fate:['내가 보낸 기록으로 재심을 준비해요','mid']}],['quiet','아무 말도 하지 않는다‖hide','답을 하지 않자 며칠 동안 더 전화가 오더니 끊겼어요.',{xp:-60,prof:-2,integ:-2},{fate:['내 이름을 말하며 억울함을 알리고 있어요','bad']}]]},
+ again:{t:'{A|이} 다시 붙잡혔어요',who:'A',say:[['“또 판사님을 뵙네요. 이번에도 저는 할 말이 많습니다.”','“운이 없네요. 또 같은 법정에 서게 되다니요.”','“지난번엔 제 말을 믿어 주셨잖습니까.”']],note:'‘{case}’ 재판에서 풀려난 사람이 다른 혐의로 붙잡혔어요. 이번 혐의는 새 사건의 증거를 보고 판단해야 해요.‖이번 재판은 누가 맡을까요?',press:['{A|이} 다시 재판에','‘{case}’ 사건에서 풀려났던 {A|이} 다른 혐의로 붙잡혔다.'],
+  c:[['take','내가 직접 맡는다‖bold','',{integ:2},{take:true,fate:['내 법정에 피고인으로 다시 섰어요','mid']}],['pass','다른 재판부에 넘긴다‖rule','옆 재판부에 사건 기록을 넘겼어요. 재판 결과는 나중에 기사로 알 수 있어요.',{integ:-1},{fate:['다른 재판부에서 또 재판을 받고 있어요','bad']}]]},
+ victim:{t:'{B|이} 찾아왔어요',who:'B',say:[['“그날 제 말을 끝까지 들어 주셔서 감사하다고 말씀드리러 왔습니다. 요즘은 밤에 잠도 잘 잡니다.”‖찾아온 사람에게 뭐라고 답할까요?','“판결을 듣고 처음으로 울었습니다. 그 말씀을 드리고 싶었습니다.”‖찾아온 사람에게 뭐라고 답할까요?','“아무도 안 믿어 줄 줄 알았어요. 고맙습니다.”‖찾아온 사람에게 뭐라고 답할까요?']],
+  c:[['bow','잘 버텼다고 말해 준다‖care','{B|은} 내 말을 듣고 웃으며 나갔어요. 웃는 모습은 처음 봤어요.',{xp:20,rel:12}],['rec','기록을 보고 판단했다고 한다‖rule','{B|은} 고개를 끄덕였어요. “그 기록을 읽어 주셨잖아요.”',{xp:20,integ:2,rel:5}]]},
+ family:{t:'{B}의 가족이 찾아왔어요',who:null,say:[['“판결문을 영정 앞에 놓고 왔습니다. 이제 보내 줄 수 있을 것 같습니다.”‖찾아온 가족을 어떻게 맞을까요?','“세상을 떠난 사람이 돌아오지는 않지요. 그래도 누가 그랬는지는 알게 됐습니다.”‖찾아온 가족을 어떻게 맞을까요?','“{B|이} 마지막에 무슨 일을 겪었는지 저희는 재판에서 처음 들었습니다.”‖찾아온 가족을 어떻게 맞을까요?']],
+  c:[['bow','말없이 고개를 숙인다‖hide','가족들도 고개를 숙이고 돌아갔어요.',{xp:20,integ:1}],['sit','차를 내고 이야기를 듣는다‖care','한 시간 동안 {B|이} 어떤 사람이었는지 들었어요.',{xp:20,integ:2}]]},
+ freed:{t:'{A|이} 인사하러 왔어요',who:'A',say:[['“다시 출근합니다. 작은 선물을 가져왔어요.”‖이 선물 받아 주시겠어요?','“판사님이 아니었으면 저는 아직도 갇혀 있었을 겁니다. 작은 선물입니다.”‖받아 주시겠습니까?','“꼭 한번 뵙고 싶었습니다. 빈손으로 오기 뭐해서 선물을 가져왔습니다.”‖받아 주시겠습니까?']],
+  c:[['gift','고맙게 받는다‖gain','{A|은} 몇 번이나 인사하고 갔어요. 상자는 책상 위에 남았어요.',{integ:-5,rel:14}],['back','마음만 받는다‖rule','{A|은} 머쓱하게 웃으며 도로 들고 갔어요.',{xp:20,integ:4,rel:6}]]},
+ lost:{t:'{A|이} 법원 앞에서 기다렸어요',who:'A',say:[['“돈은 못 받았고 변호사비까지 냈습니다.”‖정말 제 말이 거짓말로 들리셨습니까?','“저는 있는 그대로 말했는데 재판에서 졌습니다.”‖제가 왜 졌는지 알려 주시겠습니까?','“상대는 웃으면서 법정을 나갔습니다. 저는 그날부터 잠을 못 잡니다.”‖왜 그런 판결을 내리셨습니까?']],
+  c:[['tell','판결을 내린 이유를 설명한다‖frank','{A|은} 설명을 끝까지 들었지만 판결에 동의한다는 말은 하지 않았어요.',{integ:3,rel:5}],['go','할 말이 없다고 한다‖hide','{A|은} 한참 그 자리에 서 있었어요.',{integ:-2,rel:-10}]]},
+ paid:{t:'{B|이} 편지를 보냈어요',who:'B',say:[['“내지 않아도 될 돈을 냈습니다. 그 돈을 마련하느라 살던 집을 내놨습니다.”‖제 사건 기록을 다시 봐 주시겠습니까?','“판결대로 돈을 다 냈습니다. 하지만 저는 그런 일을 한 적이 없습니다.”‖제 사건 기록을 다시 봐 주시겠습니까?','“돈을 낸 것보다 억울한 마음이 더 큽니다.”‖제가 낸 자료는 읽어 보셨습니까?']],
+  c:[['read','기록을 다시 꺼내 읽는다‖check','기록을 다시 읽다가 전에 놓친 한 줄을 찾았어요. 다음에는 놓치지 않겠다고 적어 뒀어요.',{xp:20,integ:3}],['go','편지를 돌려보낸다‖hide','봉투를 뜯지 않고 편지를 그대로 돌려보냈어요.',{integ:-3,rel:-10}]]},
+ won:{t:'{A|이} 소식을 전해 왔어요',who:'A',say:[['“돈이 들어왔습니다. 미뤄 둔 치료부터 받았어요.”‖치료를 받았다는 소식에 뭐라고 답할까요?','“재판에서 이겼다고 하니까 이제야 사람들이 제 말을 믿네요.”‖사람들이 믿어 준다니 뭐라고 답할까요?','“재판을 끝까지 하길 잘했습니다. 중간에 포기하려고 했거든요.”‖재판에서 이긴 사람에게 뭐라고 답할까요?']],
+  c:[['ok','다행이라고 답한다‖care','짧은 답장이 왔어요. “네, 정말요.”',{xp:15,rel:10}]]},
+ cleared:{t:'{B|이} 소식을 전해 왔어요',who:'B',say:[['“소송이 끝나고 나서야 밥이 넘어갑니다. 제대로 봐 주셔서 고맙습니다.”‖소송을 마친 사람에게 뭐라고 답할까요?','“소송이 2년은 걸릴 줄 알았습니다. 빨리 끝내 주셔서 살았습니다.”‖소송을 마친 사람에게 뭐라고 답할까요?','“이겼는데도 기쁘지는 않네요. 그래도 억울하지는 않습니다.”‖소송을 마친 사람에게 뭐라고 답할까요?']],
+  c:[['ok','수고했다고 답한다‖care','답장 끝에 웃는 얼굴이 하나 붙어 있었어요.',{xp:15,rel:10}]]}
 };
 const faceOf=(e,c)=>{const X=TEXT[e.kind],id=X.who==='A'?c.who[0]:X.who==='B'?c.who[1]:null;return {id,name:id?NPC[id]?.name||'':fill('{B}의 가족',c)}};
 const jailed=c=>/prison|life/.test(S.cases[c.id]?.sentenced?.type||'');
@@ -173,7 +173,7 @@ function apply(fx,id){
 async function pick(k,el){
  const e=due();if(!e||el?.disabled)return;const c=CASES.find(x=>x.id===e.caseId),X=TEXT[e.kind],o=X.c.find(v=>v[0]===k);if(!o)return;const f=faceOf(e,c),after=o[4]||{};
  if(after.take){el.disabled=true;el.textContent='기록을 넘겨받는 중…';let n=null;try{n=await bringBack(c)}catch(err){console.warn('return case',err)}
-  if(!n){e.done=true;apply(o[3],f.id);save();return result(c,'이번 사건은 다른 재판부에 먼저 배당됐어요. 대신 결과를 알려 주기로 했어요.')}
+  if(!n){e.done=true;apply(o[3],f.id);save();return result(c,'다른 재판부가 먼저 이 사건을 맡았어요. 재판이 끝나면 결과를 알려 주기로 했어요.')}
   e.done=true;apply(o[3],f.id);setFate(c,...after.fate);ui.modal=null;ui.caseId=n.id;ui.t4tab='case';save();changeTab('court');toast(`${f.name} 사건을 맡았어요`);TP()?.start?.();return}
  e.done=true;e.pick=k;apply(o[3],f.id);
  if(e.kind==='retrial'){setRight(c.id);root.VerdictAgain?.righted(c.id)}

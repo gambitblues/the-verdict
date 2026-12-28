@@ -11,7 +11,7 @@ const startDay=k=>Math.round((Date.UTC(2012+Math.floor(k/2),k%2?6:0,1)-Date.UTC(
 const at=day=>{let k=0;while(startDay(k+1)<=day)k++;return k};
 const right=c=>(c.S||0)+(c.A||0);
 function headline(c){const n=Object.values(c).reduce((a,b)=>a+b,0),r=right(c),f=c.F||0;if(!n)return '법정을 비운 반년';
- return r===n&&n>1?'한 번도 틀리지 않은 반년':f===0&&r>=n-1?'흔들림 없이 지나간 반년':f>=3?'잠이 오지 않는 반년':f===2?'두 번이 마음에 걸리는 반년':r>=2&&f?'잘해 냈지만 한 번이 아픈 반년':r>=2?'제 몫을 해낸 반년':f?'아쉬움이 남은 반년':'진실이 반쯤 가려진 반년'}
+ return r===n&&n>1?'한 번도 틀리지 않은 반년':f===0&&r>=n-1?'꾸준히 잘해 낸 반년':f>=3?'잠이 오지 않는 반년':f===2?'두 번의 오판이 남은 반년':r>=2&&f?'한 번의 오판이 아쉬운 반년':r>=2?'제 몫을 해낸 반년':f?'아쉬움이 남은 반년':'진실을 반쯤 밝힌 반년'}
 /* one fork each half-year. fx is in force for the next four verdicts (career_run power(): ask·ear·paper·steady; rate·big·risk) */
 const FORKS=[
  {id:'big',who:'부장판사',t:'큰 사건을 더 맡아 볼 텐가',q:'다들 피하는 사건이 두 건 있네. 자네라면 맡겨도 될 것 같은데.',a:[['맡겠습니다','큰 사건 2건 · 신뢰가 훨씬 빨리 · 틀리면 깎여요',{big:2,rate:1.3,risk:1}],['지금 사건에 집중하겠습니다','틀려도 연속이 한 번 지켜져요',{steady:1}]]},
@@ -26,12 +26,12 @@ const FORKS=[
 const pickFork=(k,last=[])=>{const L=FORKS.filter(f=>!last.includes(f.id));return L[((k*7+3)%L.length+L.length)%L.length]};
 /* what people outside say. They know the sentence, never the truth; nobody here blames a victim. */
 const TALK={
- yes:['당연한 결과지. 이제야 숨이 쉬어지네.','솔직히 저 증거면 나라도 유죄.','판사님 말이 짧아서 더 무서웠다.','끝까지 아니라고 하던데… 진짜면 어쩌려고.','방청석 조용해지는 거 봤음? 소름.','가족들 우는 소리가 복도까지 들렸대.','항소하겠지. 여기서 안 끝남.','오늘 뉴스 이걸로 도배되겠다.'],
+ yes:['당연한 결과지. 이제야 숨이 쉬어지네.','솔직히 저 증거면 나라도 유죄.','판사님 말이 짧아서 더 무서웠다.','끝까지 자기가 안 했다고 하던데… 그 말이 진짜면 어쩌려고.','방청석 조용해지는 거 봤음? 소름.','가족들 우는 소리가 복도까지 들렸대.','항소하겠지. 여기서 안 끝남.','오늘 뉴스 이걸로 도배되겠다.'],
  light:['이게 끝이라고? 너무 가볍다.','반성한다는 말 한마디면 되는 거야?','다시 살아 볼 기회를 준 거겠지.','집에 간다고? 오늘?','나는 이해된다. 사정을 다 들은 사람은 판사잖아.','벌이 약하면 또 한다니까.'],
- heavy:['와, 진짜 세게 나왔다.','속이 다 시원하네.','이 정도면 인생 끝난 건데.','저 판사 앞에는 서지 말자.','무거운 건 알겠는데, 만에 하나 아니면?','형량 듣고 주저앉았대.'],
+ heavy:['와, 진짜 세게 나왔다.','속이 다 시원하네.','이 정도면 인생 끝난 건데.','저 판사 앞에는 서지 말자.','벌이 무거운데, 만에 하나 저 사람이 범인이 아니면?','형량 듣고 주저앉았대.'],
  no:['그럼 누가 그랬다는 건데?','증거가 없으면 무죄지. 그게 법이잖아.','풀려나는 거 보고 채널 돌렸다.','억울했으면 얼마나 힘들었을까.','검사는 도대체 뭘 한 거야.','다음에 또 무슨 일 생기면 판사가 책임지나?','어려운 결정이었을 듯. 난 못 한다.','저 사람 이제 동네에서 어떻게 사냐.'],
- civilYes:['받을 건 받아야지.','돈보다 사과를 듣고 싶었을 텐데.','진 쪽도 할 말은 있어 보이던데.','소송 2년이면 이겨도 이긴 게 아니다.','판결문 읽어 봤는데 납득됨.','저 돈 진짜로 받을 수는 있나?'],
- civilNo:['소송 건다고 다 이기는 게 아니구나.','억울하면 증거를 모아 뒀어야지.','변호사비만 날렸네.','지고 나오는 표정 봤는데 짠했다.','말로 한 약속은 진짜 소용없네.','판사가 자료는 다 본 거 맞지?'],
+ civilYes:['받아야 할 돈은 받아야지.','돈보다 사과를 듣고 싶었을 텐데.','진 쪽도 할 말은 있어 보이던데.','소송 2년이면 이겨도 이긴 게 아니다.','판결문 읽어 봤는데 납득됨.','저 돈 진짜로 받을 수는 있나?'],
+ civilNo:['소송 건다고 다 이기는 게 아니구나.','증거가 더 있었으면 결과가 달라졌을까?','변호사비만 날렸네.','지고 나오는 표정 봤는데 짠했다.','말로 한 약속은 진짜 소용없네.','판사가 자료는 다 본 거 맞지?'],
  half:['반만 인정? 둘 다 화났겠다.','이런 게 제일 어려운 판결이래.','결국 아무도 안 웃었네.','양쪽 말이 다 조금씩 맞았나 봐.','애매하다. 진짜 애매해.']
 };
 const pool=({crim,side,type,heavy})=>side>0&&side<1?'half':crim?side<=0?'no':['suspend','fine'].includes(type)?'light':['life','death'].includes(type)||heavy?'heavy':'yes':side>0?'civilYes':'civilNo';
@@ -67,7 +67,7 @@ function openSeason(){
  if(!due())return;const s=season(),f=forkNow(),row=settle(),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0;S.half.fork=f.id;save();
  modal(`${name(row.k)} 결산`,`<i data-juice="season" hidden></i><p class="se-head">${esc(row.line)}</p><div class="se-tiles">${tile(row.right,'가려낸 진실','good')}${tile(row.wrong,'오판',row.wrong?'bad':'')}${tile(r.best,'최고 연속')}</div>
   <div class="cr-step"><b>${esc(root.VerdictRun.stepName(r.step))}</b><div class="cr-bar"><b style="--from:0;--to:${(r.xp/root.VerdictRun.need(r.step)).toFixed(3)}"></b></div></div>
-  <p class="se-sum">판결 <b>${r.n}</b>번, 바뀐 사람 <b>${total}</b>명${ch?` · 틀린 판결로 바뀐 사람 <b class="bad">${ch}</b>명`:''}</p><div class="se-fork"><p class="qk-tag se-who">${esc(f.who)}</p><p class="fi-lead">${esc(f.q)}</p><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div></div>`,`<div class="t4-stack"><p class="se-note">다음 반년 동안 그대로 가요</p>${root.VerdictFinale?.leave()||''}</div>`);
+  <p class="se-sum">판결 <b>${r.n}</b>번, 바뀐 사람 <b>${total}</b>명${ch?` · 잘못된 판결로 삶이 바뀐 사람 <b class="bad">${ch}</b>명`:''}</p><div class="se-fork"><p class="qk-tag se-who">${esc(f.who)}</p><p class="fi-lead">${esc(f.q)}</p><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div></div>`,`<div class="t4-stack"><p class="se-note">이번에 고르면 다음 반년 동안 바꿀 수 없어요</p>${root.VerdictFinale?.leave()||''}</div>`);
 }
 const forkNow=()=>{const s=season();return FORKS.find(f=>f.id===s.fork)||pickFork(s.k,s.last)};
 function pick(i){
@@ -80,7 +80,7 @@ function pick(i){
 }
 /* the next case, chosen here: a big pair first, then what is already on my desk, then the pair on the table */
 function options(){
- const db=S.realtimeInbox,off=(db?.offers||[]).filter(o=>o.status==='available'&&o.options?.length),card=(o,x,i)=>({title:x.title,tag:x.tag,hook:x.logline,big:!!o.special,slot:o.slot,opt:i});
+ const db=S.realtimeInbox,off=(db?.offers||[]).filter(o=>o.status==='available'&&o.options?.length),card=(o,x,i)=>({title:x.title,tag:x.tag,hook:x.logline,big:!!o.special,slot:o.slot,opt:i,arch:x.archetypeId||''});
  const full=openCases().length>=(root.VerdictDocket?.MAX_ACTIVE||5),sp=!full&&off.find(o=>o.special);if(sp)return sp.options.map((x,i)=>card(sp,x,i));
  const mine=openCases().filter(c=>c.generated).map(c=>({c,on:!!S.cases[c.id].trial4?.quick,h:root.VerdictHeat?.({category:c.contentPack?.category,title:c.name,tag:c.tag})||1})).sort((a,b)=>b.on-a.on||b.h-a.h).slice(0,2)
   .map(({c,on})=>({title:plain(c.name),tag:c.tag,hook:root.VerdictSheets?.hooks?.[c.contentPack?.archetypeId]||'',big:!!c.special,id:c.id,on}));
@@ -89,8 +89,7 @@ function options(){
 function nextCase(){
  if(S.ended)return root.VerdictFinale.open();if(S.turn?.d?.out)return root.VerdictMonth.hub();
  root.VerdictDocket?.sync();const L=options();if(!L.length){ui.modal=null;changeTab('courtList');return}
- const fill=x=>root.VerdictCurated?.fill?.(x,{A:'피고인',B:'상대방'})||x;
- modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">맞히면 신뢰가 크게 올라요. 틀리면 깎여요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
+ modal(L.some(o=>o.big)?'큰 사건이 왔어요':'다음 사건',`<i data-juice="evidence" hidden></i>${L.some(o=>o.big)?'<p class="small se-warn">사건을 맞게 판단하면 신뢰가 크게 올라요. 틀리면 신뢰가 떨어져요.</p>':''}<div class="qk-opts">${L.map((o,i)=>`<button class="qk-opt se-case ${o.big?'big':''}" style="--i:${i}" ${o.id?`data-action="openCase" data-id="${esc(o.id)}"`:`data-action="acceptDocket" data-slot="${esc(o.slot)}" data-opt="${o.opt}" data-arch="${esc(o.arch)}"`}><span><b>${o.big?'★ ':''}${esc(o.tag||'')}${o.on?' · 이어서':''}</b><span>${esc(o.title)}</span>${o.hook&&!/\{/.test(o.hook)?`<em>${esc(o.hook)}</em>`:''}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dismiss">잠시 쉬기</button>');
 }
 /* on the list: how far into the half-year, what is in force, and the seasons so far */
 function strip(){

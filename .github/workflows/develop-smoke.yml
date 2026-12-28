@@ -14,12 +14,10 @@ jobs:
           node-version: '22'
       - name: Validate bundled Javascript and case packs
         run: |
-          node --check shared_world.js
           node --check game_runtime.js
           node --check game_hearings.js
           node --check game_professions.js
           node --check game_ui.js
-          node --check chambers_art.js
           node --check trial_core.js
           node --check media_desk.js
           node --check trial_play.js
@@ -97,8 +95,6 @@ jobs:
         run: node tests/hearing-events.mjs
       - name: Evidence shapes and witness moments (visual review gallery)
         run: node tests/evidence-moments.mjs
-      - name: P4 two-judge shared-world browser UI (isolated data)
-        run: node tests/shared-world-ui.mjs
       - name: Run mobile viewport browser test
         run: node tests/browser-smoke.mjs
       - name: v6 features end to end (decision cases, witnesses, confrontation, face-off, bench, truth, experts, pressure, personnel season)

@@ -26,7 +26,6 @@ const DeepCaseEngine=(()=>{
  privacy:['정보유출 관련 혐의','정보 및 접근·전송 행위','해당 법률의 권한·보호요건','행위자 특정·고의','개인정보 보호법 등 적용 조문 확인 필요']
  };
  const SEX_SUB={0:['강간 혐의','폭행·협박과 행위의 관계','기소된 행위·행위자 특정','증거와 법률상 증명 기준','형법 제297조 관련'],1:['강제추행 혐의','문제 된 신체 접촉·행위자','폭행·협박 등 법률상 요건','증거 신빙성과 위법성 관련 쟁점','형법 제298조 관련'],2:['준강간 혐의','당시 피해자의 상태','그 상태를 이용한 행위인지','행위자 특정·고의 및 입증','형법 제299조 관련']};
- const COURT_ROLES=['법원 직원','판사','검사','변호사','수사관'];
  const identity=(p)=>({id:p.id||null,name:p.name,role:p.role,job:p.career||p.role,education:p.education||'',family:p.family||'',wealth:p.wealth??50,temperament:p.personality||'',goals:p.goals||['직장 유지','가족 보호'],status:p.socialStatus||'일반 시민',availability:p.schedule||'평일 직장 근무',relationships:p.relationships||'',memoryKeys:[]});
  const clip=(v,min,max)=>Math.max(min,Math.min(max,v));
  const choose=(arr,r)=>arr[Math.floor(r()*arr.length)];

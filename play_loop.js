@@ -1,6 +1,6 @@
 /* THE VERDICT v13.2 — the player's loop: a first trial one tap away, and something to show after a verdict.
  *  - firstCard(): until the first verdict, the court list opens with ONE recommended case (cover line + one button). The
- *    button opens the case and its first hearing in the scene-by-scene flow (S.timelineTrial). The six trial menus stay.
+ *    button opens the case and its first hearing at once.
  *  - share: a picture of the player's own decision. It says what the case was and what this judge decided — never the
  *    hidden truth, never a score, and never for sexual-offence cases. Nothing is sent anywhere unless the player shares it. */
 (()=>{
@@ -41,7 +41,7 @@ async function startFirst(el){
  const id=archOf(c),V=window.VerdictCurated;
  try{if(V?.cases?.[id]&&!V.isLoaded(id))await V.load(id)}
  catch(e){console.warn('first trial',e);el.disabled=false;el.removeAttribute('aria-busy');el.textContent='다시 시도하기';toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');return}
- S.timelineTrial=true;ui.caseId=c.id;ui.t4tab='case';ui.vsheet=null;save();changeTab('court');
+ ui.caseId=c.id;ui.t4tab='case';ui.vsheet=null;save();changeTab('court');
  TP()?.start?.();
 }
 

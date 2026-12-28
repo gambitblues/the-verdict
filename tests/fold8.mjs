@@ -29,11 +29,10 @@ const run=async([name,w,h])=>{
  else assert.ok(nav.w===w&&nav.b<=h+1&&nav.y>h-120,`${name}: the menu is at the bottom`);
  for(const b of await page.locator('.bottom-nav button').all()){const x=await b.boundingBox();assert.ok(x.height>=44&&x.y>=0&&x.y+x.height<=h+1,`${name}: menu button`)}
  const go=await box(page,'.pl-first [data-action="firstTrial"]');assert.ok(go.b<=(side?h:nav.y)+(h<700?260:1),`${name}: the first trial's button is on the first page (${Math.round(go.b)}/${h})`);
- await page.locator('[data-action="firstTrial"]').click();await page.waitForFunction(()=>/사건의 내막/.test(document.querySelector('#modal-root .modal')?.innerText||''));
- await fits('story');if(h>=600)await inView('#modal-root [data-do="storynext"]','story');
- await page.locator('#modal-root [data-do="stop"]').click();
+ await page.locator('[data-action="firstTrial"]').click();await page.waitForFunction(()=>{const t=S.cases[ui.caseId]?.trial4;return ui.tab==='court'&&t?.dates?.[t.day]!=null});
+ await fits('court');await page.evaluate(()=>{ui.modal=null;render()});
  for(const t of ['case','evidence','witness','orders']){
-  await page.evaluate(t=>{ui.modal=null;ui.sceneFlow=false;const x=S.cases[ui.caseId].trial4;x.cards=[];x.notices=[];ui.t4tab=t;render();scrollTo({top:0,behavior:'instant'})},t);await fits(t);
+  await page.evaluate(t=>{ui.modal=null;const x=S.cases[ui.caseId].trial4;x.cards=[];x.notices=[];ui.t4tab=t;render();scrollTo({top:0,behavior:'instant'})},t);await fits(t);
   const pg=await box(page,'.t4-page'),dock=await box(page,'.t4-dock');
   assert.ok(pg.y<=(side?20:h*(/large/.test(name)?.4:.36)),`${name}/${t}: the page starts high (${Math.round(pg.y)}/${h})`);
   if(dock)assert.ok(side?dock.b<=h+1&&dock.x>=nav.r:dock.b<=nav.y+1||dock.y>h,`${name}/${t}: the action bar is clear of the menu`);

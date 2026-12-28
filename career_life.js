@@ -25,8 +25,7 @@ const hashOf=v=>{let x=2166136261;for(const ch of String(v))x=Math.imul(x^ch.cha
 const pick=(arr,seed)=>arr[hashOf(seed)%arr.length];
 const P=(w,p)=>window.VerdictCurated?.particle?window.VerdictCurated.particle(w,p):w+p;
 const today=()=>window.VerdictCalendar?.today?.()??((S.week||0)*7);
-const shortName=c=>String(c?.name||'').split(' · ')[0].replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim();
-const given=n=>{n=String(n||'');return n.length>=3?n.slice(1):n};   // 정상봉 → 상봉
+const shortName=c=>String(c?.name||'').split(' · ')[0].replace(/\s*\(\d{4}[.\-]\d{1,2}[.\-]\d{1,2}\)/g,'').trim();   // 정상봉 → 상봉
 const careerYears=()=>Math.floor(today()/365);
 const mine=()=>(typeof completed==='function'?completed():[]).filter(c=>S.cases[c.id]?.trial4&&!S.cases[c.id].referred);
 
@@ -38,27 +37,27 @@ function candidates(){
  const add=(key,from,text,choices,extra={})=>{if(!NPC[from]||s.used[key])return;if(d-(s.last[from]??-999)<PERSON_GAP)return;out.push({key,from,text,choices,...extra})};
  const MEAL=[['yes','좋지. 시간 맞춰 보자.','그래, 날 잡아서 다시 연락할게.',{rel:3,memo:'식사하자는 말에 좋다고 답함 (아직 날짜는 정하지 않음)'}],['later','요즘 바빠서 다음에 보자.','알겠어. 바쁜 거 지나가면 꼭 보자.',{rel:0}]];
  // (D) years on the bench: once for each five years
- for(const n of [5,10,15,20,25,30,35,40])if(yrs>=n&&yrs<n+2)add('hyun-years-'+n,'hyun',pick([`야, 우리 판사 된 지 벌써 ${n}년이냐. 시간이 진짜 빠르다.`,`벌써 ${n}년 차네. 처음 발령받던 날이 엊그제 같은데.`],'yrs'+n),
-  [['warm','그러게. 그동안 고생 많았다.','너도. 앞으로도 잘 버텨 보자.',{rel:3,memo:`판사 ${n}년 차가 된 걸 함께 돌아봄`}],['joke','아직 갈 길 멀다.','ㅋㅋ 맞다. 정년까지 아직 한참이네.',{rel:1}]]);
- add('hyun-meal-'+Math.floor(d/240),'hyun','언제 밥 한번 먹자. 같은 법원인데 얼굴 보기가 쉽지 않네.',MEAL);
+ for(const n of [5,10,15,20,25,30,35,40])if(yrs>=n&&yrs<n+2)add('hyun-years-'+n,'hyun',pick([`야, 우리 판사 된 지 벌써 ${n}년이냐. 시간이 진짜 빠르다. 그동안 판사로 일해 보니 어때?`,`벌써 ${n}년 차네. 처음 발령받던 날이 엊그제 같은데. 그동안 판사로 일해 보니 어때?`],'yrs'+n),
+  [['warm','그러게. 그동안 고생 많았다.','너도. 앞으로도 잘 버텨 보자.',{rel:3,memo:`판사 ${n}년 차가 된 걸 함께 돌아봄`}],['joke','정년까지 아직 한참 남았지.','ㅋㅋ 맞다. 정년까지 아직 한참이네.',{rel:1}]]);
+ add('hyun-meal-'+Math.floor(d/240),'hyun','같은 법원인데 얼굴 보기가 쉽지 않네. 언제 밥 한번 먹을래?',MEAL);
  // an important verdict of mine (importance 4~5, in the last two game weeks)
  const big=done.filter(c=>(c.importance||3)>=4&&(S.week-(S.cases[c.id].closedWeek??-99))<=2).slice(-1)[0];
- if(big)add('big-'+big.id,'senior',`오늘 선고한 '${shortName(big)}' 건 소식 들었어. 쉽지 않은 사건이었을 텐데 고생했어.`,
-  [['thanks','감사합니다, 선배님.','그래. 다음 사건도 지금처럼만 해.',{rel:2}],['ask','선배님이라면 어떻게 보셨을지 궁금해요.','판결은 맡은 판사가 하는 거지. 기록 꼼꼼히 본 게 보이더라.',{rel:3,memo:`'${shortName(big)}' 판결 뒤 선배와 이야기함`}]],{caseId:big.id});
+ if(big)add('big-'+big.id,'senior',`오늘 선고한 '${shortName(big)}' 건 소식 들었어. 쉽지 않은 사건이었을 텐데 고생했어. 판결하고 나니 마음이 좀 놓여?`,
+  [['thanks','감사합니다, 선배님.','그래. 다음 사건도 지금처럼만 해.',{rel:2}],['ask','선배님 생각도 듣고 싶어요.','판결은 맡은 판사가 하는 거지. 기록 꼼꼼히 본 게 보이더라.',{rel:3,memo:`'${shortName(big)}' 판결 뒤 선배와 이야기함`}]],{caseId:big.id});
  // a decided appeal of my case
  const ap=done.find(c=>S.cases[c.id].appeal?.status==='decided'&&!s.used['ap-'+c.id]);
  if(ap){const r=S.cases[ap.id].appeal.result||{},changed=r.npc?r.changed:r.label&&r.label!==S.cases[ap.id].trial4?.final?.label;
-  add('ap-'+ap.id,'hyun',`'${shortName(ap)}' 항소심 결과 나왔더라. ${changed?'1심이랑 결론이 달라졌던데, 너무 마음 쓰지 마. 그게 항소심이 있는 이유니까.':'1심 판결 그대로 갔더라. 고생한 보람 있네.'}`,
-   [['ok','그래, 고맙다.','언제든.',{rel:2}],['fine','판결은 판결로 말하는 거지 뭐.','멋있는 척은. ㅋㅋ',{rel:1}]],{caseId:ap.id})}
+  add('ap-'+ap.id,'hyun',`'${shortName(ap)}' 항소심 결과 나왔더라. ${changed?'1심이랑 결론이 달라졌던데, 너무 마음 쓰지 마. 그래서 1심 판결을 다시 살펴보는 거니까. 항소심 결과를 보니 어때?':'1심 판결 그대로 갔더라. 고생한 보람 있네. 항소심 결과를 보니 어때?'}`,
+   [['ok','그래, 고맙다.','언제든.',{rel:2}],['fine','내 생각은 판결문에 다 썼어.','멋있는 척은. ㅋㅋ',{rel:1}]],{caseId:ap.id})}
  // someone from my bench moved on
  const b=window.VerdictV6?.bench?.(),gone=(b?.alumni||[]).slice(-1)[0];
- if(gone&&NPC[gone.id]&&gone.now!=='정년퇴직')add('move-'+gone.id+'-'+gone.year,gone.id,`부장님, 이번 인사로 ${gone.now}${/[가-힣]$/.test(gone.now)?P(gone.now,'으로').slice(gone.now.length):'로'} 가게 됐습니다. 그동안 많이 배웠습니다.`,
-  [['bless','새 자리에서도 잘할 거예요.','감사합니다. 종종 연락드리겠습니다.',{rel:4,memo:`${gone.now}${P(gone.now,'으로').slice(gone.now.length)} 옮기며 인사함`}],['short','고생 많았어요.','네, 건강하세요.',{rel:1}]]);
+ if(gone&&NPC[gone.id]&&gone.now!=='정년퇴직')add('move-'+gone.id+'-'+gone.year,gone.id,`부장님, 이번 인사로 ${gone.now}${/[가-힣]$/.test(gone.now)?P(gone.now,'으로').slice(gone.now.length):'로'} 가게 됐습니다. 그동안 많이 배웠습니다. 새 자리에서도 잘할 수 있겠죠?`,
+  [['bless','새 자리에서도 잘할 거예요.','감사합니다. 종종 연락드리겠습니다.',{rel:4,memo:`${gone.now}${P(gone.now,'으로').slice(gone.now.length)} 옮기며 인사함`}],['short','그동안 고생 많았어요.','네, 건강하세요.',{rel:1}]]);
  // a research group, now and then
- if(done.length>=3)add('study-'+Math.floor(d/365),'senior','다음 달에 법원 안에서 형사법 연구 모임 있어. 시간 되면 와. 발표는 안 해도 돼.',
+ if(done.length>=3)add('study-'+Math.floor(d/365),'senior','다음 달에 법원에서 형사법 연구 모임이 있어. 발표는 안 해도 돼. 시간 되면 모임에 올래?',
   [['go','가 보겠습니다.','그래, 자리 하나 맡아 둘게.',{rel:3,memo:'연구 모임에 가겠다고 답함 (아직 다녀오지 않음)'}],['skip','이번엔 어려울 것 같습니다.','그래, 다음 기회에.',{rel:0}]]);
  // a plain hello from the old classmate (rare)
- if(d>60)add('hyun-hi-'+Math.floor(d/150),'hyun',pick(['오늘 재판 길었다. 너는 어땠어?','점심에 법원 앞 국숫집 갔는데 너 생각나더라. 연수원 때 자주 갔잖아.','요즘 날씨 왜 이러냐. 감기 조심해라.','기록 보다가 눈이 침침하다. 너도 쉬엄쉬엄 해.'],'hi'+Math.floor(d/150)),
+ if(d>60)add('hyun-hi-'+Math.floor(d/150),'hyun',pick(['오늘 재판 길었다. 너는 오늘 하루 어땠어?','점심에 법원 앞 국숫집 갔는데 너 생각나더라. 연수원 때 자주 갔잖아. 너는 오늘 하루 어땠어?','요즘 날씨가 참 이상하네. 감기 조심해라. 너는 오늘 하루 어땠어?','기록 보다가 눈이 침침하다. 너도 쉬엄쉬엄 해. 너는 오늘 하루 어땠어?'],'hi'+Math.floor(d/150)),
   [['reply','나도 오늘 하루 길었다.','ㅋㅋ 다들 똑같구나. 힘내자.',{rel:2}],['short','ㅇㅇ 너도.','오케이.',{rel:1}]]);
  return out;
 }
@@ -90,9 +89,9 @@ function judgeProfile(){
  const r=n?{ev:ev?strict/ev:0,q:heard/n,o:orders/n,c:cites/n}:null;
  const top=Object.entries(field).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
  const lines=r&&n>=5?{
-  evidence:r.ev>=0.25?'신중 — 흠이 있는 자료는 빼거나 조건을 붙임':r.ev>=0.1?'보통':'폭넓게 받아들이는 편',
-  trial:r.o>=1.5?'추가 심리를 자주 명함':r.o>=0.6?'필요할 때 추가 심리':'제출된 기록 중심',
-  witness:r.q>=8?'증인 신문을 충분히 함':r.q>=4?'핵심만 신문':'신문을 짧게 함',
+  evidence:r.ev>=0.25?'문제가 있는 자료는 빼거나 조건을 정해 사용함':r.ev>=0.1?'보통':'폭넓게 받아들이는 편',
+  trial:r.o>=1.5?'재판에서 더 확인하라고 자주 지시함':r.o>=0.6?'필요할 때만 재판에서 더 확인함':'제출된 기록 중심',
+  witness:r.q>=8?'증인에게 충분히 질문함':r.q>=4?'핵심만 신문':'증인에게 짧게 질문함',
   reasons:r.c>=3?'근거를 여럿 들어 판결함':r.c>=2?'근거 중심':'핵심 근거만 듦',
   field:top}:null;
  const title=!lines?'':r.ev>=0.25&&r.c>=2?'증거와 절차에 엄격한 법관':r.o>=1.5?'사실을 끝까지 확인하는 법관':r.q>=8?'법정 진술을 꼼꼼히 듣는 법관':'기록을 균형 있게 보는 법관';
@@ -103,8 +102,8 @@ function profileHtml(){
  if(!p.lines)return `<section class="tv-career-review cl-profile"><h3>판단 성향</h3><p class="muted small">판결이 5건 이상 쌓이면 어떤 법관으로 일해 왔는지 정리돼요. 지금 ${p.n}건.</p></section>`;
  const L=p.lines;
  return `<section class="tv-career-review cl-profile"><h3>법관 ${careerYears()+1}년 차 · 판단 성향</h3><p><b>${esc(p.title)}</b></p><ul class="small">
-  <li>증거능력 검토: ${esc(L.evidence)}</li><li>재판 진행: ${esc(L.trial)}</li><li>증인 신문: ${esc(L.witness)}</li><li>판결 이유: ${esc(L.reasons)}</li><li>주로 맡은 분야: ${esc(L.field)}</li></ul>
-  <p class="muted small">판결 ${p.n}건의 기록에서 정리했어요. 성향은 평가 점수가 아니에요.</p></section>`;
+  <li>자료를 증거로 쓸 수 있는지 판단하는 방식: ${esc(L.evidence)}</li><li>재판 진행: ${esc(L.trial)}</li><li>증인 신문: ${esc(L.witness)}</li><li>판결 이유: ${esc(L.reasons)}</li><li>주로 맡은 분야: ${esc(L.field)}</li></ul>
+  <p class="muted small">판결 ${p.n}건의 재판 기록을 바탕으로 정리했어요. 성향에는 따로 점수를 매기지 않아요.</p></section>`;
 }
 
 /* ---------- 5. 5년 회고 (a snapshot taken when the five years are reached) ---------- */
@@ -144,10 +143,10 @@ function afterHtml(){
 
 /* ---------- 6. 쟁점 태그 (foundation) ---------- */
 const TAGS=[['digital_evidence','영상·디지털 기록이 무엇을 보여 주는지',/CCTV|영상|블랙박스|디지털|포렌식|메시지|로그|녹음|녹화|단말/],
- ['identity','그 사람이 누구였는지 알아보는',/신원|식별|목격|지문|DNA|얼굴|누구/],
+ ['identity','그 사람이 누구였는지',/신원|식별|목격|지문|DNA|얼굴|누구/],
  ['causation','결과가 무엇 때문에 생겼는지',/인과|원인|사망|결과|때문/],
  ['intent','일부러 한 일이었는지',/고의|일부러|의도|미필/],
- ['procedural_fairness','증거를 얻은 절차가 적법했는지',/위법|영장|압수|절차|동의 없이/],
+ ['procedural_fairness','법을 지켜 증거를 모았는지',/위법|영장|압수|절차|동의 없이/],
  ['credibility','진술을 얼마나 믿을 수 있는지',/진술|증언|기억|번복/]];
 const tagCache=new Map();
 const tagText=a=>{const ix=window.VERDICT_CURATED_INDEX?.[a.id];return [a.title,a.legal,a.tag,ix?.logline,ix?.summary,!ix&&window.VerdictMatchPlay?.logline?.(a.id)].filter(Boolean).join(' ')};
@@ -169,7 +168,7 @@ function echo(c){
  if(!c||S.cases[c.id]?.verdict)return '';const tags=tagsOf(c);if(!tags.length)return '';
  const arch=c.contentPack?.archetypeId,past=mine().filter(x=>x.contentPack?.archetypeId!==arch&&(S.week-(S.cases[x.id].closedWeek||S.week))>=52);
  for(const [k,label] of TAGS){if(!tags.includes(k))continue;const old=past.find(x=>tagsOf(x).includes(k));
-  if(old)return `<p class="cl-echo small">📎 예전에 다룬 쟁점 · '${esc(shortName(old))}'(${esc(typeof day==='function'?day(S.cases[old.id].closedWeek).slice(0,4):'')})에서도 ${esc(label)}${label.endsWith('는')?' 문제':'가 문제'}였어요. 사건이 다르니 그때와 같은 결론일 필요는 없어요.</p>`}
+  if(old)return `<p class="cl-echo small">📎 예전에 다룬 쟁점 · '${esc(shortName(old))}'(${esc(typeof day==='function'?day(S.cases[old.id].closedWeek).slice(0,4):'')})에서도 ${esc(label)}${label.endsWith('는')?' 문제':'가 문제'}였어요. 사건이 다르니 같은 결론을 내리지 않아도 돼요.</p>`}
  return '';
 }
 

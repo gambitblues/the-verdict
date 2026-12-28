@@ -62,12 +62,12 @@ const CasePackEngine=(()=>{
   const existing=new Set(list.filter((p,i)=>i!==idx).flatMap(p=>(p.archetypes||[]).map(a=>a.id)));
   const collisions=pack.archetypes.filter(a=>existing.has(a.id)).map(a=>a.id);
   if(collisions.length)return {ok:false,errors:['다른 팩의 사건 원형 ID와 충돌: '+collisions.slice(0,5).join(', ')],warnings:[]};
-  const value=JSON.parse(JSON.stringify(pack));value.enabled=idx<0?true:list[idx].enabled!==false;
+  const value=JSON.parse(JSON.stringify(pack));value.enabled=idx<0?!(save.packOff||[]).includes(pack.packId):list[idx].enabled!==false;
   if(idx<0)list.push(value);else list[idx]=value;
   save.removedPackIds=(save.removedPackIds||[]).filter(id=>id!==pack.packId);
   return {...result,installed:idx>=0?'updated':'new'};
  }
- function setEnabled(save,id,enabled){const pack=(save.casePacks||[]).find(p=>p.packId===id);if(!pack)return false;pack.enabled=!!enabled;return true;}
+ function setEnabled(save,id,enabled){const pack=(save.casePacks||[]).find(p=>p.packId===id);if(!pack)return false;pack.enabled=!!enabled;save.packOff=(save.packOff||[]).filter(x=>x!==id);if(!enabled)save.packOff.push(id);return true;}
  function remove(save,id){let arr=save.casePacks||[],i=arr.findIndex(p=>p.packId===id);if(i<0)return false;arr.splice(i,1);return true;}
  function pool(save){return (save.casePacks||[]).filter(p=>p.enabled!==false).flatMap(pack=>(pack.archetypes||[]).map(a=>({pack,a})));}
  function choose(save,random){const a=pool(save);return a.length?a[Math.floor(random()*a.length)]:null;}
