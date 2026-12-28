@@ -13,7 +13,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
  assert.deepEqual(await p.evaluate(()=>['munjeong','sangwoo','chaewon'].map(i=>S.turn.k.met[i])),[1,1,1]);await p.evaluate(()=>{S.turn.k.met.eunbyeol=1;S.turn.k.v.eunbyeol??=36});
  /* my people */
  await p.evaluate(()=>document.querySelector('.mo-hub').scrollIntoView());await shot('home');await tap('knOpen');await look(/매력[\s\S]*사람들이 말하는 나[\s\S]*엄마[\s\S]*동생/);await shot('fam');
- for(const w_ of ['mom','sib']){await tap('knCall',`[data-k="${w_}"]`);await look();await tap('knOpen');assert.ok(await p.locator(`[data-action="knCall"][data-k="${w_}"]`).isDisabled());await tap('knMeal',`[data-k="${w_}"]`);await look();await tap('knOpen')}await tap('knCheck');await look(/검진/);await tap('knOpen');
+ for(const w_ of ['mom','sib']){await tap('knCall',`[data-k="${w_}"]`);await look();await tap('knOpen');assert.ok(await p.locator(`[data-action="knCall"][data-k="${w_}"]`).isDisabled());await tap('knMeal',`[data-k="${w_}"]`);await look();await tap('knOpen')}await tap('paOpen');await look(/엄마 건강[\s\S]*건강검진/);await tap('paDo','[data-k="check"]');await look(/검진/);await tap('paOpen');assert.ok(await p.locator('[data-action="paDo"][data-k="check"]').isDisabled());await tap('knOpen');
  for(const t of ['love','pal','mate']){await tap('knTab',`[data-k="${t}"]`);await look();await shot(t)}
  /* spending is seen */
  const hand=()=>p.evaluate(()=>S.turn.kn.hand);const h0=await hand();await q('bkbill','team1');await p.locator('[data-action="bkBill"]').first().click();assert.ok(await hand()>h0);

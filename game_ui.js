@@ -202,7 +202,7 @@ tabletInner=function(){
  if(ui.tabletTab==='notes')ui.tabletTab='news';
   if(ui.tabletTab==='social')ui.tabletTab='news';
  if(ui.tabletTab==='career')return careerChronicle();
- if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2><p class="muted small">가상 언론사 20곳의 사건별 보도. 각 기사는 게임 내 사건에 기반합니다.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
+ if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2><p class="muted small">언론사 이름은 실제지만 기사와 사건은 모두 지어낸 이야기예요.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
  if(ui.tabletTab==='social')return '<h2>시민광장 · 여론</h2><p class="muted small">가상 이용자들의 의견입니다. 댓글 수나 여론은 증거가 아닙니다.</p>'+(window.VerdictMedia?.socialFeed(90)||'');
  if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 계정 간 클라우드 동기화는 아직 지원하지 않습니다.</p>';
  return tabletBase();
