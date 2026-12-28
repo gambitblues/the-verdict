@@ -18,6 +18,9 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';import {readFileSync} from 'node:fs';
+/* a career goes over the wire in its small form (save_store.js wire) */
+const plain=(c=>{vm.createContext(c);vm.runInContext(readFileSync('save_store.js','utf8')+';globalThis.D=VerdictStore.decode',c);return c.D})({addEventListener(){},setTimeout,clearTimeout,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Int32Array});
 const base=process.cwd();
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}
@@ -156,7 +159,8 @@ try{
  await p2.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'))});await new Promise(r=>setTimeout(r,800));
  await page.locator('#verdict-login [data-a="n"]').waitFor({timeout:30000});await page.locator('#verdict-login [data-a="n"]').click();
  await page.waitForFunction(()=>true);await new Promise(r=>setTimeout(r,800));
- assert.ok(serverBackups.some(b=>/태블릿 판사 2/.test(b.data)),'the tablet\'s newer save was kept on the server before the phone\'s replaced it');
+ const kept=serverBackups.map(b=>plain(b.data));
+ assert.ok(kept.some(x=>/태블릿 판사 2/.test(x)),'the tablet\'s newer save was kept on the server before the phone\'s replaced it');
  // bring the tablet's record back from the server's backups (profile screen → 보관된 기록)
  await page.reload({waitUntil:'networkidle'});await loaded(page,'휴대폰 판사 2');
  await page.locator('#verdict-entry [data-vl="bk"]').click();await page.locator('#verdict-login [data-i="0"]').waitFor();
@@ -164,7 +168,7 @@ try{
  const idx=await page.evaluate(()=>[...document.querySelectorAll('#verdict-login [data-i]')].findIndex(b=>/태블릿 판사 2/.test(b.textContent)&&/서버/.test(b.textContent)));
  await page.locator(`#verdict-login [data-i="${idx}"]`).click();await page.locator('#verdict-login [data-a="y"]').click();
  await page.waitForLoadState('networkidle');await loaded(page,'태블릿 판사 2');
- assert.match(cloud.get('uid-a:1').data,/태블릿 판사 2/,'the restored record is uploaded');
+ assert.match(plain(cloud.get('uid-a:1').data),/태블릿 판사 2/,'the restored record is uploaded');
  assert.ok((await backups(page)).filter(b=>b.kind==='replaced').length>=2,'the record it replaced was kept first');
  await ctx2.close();
  console.log('  ✓ two devices: no silent overwrite; the player picks; the other side is backed up and can be restored');
@@ -207,7 +211,7 @@ try{
  if(await p5.locator('#verdict-login [data-a="y"]').count())await p5.locator('#verdict-login [data-a="y"]').click();
  await loaded(p5,'다른 기기 판사');await p5.waitForLoadState('networkidle');
  await p5.evaluate(()=>{save();VerdictStore.flush()});await new Promise(r=>setTimeout(r,500));
- assert.match(cloud.get('uid-b:1').data,/다른 기기 판사/,'the newer save from the other device was not overwritten by the older game in memory');
+ assert.match(plain(cloud.get('uid-b:1').data),/다른 기기 판사/,'the newer save from the other device was not overwritten by the older game in memory');
  await ctx5.close();
  console.log('  ✓ back online: a newer cloud save restarts the game on it, never overwritten by the old one in memory');
 
@@ -235,7 +239,7 @@ try{
  assert.match(await g.locator('#verdict-login').innerText(),/손님 판사/,'a first login offers to move the guest career');
  await g.locator('#verdict-login [data-a="n"]').click();await loaded(g);
  assert.notEqual(await g.evaluate(()=>S.name),'손님 판사','the account does not get the guest career it did not take');
- assert.equal(cloud.has('uid-a:1')&&cloud.get('uid-a:1').data.includes('손님 판사'),false,'the guest career never reaches the cloud');
+ assert.equal(cloud.has('uid-a:1')&&plain(cloud.get('uid-a:1').data).includes('손님 판사'),false,'the guest career never reaches the cloud');
  // a signed-in reset keeps the current career on this device and on the server before starting over
  await g.locator('#verdict-entry #profile-reset').click();await g.locator('[data-reset-confirm]').click();
  for(let i=0;i<100&&!serverBackups.some(b=>b.user_id==='uid-a'&&b.reason==='reset');i++)await new Promise(r=>setTimeout(r,100));
