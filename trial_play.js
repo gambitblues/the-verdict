@@ -1044,7 +1044,8 @@ function askRequests(force){
    ui.t4ev=null;
    toast(`${toWord(c,card.by)} · 새 증거 제출: ${filed.title}`);
   }
-  save();return askNotices(false);
+  /* the paper is in (or was in already): the page behind still says there is something to answer, so it is drawn again */
+  save();const told=askNotices(false);if(!told&&!ui.modal)render();return told;
  }
  const left=t.cards.filter(pend).length;
  modal(`${cardText(card,t,c).who}가 일어섭니다`,`${juice('objection')}${timelineOn()?tip('objection'):''}<p class="muted small">${card.live?(liveWhen(card)==='before'?'증인이 답하기 전에 이의가 나왔습니다. 지금 정해 주세요.':'증인의 답을 두고 이의가 나왔습니다. 지금 정해 주세요.'):`${session(c,t.day)}을 시작하기 전에 신청${left>1?` ${left}건`:''}에 답해 주세요.`}</p>${cardBlock(card,t,c)}`,

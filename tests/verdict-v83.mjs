@@ -50,16 +50,22 @@ try{
  const own=await page.locator('.t4-q.order').allInnerTexts();
  assert.ok(own.some(t=>/4층 복도 영상/.test(t)),'the sheet\'s own order wording');
  assert.equal(await U.order(page.locator('.t4-q.order').filter({hasText:'4층 복도 영상'}).first()),1);
+ /* v16.3.1: always the harder way — the order is put off once, and meanwhile the other side files a paper that is already in court
+  * (its button used to stay on the page and the hearing could not be ended) */
+ await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4,o=t.courtOrders[0],lc=NPC[t.opponent]?.legalCareer,sk=lc?Math.round((lc.trialSkill+lc.evidenceSkill)/2):55;for(let i=0;i<9000;i++){const sd='f'+i;if(VerdictTrialCore.orderOutcome({type:o.type,to:o.to,crim:true,has:true,skill:sk,delayed:false},sd+':order:'+o.key+':'+o.due)==='late'){t.seed=sd;return}}});
  await U.tab('case');await U.endSession();await page.evaluate(()=>{S.cases[ui.caseId].trial4.nextAt=0;render()});
  await U.tab('case');await U.openSession();
  // The court may grant a one-hearing delay even when the world's fixed result is 'done'.
  // Assert that a delay is truly pending (not a lost order), then finish the next hearing.
  let orderState=await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4,o=t.courtOrders[0];return {day:t.day,due:o?.due,status:o?.status,outcome:o?.outcome,delayed:o?.delayed}});
+ assert.equal(orderState.outcome,null,'the delay was made to happen');
  if(orderState.outcome===null){
   assert.equal(orderState.status,'pending','a null order outcome must still be pending');
   assert.equal(orderState.delayed,true,'the order must be explicitly marked delayed');
   assert.equal(orderState.due,orderState.day+1,'a late order must be due the next hearing');
-  await U.tab('case');await U.endSession();await page.evaluate(()=>{S.cases[ui.caseId].trial4.nextAt=0;render()});
+  /* the other side may have filed something meanwhile: it is answered first, then the hearing can end */
+  let ended=false;for(let i=0;i<4&&!ended;i++){await U.tab('case');ended=await U.endSession();const go=page.locator('.t4-dock [data-go="requests"]');if(!ended&&await go.count()){await go.click();await U.settle()}}assert.ok(ended,'the second hearing ends');
+  await page.evaluate(()=>{S.cases[ui.caseId].trial4.nextAt=0;render()});
   await U.tab('case');await U.openSession();
   orderState=await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4,o=t.courtOrders[0];return {day:t.day,due:o?.due,status:o?.status,outcome:o?.outcome,delayed:o?.delayed}});
  }
