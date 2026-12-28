@@ -304,7 +304,7 @@
 }
 .mo-acts small {
   color: #a9b3c4;
-  font-size: 11px;
+  font-size: 12px;
 }
 .mo-acts button:active:not(:disabled) {
   transform: translateY(2px);
@@ -395,7 +395,7 @@
 }
 .mo-top small {
   color: #b8c1d0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .mo-top b {
   color: #fbf4e4;
@@ -429,7 +429,7 @@
 .mo-stats small {
   margin-top: 1px;
   color: #bcc5d4;
-  font-size: 11px;
+  font-size: 12px;
 }
 .mo-stats i {
   height: 5px;
