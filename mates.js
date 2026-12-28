@@ -9,7 +9,7 @@
  * Pure rules first (tests/mates.test.cjs). Saved in S.turn.hm = {v:{id}, s:{id}, x:{id}, seen:{id: future}, lent:[], f:{id, st: secret·wait·on·end·none, r:{}}, debt} */
 (root=>{'use strict';
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
-const PLACE={home:['우리 집',21,30],school:['학교',55,16],read:['독서실',79,30],aca:['학원',80,53],snack:['분식집',21,53],gym:['체육관',50,40],pc:['PC방',22,76],park:['공원',57,78]};
+const PLACE={home:['우리 집',21,30],school:['학교',62,17],read:['독서실',79,30],aca:['학원',80,53],snack:['분식집',21,53],gym:['체육관',50,40],pc:['PC방',22,76],park:['공원',57,78]};
 /* [name, what it is, price a time (만원), how much quicker, times a page of the calendar, whom it teaches: pick · low · two] */
 const LESSON={net:['인터넷 강의','집에서 봐요. 원하는 과목을 골라요',4,1.25,9,'pick'],one:['단과 학원','제일 약한 과목 하나를 봐줘요',20,1.55,3,'low'],all:['종합 학원','약한 과목 둘을 한 번에 봐줘요',45,1.1,2,'two'],tutor:['대학생 과외','한 과목을 옆에서 가르쳐요',50,2,2,'pick'],pro:['전문 과외','이름난 선생님. 한 달 월급만큼 비싸요',120,2.7,1,'pick']};
 /* what each kind of home can pay in one page of the calendar without borrowing */
