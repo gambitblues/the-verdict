@@ -42,7 +42,7 @@ assert.equal(A.ageOf({age:0}),0);
 assert.equal(A.ageOf({}),45);
 assert.equal(A.female('hyun',{gender:'여성'}),false);
 assert.match(read('game_runtime.js'),/hyun:\{name:'김현우',gender:'남'/);
-assert.equal(A.judgeSrc({gender:'feminine',ink:'2'}),'./art/people/j-f2.webp');
+assert.equal(A.judgeSrc({gender:'feminine',ink:'2'}),'./art/judge/f2.webp');
 assert.equal(A.judgeSrc({gender:'masculine'}),'');
 const p={avatarSeedId:'saved',gender:'여',age:40};
 assert.equal(file('personA',p),file('personB',p));

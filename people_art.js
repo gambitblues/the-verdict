@@ -46,7 +46,7 @@ function allocate(cast,reserved=[]){
 }
 function judgeSrc(g){
  if(!g||!['0','1','2'].includes(g.ink))return '';
- return path('j-'+(g.gender==='feminine'?'f':'m')+g.ink);
+ return './art/judge/'+(g.gender==='feminine'?'f':'m')+g.ink+'.webp';   // the player's own face, nobody else's
 }
 /* The 20 reporters are not NPCs until their card is opened, but they appear in the 인맥 list, as bylines and in messages.
  * They are cast once, together, in id order, so a reporter has one face everywhere and no two share one while faces last. */
