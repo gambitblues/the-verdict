@@ -113,7 +113,7 @@ const ARCS=[
  ['나도 못 한 말이 있다고 한다‖frank','insight',48,'둘 다 숨긴 말이 비슷했습니다. 웃을 일이 아닌데 웃음이 났습니다.','내 얘기가 나오자 {N}의 얼굴이 하얘졌습니다. 괜히 말했습니다.'],
  ['부부 상담을 같이 받는다‖ask',0,320,'상담사가 모래시계를 놓고 한 사람씩 말하게 했습니다. 모래가 다 떨어질 때까지 {N}의 말을 들은 건 처음이었습니다.']],
  c:[['같은 집에 삽니다. 서로 예의 바릅니다. 그게 제일 무섭습니다.',{heart:-5,stress:16},{love:-22}],['세 줄은 끝내 못 지웠습니다. 그 세 줄은 그냥 우리 집 버릇으로 하기로 했습니다.',{heart:6,stress:-4},{love:9}],['{N|이} 새 편지를 줬습니다. 첫 줄은 ‘이 말은 해도 끝이 아니다’였습니다. 이번에는 끝까지 읽었습니다.',{heart:11,stress:-13},{love:22,m:'vow'}]]},
-{id:'apart',d:'love',w:{w:1,r:[60,320]},g:[6,14],n:'열한 시간의 시차',a:['{N|이} 외국에서 꼭 하고 싶던 일을 제안받았습니다. 삼 년입니다. 합격 편지를 식탁에 놓고 내 표정을 봅니다.','뭐라고 할까요?',
+{id:'apart',d:'love',w:{w:1,r:[60,320]},g:[6,30],alt:{not:1,x:'{N|이} 돌아오며 상자를 하나 부쳤습니다. 우리가 화면 앞에서 같이 밥을 먹을 때 쓰던 그릇이었습니다. 짝이 맞게 두 개였습니다.'},n:'열한 시간의 시차',a:['{N|이} 외국에서 꼭 하고 싶던 일을 제안받았습니다. 삼 년입니다. 합격 편지를 식탁에 놓고 내 표정을 봅니다.','뭐라고 할까요?',
  ['가라고 한다‖care','heart',44,'{N|이} 울면서 가방을 쌌습니다. 가방 안에 내 잠옷이 하나 들어 있었습니다.','가라고 했는데 목소리가 갈라졌습니다. {N|이} 비행기에서 내내 그 목소리를 생각했답니다.'],
  ['내가 어떨 것 같은지 솔직히 말한다‖frank','insight',44,'외로울 거라고 했습니다. {N|이} 고개를 끄덕였습니다. “그럼 둘 다 외롭자. 같이.”','말하다 보니 가지 말라는 말이 돼 버렸습니다. {N|이} 편지를 접었습니다.'],
  ['같이 갈 방법을 찾아본다‖check','law',52,'두 달은 내가 가고 두 달은 {N|이} 오는 표를 만들었습니다. 비행기표값이 꽤 나갑니다.','찾아본 방법이 하나씩 막혔습니다. 떠나는 날이 먼저 왔습니다.']],
@@ -436,14 +436,14 @@ function show(q){const t=R(),N=Mo().STAT,st=T().st;
  const c=t.cur,a=c&&byId(c.id);if(!a)return skip();if(c.s===2)return ending(a,c);
  const [x,ask,...o]=c.s?a.b:a.a,say=c.s?x[c.v?0:1]:x;
  modal(a.n,`${J(c.s?'witness':'flip')}<div class="cs-top"><b>${FIELD[a.d]}</b><span>${[0,1,2].map(i=>`<i class="${i<=c.s?'on':''}"></i>`).join('')}</span></div><p class="fi-lead">${esc(words(say+'‖'+ask))}</p><div class="qk-opts">${o.map((w,i)=>opt(i,w[0],w[1]?`${N[w[1]][0]} ${st[w[1]]} · 될 확률 ${Math.round(oddsOf(st,w)*100)}%`:w[2]?won(price(w[2])):'')).join('')}</div>`,'<span hidden></span>')}
-function ending(a,c){const t=R(),[x,fx,z={}]=a.c[c.v];Ds().state().q.shift();if(z.c){const n=Math.round(z.c*pay());S.cash+=n;root.VerdictBook?.line?.('etc',n);Ci()?.owe?.()}
+function ending(a,c){const t=R();let [x,fx,z={}]=a.c[c.v];if(a.alt&&c.v===2&&c.p!==a.alt.not)x=a.alt.x;Ds().state().q.shift();if(z.c){const n=Math.round(z.c*pay());S.cash+=n;root.VerdictBook?.line?.('etc',n);Ci()?.owe?.()}
  const k=T().k;if(z.m)t.mk[z.m]=T().m;if(z.hp)T().hp=cap((T().hp??80)+z.hp,5,100);if(z.love)root.VerdictLove?.warm?.(z.love);if(z.kid&&k?.child)k.child.b=cap((k.child.b||50)+z.kid,0,100);if(z.pal)Ci()?.bump?.(k,z.pal[0],z.pal[1],T().m);
  const d=Mo().change(T().st,endOf(fx),.25);t.cur=null;t.at=rel()+restOf(seed(),t.done.length);Ci()?.note(a.n);save();
  modal(a.n,`${J(c.v===2?'verdict':c.v?'echo':'flip')}<div class="cs-top"><b>${FIELD[a.d]}</b><span><i class="on"></i><i class="on"></i><i class="on"></i></span></div>${quote(words(x))}${z.c?`<p class="cr-result">${won(Math.abs(z.c*pay()))}을 ${z.c>0?'벌었습니다':'잃었습니다'}.</p>`:''}${FX(d)}`,next())}
 function choose(i){const t=R(),q=Ds().state().q[0];if(!/^ar/.test(q?.[1]||''))return;
  if(q[1]==='arback'){const e=ECHO.find(e=>e[0]===q[2]),o=e?.[4+i];if(!o)return;Ds().state().q.shift();const d=Mo().change(T().st,o[2],.6);Ci()?.note(e[1]);save();return modal(e[1],`${J('echo')}${quote(words(o[1]))}${FX(d)}`,next())}
  const c=t.cur,a=c&&byId(c.id),o=a&&c.s<2&&(c.s?a.b:a.a)[2+i];if(!o)return;const ok=!o[1]||hash(seed(),'aro',c.id,c.s,i,T().m)<oddsOf(T().st,o);Ds().state().q.shift();if(!o[1]&&o[2]){const n=price(o[2]);S.cash-=n;root.VerdictBook?.line?.('etc',-n);Ci()?.owe?.()}
- c.v=step(c.v,c.s,o,ok);c.at=T().m+a.g[c.s];c.s++;const d=Mo().change(T().st,!o[1]?{stress:4}:ok?{[o[1]]:4,stress:3}:{[o[1]]:-3,stress:9},.25);save();
+ if(c.s===1)c.p=i;c.v=step(c.v,c.s,o,ok);c.at=T().m+a.g[c.s];c.s++;const d=Mo().change(T().st,!o[1]?{stress:4}:ok?{[o[1]]:4,stress:3}:{[o[1]]:-3,stress:9},.25);save();
  modal(a.n,`${J(ok?'echo':'flip')}${o[1]?`<p class="qk-tag ${ok?'good':'bad'}">${ok?'잘됐어요':'잘 안됐어요'}</p>`:''}${quote(words(!o[1]?o[3]:ok?o[3]:o[4]))}${FX(d)}`,next())}
 const title=q=>q[1]==='arback'?ECHO.find(e=>e[0]===q[2])?.[1]||'오래전 일':byId(R().cur?.id)?.n||'소식',sub=q=>q[1]==='arback'?'오래전 일':FIELD[byId(R().cur?.id)?.d]||'인생';
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='arPick'||el.disabled||!T()||S.ended)return before(e);e.preventDefault();choose(+el.dataset.i)};

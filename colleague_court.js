@@ -65,6 +65,8 @@ function decideAppeals(){
  }
  return n;
 }
+/* a shorter sentence is a shorter sentence: the gate opens sooner, and whoever comes back later comes back sooner (again.js) */
+function lighter(c){const p=NPC[c.who?.[0]],s=(p?.custodyHistory||[]).filter(x=>x.caseId===c.id&&!x.releasedWeek&&x.termWeeks).at(-1);if(s){const cut=Math.round(s.termWeeks/4);s.releaseWeek-=cut;s.termWeeks-=cut;if(s.months)s.months=Math.round(s.months*.75)}window.VerdictAgain?.shorter?.(c.id)}
 /* my appealed verdicts: another bench decides after a while */
 function appealTick(){
  let added=0;
@@ -74,8 +76,8 @@ function appealTick(){
   // an NPC appellate bench: more likely to change a verdict that went against what really happened
   const side=sideOf(f),ts=truthSide(t.truth),wrong=(side>0&&ts==='d')||(side<0&&ts==='p');
   const change=hashOf(c.id+':apr')%100<(wrong?70:20),judge=judgeNpcName(c.id+':apj');
-  const how=!change?'항소를 기각했다. 1심 판결이 그대로 확정됐다.':side>0?(ts==='d'?'1심 판결을 깨고 무죄를 선고했다.':'1심 판결을 깨고 형을 다시 정했다.'):'1심 판결을 깨고 유죄로 판단했다.';
-  ap.status='decided';ap.result={judge,npc:true,changed:change};if(change&&(side<=0||ts==='d'))window.VerdictAgain?.overturned(c.id,side>0);
+  const how=!change?'항소를 기각했다. 1심 판결이 그대로 확정됐다.':side>0?(ts==='d'?'1심 판결을 깨고 무죄를 선고했다.':'1심 판결을 깨고 형을 4분의 1 낮췄다.'):'1심 판결을 깨고 유죄로 판단했다.';
+  ap.status='decided';ap.result={judge,npc:true,changed:change};if(change&&side>0&&ts!=='d')lighter(c);if(change&&(side<=0||ts==='d'))window.VerdictAgain?.overturned(c.id,side>0);
   if(addNews({outlet:'법률신문',title:`[법원 소식] ${shortName(c)} 항소심 — ${change?'1심 판결 바뀜':'1심 판결 유지'}`,day:S.week+0.5,index:'apr'+hashOf(c.id),phase:'after',frame:'법원 소식 · 항소심',lean:'',court:true,
    body:`${ap.by==='d'?'피고인':'검찰'} 쪽이 항소한 ${shortName(c)} 사건에서 ${judge?`항소심 재판부(${judge} 판사)`:'항소심 재판부'}는 ${how}`}))added++;
  }

@@ -266,9 +266,11 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
  const i=Math.floor(rand()*bp.premises.length), loc=choose(LOCATIONS);
  // Recurrence is a genuinely NEW incident, involving a previously tried individual.
  // Conviction/acquittal does not imply guilt in the new matter.
+ /* whom this story can be about: the sex and the years it is written for */
+ const cur0=window.VerdictCurated?.cases?.[bp.packOrigin?.id],sh0=window.VerdictSheets?.cases?.[bp.packOrigin?.id]?.people?.find(q=>q.key==='A'),suits=p=>{const sx=cur0?.sex?.A||sh0?.sex,ag=cur0?.profile?.A?.age||(sh0?.age?[+sh0.age-6,+sh0.age+6]:null),a=year()-(p.bornYear||year()-40);return (!sx||sx===(/남/.test(p.gender||'')?'남':'여'))&&(!ag||a>=ag[0]-3&&a<=ag[1]+3)};
  const previous=completed().filter(c=>c.generated&&c.who?.[0]
    &&LifeJustice.repeatDefendant(c,S.cases[c.id],NPC[c.who[0]],S.week)
-   &&year()-(NPC[c.who[0]].bornYear||year())<83).slice(-60);
+   &&year()-(NPC[c.who[0]].bornYear||year())<83&&suits(NPC[c.who[0]])).slice(-60);
  // Keep recurrence uncommon, but when chosen it must actually use that same person.
  const recidivist=forced&&bp.kind==='criminal'?forced:bp.kind==='criminal'&&previous.length&&rand()<.18?choose(previous):null;
  const prior=getPriorByKey(bp.key),caseId=`proc-${year()}-${String(serial).padStart(6,'0')}`;
@@ -284,6 +286,7 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
   c.story.lifeContext=`${NPC[lifeSeed.id].name}의 과거 생활 변화: ${lifeSeed.change}. 이 변화가 현재 사건의 법적 책임을 증명하지는 않습니다.`;
   c.story.lifeRelated=true;
  }
+ if(recidivist&&c.who?.[0]===recidivist.who?.[0])c.repeatDefendant={personId:c.who[0]};
  window.VerdictSex?.fix(c);
  const continuity=ContinuityEngine.audit(c,NPC,planning?.filingWeek??S.week,CASES);
  c.continuityAudit=continuity;

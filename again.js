@@ -92,7 +92,7 @@ function choose(i){const q=Ds().state().q[0];if(q?.[1]!=='rtmeet')return;const {
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='rtPick'||!on())return before(e);e.preventDefault();choose(+el.dataset.i)};
 root.VerdictAgain={...api,keep,month,show,title:q=>{const {s,x,y}=of(q);return s&&x?say(s[1],x,y):'다시 만난 사람'},sub:()=>'내가 맡았던 사람',list:()=>S.turn?.rc?.L||[], /* the first person wronged and never put right: the story of a judge's own mistake (story.js) is about them, and stays about them */
  own:()=>{const r=S.turn?.rc;if(!r)return null;if(!S.turn.tale.includes('mine')){const nj=root.VerdictWorkPlay?.never?.(),x=r.L.find(x=>x.k==='jail'&&wrong(x)&&!fixed(x)&&alive(x)&&(x.j==='judge')===!nj);r.own=x?{i:x.i,n:x.n,t:x.t,in:S.turn.m<(x.o||0)}:null}return r.own||null},
- mend:()=>{const o=S.turn?.rc?.own,x=o&&S.turn.rc.L.find(x=>x.i===o.i);if(x&&x.x!==2)clear(x)},righted,overturned,
+ mend:()=>{const o=S.turn?.rc?.own,x=o&&S.turn.rc.L.find(x=>x.i===o.i);if(x&&x.x!==2)clear(x)},righted,shorter:id=>{const x=S.turn?.rc?.L.find(x=>x.id===id);if(x&&x.o>x.m&&x.o-x.m<9000)x.o=x.m+Math.round((x.o-x.m)*.75)},overturned,
  /* wrongs that a judge with nothing left to learn may open again (career_run.js) */
  wrongs:()=>(S.turn?.rc?.L||[]).filter(x=>wrong(x)&&!fixed(x)&&alive(x)),clear};
 })(typeof window!=='undefined'?window:globalThis);

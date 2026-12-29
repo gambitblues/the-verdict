@@ -70,12 +70,14 @@ const stepRate=()=>(root.VerdictTraits?.knob?.(S,'rate',1)??1)*(1+.15*power('tru
 /* called once, when the sentence is given */
 function onVerdict(c,t,dir,skill){
  const r=run();root.VerdictSeason?.season();const st=S.cases[c.id],side=T().sideOf(dir),crim=c.kind==='criminal'&&!TP().curOf(c)?.decision;
+ /* an application is granted or not: there is no half way, so the third world counts as the side it leans to */
+ const cur_=TP().curOf(c),tr=cur_?.decision&&t.truth==='reason'?(sheetOf(c)?.worlds?.reason?.decide==='no'?'didnt':'did'):t.truth;
  const missed=TP().missedOf(c,t),g0=T().gauge(t),want=crim?30:15,supported=side>0?g0.margin>=want:g0.margin<want;
  const bel=t.quick?root.VerdictQuick?.belief(c,t):null;if(bel){t.quick.why=bel;skill=bel.v==='yes'?100:Math.min(69,skill||0)}   // right for the right reason is what 명판결 means
- const ra=acquitsIn(c),g=grade({side,truth:t.truth,reasonAcquits:ra,skill,supported,missed:bel?+(bel.v!=='yes'):missed.length}),steady=power('steady')>(S.steadyUsed||0),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
- if(steady&&g==='F'&&r.streak>1)S.steadyUsed=(S.steadyUsed||0)+1;
+ const ra=acquitsIn(c),g=grade({side,truth:tr,reasonAcquits:ra,skill,supported,missed:bel?+(bel.v!=='yes'):missed.length}),steady=power('steady')>(S.steadyUsed||0),save1=steady&&r.streak>0&&(g==='F'||g==='B'),res=advance(r,g,{special:!!c.special,rate:stepRate(),steady:save1,risk:!!c.special||!!root.VerdictSeason?.mod('risk')});
+ if(save1)S.steadyUsed=(S.steadyUsed||0)+1;
  t.truthShown=true;                       // told right away now; nobody confesses it again years later
- const m=match(side,t.truth,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
+ const m=match(side,tr,ra),person=k=>{const id=c.who?.[k==='A'?0:1],p=sheetOf(c)?.people?.find(q=>q.key===k);return !!NPC[id]&&NPC[id].alive!==false&&(!p||/^\{/.test(p.name))&&!(k==='B'&&TP().curOf(c)?.victimless)};
  const death=(root.VerdictAgain?.harm(TP().curOf(c)?.charge?.name||`${c.tag||''} ${c.legal||''}`))==='d',kind=echoKind({crim,side,right:m,death,a:person('A'),b:person('B')&&!death,roll:T().unit(t.seed+':echo')});
  if(kind)S.echoes.push({id:c.id+':'+kind,kind,caseId:c.id,due:r.n+1+(T().unit(t.seed+':due')<.5?0:1),v:Math.floor(T().unit(t.seed+':v')*3)});
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
@@ -86,9 +88,10 @@ function onVerdict(c,t,dir,skill){
 }
 /* a judgment put right, by whatever road: retrial, an appeal, an old file opened again, the last night before retirement. The person goes home,
  * and nobody writes from prison about it any more */
-function setRight(id,text){const st=S.cases[id],c=CASES.find(x=>x.id===id);if(!st||!c)return;run();st.corrected=true;const p=NPC[c.who?.[0]],s=(p?.custodyHistory||[]).filter(x=>x.caseId===id&&!x.releasedWeek).at(-1);if(s){s.releaseWeek=S.week;p.legalStatus='무죄 확정 · 사회 복귀'}
+function setRight(id,text){const st=S.cases[id],c=CASES.find(x=>x.id===id);if(!st||!c)return;run();st.corrected=true;const p=NPC[c.who?.[0]],s=(p?.custodyHistory||[]).filter(x=>x.caseId===id&&!x.releasedWeek).at(-1);if(s){s.releaseWeek=S.week;p.legalStatus='무죄 확정 · 사회 복귀'}else if(p&&/^(집행유예|벌금형)/.test(p.legalStatus||'')){p.legalStatus='무죄 확정';if(p.probation?.caseId===id)delete p.probation}
  S.echoes=S.echoes.filter(e=>e.done||e.caseId!==id);const f=S.fates.find(v=>v.caseId===id);if(f&&text){f.text=text;f.tone='good'}}
-const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId])||null};
+const gone_=()=>!!S.ended||!!S.turn?.d?.out;
+const due=()=>{const r=run();return S.echoes.find(e=>!e.done&&e.due<=r.n&&S.cases[e.caseId]&&!(e.kind==='again'&&gone_()))||null};
 
 /* ---------- pieces ---------- */
 const bar=(from,to,up)=>`<div class="cr-bar" aria-hidden="true"><b class="${up?'up':''}" style="--from:${(up?0:from).toFixed(3)};--to:${to.toFixed(3)}"></b></div>`;
@@ -171,12 +174,14 @@ function apply(fx,id){
  if(fx.rel&&id)S.relations[id]=Math.max(0,Math.min(100,(S.relations[id]??20)+fx.rel));
  if(fx.prof)S.professional=Math.max(0,Math.min(100,(Number(S.professional)||0)+fx.prof));
 }
+/* the other bench's answer comes as news with the next round (game_hearings.js) */
+const elsewhere=c=>{const db=S.realtimeInbox;if(!db)return;(db.otherCourt??=[]).push({slot:'again-'+c.id+'-'+S.week,title:`${short(c)}에서 풀려났던 사람의 새 사건`,day:new Date().toISOString().slice(0,10),kind:'criminal',category:c.category,at:Date.now()-97*3600000})};
 async function pick(k,el){
  const e=due();if(!e||el?.disabled)return;const c=CASES.find(x=>x.id===e.caseId),X=TEXT[e.kind],o=X.c.find(v=>v[0]===k);if(!o)return;const f=faceOf(e,c),after=o[4]||{};
- if(after.take){el.disabled=true;el.textContent='기록을 넘겨받는 중…';let n=null;try{n=await bringBack(c)}catch(err){console.warn('return case',err)}
-  if(!n){e.done=true;apply(o[3],f.id);save();return result(c,'다른 재판부가 먼저 이 사건을 맡았어요. 재판이 끝나면 결과를 알려 주기로 했어요.')}
+ if(after.take&&gone_())return;if(after.take){el.disabled=true;el.textContent='기록을 넘겨받는 중…';let n=null;try{n=await bringBack(c)}catch(err){console.warn('return case',err)}
+  if(!n){elsewhere(c);e.done=true;apply(o[3],f.id);save();return result(c,'다른 재판부가 먼저 이 사건을 맡았어요. 재판이 끝나면 결과를 알려 주기로 했어요.')}
   e.done=true;apply(o[3],f.id);setFate(c,...after.fate);ui.modal=null;ui.caseId=n.id;ui.t4tab='case';save();changeTab('court');toast(`${f.name} 사건을 맡았어요`);TP()?.start?.();return}
- e.done=true;e.pick=k;apply(o[3],f.id);
+ if(e.kind==='again')elsewhere(c);e.done=true;e.pick=k;apply(o[3],f.id);
  if(e.kind==='retrial'){setRight(c.id);root.VerdictAgain?.righted(c.id)}
  if(after.next)S.echoes.push({id:c.id+':'+after.next,kind:after.next,caseId:c.id,due:run().n+after.in,v:e.v});
  if(f.id&&typeof remember==='function')remember(f.id,'다시 만남',fill(o[2],c),c.id);
