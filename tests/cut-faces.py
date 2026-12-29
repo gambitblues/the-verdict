@@ -16,6 +16,7 @@ SHEET={
 THINGS={'f6d4b6a1':'ic-archive ic-career ic-court ic-desk ic-lecture ic-msg ic-news ic-people ic-tablet','f6a7fcf1':'tile-civil tile-family tile-financial tile-homicide tile-professional tile-property tile-public tile-reputation tile-sexual',
  '1009e1d3':'street/bank street/bar street/car street/days street/estate street/firm street/flea street/gear street/give','7321aec6':'street/lotto street/love street/shop tile-violence evidence-box evidence-cctv evidence-contract evidence-docs evidence-phone'}
 ROOMS={'0e2c0c5b':'place/prosecutor place/lawfirm place/smalloffice place/publicoffice','84e00847':'place/corporate place/professor place/assembly place/constitution','b8a16d55':'place/campus place/goshiwon place/highschool courtroom','16d0b608':'home/h0 home/h1 home/h2 home/h3'}
+TRIP={'83b41f0c':(4,'gangneung gyeongju busan yeosu jeju ulleung kyoto bangkok istanbul london hague paris rome newyork sydney bali'),'a9c3ddf6':(3,'maldives santorini swiss iceland kenya eurail med canada scene/port'),'9f5d0d8a':(2,'scene/startup scene/pitch scene/ipo scene/closed')}
 ONE={'9ca68c7a':['map/town',720,960],'58273c20':['map/campus',720,960],'c52b9868':['map/city',720,960],'1279134f':['hero-studio',1440,810]}
 PLAYER='afc5c31c';n=0
 for k,names in SHEET.items():
@@ -36,7 +37,7 @@ def put(i,name,w,h):
     r=w/h;W,H=i.size
     if W/H>r:i=i.crop((round((W-H*r)/2),0,round((W+H*r)/2),H))
     else:i=i.crop((0,round((H-W/r)*.4),W,round((H-W/r)*.4+W/r)))
-    i=i.resize((w,h),Image.LANCZOS);f=R+name;i.save(f+('.webp' if '/' in name else '.jpg'),quality=84 if '/' in name else 88,**({'method':6} if '/' in name else {'optimize':True}))
+    i=i.resize((w,h),Image.LANCZOS);f=R+name;os.makedirs(os.path.dirname(f),exist_ok=True);i.save(f+('.webp' if '/' in name else '.jpg'),quality=84 if '/' in name else 88,**({'method':6} if '/' in name else {'optimize':True}))
 for d,g in((THINGS,3),(ROOMS,2)):
     for k,names in d.items():
         f=f'{sys.argv[1]}/{k}.png'
@@ -46,6 +47,12 @@ for d,g in((THINGS,3),(ROOMS,2)):
             x,y=j%g*cw,j//g*ch;c=i.crop((round(x)+3,round(y)+3,round(x+cw)-3,round(y+ch)-3))
             w,h=(240,240) if name[:3]=='ic-' else (512,512) if name[:4]=='tile' else (240,240) if name[:3]=='str' else (800,600) if name[:3]=='evi' else (900,675) if name[:3]=='pla' else (1280,720) if name=='courtroom' else (900,506)
             put(c,name,w,h);n+=1
+for k,(g,names) in TRIP.items():
+    f=f'{sys.argv[1]}/{k}.png'
+    if not os.path.exists(f):continue
+    i=Image.open(f).convert('RGB');cw,ch=i.width/g,i.height/g
+    for j,name in enumerate(names.split()):
+        x,y=j%g*cw,j//g*ch;put(i.crop((round(x)+3,round(y)+3,round(x+cw)-3,round(y+ch)-3)),name if '/' in name else 'trip/'+name,760,428);n+=1
 for k,(name,w,h) in ONE.items():
     f=f'{sys.argv[1]}/{k}.png'
     if os.path.exists(f):

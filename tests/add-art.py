@@ -18,5 +18,5 @@ for k,(_,f) in sorted(best.items()):
     elif re.match(r'^[a-z]+$',k):d,n,w='place',k,900
     else:continue
     os.makedirs(root+d,exist_ok=True);i.resize((w,round(w*i.height/i.width)),Image.LANCZOS).save(root+d+'/'+n+'.webp',quality=80,method=6)
-L=sorted(os.path.relpath(f,root)[:-5] for d in('place','trip','home','map','street','family') for f in glob.glob(root+d+'/*.webp'));L+=sorted('people/'+os.path.basename(f)[:-5] for f in glob.glob(root+'people/h-*.webp'));ic=sorted(os.path.basename(f)[:-4] for f in glob.glob(root+'ic-*.jpg'))
+L=sorted(os.path.relpath(f,root)[:-5] for d in('place','trip','home','map','street','family','scene') for f in glob.glob(root+d+'/*.webp'));L+=sorted('people/'+os.path.basename(f)[:-5] for f in glob.glob(root+'people/h-*.webp'));ic=sorted(os.path.basename(f)[:-4] for f in glob.glob(root+'ic-*.jpg'))
 open(root+'painted.js','w').write('/* written by tests/add-art.py: the painted pictures there are. A picture that is not here yet falls back to the old drawing */\nself.VERDICT_ART='+__import__('json').dumps(L+ic)+';\n');print(len(L),L)
