@@ -17,7 +17,11 @@ function ageOf(p={}){
  if(p.bornYear&&typeof year==='function')return Math.max(0,year()-p.bornYear);
  return p.age!=null&&Number.isFinite(+p.age)?+p.age:45;
 }
-const CIVILIAN_COUNTS={f1:9,f2:9,f3:18,m1:18,m2:18,m3:18};
+const CIVILIAN_COUNTS={f1:18,f2:27,f3:18,m1:18,m2:27,m3:18};
+/* professions have few faces each, so the age painted in them counts: those within ten years come first */
+const WORK={law:{m:['l-m',[30,38,40,45,65,34,41,52,38,57,31]],f:['l-f',[29,33,47,36,63,41,53,30]]},
+ police:{m:['s-',{2:38,8:50,9:28}],f:['s-',{3:34,10:45,11:27}]},doctor:{m:['s-',{0:44,4:35,5:58}],f:['s-',{1:37,6:52,7:31}]}};
+const crew=(kind,sex,age,n)=>{const [p,A]=WORK[kind][sex],L=Object.entries(A),k=L.length;return L.map((_,i)=>L[(n+i)%k]).map(([i,a],j)=>[p+i,Math.abs(a-age)<=10?0:Math.abs(a-age),j]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])};
 function choices(id,p={},age=ageOf(p)){
  const sex=female(id,p)?'f':'m',band=age<=35?1:age<=55?2:3;
  const n=hash('face:'+seed(id,p));
@@ -27,10 +31,9 @@ function choices(id,p={},age=ageOf(p)){
  const role=[id,p.role,p.caseWitnessRole,p.career,p.job,p.specialty].join(' ');
  let primary=[];
  if(/judge|chiefJustice|\bsenior\b|tribunal|associate|researcher|\b(assoc|clerk|hyun)\b|판사|법관|헌법재판소|재판연구원|법원 동기/i.test(role))primary=pool('j-'+sex,3,band-1);
- else if(/reporter|journalist|\bpress\b|기자|언론인|논설위원/i.test(role))primary=pool('l-'+sex,5); // press shares formal portraits
- else if(/prosecutor|lawyer|counsel|attorney|firmHead|\b(jiyu|seon|soo|jun)\b|검사(?:$|\s|장)|변호사|변호인/i.test(role))primary=pool('l-'+sex,5);
- else if(/police|detective|investigator|officer|경찰|형사(?:$|\s)|수사관|참여관/i.test(role))primary=[sex==='f'?'s-3':'s-2'];
- else if(/doctor|medical|forensic|coroner|professor|의사|의료|의학|법의|검시|과학|약사/i.test(role))primary=[sex==='f'?'s-1':'s-0'];
+ else if(/prosecutor|lawyer|counsel|attorney|firmHead|\b(jiyu|seon|soo|jun)\b|검사(?:$|\s|장)|변호사|변호인/i.test(role))primary=crew('law',sex,age,n);
+ else if(/police|detective|investigator|officer|경찰|형사(?:$|\s)|수사관|참여관/i.test(role))primary=crew('police',sex,age,n);
+ else if(/doctor|medical|forensic|coroner|professor|의사|의료|의학|법의|검시|과학|약사/i.test(role))primary=crew('doctor',sex,age,n);
  return primary.concat(civilian);
 }
 const path=key=>'./art/people/'+key+'.webp';
