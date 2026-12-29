@@ -38,5 +38,22 @@ try{await Promise.all([(async()=>{
   /* suspended: the door says why */
   ui.modal=null;t.ap=8;render();o.why=document.querySelector('.mo-hub [data-action="nextCase"]')?.dataset.why||'';
   return o});
- assert.equal(r.vow,false);assert.ok(r.letter[0]>0&&r.letter[1]===0&&r.letter[2]===0,'letters '+r.letter);assert.ok(r.call[0]>0&&r.call[1]===0,'calls '+r.call);assert.deepEqual([r.pd,r.back,r.pd2],[true,3,false]);assert.ok(r.hall>=2);assert.equal(r.ring,0);assert.equal(r.live,'gongdeok-apt');assert.ok(r.move[0]>0&&r.move[1]===0,'moves '+r.move);assert.ok(r.give[0]>0&&r.give[1]===0,'gifts '+r.give);assert.deepEqual([r.box,r.dirty,r.took],[5000,5000,7500]);assert.match(r.why,/정직 중/);await p.close()})()]);
+ assert.equal(r.vow,false);assert.ok(r.letter[0]>0&&r.letter[1]===0&&r.letter[2]===0,'letters '+r.letter);assert.ok(r.call[0]>0&&r.call[1]===0,'calls '+r.call);assert.deepEqual([r.pd,r.back,r.pd2],[true,3,false]);assert.ok(r.hall>=2);assert.equal(r.ring,0);assert.equal(r.live,'gongdeok-apt');assert.ok(r.move[0]>0&&r.move[1]===0,'moves '+r.move);assert.ok(r.give[0]>0&&r.give[1]===0,'gifts '+r.give);assert.deepEqual([r.box,r.dirty,r.took],[5000,5000,7500]);assert.match(r.why,/정직 중/);await p.close()})(),
+/* what the second reading with Codex found (v16.10.3) */
+(async()=>{const p=await open('judge'),r=await p.evaluate(async()=>{S.run=VerdictRun.fresh();S.run.n=9;S.run.count={A:6,F:3};const t=VerdictMonth.turn();VerdictDestiny.state();S.cash=200000;t.m=60;t.d.q=[];VerdictMarket.port.W();const W=t.w,o={},go=()=>{ui.modal=null;VerdictDestiny.next()};
+  VerdictCircle.state();VerdictKin.state?.();
+  /* rehabilitation shuts every door to a new loan */
+  W.reh=1;const usd=W.usd;press('mkUsd',{a:100});o.usd=W.usd===usd;delete W.reh;
+  /* a small firm's loan is a loan, paid back by the firm */
+  t.bz={k:'edu',a:3000,v:3000,q:60,m:60,at:99,done:[],sum:0,n:0,last:0};t.d.out={k:'solo',r:0,since:2017,join:2017,lost:0};t.wk={...(t.wk||{}),on:1};
+  t.d.q=[['c','bzday',0]];for(let i=0;i<12;i++){t.d.q=[['c','bzday',i]];go();const L=[...document.querySelectorAll('#modal-root [data-action="bzPick"]')],k=L.findIndex(b=>/을 빌려요/.test(b.innerText));if(k>=0){const c=S.cash;tap('bzPick',k);o.firm=[S.cash-c,t.bz.debt>0];break}}
+  t.bz=null;delete t.d.out;t.wk.on=0;t.d.q=[];
+  /* the friends who left the bench are called so */
+  t.k.met.eunbyeol=1;t.k.left={eunbyeol:60};o.left=VerdictCircle.job('eunbyeol');
+  /* one photograph, one reward */
+  t.k.yl=[[60,'제주에 다녀온 날']];t.al=null;t.st.stress=60;ui.modal=null;press('alTake',{i:0});press('alPut',{i:0});const s1=t.st.stress;press('alDrop',{i:0});press('alTake',{i:0});press('alPut',{i:0});o.photo=[60-s1,s1-t.st.stress];
+  /* debts from school are paid month by month */
+  t.f.tuition=1;t.hm??={};t.hm.own=null;const c1=S.cash;VerdictHomeDebt.month?.(t.m);o.own=[c1-S.cash,t.hm.own?.[0]?.[1]];
+  return o});
+ assert.equal(r.usd,true,'no dollars in rehabilitation');assert.deepEqual(r.firm,[0,true],'the firm borrows, not me');assert.equal(r.left,'법원을 그만둔 후배');assert.ok(r.photo[0]>0&&r.photo[1]===0,'photo '+r.photo);assert.deepEqual(r.own,[9,107]);await p.close()})()]);
  assert.deepEqual(errs,[]);console.log('PASS: what the screens promise is what happens')}finally{await b.close();srv.close()}
