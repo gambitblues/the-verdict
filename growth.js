@@ -248,7 +248,7 @@ const G=()=>{const t=T();if(!t.gr){t.gr=blank(t.st,base(),!!t.pre);if(!t.pre)t.g
 const mon=()=>T().m-(T().m0||0),time=()=>pre()?{pre:pre().t}:{m:mon(),out:!!root.VerdictDestiny?.out()},now=()=>pre()?pre().t:1000+T().m;
 const yr=()=>pre()?2005+Math.floor(pre().t/2):2012+Math.floor((T().m+2)/12);
 function year(){const t=T(),g=t.gr,y=yr();if(!g||g.yr.at(-1)?.[0]===y)return;g.yr.push([y,...K5.map(k=>t.st[k])]);g.yr=g.yr.slice(-60)}
-const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,...(root.VerdictWorkPlay?.tally()||{}),close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(S.cash||0),stress:t.st.stress}};
+const snap=()=>{const t=T(),c=S.run?.count||{};return {st:{...t.st},n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0,...(root.VerdictWorkPlay?.tally()||{}),close:root.VerdictCircle?.close()||0,trips:t.trips||0,scar:t.scar||0,cash:Math.round(root.VerdictMarket?.net?.()??S.cash??0),stress:t.st.stress}};
 const perk=()=>S.turn?.gr?.nick?.p||null,power=k=>k==='steady'&&perk()==='hard'?1:0;
 const opts=(a,L)=>`<div class="qk-opts">${L.map(([l,sub],i)=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}"><span><span>${esc(l)}</span>${sub?`<b>${esc(sub)}</b>`:''}</span></button>`).join('')}</div>`;
 const lift=c=>{const fx=c[2];return [fx.top&&`한도 +${fx.top}`,K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')&&K5.filter(k=>fx[k]>=5).map(k=>ST()[k][0]).join('·')+' 오름',fx.stress<=-6&&'마음이 놓여요'].filter(Boolean).join(' · ')};
@@ -273,7 +273,9 @@ function nick(i){const t=T(),g=G(),q=g.q;if(q?.[0]!=='nick')return;const [n,w]=g
  g.log.push(['nick','n'+q[1],i===2?'이름 없이':g.nick.n,'']);if(i<2)root.VerdictCircle?.note(`‘${g.nick.n}’라고 불리기 시작한 해`);save();
  modal(i===2?'나를 부르는 말':g.nick.n,`${J(i===2?'echo':'season')}${quote(x)}${i<2?`<p class="gr-lift">${PERK[g.nick.p]}</p>`:`<p class="mo-fx">${Mo().FXhtml(d)}</p>`}`,on())}
 /* ---- three years */
-function vowDue(g){const m=mon();if(g.vow){const r=vowNow(g.vow,snap());if(r.ok)return ()=>vowEnd(true);if(r.lost)return ()=>vowEnd(false);if(m-g.vow.m>=VOWT)return ()=>vowEnd(r.v.fin&&r.v.p(snap(),g.vow.b)>=r.v.need);return null}
+/* three years to the month: how it stood that day is written down, however late it is told */
+function vowMark(){const g=S.turn?.gr;if(!g?.vow||g.vow.r!=null||mon()-g.vow.m<VOWT)return;const r=vowNow(g.vow,snap());g.vow.r=(r.v.fin?r.v.p(snap(),g.vow.b)>=r.v.need:r.ok)?1:0}
+function vowDue(g){const m=mon();if(g.vow){if(g.vow.r!=null){const ok=!!g.vow.r;return ()=>vowEnd(ok)}const r=vowNow(g.vow,snap());if(r.ok)return ()=>vowEnd(true);if(r.lost)return ()=>vowEnd(false);if(m-g.vow.m>=VOWT)return ()=>vowEnd(r.v.fin&&r.v.p(snap(),g.vow.b)>=r.v.need);return null}
  return m>=6&&m>=(g.vm??6)&&486-T().m>40?askVow:null}
 function askVow(){const g=G(),L=vowsFor(root.VerdictDestiny.state().seed,g.vn,snap(),topsOf(base(),g),g.vl);g.vq=L.map(v=>v.id);save();
  modal('앞으로 3년',`${J('order')}<p class="fi-lead">${esc(PAGE[Math.min(g.vn,PAGE.length-1)])}</p>${opts('grVow',L.map(v=>[v.say,`${v.goal} · 지키면 ${ST()[v.k][0]} 한도 +2`]))}`,NO)}
@@ -296,5 +298,5 @@ const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+(el?.dataset.i??0),f={grPick:()=>pick(i),grNick:()=>nick(i),grVow:()=>swear(i),grShow:show}[a];if(f&&T()&&!S.ended){e.preventDefault();f();return}return before(e)};
 /* the weak thing has its two days at school whatever else is going on */
 const weakDue=()=>{if(!pre())return false;const g=G();return g.wn<2&&pre().t>=WAT[g.wn]};
-root.VerdictGrowth={...api,weakDue,pop,show,state:()=>S.turn?.gr||null,ensure:G,perk,power,chip,self,grown,lift:(k,n)=>raise(G(),k,n),topsNow:t=>topsOf(t.top,t.gr),title:()=>'성장'};
+root.VerdictGrowth={vowMark,...api,weakDue,pop,show,state:()=>S.turn?.gr||null,ensure:G,perk,power,chip,self,grown,lift:(k,n)=>raise(G(),k,n),topsNow:t=>topsOf(t.top,t.gr),title:()=>'성장'};
 })(typeof window!=='undefined'?window:globalThis);

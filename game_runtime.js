@@ -328,7 +328,7 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
 }
 function openCases(){return CASES.filter(c=>c.week<=S.week&&!S.cases[c.id]?.verdict&&!S.cases[c.id]?.referred)}
 function age(){return 26+year()-2012-(month()<2?1:0)+(Number(S?.ageShift)||0)}   // ageShift: set only in careers begun as a couple with the other player (before v16.3); the age already lived stays
-function yearsServed(){return year()-2012}
+function yearsServed(){return year()-(2012+Math.floor(((S.turn?.m0||0)+2)/12))}
 function currentPost(){
  if(typeof window!=='undefined'&&window.VerdictDestiny?.post?.())return window.VerdictDestiny.post();   // the ladder of destiny.js, once a life has one
  const y=yearsServed();const p=S.professional;

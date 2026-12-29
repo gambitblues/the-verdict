@@ -141,9 +141,9 @@ function due(cr,time){const pre=time.pre!==undefined,now=pre?time.pre:time.m,c=c
 function sceneOf(cr,q){const c=C[q[0]];if(q[1]===0)return {title:c.n,text:c.a[0],a:c.a.slice(1)};if(q[1]===1)return {title:c.n,text:c.b[0][cr.cur.v?0:1],a:c.b.slice(1)};const v=cr.cur.v,e=cr.cur.paid&&c.paid||c.end[v];return {title:c.n,text:e[0],end:v}}
 const oddsOf=(st,w)=>typeof w[1]==='number'?1:chance(st,w[1],w[2]);
 /* takes a way; r = 0..1. Returns what is read and paid; the end gives its effects */
-function take(cr,q,i,st,r,now,pre){const c=C[q[0]];if(q[1]===2){const v=cr.cur.v,[text,fx,won]=cr.cur.paid&&c.paid||c.end[v];cr.done.push({id:q[0],v});cr.cur=null;return {text,fx,won,end:v,k:c.k,title:c.n,top:v===2?3:v===1?1:0}}
+function take(cr,q,i,st,r,now,pre){const c=C[q[0]];if(q[1]===2){const v=cr.cur.v,[text,fx,won]=cr.cur.paid&&c.paid||c.end[v];const sp=cr.cur.sp||0;cr.done.push({id:q[0],v});cr.cur=null;return {text,fx,won,sp,end:v,k:c.k,title:c.n,top:v===2?3:v===1?1:0}}
  const w=(q[1]?c.b:c.a)[i+1];if(!w)return null;const sure=typeof w[1]==='number',ok=sure||r<oddsOf(st,w);
- if(q[1]===0)cr.cur={id:q[0],s:1,v:ok?1:0,at:now,pre};else{const was=cr.cur.v;cr.cur={...cr.cur,s:2,at:now,v:sure?1:ok?was+1:was?1:0,...(sure&&w[1]?{paid:1}:{})}}
+ if(q[1]===0)cr.cur={id:q[0],s:1,v:ok?1:0,at:now,pre};else{const was=cr.cur.v;cr.cur={...cr.cur,s:2,at:now,v:sure?1:ok?was+1:was?1:0,...(sure&&w[1]?{paid:1,sp:w[1]}:{})}}
  return {text:sure?w[2]:ok?w[3]:w[4],ok,sure,won:sure?-w[1]:0,fx:ok?sure?{stress:6}:{[w[1]]:6,stress:4}:{stress:12},title:c.n}}
 const blank=(seed,youth)=>({seed,plan:plan(seed,youth),cur:null,done:[]});
 const api={C,ID,chance,plan,GAP,due,sceneOf,oddsOf,take,blank,hash};
@@ -165,7 +165,7 @@ function pay(n){const t=T();if(!n)return;if(pre()){const left=(t.won||0)+n;t.won
 function pick(i){const t=T(),c=R(),q=c.q;if(!q||q[1]===2)return;const r=take(c,q,i,t.st,hash(c.seed,'r',q[0],q[1]),now(),!!pre());if(!r)return;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.4);save();
  modal(r.title,`${J(r.ok?'order':'flip')}<p class="cs-mark ${r.ok?'ok':'no'}">${r.sure?'잃은 게 있습니다':r.ok?'통했습니다':'안 통했습니다'}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${won(-r.won)}을 썼어요.</p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p><p class="se-note">아직 끝나지 않았어요</p>`,on())}
 function ending(){const t=T(),c=R(),q=c.q,r=take(c,q);if(/엄마뿐이/.test(r.text)&&!pre())r.text=Ci()?.athome(r.text)??r.text;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.5),[n,col]=Mo().STAT[r.k],up=r.top?root.VerdictGrowth?.lift(r.k,r.top):0;if(!pre()&&Ci())Ci().note(`${r.title}, 그 뒤`);save();
- modal(r.title,`${J(r.end===2?'season':'echo')}<div class="cs-top"><b>${STAGE[2]}</b><span><i class="on"></i><i class="on"></i><i class="on"></i></span></div><p class="cs-end e${r.end}">${WORD[r.end]}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${r.won<0?`모두 ${won(-r.won)}이 나갔어요.`:`${won(r.won)}을 받았어요.`}</p>`:''}${up?`<p class="gr-lift" style="--c:${col}">${n} 한도 <b>+${up}</b></p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,on())}
+ modal(r.title,`${J(r.end===2?'season':'echo')}<div class="cs-top"><b>${STAGE[2]}</b><span><i class="on"></i><i class="on"></i><i class="on"></i></span></div><p class="cs-end e${r.end}">${WORD[r.end]}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${r.won<0?`모두 ${won((r.sp||0)-r.won)}이 나갔어요.`:`${won(r.won)}을 받았어요.`}</p>`:''}${up?`<p class="gr-lift" style="--c:${col}">${n} 한도 <b>+${up}</b></p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,on())}
 const lines=()=>(S.turn?.cr?.done||[]).map(d=>`${C[d.id].n} · ${WORD[d.v]}`);
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action==='csPick'&&T()&&!S.ended){e.preventDefault();pick(+el.dataset.i);return}return before(e)};

@@ -1,6 +1,6 @@
 /* v16.1 a term: the race can be won and lost, work shows in the marks, and the prize is for work. Run: node tests/term.test.cjs */
 const A=require('node:assert/strict'),T=require('../term.js'),C=require('../campus.js'),M=require('../month.js');
-const ok=x=>A.ok(x&&!/[{}—]|undefined/.test(x),x),fx=o=>A.ok(Object.keys(o).every(k=>k in M.STAT||['stress','hd','at','prof','won'].includes(k)),JSON.stringify(o));
+const ok=x=>A.ok(x&&!/[{}—]|undefined/.test(x),x),fx=o=>A.ok(Object.keys(o).every(k=>k in M.STAT||['stress','hd','at','prof','won','up'].includes(k)),JSON.stringify(o));
 for(const L of [...Object.values(T.SPOT).flat(),...T.HEAR]){A.equal(L.length,4);ok(L[0]);for(const o of L.slice(1)){ok(o[0]);ok(o[1]);fx(o[2])}}
 for(const p of C.PLACES.u)A.ok(T.SPOT[p[0]],p[0]+' has a life of its own');
 /* the race: a hand that takes 1.2 s a course gets three, but not three popular ones; somebody who looks for ten seconds does not get them */

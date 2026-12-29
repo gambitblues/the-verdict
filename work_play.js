@@ -24,7 +24,7 @@ function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.
 const bar=m=>{K().cut={v:1,until:T().m+m,bar:1};wage()};
 const tally=()=>{const k=job();if(k==='judge')return null;const b=K().by[k]||{n:0,ok:0,bad:0};return {n:b.n,right:b.ok,wrong:b.bad}};
 const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{const half=Math.floor(T().m/6);if(root.VerdictGrowth?.power?.('steady')&&w.streak>1&&w.kept!==half)w.kept=half;else w.streak=0;if(bad)b.bad++}};
-function month(){const w=K();if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
+function month(){const w=K();for(const x of w.inc||[]){x[1]--;S.cash+=x[0];root.VerdictBook?.line('case',x[0])}if(w.inc)w.inc=w.inc.filter(x=>x[1]>0);if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
 
 /* ---------- the file ---------- */
 const LAWYER=['law','solo','pub','corp'],isLaw=()=>LAWYER.includes(job());
@@ -125,7 +125,7 @@ const deskAt=()=>{const w=K(),k=job(),L=W.DESK[k],s=w.sc[k]||[],left=L.map((_,i)
 const deskOpen=()=>!K().cut&&(job()!=='judge'||W.hash(seed(),'dt',T().m)<.3)&&(deskAt()!=null||T().m-(K().deskEnd??-99)>=20);
 function desk(){const t=T();if(t.ap<1||t.done.desk||!deskOpen())return;const w=K(),k=job();if(deskAt()==null)w.sc[k]=[];const i=deskAt(),s=W.DESK[k][i];ui.act='desk:'+i;
  modal(k==='judge'?'오늘의 당직':'오늘 책상 위',`${J('witness')}<p class="fi-lead">${esc(s[0])}</p><div class="qk-opts">${s.slice(1).map((o,i)=>opt('wkDesk',i,o[0])).join('')}</div>`,'<button class="qk-close" data-action="dismiss">나중에</button>')}
-function deskPick(n){const t=T(),w=K(),k=job(),i=+String(ui.act||'').split(':')[1],o=W.DESK[k][i]?.[n+1];if(!o||t.ap<1||t.done.desk)return;ui.act=null;(w.sc[k]??=[]).push(i);if(w.sc[k].length>=W.DESK[k].length)w.deskEnd=t.m;t.done.desk=1;Mo().spend(1,'trial');const h=FX(o[2]);save();
+function deskPick(n){const t=T(),w=K(),k=job(),i=+String(ui.act||'').split(':')[1],o=W.DESK[k][i]?.[n+1];if(!o||t.ap<1||t.done.desk)return;ui.act=null;(w.sc[k]??=[]).push(i);if(w.sc[k].length>=W.DESK[k].length)w.deskEnd=t.m;t.done.desk=1;Mo().spend(1,'trial');if(o[3]?.pay)(w.inc??=[]).push([o[3].pay,o[3].n]);const h=FX(o[2]);save();
  modal(o[0],`${J('echo')}${quote(o[1])}${h}`,btn('hubGo','돌아가기 ▶'))}
 
 /* ---------- the first door ---------- */
@@ -145,7 +145,7 @@ function doors(){const L=Ds().doors(xD()),used=nextYear();
 const CAME={judge:'판사가 되어 받은 법복은 품이 조금 컸습니다. 판사석에 앉아 보니 예전에 내가 서던 자리가 아주 가까웠습니다.',pros:'검사 사무실 책상에 전화기가 두 대 있습니다. 한 대는 경찰과 통화할 때 쓰고, 다른 한 대는 아직 한 번도 울린 적이 없답니다.',law:'첫날 노트북 두 대와 헬스장 회원권을 받았습니다. 헬스장은 한 번도 못 갔습니다.',solo:'사무실을 열었는데 전화가 한 통도 오지 않았습니다. 고장인가 싶어 내 번호로 걸어 보니 잘됐습니다.',pub:'첫날 접견실에서 피고인이 물었습니다. “정말 제 변호사세요?” 그렇다고 했습니다. 그 말이 좋았습니다.',corp:'사원증을 목에 걸고 일한 첫날, 여섯 시가 되자 사람들이 퇴근하려고 일어섰습니다. 아직 해가 떠 있어 한참 창밖을 봤습니다.',prof:'연구실 책장이 비어 있었습니다. 첫 강의가 끝나고 학생 하나가 남아서 물었습니다. “다음 주에도 오세요?”',cons:'첫 출근 날 둥근 탁자에 의자가 아홉 개 놓여 있었습니다. 나를 맞으려고 나머지 여덟 명이 일어서서 기다리고 있었습니다.',pol:'직함 없이 이름만 크게 넣은 명함을 시장에서 삼백 장 돌렸습니다. 그중 마흔 장은 바닥에 버려져 있어 주웠습니다.'};
 function move(k,firm){const o=Ds().doors(xD()).find(o=>o.k===k),d=T().d;if(!o||o.wait||nextYear()||K().cut?.bar)return;if(k==='law'){if(firm==null)return firms(o.p,o.r,'<button class="qk-close" data-action="wkDoors">다른 직업을 고른다</button>');o.p=firmP(o.p,firm)}const w=K();w.knock=yr();const ok=W.hash(d.seed,'mv',k,yr())*100<o.p;
  if(!ok){const h=FX({stress:6,insight:1});save();return modal('이번에는 떨어졌습니다',`${J('flip')}<p class="qk-tag bad">${o.p}% 가능성 · 불합격</p>${quote(NODOOR[yr()%3])}${h}`,btn('hubGo','하던 일로 돌아간다 ▶'))}
- delete w.cur;w.on=1;Ds().go(k,o.r,false,firm);wage();const h=FX({stress:-4,insight:2});root.VerdictCircle?.note(`${Ds().post()} 첫 출근 날`);save();modal(Ds().post(),`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(Ds().post())}</span></div>${quote(CAME[k])}<p class="wk-fee">월급 <b>${won(wage())}</b></p>${h}`,btn('hubGo','첫 출근 ▶'))}
+ w.on=1;Ds().go(k,o.r,false,firm);wage();const h=FX({stress:-4,insight:2});root.VerdictCircle?.note(`${Ds().post()} 첫 출근 날`);save();modal(Ds().post(),`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(Ds().post())}</span></div>${quote(CAME[k])}<p class="wk-fee">월급 <b>${won(wage())}</b></p>${h}`,btn('hubGo','첫 출근 ▶'))}
 /* the new career begins (month.js putOn) */
 function begin(k){const w=K();w.on=1;if(k!=='judge'){Ds().go(k,0,true,T().f.firm)}if(T().ts||root.VerdictTies)(T().ts??={v:[30,30,30],owe:[0,0,0],done:[],at:{},m:{}}).f0={k,firm:k==='law'?T().f.firm??null:null};wage()}
 

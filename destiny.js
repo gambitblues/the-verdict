@@ -483,7 +483,7 @@ const stack=()=>`<div class="t4-stack">${go(pending()?'계속 ▶':out()?'돌아
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
 function leave(k,r=0,first,firm){const d=state();if(!first)was();d.out={k,r,since:yr(),join:yr(),lost:0,...(k==='law'&&firm!=null?{firm}:{})};settle();
  if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법률신문')}
-function settle(){const d=state();if(T().wk)delete T().wk.cur;if(T().gr)T().gr.vow=null;d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
+function settle(){const d=state();if(T().wk){const a=T().wk.cur?.a;if(a){S.cash-=a;root.VerdictBook?.line('case',-a);root.VerdictCircle?.owe?.();toast(`하던 사건을 넘기고 착수금 ${a.toLocaleString()}만 원을 돌려줬어요`)}delete T().wk.cur}if(T().gr?.vow&&/^(clean|right)$/.test(T().gr.vow.id))T().gr.vow=null;/* what was counted by verdicts begins anew; the rest of a promise goes along */d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first,firm){const d=state();if(k!=='judge')return leave(k,r,first,firm);const y=yr();d.out=null;d.rank=DOORS.find(o=>o.k==='judge').r({d});d.since=y-Math.min(5,Math.max(0,y-(2012+Math.floor(((T().m0||0)+2)/12))));d.back=y;settle();root.VerdictDocket?.sync();
  if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법률신문')}

@@ -55,7 +55,8 @@ const keep=h=>{try{localStorage.setItem(key(),JSON.stringify(h))}catch(e){consol
 const lives=()=>(S.fates||[]).filter(f=>NPC[f.id]);
 function facts(){
  const c=S.run.count||{},cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
- const w=S.turn?.wk,B=Object.values(w?.by||{});return {n:(S.run.n||0)+(w?.n||0)-(w?.by?.judge?.n||0),right:(c.S||0)+(c.A||0)+(w?.ok||0),wrong:(c.F||0)+B.reduce((a,b)=>a+b.bad,0),best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
+ const w=S.turn?.wk,B=Object.values(w?.by||{});const nv=!(S.run?.n>0);/* a verdict is a verdict: a case lost as a lawyer is not one. Who never sat on a bench is told by the cases of the desk */
+ return {n:nv?w?.n||0:S.run.n,right:nv?w?.ok||0:(c.S||0)+(c.A||0),wrong:nv?B.reduce((a,b)=>a+b.bad,0):c.F||0,best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
   gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:Object.values(S.cases).filter(s=>s?.corrected).length+(w?.mend||0),peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
 const off=()=>!!S.turn?.d?.out,me=()=>off()?root.VerdictWork.JOB[S.turn.d.out.k][1]:'판사',cnt=n=>off()?`사건 ${n}건`:`판결 ${n}번`;
 const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)-(S.turn?.wk?.by?.judge?.n||0)>=MIN;
@@ -72,10 +73,10 @@ function retire(force){
 function open(){
  if(!S.ended||!root.VerdictRun.on()){ui.modal=null;render();return}
  for(const c of openCases())S.cases[c.id].referred=true;S.finale??={};save();const s=S.finale;
- if(s.word)return card();if(s.name)return parting();if(s.fixed===undefined&&lives().some(canMend))return last();s.fixed??=null;farewell()}
+ if(s.word)return card();if(s.name)return parting();if(s.fixed===undefined&&mendable().length)return last();s.fixed??=null;farewell()}
 const isOut=f=>{const p=NPC[f.id],x=(p?.custodyHistory||[]).filter(v=>v.caseId===f.caseId).at(-1);return !!x&&(x.releasedWeek!=null||x.releaseWeek<=S.week)};
 const row=(f,btn,i)=>`<${btn?`button type="button" data-action="finaleMend" data-i="${i}"`:'div'} class="${f.tone}">${avatar(f.id)}<span><b>${esc(NPC[f.id].name)}</b><small>${esc(later(f.text,isOut(f)))}</small></span></${btn?'button':'div'}>`;
-const mendable=()=>lives().filter(canMend).slice(-3).reverse();
+const mendable=()=>lives().filter(f=>canMend(f)&&NPC[f.id]?.alive!==false).slice(-3).reverse();
 function last(){
  modal('마지막으로 하나만',`<i data-juice="echo" hidden></i><p class="fi-lead">퇴임 전날 밤, 책상 위에 사건 기록이 남아 있어요. 한 사건만 다시 살펴볼 수 있어요.‖어느 사건을 다시 살펴볼까요?</p><div class="cr-lives fi-pick">${mendable().map((f,i)=>row(f,true,i)).join('')}</div>`,
   '<button class="qk-close" data-action="finaleMend" data-i="-1">기록을 덮고 나간다‖hide</button>')}
