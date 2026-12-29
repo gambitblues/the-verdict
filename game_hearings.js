@@ -64,22 +64,22 @@ function offerPair(slot){
  const list=freshPool(slot);
  if(!list.length)return [{title:'사실관계 조사 사건',tag:'일반 사건',archetypeId:null}];
  const scores=Array.isArray(S.specialties)?S.specialties:[];
- const weighted=list.map(item=>({item,w:heat(item.a)*(1+Math.min(2,Math.floor((scores.find(x=>x.key===item.a.category)?.count||0)/3)))*(window.VerdictV6?.deptWeight?.(item.a)||1)*(window.VerdictCareerLife?.issueWeight?.(item.a)||1)}));
+ const weighted=list.map(item=>({item,w:heat(item.a)*(window.VerdictRipple?.load(item.a)??1)*(1+Math.min(2,Math.floor((scores.find(x=>x.key===item.a.category)?.count||0)/3)))*(window.VerdictV6?.deptWeight?.(item.a)||1)*(window.VerdictCareerLife?.issueWeight?.(item.a)||1)}));
  const sum=weighted.reduce((v,x)=>v+x.w,0);let pick=(hashOf(slot)%Math.ceil(sum*2))/2,a=weighted[0].item;
  for(const x of weighted){if(pick<x.w){a=x.item;break}pick-=x.w}
  const rest=list.filter(x=>x.a.id!==a.a.id&&normTitle(x.a.title)!==normTitle(a.a.title));if(!rest.length)return [preview(a)];
  const contrast=rest.filter(x=>x.a.kind!==a.a.kind||Math.abs((x.a.importance||3)-(a.a.importance||3))>=2);
  /* 2026-11-10: the judge's wished-for department weighs the second case too (it used to count only for the first, so
   * the wish showed up much less than the ×3 it promises) */
- const pool2=contrast.length?contrast:rest,w2=pool2.map(x=>heat(x.a)*(window.VerdictV6?.deptWeight?.(x.a)||1)),sum2=w2.reduce((v,x)=>v+x,0);
+ const pool2=contrast.length?contrast:rest,w2=pool2.map(x=>heat(x.a)*(window.VerdictRipple?.load(x.a)??1)*(window.VerdictV6?.deptWeight?.(x.a)||1)),sum2=w2.reduce((v,x)=>v+x,0);
  let p2=(hashOf(slot+'b')%Math.ceil(sum2*2))/2,b=pool2[0];for(let i=0;i<pool2.length;i++){if(p2<w2[i]){b=pool2[i];break}p2-=w2[i]}
  return [preview(a),preview(b)];
 }
 /* the pair that comes with a step of trust: the heaviest cases not yet seen */
-function bigPair(slot){const L=freshPool(slot).filter(x=>heat(x.a)>=3).sort((x,y)=>(y.a.importance||3)*10+heat(y.a)-(x.a.importance||3)*10-heat(x.a)||hashOf(slot+x.a.id)-hashOf(slot+y.a.id)).slice(0,6);
+function bigPair(slot){const L=freshPool(slot).filter(x=>heat(x.a)>=3).sort((x,y)=>{const g=a=>{const n=window.VerdictRipple?.gradeOf(a)||3;return (window.VerdictRipple?.load(a)??1)<.05?0:n};return g(y.a)*10+heat(y.a)-g(x.a)*10-heat(x.a)||hashOf(slot+x.a.id)-hashOf(slot+y.a.id)}).slice(0,6);
  const a=L[hashOf(slot)%Math.max(1,Math.min(3,L.length))],b=L.find(x=>x!==a&&x.a.category!==a?.a.category)||L.find(x=>x!==a);return [a,b].filter(Boolean).map(preview)}
 /* the case generator's own random pick (used when no offer is given) follows the same checks */
-if(window.CasePackEngine){const choose0=CasePackEngine.choose;CasePackEngine.choose=(save,random)=>{if(save!==S)return choose0(save,random);const L=freshPool();return L.length?L[Math.floor(random()*L.length)]:null}}
+if(window.CasePackEngine){const choose0=CasePackEngine.choose;CasePackEngine.choose=(save,random)=>{if(save!==S)return choose0(save,random);const all=freshPool(),near=all.filter(x=>(window.VerdictRipple?.load(x.a)??1)>=.05),L=near.length?near:all;return L.length?L[Math.floor(random()*L.length)]:null}}
 /* a save from before v8.5.1 can hold the same case twice in progress: the later copy that was never opened goes to
  * another bench (once), so the docket shows each case only once */
 function dedupeOpen(){let n=0;const first=new Map();

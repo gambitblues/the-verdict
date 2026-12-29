@@ -81,6 +81,7 @@ function onVerdict(c,t,dir,skill){
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  {const A=root.VerdictAgain,k=A?.kindOf({crim,side,right:m});if(k&&!(TP().curOf(c)?.victimless&&['did','loose'].includes(k))){const who=crim?'A':k==='cr'?side>0?'A':'B':side>0?'B':'A',id=person(who)&&c.who[who==='A'?0:1],z=st.sentenced||{};if(id)A.keep({k,h:crim?A.harm(`${TP().curOf(c)?.charge?.name||''} ${c.tag||''}`):'',n:NPC[id].name,t:c.name,p:id,id:c.id,j:'judge',o:side>0&&crim?['life','death'].includes(z.type)?9999:z.type==='prison'?z.months||12:0:0,b:!bel||k==='free'&&bel.v!=='yes'?'':bel.h})}}
+ root.VerdictRipple?.after(c,{side,right:m});
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
 /* a judgment put right, by whatever road: retrial, an appeal, an old file opened again, the last night before retirement. The person goes home,
@@ -110,7 +111,7 @@ function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
  const w=t.quick?.why,good='SA'.includes(f.grade);
  modal(t.quick?'선고했습니다':'그날, 실제로는',`${t.quick?`<div class="cr-said"><p class="cr-order">${esc(t.final.sentence||t.final.label)}</p><p class="cr-out">${esc(root.VerdictSeason.outside(id))}</p></div><h4 class="cr-day">그날, 실제로는</h4>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
-    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div><p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
+    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div>${root.VerdictRipple?.lines(c)||''}<p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
   ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올랐어요. 이제 큰 사건을 맡아요.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
   ${w?'':missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
   root.VerdictSeason.foot());

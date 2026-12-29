@@ -1,0 +1,24 @@
+/* v16.7 every turn of a life on the real screens: the start, the turn in both weathers, the three ends, what comes back years later. SHOT=dir for pictures. Run: node tests/arcs.mjs */
+import assert from 'node:assert/strict';import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {chromium} from 'playwright';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'},O=process.env.SHOT;
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));fs.readFile(f.endsWith('/')?f+'index.html':f,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(f)||'.html']||'application/octet-stream'});r.end(d)})});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const b=await chromium.launch(),errs=[];
+try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h},serviceWorkers:'block',reducedMotion:'reduce'});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>localStorage.setItem('court_start','judge'));
+ await p.goto(`http://127.0.0.1:${srv.address().port}/`,{waitUntil:'networkidle'});await p.locator('#profile-continue').click();await p.locator('#playerName').fill('한결');await p.locator('[data-action="start"]').last().click();await p.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true);
+ const text=()=>p.locator('#modal-root .modal').innerText(),shot=async n=>{if(O){await p.waitForTimeout(350);await p.screenshot({path:`${O}/a-${n}-${w}.png`})}},look=async re=>{const t=await text();assert.ok(!/[{}‖]|undefined|NaN|null/.test(t),t);if(re)assert.match(t,re);assert.ok(await p.evaluate(()=>{const m=document.querySelector('#modal-root .modal');return m.scrollWidth<=m.clientWidth+1}),'nothing hangs over the side');return t};
+ await p.evaluate(()=>{S.run={n:14,xp:20,step:4,streak:2,best:4,last:['A'],count:{S:4,A:6,B:2,C:1,F:1}};S.fates=[];VerdictMonth.turn();S.turn.tale=VerdictStory.STORY.map(s=>s.id);S.turn.d=VerdictDestiny.blank(77,2012);S.turn.d.at=999;S.turn.m=200;VerdictCircle.month();S.turn.d.q=[];S.cash=30000;ui.modal=null});
+ const open=(...a)=>p.evaluate(a=>{ui.modal=null;S.turn.d.q=[['c',...a]];VerdictDestiny.next()},a);
+ await p.evaluate(()=>{S.turn.l={id:'yeoreum',v:80,s:[0,1],last:200,m0:30,g:[],n:1,wed:60};S.turn.f.married=1;S.turn.f.lover='yeoreum';S.turn.k.child={m:90,b:50,n:'하람'};S.turn.lh=[['jian',20,40]];S.turn.ar=null;delete S.turn.ar});
+ const ids=await p.evaluate(()=>{VerdictArcs.month(S.turn.m);return VerdictArcs.ARCS.map(a=>a.id)});
+ for(const [j,id] of ids.entries()){
+  const at=(s,v)=>p.evaluate(([id,s,v])=>{S.turn.ar.cur={id,s,v,at:0}},[id,s,v]);
+  await at(0,0);await open('ar');await look(/\?[\s\S]*확률 \d+%/);if(j%8===0)await shot('start'+j);await p.locator(`#modal-root [data-action="arPick"][data-i="${j%3}"]`).click();await look(/잘됐어요|잘 안됐어요/);assert.equal(await p.evaluate(()=>S.turn.ar.cur.s),1);
+  for(const v of [0,1]){await at(1,v);await open('ar');await look(/\?/);if(j%8===0&&v)await shot('turn'+j)}
+  await p.locator(`#modal-root [data-action="arPick"][data-i="${(j+w)%3}"]`).click();await look();assert.equal(await p.evaluate(()=>S.turn.ar.cur.s),2);
+  for(const v of [0,1,2]){await at(2,v);await open('ar');await look();if(j%8===0)await shot(`end${j}-${v}`);assert.equal(await p.evaluate(()=>S.turn.ar.cur),null)}}
+ for(const k of await p.evaluate(()=>VerdictArcs.ECHO.map(e=>e[0]))){await open('arback',k);await look(/\?/);await p.locator('#modal-root [data-action="arPick"][data-i="1"]').click();await look()}
+ /* by itself, month after month: a turn begins, moves and ends, and a small save remembers it */
+ const r=await p.evaluate(()=>{ui.modal=null;S.turn.ar={at:0,done:[],cur:null,mk:{},was:[]};S.turn.tn={at:9999,done:[],hist:[],f:{}};let n=0;for(let m=30;m<470;m++){S.turn.m=m;S.turn.d.q=[];S.turn.d.out=null;VerdictArcs.month(m);const q=S.turn.d.q[0];if(!q)continue;n++;ui.modal=null;VerdictDestiny.next();document.querySelector(`#modal-root [data-action="arPick"][data-i="${m%3}"]`)?.click()}return {n,d:S.turn.ar.done.length,size:JSON.stringify(S.turn.ar).length}});
+ assert.ok(r.d>=8&&r.d<=22&&r.n>=r.d*2,JSON.stringify(r));assert.ok(r.size<900,'save '+r.size);assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('court_arcs')).length)>=8);
+ await p.close()}));
+ assert.deepEqual(errs,[]);console.log('PASS: the turns of a life')}catch(e){console.error(e.message.slice(0,1200),e.stack.split('\n').filter(l=>/arcs.mjs/.test(l)).slice(0,2).join(''),errs.slice(0,3));process.exitCode=1}finally{await b.close();srv.close()}

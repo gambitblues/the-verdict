@@ -120,7 +120,10 @@ function make(PAST,NEXT,hash,rate){
  const rounds1=(id,y,seed)=>{const P=path(id,seed);if(!P?.end)return 0;let n=0;roundsOf(P,id,seed).forEach((r,i)=>{if(r<=y)n=i});return n};
  const isPriv=(id,y,seed)=>{const P=path(id,seed);return !!P?.end&&y<P.end[0]};
  const gone=(id,y,seed)=>{const P=path(id,seed);return !!P?.end&&P.end[1]==='sold'&&y>=P.end[0]};
- function worth(id,y,seed){const P=path(id,seed);if(!P)return 0;if(P.end){if(gone(id,y,seed))return raw(P,id,P.end[0]-.01,seed)*(1.12+hash(seed,'pr',id)*.25);if(y<P.end[0]){const R=roundsOf(P,id,seed);let k=R[0];for(const r of R)if(r<=y)k=r;return raw(P,id,k,seed)}}const v=raw(P,id,y,seed);return v<.01?0:v}
+ /* what the courts of this life have done to a trade (ripple.js) */
+ let shock_=null;const setShock=f=>{shock_=f};
+ const worth=(id,y,seed)=>{const v=worth0(id,y,seed);return v>0&&shock_?v*shock_(ind(id),id,y):v};
+ function worth0(id,y,seed){const P=path(id,seed);if(!P)return 0;if(P.end){if(gone(id,y,seed))return raw(P,id,P.end[0]-.01,seed)*(1.12+hash(seed,'pr',id)*.25);if(y<P.end[0]){const R=roundsOf(P,id,seed);let k=R[0];for(const r of R)if(r<=y)k=r;return raw(P,id,k,seed)}}const v=raw(P,id,y,seed);return v<.01?0:v}
  /* a name so big that, had it gone as remembered, it would stand at 60–270조 (more in America) or 0.4–6조 */
  const AT=Object.fromEntries(PAST.map(f=>{const v=CUR[f[0]].v,e=Math.max(1,v.at(-1)||0,Math.sqrt(Math.max(...v))),us=USA.has(f[0]);return [f[0],(BIG.includes(f[0])||us&&!YG[f[0]]?(us?US_BIG.includes(f[0])?2.4e6:1.6e5:3e5)*Math.exp(hash('c',f[0])*(us&&US_BIG.includes(f[0])?2.4:1.8)):YG[f[0]]?9e3*Math.exp(hash('c',f[0])*2):5e3*Math.exp(hash('c',f[0])*2.9))/e]}));
  const worthOf=(id,y,seed)=>c0Of(id,seed)*worth(id,y,seed);
@@ -141,7 +144,7 @@ function make(PAST,NEXT,hash,rate){
  const BAR={oil:.2,rate:.0075,fx:.06,semi:.22,china:.1};
  const news=(y,seed)=>Object.keys(BAR).map(k=>{const a=mac(k,y-1,seed),b=mac(k,y,seed),d=k==='rate'?b-a:b/a-1;return {k,v:b,d,big:Math.abs(d)>=BAR[k],s:Math.abs(d)/BAR[k]}});
  const flow=(y,seed,home)=>{const a=y-.5,b=y+.5,g=f=>{const p=f(a),q=f(b);return p>0?q/p-1:0},m=k=>g(t=>mac(k,t,seed));return {stock:m('kr')*.7+m('us')*.3,home:g(home),coin:y<2012.5?0:m('coin'),dollar:m('fx'),gold:m('gold')}};
- return {flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
+ return {setShock,flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
 const api={make,KIDS,US,BIG};
 if(NODE)module.exports=api;else root.VerdictEcon=api;
 })(typeof window!=='undefined'?window:globalThis);
