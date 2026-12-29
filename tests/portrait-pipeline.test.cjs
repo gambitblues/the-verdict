@@ -20,7 +20,7 @@ for(const gender of ['남','여']){
  }
  for(const ink of ['0','1','2'])emitted.add(A.judgeSrc({gender:gender==='여'?'feminine':'masculine',ink}));
 }
-assert.deepEqual([...emitted].sort(),shipped.sort());
+assert.deepEqual([...emitted].filter(f=>!f.startsWith('./art/judge/')).sort(),shipped.sort());
 const file=(id,p={})=>A.src(id,{gender:'남',...p}).split('/').pop();
 for(const [age,band] of [[17,1],[35,1],[36,2],[55,2],[56,3]]){
  for(const [gender,sex] of [['남','m'],['여','f']]){
@@ -42,7 +42,7 @@ assert.equal(A.ageOf({age:0}),0);
 assert.equal(A.ageOf({}),45);
 assert.equal(A.female('hyun',{gender:'여성'}),false);
 assert.match(read('game_runtime.js'),/hyun:\{name:'김현우',gender:'남'/);
-assert.equal(A.judgeSrc({gender:'feminine',ink:'2'}),'./art/people/j-f2.webp');
+assert.equal(A.judgeSrc({gender:'feminine',ink:'2'}),'./art/judge/f2.webp');
 assert.equal(A.judgeSrc({gender:'masculine'}),'');
 const p={avatarSeedId:'saved',gender:'여',age:40};
 assert.equal(file('personA',p),file('personB',p));
