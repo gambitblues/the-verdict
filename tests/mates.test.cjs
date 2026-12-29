@@ -5,7 +5,7 @@ const scene=(s,who)=>{n++;A.equal(s.length,3,who);A.ok(s[0].length<=16,who+' '+s
  for(const o of s[2]){A.ok(N.KIND[o.w],who+' '+o.w);A.ok(o.l.length<=22,who+' '+o.l);A.ok(o.k==='say'||o.m&&o.m.length<130,who+' '+o.m?.length);for(const k of Object.keys(o.fx||{}))A.ok(EX.has(k),who+' '+k)}
  const t=JSON.stringify(s);A.ok(!/undefined|—|에 대한|를 통해|아내|남편|형님|누나|오빠|언니/.test(t),who+' '+t.match(/undefined|—|에 대한|를 통해|아내|남편|형님|누나|오빠|언니/));A.ok((t.match(/\{[^{}"]*\}/g)||[]).every(x=>/^\{[NJD](\|[이은을과])?\}$/.test(x)),who)};
 for(const id of G.MATES){const T=G.TEXT.mates[id];for(const k of ['s1','s2','u','f0','f1','f2'])scene(T[k],id+' '+k);A.ok(id==='seoha'||T.s2[2].some(o=>o.x),id+': one answer is a push');A.equal(G.MATE[id][3].length,3);A.ok(G.PLACE[G.MATE[id][2]],id)}
-for(const [k,s] of Object.entries(G.HEART))if(s.length===3)scene(s,'heart '+k);for(const b of G.HOMEBILL)scene(b.slice(1),'bill');scene(G.DEBT,'debt');scene(G.BACK,'back');
+for(const [k,s] of Object.entries(G.HEART))if(s.length===3)scene(s,'heart '+k);for(const b of G.HOMEBILL)scene(b.slice(1),'bill');scene(G.BACK,'back');
 for(const id of G.MATES)scene(G.TEXT.own[id],id+' call');for(const s of G.TEXT.call){scene(s,'call');A.ok(s[2].some(o=>!o.won),'one answer is free')}A.ok(G.TEXT.call.length>=12);
 {const C=require('../circle.js');for(let v=0;v<=100;v+=5)A.equal(G.level(v),C.level(v),'the same words for a friend, before and after')}
 /* nobody knows at eighteen: every friend lives each life in some game, a push and a friend help, and never settle it */

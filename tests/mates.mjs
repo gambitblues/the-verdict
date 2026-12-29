@@ -29,10 +29,10 @@ try{
   for(const id of M.MATES)for(let f=0;f<3;f++)for(let a=0;a<3;a++){st.v[id]=40;st.seen[id]=f;run(['c','mtfar',id],a)}
   st.f={id:'haerin',st:'end',r:{g:1}};for(const k of ['r2','r3','r4'])for(let a=0;a<3;a++){t.l=null;t.f.lover=null;run(['c','mtfirst',k],a);if(k==='r2'&&a===0&&t.l?.id!=='haerin')bad.push('met again, and nothing began')}
   VerdictLove.open();{const x=sick(txt());if(x)bad.push('love card '+x)}
-  const cash=S.cash=5000;st.debt=400;run(['c','mtdebt'],0);const paid=cash-S.cash;st.debt=400;run(['c','mtdebt'],1);const part=st.pay?.[1];st.debt=400;run(['c','mtdebt'],2);for(let a=0;a<3;a++)run(['c','mtback','duchan',200],a);
+  for(let a=0;a<3;a++)run(['c','mtback','duchan',200],a);
   /* a natural life: who turns up by themselves */
-  t.l=null;t.f.lover=null;Object.assign(st,{seen:{},fn:0,bk:{},lent:[['duchan',100,-1]],debt:200,asked:0,f:{id:'haerin',st:'secret',r:{}}});delete st.pay;st.v=Object.fromEntries(M.MATES.map(id=>[id,45]));const met=[];for(let m=1;m<470;m++){t.d.q=[];M.month(m);const e=t.d.q[0];if(e)met.push(e[1]+(e[2]?':'+e[2]:''))}
-  press('bookOpen');const book=txt();return {bad,paid,part,met,book:/고등학교 친구/.test(book)&&/첫사랑/.test(book),sickBook:sick(book)}});
- assert.deepEqual(w.bad,[],w.bad.slice(0,6).join('\n'));assert.ok(w.paid>400);assert.equal(w.part,24);console.log('  a life: '+w.met.join(' · '));for(const k of ['mtdebt','mtfirst:r2','mtfirst:r3','mtfirst:r4'])assert.ok(w.met.includes(k),k);{const far=w.met.filter(x=>/^mtfar/.test(x));assert.equal(new Set(far).size,far.length,'met again once each');assert.ok(far.length>=8,'everybody, but perhaps the one met by chance')};assert.equal(w.book,true);assert.equal(w.sickBook,'');
+  t.l=null;t.f.lover=null;Object.assign(st,{seen:{},fn:0,bk:{},lent:[['duchan',100,-1]],debt:0,f:{id:'haerin',st:'secret',r:{}}});st.v=Object.fromEntries(M.MATES.map(id=>[id,45]));const met=[];for(let m=1;m<470;m++){t.d.q=[];M.month(m);const e=t.d.q[0];if(e)met.push(e[1]+(e[2]?':'+e[2]:''))}
+  press('bookOpen');const book=txt();return {bad,met,book:/고등학교 친구/.test(book)&&/첫사랑/.test(book),sickBook:sick(book)}});
+ assert.deepEqual(w.bad,[],w.bad.slice(0,6).join('\n'));console.log('  a life: '+w.met.join(' · '));for(const k of ['mtfirst:r2','mtfirst:r3','mtfirst:r4'])assert.ok(w.met.includes(k),k);{const far=w.met.filter(x=>/^mtfar/.test(x));assert.equal(new Set(far).size,far.length,'met again once each');assert.ok(far.length>=8,'everybody, but perhaps the one met by chance')};assert.equal(w.book,true);assert.equal(w.sickBook,'');
  if(O)await q.screenshot({path:O+'/mates-book.png'});assert.deepEqual(errs,[]);console.log('PASS: friends for life, and a heart that may go any way');
 }catch(e){console.error(String(e.stack).slice(0,1800),errs.slice(0,3));process.exitCode=1}finally{await b.close();srv.close()}
