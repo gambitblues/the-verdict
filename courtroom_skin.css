@@ -809,7 +809,7 @@ html{overscroll-behavior-y:none}
 .nv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.nv-sum>div{padding:12px 14px;border-radius:14px;background:#182334;color:#fff8e8}.nv-sum small{display:block;color:#c3cad6;font-size:13px}.nv-sum b{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.nv-sum .bad b{color:#ff9d8f}.nv-empty{display:grid;gap:12px;padding:var(--space-6,24px) 0}
 .mo-right button.care{box-shadow:0 0 0 2px #e8735f!important;color:#ffd9cf!important}
 /* before the first job the bar is there too: the pictures give it their room */
-@media(max-width:639px),(max-width:1100px) and (max-aspect-ratio:6/5){.mo-hub.pre .mo-scene{height:clamp(120px,calc(100dvh - 592px),420px)}.mo-hub.pre.high>.hs-town{height:clamp(214px,calc(100dvh - 584px),440px)}body:has(.mo-hub.pre) .main{padding-bottom:calc(var(--nav-total) + 14px)!important}}
+@media(max-width:639px),(max-width:1100px) and (max-aspect-ratio:6/5){.mo-hub.pre .mo-scene{height:clamp(120px,calc(100dvh - 592px),420px)}.mo-hub.pre.high>.hs-town{height:clamp(214px,calc(100dvh - 628px),440px)}body:has(.mo-hub.pre) .main{padding-bottom:calc(var(--nav-total) + 14px)!important}}
 @media(prefers-reduced-motion:reduce){.nv-card{transition:none}}
 .t4-case.one .t4-brief{margin-top:0}.court-play:has(.t4-case.one) .t4-filebar .t4-tabs{display:none}
 .t4-dock.one{padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}.t4-dock.one::before,.t4-dock.one::after{display:none}.t4-dock.one .btn{width:100%;min-height:52px;flex:1}
