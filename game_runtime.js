@@ -849,7 +849,7 @@ function clicker(e){
  case'reset':askReset();break;
  case'resetConfirm':wipeGame();break;
  case'style':S.style=Number(el.dataset.i);toast(`헤어스타일 ${S.style+1} 선택`);break;
- case'start':{const input=document.querySelector('#playerName');S.name=(input?.value||'').trim().slice(0,16)||'신임 판사';save();ui.modal=null;render();toast(`${S.name} 판사님의 첫 발령을 축하합니다.`);break;}
+ case'start':{const input=document.querySelector('#playerName');S.name=(input?.value||'').trim().slice(0,16)||'신임 판사';save();ui.modal=null;render();toast(`환영해요, ${S.name} 님`);break;}
  }
 }
 function init(){

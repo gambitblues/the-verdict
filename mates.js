@@ -9,7 +9,7 @@
  * Pure rules first (tests/mates.test.cjs). Saved in S.turn.hm = {v:{id}, s:{id}, x:{id}, seen:{id: future}, lent:[], f:{id, st: secret·wait·on·end·none, r:{}}, debt} */
 (root=>{'use strict';
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
-const PLACE={home:['우리 집',21,30],school:['학교',62,17],read:['독서실',79,30],aca:['학원',80,53],snack:['분식집',21,53],gym:['체육관',50,40],pc:['PC방',22,76],park:['공원',57,78]};
+const PLACE={home:['우리 집',21,30],school:['학교',80,14],read:['독서실',80,34],aca:['학원',80,53],snack:['분식집',21,53],gym:['체육관',50,40],pc:['PC방',22,76],park:['공원',57,78]};
 /* [name, what it is, price a time (만원), how much quicker, times a page of the calendar, whom it teaches: pick · low · two] */
 const LESSON={net:['인터넷 강의','집에서 봐요. 원하는 과목을 골라요',4,1.35,9,'pick'],one:['단과 학원','제일 약한 과목 하나를 봐줘요',20,1.6,3,'low'],all:['종합 학원','약한 과목 둘을 한 번에 봐줘요',45,1.1,2,'two'],tutor:['대학생 과외','한 과목을 옆에서 가르쳐요',50,1.9,2,'pick'],pro:['전문 과외','이름난 선생님. 한 달 월급만큼 비싸요',120,2.4,1,'pick']};
 /* what each kind of home can pay in one page of the calendar without borrowing */
@@ -29,7 +29,7 @@ const crush=(v,s,i,mine,f)=>f?.id||i<3?null:MATES.filter(id=>(SEX[id]||mine)===m
 const yesP=(v,heart,more=0)=>Math.round(cap(22+(v-NEAR)*1.1+heart*.35+more,15,90)),placeOf=id=>MATE[id][2];
 /* after twenty: whom one meets again and when. College terms, then months since the first day at work */
 const U_AT=[3,5,7,9],F_AT=[10,40,75,110,150,190,230,270],R_AT={r2:52,r3:172,r4:300},CLOSE=60;
-const level=v=>v>=CLOSE?'찐친':v>=35?'친한 친구':v>=15?'아는 친구':'같은 반';
+const level=(v,id)=>v>=CLOSE?'찐친':v>=35?'친한 친구':v>=15?'아는 친구':id==='seoha'?'얼굴만 아는 사이':'같은 반';
 /* the heart, for whoever it is */
 const HEART={
  tell:['집에 가는 길','{N|과} 골목을 나란히 걷습니다. 요즘 {N} 생각에 문제집이 눈에 안 들어옵니다. 집 앞에서 {N|이} 멈춰 서서 묻습니다.‖나한테 할 말 있어?',[{l:'좋아한다고 말한다',w:'frank',k:'say'},{l:'수능 끝나고 말할게',w:'hide',k:'wait',m:'{N|이} 고개를 끄덕이고 손가락을 걸었습니다. 그날부터 수능이 하루라도 빨리 왔으면 했습니다.',fx:{stress:-3}},{l:'아니야, 잘 가',w:'ease',k:'none',m:'{N|이} 손을 흔들고 들어갔습니다. 불이 켜질 때까지 서 있다가 집에 왔습니다.',fx:{stress:4}}]],
@@ -129,7 +129,7 @@ function pickOne(i){const q=ui.mt,o=q?.s[2][i];if(!o)return;ui.mt=null;const m=R
  for(const [k,v] of Object.entries(o.fx||{})){if(['ko','ma','en','so'].includes(k)){if(hs)hs.s[k]=cap(hs.s[k]+v,0,100)}else if(k==='tired'){if(hs)hs.t=cap(hs.t+v,0,100)}else fx[k]=v}
  if(o.k==='say'){const ok=hash(seed(),'heart',id,hs?.i??0)*100<heartP(q),x=HEART[ok?'yes':'no'];title=x[0];text=x[1];j=ok?'verdict':'flip';Object.assign(m.f,{id,st:ok?'on':'no'});b=ok?14:-2;fx.stress=ok?-12:9;fx.heart=3}
  else if(q.heart){m.f.id=id;m.f.st={none:'none',wait:'wait',secret:'secret',end:'end',on:'on',love:'on'}[o.k]||m.f.st;if(o.k==='love')bind(id)}
- let up='';if(id){const was=m.v[id]||0;m.v[id]=cap(was+b+(q.school?10:0),0,100);if(o.x)m.x[id]=1;if(!t.pre&&!t.k?.gone?.[id]){if(inCircle(id))Ci().bump(t.k,id,b,t.m);else if(m.v[id]>=25)join(id,m.v[id])}if(level(m.v[id])!==level(was)&&m.v[id]>was)up=`${nameOf(id)} · ${level(m.v[id])}`}
+ let up='';if(id){const was=m.v[id]||0;m.v[id]=cap(was+b+(q.school?10:0),0,100);if(o.x)m.x[id]=1;if(!t.pre&&!t.k?.gone?.[id]){if(inCircle(id))Ci().bump(t.k,id,b,t.m);else if(m.v[id]>=25)join(id,m.v[id])}if(level(m.v[id],id)!==level(was,id)&&m.v[id]>was)up=`${nameOf(id)} · ${level(m.v[id],id)}`}
  if(o.won){if(t.pre)t.won=Math.max(0,(t.won||0)-o.won);else{S.cash-=o.won;root.VerdictBook?.line?.('give',-o.won)}m.lent.push([id,o.won,t.pre?-1:t.m-(t.m0||0)])}
  q.after?.(o,m);const d=Mo().change(t.st,fx,hs?.5:undefined);if(!t.pre&&id)root.VerdictCircle?.note(`${nameOf(id)}${jong(nameOf(id))?'을':'를'} 다시 만난 날`);
  if(o.k==='again')root.VerdictLove?.again?.(id);save();
@@ -138,7 +138,7 @@ function pickOne(i){const q=ui.mt,o=q?.s[2][i];if(!o)return;ui.mt=null;const m=R
 function bind(id){const f=T().f;if(f.lover)return;f.lover=id;f.love=(f.love||0)+4}
 /* ---- at school */
 const mine=h=>{const m=R();return crush(m.v,m.s,h.i,other(),m.f)},outNow=h=>out(seed(),h.i,h.left,R().s,mine(h)||(R().f.st==='on'?R().f.id:null)),at=(h,p)=>outNow(h).filter(id=>placeOf(id)===p);
-function talk(id,h){const m=R();if((m.s[id]||0)>=2)return mine(h)===id?tell({id,s:HEART.tell,sub:'고3 · '+level(m.v[id]||0),heart:1}):date(id,h);const k=m.s[id]?'s2':'s1';tell({id,s:TEXT.mates[id][k],sub:(id==='seoha'?'옆 학교 고3 · ':'고3 · ')+level(m.v[id]||0),school:1,after:()=>{m.s[id]=(m.s[id]||0)+1}})}
+function talk(id,h){const m=R();if((m.s[id]||0)>=2)return mine(h)===id?tell({id,s:HEART.tell,sub:'고3 · '+level(m.v[id]||0,id),heart:1}):date(id,h);const k=m.s[id]?'s2':'s1';tell({id,s:TEXT.mates[id][k],sub:(id==='seoha'?'옆 학교 고3 · ':'고3 · ')+level(m.v[id]||0,id),school:1,after:()=>{m.s[id]=(m.s[id]||0)+1}})}
 const DATE=['둘이 공원 벤치에 앉아 이어폰을 한 쪽씩 나눠 꼈습니다. 노래 세 곡이 끝날 동안 아무 말도 안 했습니다.','{N|이} 단어장을 들고 문제를 냈습니다. 틀릴 때마다 딱밤을 맞았습니다. 이마가 빨개질 때까지 웃었습니다.','분식집에서 떡볶이 하나를 시켜 놓고 두 시간을 앉아 있었습니다. 마지막 하나는 서로 미루다가 식었습니다.'];
 function date(id,h){const m=R();m.v[id]=cap((m.v[id]||0)+6,0,100);h.t=cap(h.t-16,0,100);const d=Mo().change(T().st,{stress:-12,heart:2},.5);save();modal('둘만의 저녁',`${J('echo')}${face(id,'첫사랑')}${quote(say(DATE[Math.floor(hash(seed(),'dt',h.i,h.left)*3)],id))}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,btn('hsGo','돌아가기 ▶'))}
 /* the evening after the exam, for a promise made */
@@ -147,7 +147,7 @@ function bill(h){const m=R(),b=HOMEBILL.find(([n],i)=>(h.debt||0)>=n&&!(h.bl||[]
 /* ---- between school and work: one a term at most */
 function pop(){const t=T(),m=t.hm;if(!t.pre||t.pre.hs||!m||m.at===t.pre.t)return false;const n=t.pre.t,f=m.f,H=(k,mark)=>({id:f.id,s:HEART[k],sub:'첫사랑',heart:1,love:1,after:()=>f.r[mark]=1}),q=(()=>{if(f.st==='on'&&!f.r.g)return H('part','g');if(['secret','wait'].includes(f.st)&&!f.r.g)return H('secret','g');if(f.st==='on'&&f.r.g&&!f.r.k&&n>=3)return H('far','k');if(f.st==='end'&&f.r.g&&!f.r.r1&&n>=(f.r.k?5:2))return H('r1','r1');
   {const id=MATES.find(x=>same(x)&&(m.v[x]||0)>=10&&!m.sm);if(id){m.sm=id;m.v[id]=cap(m.v[id]+10,0,100);toast(`${nameOf(id)}도 ${RN.uni(RN.GOES[id][0])}에 다녀요`)}}
-  const done=Object.values(m.u||{}).filter(Boolean).length;if(done<U_AT.length&&n>=U_AT[done]){const id=MATES.filter(x=>(m.v[x]||0)>=15&&!m.u?.[x]).sort((a,b)=>m.v[b]-m.v[a])[0];if(id)return {id,s:TEXT.mates[id].u,sub:'고등학교 '+level(m.v[id]),after:()=>{(m.u??={})[id]=1}}}return null})();if(!q)return false;m.at=n;save();tell({...q,tag:q.love?'첫사랑':'고등학교 친구'});return true}
+  const done=Object.values(m.u||{}).filter(Boolean).length;if(done<U_AT.length&&n>=U_AT[done]){const id=MATES.filter(x=>(m.v[x]||0)>=15&&!m.u?.[x]).sort((a,b)=>m.v[b]-m.v[a])[0];if(id)return {id,s:TEXT.mates[id].u,sub:'고등학교 '+level(m.v[id],id),after:()=>{(m.u??={})[id]=1}}}return null})();if(!q)return false;m.at=n;save();tell({...q,tag:q.love?'첫사랑':'고등학교 친구'});return true}
 /* ---- the years at work */
 function month(r){const t=T(),m=t.hm;if(!m||t.pre)return;if(!m.in){m.in=1;for(const id of MATES.filter(id=>(m.v[id]||0)>=25).sort((a,b)=>m.v[b]-m.v[a]).slice(0,4))join(id,m.v[id])}for(const id of MATES)if(inCircle(id))m.v[id]=t.k.v[id];
  const Q=Ds().state().q;if(m.pay){m.pay[1]--;S.cash-=m.pay[0];root.VerdictBook?.line?.('give',-m.pay[0]);if(m.pay[1]<=0)delete m.pay}
@@ -164,7 +164,7 @@ const nowadays=(id,s)=>{const Pa=root.VerdictParents,k=T().k,mom=!k?.momGone,dad
 function show(q){const m=R(),sh=()=>Ds().state().q.shift();const f={mtdebt:()=>{const d=Math.round(m.debt*(root.VerdictMarket?.grow?.()||1.4));return {s:DEBT,d,tag:'우리 집',after:o=>{sh();if(o.k==='all'){S.cash-=d;root.VerdictBook?.line?.('give',-d)}else if(o.k==='part')m.pay=[Math.max(1,Math.round(d*1.05/24)),24];m.debt=0}}},
   mtfar:()=>{const id=q[2];return {id,s:nowadays(id,TEXT.mates[id]['f'+m.seen[id]]),sub:NOW(id),tag:'고등학교 친구',after:sh}},mtback:()=>({id:q[2],s:BACK,d:q[3],sub:NOW(q[2]),tag:'고등학교 친구',after:o=>{sh();S.cash+=o.k==='half'?Math.round(q[3]/2):q[3];root.VerdictBook?.line?.('give',o.k==='half'?Math.round(q[3]/2):q[3])}}),mtfirst:()=>({id:m.f.id,s:HEART[q[2]],sub:'첫사랑',tag:'첫사랑',after:sh})}[q[1]];if(!f){sh();return Ds().next()}tell(f())}
 const title=q=>q[1]==='mtdebt'?DEBT[0]:q[1]==='mtback'?BACK[0]:q[1]==='mtfirst'?HEART[q[2]][0]:TEXT.mates[q[2]]['f'+(R().seen[q[2]]||0)][0],sub=q=>q[1]==='mtdebt'?'우리 집':q[1]==='mtfirst'?'첫사랑':'고등학교 친구';
-const list=()=>{const m=T()?.hm;if(!m)return '';const L=MATES.filter(id=>(m.v[id]||0)>=10).sort((a,b)=>m.v[b]-m.v[a]);if(!L.length)return '';return `<h4>고등학교 친구</h4><ul class="mt-list">${L.map(id=>`<li><img src="${pic(id)}" alt=""><b>${esc(nameOf(id))}</b><span>${m.f.id===id&&['on','end','secret','wait'].includes(m.f.st)?'첫사랑':level(m.v[id])}</span><small>${esc(NOW(id))}${T().pre&&same(id)?' · 같은 학교':''}</small></li>`).join('')}</ul>`};
+const list=()=>{const m=T()?.hm;if(!m)return '';const L=MATES.filter(id=>(m.v[id]||0)>=10).sort((a,b)=>m.v[b]-m.v[a]);if(!L.length)return '';return `<h4>고등학교 친구</h4><ul class="mt-list">${L.map(id=>`<li><img src="${pic(id)}" alt=""><b>${esc(nameOf(id))}</b><span>${m.f.id===id&&['on','end','secret','wait'].includes(m.f.st)?'첫사랑':level(m.v[id],id)}</span><small>${esc(NOW(id))}${T().pre&&same(id)?' · 같은 학교':''}</small></li>`).join('')}</ul>`};
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='mtPick'||el.disabled)return before(e);e.preventDefault();pickOne(+el.dataset.i)};
 root.VerdictMates={...api,sexOf,state:R,promised,now:NOW,faceId,at,outNow,talk,bill,pop,month,show,title,sub,list,pic,nameOf,close:()=>MATES.some(id=>(T()?.hm?.v?.[id]||0)>=CLOSE)};
 })(typeof window!=='undefined'?window:globalThis);
