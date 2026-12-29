@@ -27,7 +27,7 @@ try{
  await page.locator('#playerName').fill('그래픽 검수');
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>S.legalWorld?.firstFour===true);
- await page.locator('.t4-brow').first().click();
+ await page.locator('[data-hm="board"]>summary').click();await page.locator('.t4-brow').first().click();
  await page.locator('.cv-court').waitFor();
  await mkdir('qa-visuals',{recursive:true});
  await page.screenshot({path:'qa-visuals/court-390.png',fullPage:false});

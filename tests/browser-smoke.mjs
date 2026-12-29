@@ -41,7 +41,7 @@ try{
  assert.equal(state.oldWeekControls,0,'legacy week controls visible');
  assert.ok(state.size<215000,   /* 28 to 37 people in the first four cases move it by 14 KB; the pack alone is 188 KB */
  'static pack may still be duplicated in save');
- await page.evaluate(()=>{ui.tab='courtList';ui.caseId=null;render()});await page.locator('.t4-brow').first().click();   // the court tab lists the trials as board rows
+ await page.evaluate(()=>{ui.tab='courtList';ui.caseId=null;render()});await page.locator('[data-hm="board"]>summary').click();await page.locator('.t4-brow').first().click();   // the court tab lists the trials as board rows
  await page.locator('.t4-tabs').waitFor();
  assert.equal(await page.locator('.t4-tab').count(),5,'expected 5 courtroom pages');
  await page.locator('.t4-tab[data-tab="case"]').click();
@@ -84,7 +84,7 @@ try{
  await tab('verdict');
  await answer();
  await courtUI(page).openSheet();await page.locator('.t4-verdict [data-action="t4verdict"]').last().click();for(let k=0;k<4&&!(await page.locator('.t4-sheet .t4-cite').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();await page.locator('.t4-sheet .t4-cite').first().click();for(let k=0;k<4&&!(await page.locator('.t4-verdict [data-action="t4confirm"]').count());k++)await page.locator('.t4-sheet-foot .btn.primary').click();await page.locator('.t4-verdict [data-action="t4confirm"]').click();
- await page.locator('.t4-headline').first().waitFor();
+ await page.evaluate(()=>document.querySelectorAll('.main details').forEach(d=>d.open=true));await page.locator('.t4-headline').first().waitFor();
  const verdict=await page.evaluate(id=>({v:S.cases[id].verdict,final:!!S.cases[id].trial4.final,heads:S.cases[id].trial4.final.desk?.summary?.length||0,dir:S.cases[id].trial4.final.dir}),cid);
  assert.ok(verdict.v&&verdict.final,'verdict not recorded through the v4 loop');
  assert.ok(verdict.heads>=1,'no summary of the verdict');

@@ -247,7 +247,7 @@ function bookPre(){const t=turn(),C=CA(),ids=Object.keys(C.PEOPLE);modal('인물
 
 /* ================= before the robe (prologue.js) ================= */
 const startWay=()=>{try{return localStorage.getItem('court_start')||'high'}catch{return 'high'}};
-const startCards=()=>{const w=startWay(),b=(v,n,d)=>`<button type="button" class="mo-start" data-action="startAt" data-v="${v}" aria-pressed="${w===v}"><b>${n}</b><small>${d}</small></button>`;return ``};
+const startCards=()=>{const w=startWay(),b=(v,n,d)=>`<button type="button" class="mo-start" data-action="startAt" data-v="${v}" aria-pressed="${w===v}"><b>${n}</b><small>${d}</small></button>`;return `<div class="mo-starts"><strong>언제부터 시작할까요?</strong>${b('high','열여덟, 고3 봄부터','2004년. 수능을 보고 원서를 써서 대학부터 정해요')}${b('school','열아홉, 대학 입학부터','2005년 봄. 대학에서 공부하고 친구와 첫사랑을 만난 뒤 첫 직업을 골라요')}${b('judge','스물여섯, 첫 출근 날부터','2012년 봄, 바로 재판을 시작해요')}</div>`};
 function begin(){const st=PR().start(),b=bonus(hallAch().length);for(const k of ['insight','law','heart','body'])st[k]+=b;for(const [k,v] of Object.entries(TEMPER[S.temper?.picked]||{}))st[k]=clamp(st[k]+Math.round(v/2));
  S.turn={m:0,st,done:{},f:{},tale:[],ach:[],trips:0,log:{},pre:{t:0,seed:Math.floor(Math.random()*1e6)},fields:{},aff:{},met:{},won:20,been:[],hp:85,sleep:1};fresh();save();ui.modal=null;changeTab('courtList');startWay()==='high'?root.VerdictHigh.begin():openTale()}
 const talkCase=()=>at(PR().TALKS,turn().log.case||0);
