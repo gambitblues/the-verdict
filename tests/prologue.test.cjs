@@ -35,4 +35,6 @@ for(const c of P.TALKS)A.equal(c.length,6);
  const e=P.PRE.find(c=>c.id==='exam2');for(let d=0;d<50;d++){const f={_:{law:37,insight:30,body:50,stress:10},_d:d};A.deepEqual(e.a[0][2](f),e.a[0][2](f));A.equal(!!e.a[0][2](f).f_pt,!/떨어졌/.test(e.a[0][1](f)),'the words match the result')}}
 for(const c of P.PRE)A.ok(c.a.length>=3,c.id+' three ways');
 A.equal(P.lastOf({pt:11}),15);A.equal(P.way({way:2,again:1}).end,16);A.equal(P.phase(8,{pt:5}),'wait');A.equal(P.phase(15,{pt:11}),'inst');
+/* the chance on the first page is the one that is thrown on the day (planner: one measure in one story) */
+{const _={law:35,insight:40,body:50,stress:20},ids=P.PRE.map(s=>s.id),f={_,uni:2};const a=P.soon(3,[],f);require('node:assert/strict').deepEqual(a,{name:'사법시험',left:2,p:Math.round(P.PRE.find(s=>s.id==='exam1').a[0][3].odds(f)*100)});require('node:assert/strict').equal(P.soon(1,[],f),null);require('node:assert/strict').equal(P.soon(6,ids.slice(0,ids.indexOf('exam15')),{...f,pt:5}),null,'passed: nothing ahead');}
 console.log(`prologue tests passed · ${P.PRE.length} chapters · straight to the bench ${Math.round(rate('공부함')*100)}% with study, ${Math.round(rate('놈')*100)}% without · ${Math.round(stat.love/30)}% married · law ${avg('law').toFixed(0)} · ${JSON.stringify(stat.robe)} · ${JSON.stringify(stat.mj)}`);

@@ -309,7 +309,9 @@ const TALKS=[
 ];
 const start=()=>({insight:12,law:8,heart:20,body:45,fame:0,stress:10});
 const val=(x,f)=>typeof x==='function'?x(f):x;
+/* the examination ahead, within a year: what the chance would be today, by the same rule that is thrown on the day */
+const soon=(t,done,f)=>{const s=PRE.find(s=>/^(exam|bar)/.test(s.id)&&!done.includes(s.id)&&atOf(s,f)>=t&&atOf(s,f)-t<=2&&(!s.when||s.when(f)));return s?{name:s.id==='bar'?'변호사시험':'사법시험',left:atOf(s,f)-t,p:Math.round(s.a[0][3].odds(f)*100)}:null};
 const next=(t,done,f)=>PRE.find(s=>!done.includes(s.id)&&t>=atOf(s,f)&&(!s.when||s.when(f)))||null;
-const api={sh,JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
+const api={soon,sh,JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictPrologue=api;
 })(typeof window!=='undefined'?window:globalThis);
