@@ -73,7 +73,7 @@ function record(f){const {q,tb,opened}=f,lw=isLaw(),k=job(),reform=W.reform(yr()
  const head=q.got?.length||lw?'':`<p class="qk-tag">${k==='pros'?(q.n%3||!reform?'경찰이 보낸 사건':'중대범죄수사청이 보낸 사건'):lw?'기록':v.go}</p><p class="qk-hook">${esc(f.hook)}</p>${root.VerdictRipple?.brow(f.q.id)||''}${lw?'':voices(f)}`;
  const ask=lw?'사건을 더 알아보려면 뭘 확인할까요?':k==='pros'?reform?'수사한 곳에 다시 조사해 달라고 할 수 있어요':'경찰에 추가 수사를 요청할 수 있어요':'사건을 더 조사할 수 있어요';
  modal(f.title,`${J(last?'evidence':'witness')}${head}<div class="wk-items">${last?itemOf(f,opened.at(-1),true)+opened.slice(0,-1).reverse().map(x=>`<details class="wk-old"><summary>${esc(f.say(x.title))}</summary>${itemOf(f,x)}</details>`).join(''):opened.map(x=>itemOf(f,x)).join('')}</div>${more.length?`<p class="qk-ask">${ask} · ${left}번</p><div class="qk-opts">${more.map((x,i)=>opt('wkLook',i,f.say(x.title),x.kind==='say'?'사건 관계자를 만난다‖ask':'관련 자료를 받아 본다‖check',`data-k="${x.k}"`)).join('')}</div>`:''}`,
-  `<div class="t4-stack">${btn('wkDecide',lw?'어떻게 다툴까 ▶':'결정한다 ▶')}${quit}</div>`)}
+  `<div class="t4-stack">${lw||T().ap>=cost()?btn('wkDecide',lw?'어떻게 다툴까 ▶':'결정한다 ▶'):'<button class="btn primary full" disabled data-why="이번 달에는 시간이 모자라요. 다음 달에 이어서 할 수 있어요.">결정한다 ▶</button>'}${quit}</div>`)}
 function look(k){const f=file();if(!f)return;const q=f.q,l=q.left??2;if(l<=0||(q.got||[]).includes(k)||!f.tb.more.some(x=>x.k===k)||isLaw()&&q.effort==null)return;(q.got??=[]).push(k);q.left=l-1;save();draw()}
 /* ---- the lawyer's way: three, each with its chance ---- */
 function ways(f){const L=f.opened,m=W.METHOD(L,f.mine),e=W.EFFORT[f.q.effort][0],p=(method,deal)=>Math.min(95,W.winP({L,mine:f.mine,method,effort:e,law:T().st.law,deal})+(root.VerdictWave?.is()==='o'?5:0));
