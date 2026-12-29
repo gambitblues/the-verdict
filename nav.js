@@ -46,7 +46,7 @@ function go(tab,dir){const l=dir&&!calm()?held?.dir===dir?held:leaf(dir):null;he
 /* under the finger: up to a quarter of the way, with the give of paper; let go and it falls back */
 const flat=()=>{const l=held;held=null;if(l)l.p.animate([{transform:bend(l.dir,l.deg)},{transform:bend(l.dir,0)}],{duration:240,easing:'cubic-bezier(.34,1.2,.64,1)',fill:'forwards'}).finished.catch(()=>{}).then(()=>l.t.remove())};
 function lift(dir,d){if(calm())return;held??=leaf(dir);if(!held)return;held.deg=26*(1-Math.exp(-d/190));held.p.style.transform=bend(dir,held.deg)}
-const free=()=>typeof ui!=='undefined'&&!ui.modal&&S?.name&&!document.querySelector('#verdict-entry,.t4-sheet-veil')&&ui.tab!=='court'&&!root.VerdictStart?.open;
+const free=()=>typeof ui!=='undefined'&&!ui.modal&&S?.name&&!document.querySelector('#verdict-entry,.t4-sheet-veil')&&ui.tab!=='court';
 const sideways=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.matches?.('.t4-pager,input,textarea,select,[contenteditable]'))return true;if(n.scrollWidth>n.clientWidth+8&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true}return false};
 const inner=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement)if(n.scrollHeight>n.clientHeight+8&&/auto|scroll/.test(getComputedStyle(n).overflowY))return true;return false};
 let s=null;
