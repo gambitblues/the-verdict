@@ -19,6 +19,12 @@ try{
  await page.locator('#profile-continue').click();await page.locator('#playerName').fill('가족 검수');
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});await page.evaluate(()=>VerdictCurated.loadAll());
+ /* v16.7.1: dealt before the record has arrived, opened after it has: the family is still one family */
+ const late=await page.evaluate(()=>{const V=VerdictCurated,sur=n=>VerdictNames.split(n)[0],bad=[];for(const id of ['inherit-family-records','v6-family-guardian-signature','beta-homicide-010'])for(let i=0;i<60;i++){for(const g of S.generatedCases)S.cases[g.id].referred=true;
+  const cand=CasePackEngine.pool(S).find(x=>x.a.id===id),full=V.cases[id];V.cases[id]=undefined;let c;try{c=createGeneratedCase(cand)}finally{V.cases[id]=full}if(c.contentPack?.archetypeId!==id)bad.push('another case '+c.contentPack?.archetypeId);VerdictTrialPlay.ensure(c,S.cases[c.id]);const [A,B]=c.who.map(x=>NPC[x]);
+  if((id!=='beta-homicide-010'||!/여/.test(B.gender))&&sur(A.name)!==sur(B.name))bad.push(id+' '+A.name+'/'+B.name);for(const x of [A,B])if(!JSON.stringify(c).includes(x.name)&&c.sub?.includes?.('·'))bad.push('old name '+x.name)}
+  for(const [n,s] of [['황보람','황'],['황보미','황'],['선우진','선'],['선우성','선'],['황보영수','황보'],['선우민준','선우'],['남궁율','남궁'],['김봄','김'],['제갈하늘','제갈']])if(sur(n)!==s)bad.push(n+' read as '+sur(n));return bad});
+ assert.deepEqual(late.slice(0,6),[],'the family keeps its surname');
  const R=await page.evaluate(()=>{const sur=n=>VerdictNames.split(n)[0],out=[];
   // same rule as kinLabel in game_runtime.js (person k as seen from x)
   const kinLabel=(x,k)=>{const r=x.relationships?.[k]?.kind,o=NPC[k];if(!r||!o)return '가족';const f=/여/.test(o.gender||'');

@@ -44,7 +44,9 @@ const VerdictNames=(()=>{
   let i=eraOf(bornYear);const roll=r();if(roll<.15&&i>0)i--;else if(roll>.85&&i<ERAS.length-1)i++;
   const list=ERAS[i][female(gender)?2:1];return list[Math.floor(r()*list.length)];
  }
- const split=name=>{const n=String(name||'');const two=n.slice(0,2);return TWO.has(two)&&n.length>2?[two,n.slice(2)]:[n.slice(0,1),n.slice(1)]};
+ /* 황보람 is 황 + 보람, 황보영수 is 황보 + 영수: a two-letter surname only when what is left is a given name, or when neither reading is one we know */
+ const GIVEN=new Set(ERAS.flatMap(e=>[...e[1],...e[2]]));
+ const split=name=>{const n=String(name||''),two=n.slice(0,2);return TWO.has(two)&&n.length>2&&(GIVEN.has(n.slice(2))||!GIVEN.has(n.slice(1)))?[two,n.slice(2)]:[n.slice(0,1),n.slice(1)]};
  let counts=null,full=null;
  function index(people){counts=new Map();full=new Set();for(const p of Object.values(people||{})){if(!p?.name)continue;full.add(p.name);const g=split(p.name)[1];counts.set(g,(counts.get(g)||0)+1)}}
  /* make({gender,bornYear,rand,people,surname}) for the open world; make({gender,bornYear,seed,surname}) for family. */
