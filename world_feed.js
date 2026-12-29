@@ -118,8 +118,8 @@ function record(c,t){
  const dm=cur?.demand,demand=crim&&dm!=null?(typeof dm==='object'?`벌금 ${dm.fine}만 원`:(()=>{const mo=Math.round(dm*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'';
  const says=x=>b?tell(x):'';
  return {name:compactCaseName(c),kind:cur?.decision?'decision':c.kind,accused:person(c.who?.[0])||'피고인',plaintiff:person(c.who?.[0])||'원고',
-  charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim?`${Number(cur.claim.amount).toLocaleString('ko-KR')}만 원`:'',
-  claimA:b?says(b.claimA):cur?.claims?.[0]?`${crim?'검찰':'원고'} 쪽 주장은 이렇다. ${tell(cur.claims[0])}`:'',claimB:b?says(b.claimB):cur?.claims?.[1]?`${crim?'변호인':'피고'} 쪽은 다르게 말한다. ${tell(cur.claims[1])}`:'',
+  charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim?(n=>`${n>=1e4?Math.floor(n/1e4)+'억 ':''}${n%1e4||n<1e4?(n%1e4).toLocaleString('ko-KR')+'만 ':''}원`)(Number(cur.claim.amount)):'',
+  claimA:b?says(b.claimA):cur?.claims?.[0]?tell(cur.claims[0]):'',claimB:b?says(b.claimB):cur?.claims?.[1]?tell(cur.claims[1]):'',
   startedAt:st.pressAt??=t?.startedAt||Date.now(),session:n=>TP.session(c,n),log:[...(t?.log||[])].reverse(),
   heard:(t?.heard||[]).filter(h=>!h.struck&&!h.tainted&&typeof h.w==='number').map(h=>({day:h.day,who:NPC[t.witnesses[h.w]?.id]?.name||'증인',role:tell(cur?.witnesses?.[h.w]?.role||t.witnesses[h.w]?.role||'증인'),text:h.ai||TP.heardText(c,t,h)})),
   final:f&&{at:f.at||Date.now(),label:f.label,sentence:f.sentence||'',demand,judge:S.name||'담당',ending:f.ending||'',
@@ -207,7 +207,7 @@ function opinionFeed(){
   <div class="wf-bar"><span class="a" style="width:${dist.a}%"></span><span class="b" style="width:${dist.b}%"></span><span class="m" style="width:${dist.m}%"></span></div>
   ${steps?`<details class="wf-steps"><summary>재판이 열릴 때마다 달라진 여론</summary><ul>${steps}</ul></details>`:''}
   <div class="wf-thread">${threadView(thread(c,'plaza',5))}</div></section>`;
- }).join('')+'<p class="muted small">사람들의 반응만으로 판결이 옳았는지 알 수는 없어요.</p>';
+ }).join('')+'';
 }
 
 /* ---------- messages you can answer ----------
@@ -389,7 +389,7 @@ function messagesView(){
   return `<div class="wf-convo-head"><button class="btn ghost mini" data-action="wfwith" data-id="">‹ 목록</button>${avatar(who)}<div><b>${esc(p.name)}</b><div class="xs muted">${esc(p.role||'')}</div></div><button class="btn outline mini" data-action="npc" data-id="${esc(who)}">인물카드</button></div>
   <div class="wf-convo">${conversation(who)||'<p class="muted">주고받은 문자가 없어요.</p>'}</div>`}
  const list=contacts();
- return `<h2>💬 문자</h2><p class="muted small">답장은 하지 않아도 괜찮아요. 답에 따라 관계가 조금 달라질 수 있어요.</p>
+ return `<h2>💬 문자</h2>
  ${list.length?`<div class="wf-contacts">${list.map(x=>`<button class="wf-contact" data-action="wfwith" data-id="${esc(x.id)}">${avatar(x.id)}<span><b>${esc(NPC[x.id].name)}</b><small>${esc(String(x.last).slice(0,46))}</small></span>${x.unread?`<i class="wf-unread">${x.unread}</i>`:''}</button>`).join('')}</div>`:'<p class="muted">아직 주고받은 문자가 없어요.</p>'}`;
 }
 /* v11: an everyday text (not tied to a case) with its own 2~3 replies: [id, my words, their answer, {rel, memo}] */
@@ -446,7 +446,7 @@ const priorTablet=tabletInner;
 tabletInner=function(){
  if(ui.tabletTab==='messages')return messagesView();
  if(ui.tabletTab==='social'){ui.tabletTab='news';}
- if(ui.tabletTab==='news')return '<h2>기사</h2><p class="muted small">내 법정에서 일이 있을 때마다 올라옵니다.</p>'+newsFeed(60);
+ if(ui.tabletTab==='news')return '<h2>기사</h2>'+newsFeed(60);
  return priorTablet();
 };
 const priorPopup=popupNPC;

@@ -27,7 +27,7 @@ try{
  const pick=await page.evaluate(()=>{const c=VerdictPlayLoop.firstCase(),h=x=>VerdictHeat({category:x.contentPack?.category,title:x.name,tag:x.tag});const open=S.generatedCases.filter(x=>!S.cases[x.id].verdict&&!S.cases[x.id].referred);
   return {id:c.id,heat:h(c),top:Math.max(...open.map(h)),text:document.querySelector('.pl-first').innerText}});
  assert.ok(pick.heat===pick.top&&pick.heat>=3,`the first trial is the most gripping one (${pick.heat}/${pick.top})`);assert.ok(!/[{}]|undefined/.test(pick.text),pick.text);assert.match(pick.text,/첫 재판 시작하기/);
- const offers=await page.evaluate(()=>[...document.querySelectorAll('.tv-offer')].map(o=>[...o.querySelectorAll('b,small,p')].map(x=>x.innerText)));
+ const offers=await page.evaluate(()=>[...document.querySelectorAll('.tv-offer')].map(o=>[...o.querySelectorAll('b,small,p')].map(x=>x.textContent)));
  for(const o of offers){assert.equal(new Set(o).size,o.length,'an offer does not say the same thing twice: '+o.join(' | '));assert.ok(!/[{}]|undefined/.test(o.join(' ')),o.join(' | '))}
  assert.equal(await page.evaluate(()=>{const cs=getComputedStyle(document.querySelector('#toast'));return parseFloat(cs.top)<80}),true,'a toast comes in at the top, away from the buttons');
  // one tap → the first hearing is open and the story is on screen

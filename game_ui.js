@@ -168,18 +168,18 @@ tabletInner=function(){
  if(ui.tabletTab==='notes')ui.tabletTab='news';
   if(ui.tabletTab==='social')ui.tabletTab='news';
  if(ui.tabletTab==='career')return careerChronicle();
- if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2><p class="muted small">언론사 이름은 실제지만 기사와 사건은 모두 지어낸 이야기예요.</p>'+(window.VerdictMedia?.newsFeed(70)||'');
- if(ui.tabletTab==='social')return '<h2>시민광장 · 여론</h2><p class="muted small">가상 이용자들의 의견입니다. 댓글 수나 여론은 증거가 아닙니다.</p>'+(window.VerdictMedia?.socialFeed(90)||'');
- if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><div class="t4-row">'+(window.VerdictJuice?.chip?.()||'')+'</div><p>진행은 자동 저장되고, 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 로그인하면 다른 기기에서도 이어서 할 수 있습니다.</p>';
+ if(ui.tabletTab==='news')return '<h2>법조·사회 뉴스 · 최신순</h2>'+(window.VerdictMedia?.newsFeed(70)||'');
+ if(ui.tabletTab==='social')return '<h2>시민광장 · 여론</h2>'+(window.VerdictMedia?.socialFeed(90)||'');
+ if(ui.tabletTab==='settings')return '<h2>설정 · 기기 이전</h2><div class="t4-row">'+(window.VerdictJuice?.chip?.()||'')+'</div><p>진행은 자동으로 저장돼요.</p><p class="muted small">학교, 로펌, 언론사 이름은 실제지만 나오는 사람과 사건, 기사, 댓글은 모두 지어낸 이야기예요. 대학 합격선도 게임에서 정한 어림값이에요.</p><details><summary>고급 백업 / 다른 기기로 파일 옮기기</summary><div class="save-buttons"><button class="btn outline" data-action="export">파일로 백업</button><button class="btn outline" data-action="import">백업 파일 불러오기</button></div><input id="importFile" type="file" accept="application/json,.json"></details><p class="muted small">브라우저 데이터 삭제 또는 시크릿 모드에서는 저장이 사라질 수 있습니다. 로그인하면 다른 기기에서도 이어서 할 수 있습니다.</p>';
  return tabletBase();
 };
 tablet=function(){
  const visible=APP.filter(a=>a[0]!=='save');
- return heading('나의 태블릿','기록과 인물, 뉴스를 확인합니다.')+
+ return heading('나의 태블릿')+
  '<div class="tv-tablet-top"><span>THE VERDICT OS</span><span>자동 저장 켜짐</span></div>'+
  '<div class="tv-tablet-apps">'+visible.map(([id,icon,label])=>'<button class="tv-tablet-app'+(ui.tabletTab===id?' selected':'')+'" data-action="tablet" data-sub="'+id+'"><span>'+(TAB_ICON[id]||icon)+'</span><b>'+label+'</b></button>').join('')+
  '</div>'+
- '<div class="tv-save-status" id="verdict-save-status">자동 저장 중 · 브라우저를 닫아도 같은 기기에서 이어할 수 있어요.</div>'+
+ '<div class="tv-save-status" id="verdict-save-status"></div>'+
  '<section class="panel tv-tablet-body">'+tabletInner()+'</section>'+
  '<button class="tv-settings-link" data-action="tablet" data-sub="settings">⚙ 설정 · 기기 이전</button>';
 };
@@ -188,7 +188,7 @@ shell=function(content){
  out=out.replace(/<div class="quick-top">[\s\S]*?<\/div>/,'');
  out=out.replace(/<span class="date-pill">[\s\S]*?<\/span>/,'<span class="date-pill">'+esc(S.turn&&!S.turn.pre&&window.VerdictRun?.on()?window.VerdictMonth.label(S.turn.m):clockData().gameDate)+'</span>');
  out=out.replace(/<div class="side-bottom">[\s\S]*?<\/div>/,
-  '<div class="side-bottom">실시간 커리어 · 자동 저장</div>');
+  '<div class="side-bottom"></div>');
  return out;
 };
 clicker=function(e){

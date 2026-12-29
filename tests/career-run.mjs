@@ -34,7 +34,7 @@ await p.evaluate(()=>{for(const e of S.echoes)if(e.kind!=='retrial')e.done=true;
 assert.match(await p.evaluate(()=>S.fates[0].text),/재심에서 무죄/);
 // a step up: one of three powers, and it works in the very next trial
 await p.evaluate(()=>{S.picks=1;ui.modal=null;changeTab('courtList')});const q0=await p.evaluate(()=>S.run.step>1);assert.ok(q0);
-await p.locator('.cr-card [data-action="powerOpen"]').click();m=await modal();clean(m);assert.ok(await p.locator('.cr-powers button').count()===3);await s('6-powers');await p.locator('.cr-powers button').first().click();clean(await modal());
+await p.locator('[data-hm="grow"]>summary').click();await p.locator('.cr-card [data-action="powerOpen"]').click();m=await modal();clean(m);assert.ok(await p.locator('.cr-powers button').count()===3);await s('6-powers');await p.locator('.cr-powers button').first().click();clean(await modal());
 assert.deepEqual(await p.evaluate(()=>[S.picks,Object.values(S.powers).reduce((a,b)=>a+b,0)]),[0,1]);
 const use=await p.evaluate(async()=>{S.powers={};const mk=()=>{for(const c of openCases())S.cases[c.id].referred=true;const c=createGeneratedCase(CasePackEngine.pool(S).find(x=>x.a.id==='adv-cr-038'));c.week=S.week;ui.modal=null;ui.tab='court';ui.caseId=c.id;ui.t4tab='case';render();return S.cases[c.id].trial4};
  const a=mk().qpd;S.powers={ask:1,ear:2,paper:1};const t=mk();t.witnesses[0].attitude='fear';ui.t4tab='witness';ui.t4wi=0;render();const see=document.querySelectorAll('.cr-sense').length;return {more:t.qpd-a,see}});

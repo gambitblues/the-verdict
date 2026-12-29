@@ -18,7 +18,7 @@ try{const p=await career();let i=0;const shot=async n=>{if(O){await p.waitForTim
  await live(p,4,['did','didnt']);assert.equal(await p.evaluate(()=>VerdictFinale.leave()),'');const r=await live(p,4,['did','didnt','did','did']);assert.equal(r.n,8);assert.ok(r.count.F>=2,JSON.stringify(r));
  await p.evaluate(()=>{S.powers={ear:1,ask:1};S.half.k=VerdictSeason.at(VerdictCalendar.today())-1;const b=document.createElement('button');b.dataset.action='seasonOpen';document.body.append(b);b.click();b.remove()});assert.match(await text(p),/결산/);
  // leaving is asked twice and staying is the big button
- let x=await go('[data-action="retireAsk"]');assert.match(x,/다시 법정에 설 수 없어요/);await shot('ask');await p.locator('#modal-root .btn.primary').click();assert.equal(await p.evaluate(()=>S.ended),false);
+ await p.evaluate(()=>document.querySelectorAll('.main details').forEach(d=>d.open=true));let x=await go('[data-action="retireAsk"]');assert.match(x,/다시 법정에 설 수 없어요/);await shot('ask');await p.locator('#modal-root .btn.primary').click();assert.equal(await p.evaluate(()=>S.ended),false);
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.action='retireAsk';document.body.append(b);b.click();b.remove()});x=await go('[data-action="retireGo"]');assert.equal(await p.evaluate(()=>S.ended),true);
  // one wrong verdict, and only one, can be put right
  assert.match(x,/한 사건만/);const wrong=await p.locator('.fi-pick button').count();assert.ok(wrong>=2);await shot('last');x=await go('.fi-pick button');assert.match(x,/누명을 벗었어요/);await shot('mended');
