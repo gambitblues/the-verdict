@@ -300,7 +300,8 @@ const RN=root.VerdictReal,CAMPUS=['jaeha','haneul','sechan','narae','eunyul','ji
 const PALS=()=>{const k=K();return Object.keys(k.met).filter(id=>!k.gone[id])},opposite=id=>{const me=S.judgeAvatar?.gender==='feminine'?'f':'m',g=P(id)[2],s=root.VerdictMates?.MATE[id]?root.VerdictMates.sexOf(id):(g.match(/[fm]/)||[''])[0];return s!==me&&!/^[fm]3|^[fm]2-7|^j-/.test(g)&&(d=>d==null||Math.abs(d)<=(root.VerdictFolk?.SCHOOL.includes(id)?4:16))(root.VerdictFolk?.AGE[id])};   // school friends are of an age; met later, years matter less
 const STRAY={cool:.022,secret:.013,proud:.007,spend:.007,doubt:.004,steady:.003,warm:.003};
 function normal(){const t=T(),a=L(),b=L2();if(a&&b&&(wed(b)||!wed(a)&&t.f.lover===b.id))[t.l,t.l2]=[b,a]}
-function month(m){if(!on())return;const n=N(),k=K(),t=T(),r=m-(t.m0||0),out=!!Ds().out?.(),set=Bk()?.state()?.set||{live:1,mom:0};normal();
+function month(m){if(!on())return;const n=N(),k=K(),t=T(),r=m-(t.m0||0),out=!!Ds().out?.(),bk_=Bk()?.state(),set=bk_?.shut?{...bk_.set,live:0,mom:0}:bk_?.set||{live:1,mom:0};   // a stopped card sends nothing home
+normal();
  if(!out&&!k.met.eunbyeol&&!n.eb&&m-(T().m0||0)>=26){n.eb=1;k.v.eunbyeol=36;k.met.eunbyeol=1;k.last.eunbyeol=m;k.peak.eunbyeol=36}   // two years below: not yet a judge when I start
  if(!n.cm&&!out){n.cm=1;for(const [id,v] of [['munjeong',30],['sangwoo',34],['chaewon',44]])if(!k.met[id]){k.v[id]=v+(alum(id)?8:0);k.met[id]=1;k.last[id]=m;k.peak[id]=v}}
  if(!k.momGone){const q=m-n.mom.last;n.mom.v=cap(n.mom.v-(q>1?.9:0)+set.mom*.4+(k.child?.2:0),0,100);n.mom.hp=cap(n.mom.hp-.12-(q>6?.09:0)+set.mom*.03,5,100);if(n.mom.v<30&&m%3===0)t.st.stress=cap(t.st.stress+2,0,100)}
