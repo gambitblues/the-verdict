@@ -8,7 +8,7 @@ const deaf=[...set].filter(k=>!FINE.has(k)&&!new RegExp(`\\bf\\.${k}\\b|\\bff?\\
 /* 2. what comes up years later is what this person did. The act the words of SEED were written for is HOME; every other act has words of its own */
 const HOME={golf:['golf:0'],kind1:['box:0'],box:['box:'],call:['call:'],kind4:['call:'],drive:['drive:'],post:['post:'],kind3:['wrong:','m_mic:','n_change:'],job:['job:'],land:['land:'],fee:['fee:'],note:['note:'],favor:['favor:'],kind2:['junior:'],hide:['o_file:'],donor:['o_donor:'],promise:['o_bridge:'],aide:['z_aide:']};
 let told=0;for(const t of D.TEMPT)t.a.forEach((o,i)=>{const s=o[3]?.seed,k=t.id+':'+i;if(!s||!D.SEED[s])return;if(D.TOLD[k]){told++;return}A.ok((HOME[s]||[]).some(h=>k.startsWith(h)),`${k} plants "${D.SEED[s].n}" but did something else: add TOLD['${k}']`)});
-for(const f of ['kin.js','again.js'])for(const m of read(f).matchAll(/seed:'(\w+)'(,as:'([\w:]+)')?/g))if(D.SEED[m[1]])A.ok(D.TOLD[m[3]],f+' '+m[0]);
+for(const f of ['kin.js','again.js','ties.js'])for(const m of read(f).matchAll(/seed:'(\w+)'(,as:'([\w:]+)')?/g))if(D.SEED[m[1]])A.ok(D.TOLD[m[3]],f+' '+m[0]);
 for(const [k,[n,b]] of Object.entries(D.TOLD)){A.ok(n&&b&&b.length>40&&/[.”]$/.test(b),k);const [id,i]=k.split(':'),t=D.TEMPT.find(t=>t.id===id);if(t)A.ok(t.a[+i]?.[3]?.seed,k+' is not planted')}
 {const d=D.blank(1,2020);D.plant(d,'kind3',2020,'job:0');D.plant(d,'kind3',2021);D.plant(d,'kind3',2022,'nothing');A.equal(d.seeds.length,2);A.equal(D.seedOf(D.keyOf(d.seeds[0])).n,D.TOLD['job:0'][0]);A.equal(D.seedOf(D.keyOf(d.seeds[1])).n,D.SEED.kind3.n)}
 /* 3. the big story in every order a career can take */
