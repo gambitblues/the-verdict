@@ -31,12 +31,12 @@ function seen(){const ids=new Map(),titles=new Set();CASES.forEach((c,i)=>{const
 function offered(exceptSlot){const ids=new Set(),titles=new Set();for(const o of S.realtimeInbox?.offers||[])if(o.status==='available'&&o.slot!==exceptSlot)for(const x of o.options||[]){if(x.archetypeId)ids.add(x.archetypeId);titles.add(normTitle(x.title))}return {ids,titles}}
 /* v15.7 a case belongs to its time. The files were written about 2026: their dates are moved to the year the case came to
  * this bench (kept in S.caseYear, so a reload reads the same), and what did not exist yet is not offered yet. */
-const SINCE=[[2022,/스토킹처벌|스토킹범죄|AI |인공지능|챗봇|생성형/],[2020,/딥페이크|음성 ?복제|전세 ?사기|중대재해/],[2019,/전동 ?킥보드|라이브 ?커머스|공유 ?숙박|직장 내 괴롭힘|구독 서비스/],[2017,/코인|가상자산|드론|스트리밍|배달 ?앱|배달 플랫폼|라이더|중고 ?거래 앱/],[2014,/블랙박스 클라우드|메신저|단체 ?대화방|단톡|SNS|유튜브|스마트폰/]];
+const SINCE=[[2022,/스토킹처벌|스토킹범죄|AI[ 가-힣]|인공지능|챗봇|생성형/],[2020,/딥페이크|음성 ?복제|전세 ?사기|중대재해/],[2019,/전동 ?킥보드|라이브 ?커머스|공유 ?숙박|직장 내 괴롭힘|구독 서비스/],[2017,/코인|가상자산|드론|스트리밍|배달 ?앱|배달 플랫폼|라이더|중고 ?거래 앱/],[2014,/블랙박스 클라우드|메신저|단체 ?대화방|단톡|SNS|유튜브|스마트폰/]];
 const sinceOf={},sinceYear=a=>sinceOf[a.id]??=window.VerdictCurated?.cases[a.id]?.short?window.VerdictCurated.cases[a.id].since:(t=>(SINCE.find(([,re])=>re.test(t))||[0])[0])([a.title,a.tag,a.legal,a.premise,a.motive,a.trigger,window.VerdictCurated?.cases[a.id]?.logline].join(' '));
-const moved={},move=(d,by)=>JSON.parse(JSON.stringify(d).replace(/(^|[^\d])(20[0-2]\d)(?=년|~\d|-\d\d|\. ?\d{1,2}\. ?\d|\.xlsx)/g,(m,a,n)=>a+(+n+by)));
+const moved={},kept={},move=(d,by)=>JSON.parse(JSON.stringify(d).replace(/(^|[^\d])(20[0-2]\d)(?=년|~\d|-\d\d|\. ?\d{1,2}\. ?\d|\.xlsx)/g,(m,a,n)=>a+(+n+by)).replace(/(\d{4})([-.] ?0?2[-.] ?)29/g,(m,y,r)=>+y%4?y+r+'28':m).replace(/(\d{4})년 2월 29일/g,(m,y)=>+y%4?y+'년 2월 28일':m));
 window.VerdictEra={sinceYear,shift(id,d){const S_=typeof S!=='undefined'&&S,y=S_?((S_.caseYear??={})[id]??=typeof year==='function'?year():2012):2012,by=y-2027;if(!by)return d;
  /* the parts that came with the index: the story in short, and what the docket says */
- if(moved[id]!==by){const V=window.VerdictSheets,more=by-(moved[id]||0),A=V?.pack?.archetypes,k=A?A.findIndex(a=>a.id===id):-1;moved[id]=by;if(V?.story?.[id])V.story[id]=move(V.story[id],more);if(k>=0)Object.assign(A[k],move(A[k],more))}
+ if(moved[id]!==by){const V=window.VerdictSheets,A=V?.pack?.archetypes,k=A?A.findIndex(a=>a.id===id):-1;moved[id]=by;const o=kept[id]??=JSON.stringify([V?.story?.[id]||null,k>=0?A[k]:null]),[st,a]=JSON.parse(o);if(st)V.story[id]=move(st,by);if(a)Object.assign(A[k],move(a,by))}
  return move(d,by)}};
 function freshPool(exceptSlot){
  const ever=candidates(),now_=typeof year==='function'?year():2012,all=ever,taken=busy(),on=offered(exceptSlot),past=seen();
@@ -44,13 +44,13 @@ function freshPool(exceptSlot){
  /* cases that recently went to another bench are not offered again soon either */
  const gone=new Map();(S.realtimeInbox?.otherCourt||[]).slice(-60).forEach((x,i)=>gone.set(normTitle(x.title),CASES.length+i));
  const fresh=all.filter(x=>!blocked(x)&&!past.ids.has(x.a.id)&&!past.titles.has(normTitle(x.a.title))&&!gone.has(normTitle(x.a.title)));
- /* what the year already knows comes first; an unseen case from a little later is still better than one heard before */
+ /* only what the year already knows: a case heard long ago is better than one that cannot have happened yet */
  const known=fresh.filter(x=>sinceYear(x.a)<=now_);if(known.length>=2)return known;
- if(fresh.length>=2)return fresh;
  /* everything has been seen: reuse the cases heard (or passed on) longest ago — the oldest third */
  const rank=x=>Math.max(past.ids.get(x.a.id)??-1,gone.get(normTitle(x.a.title))??-1);
- const old=all.filter(x=>!blocked(x)).sort((a,b)=>rank(a)-rank(b));
- return [...fresh,...old.filter(x=>!fresh.includes(x)).slice(0,Math.max(2,Math.ceil(old.length/3)))];
+ const old=all.filter(x=>!blocked(x)&&sinceYear(x.a)<=now_).sort((a,b)=>rank(a)-rank(b));
+ const again=old.filter(x=>!known.includes(x)).slice(0,Math.max(2,Math.ceil(old.length/3)));
+ return known.length+again.length>=2?[...known,...again]:fresh;   // what does not exist yet is the very last resort
 }
 /* v16.1 (planner: "강력사건, 성범죄를 비율을 많이 늘려줘"): weights doubled. v13.5 (planner): this is a game — the gripping cases come more often. Only how often a case is offered; never its truth. */
 const HOT=/살인|치사|사망|강도|납치|감금|방화|스토킹|협박|공갈|마약|불륜|외도|유기|시신/,HEAT={homicide:7,sexual:6,violence:3};

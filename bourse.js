@@ -17,7 +17,19 @@ const MEET=[
  ['퇴근길에 {F} 앱을 깔아 봤습니다. 세 번 만에 단골 가게 사장님까지 쓰고 있다는 걸 알았습니다. 마침 투자를 받는다는 기사가 떴습니다.','동네에서 본 앱'],
  ['대학 동기가 밥을 사겠다고 불렀습니다. 자리에 앉자마자 {F} 사업 계획서를 꺼냅니다. 동기는 지난달에 회사를 그만두고 여기로 옮겼습니다.','동기의 부탁'],
  ['투자 모임 끝에 젊은 대표가 앞으로 나와 {F}{를|을} 소개합니다. 5분 동안 물을 세 번 마십니다. 관심 있는 사람은 남으라고 합니다.','투자 모임'],
- ['택배 상자마다 {F} 광고지가 들어 있습니다. 옆집도 윗집도 같은 상자를 받았습니다. 모임 총무가 그 회사 주식을 조금 나눌 수 있다고 전화했습니다.','문 앞의 상자']];
+ ['택배 상자마다 {F} 광고지가 들어 있습니다. 옆집도 윗집도 같은 상자를 받았습니다. 모임 총무가 그 회사 주식을 조금 나눌 수 있다고 전화했습니다.','문 앞의 상자'],
+ ['지하철 옆자리 사람이 휴대폰으로 {F}{를|을} 찾아보고 있습니다. 건너편 사람도 같은 화면입니다. 집에 와서 보니 아직 투자자를 찾는 작은 회사였습니다.','지하철의 두 사람','d'],
+ ['조카가 생일 선물로 {F}에서 만든 걸 갖고 싶다고 합니다. 반 친구들은 다 있답니다. 이름을 검색하니 투자 설명회 날짜가 먼저 나옵니다.','조카의 생일 선물','d'],
+ ['실무관 셋이 점심시간 내내 {F} 얘기만 합니다. 한 명은 벌써 세 번째 샀답니다. 저녁에 찾아보니 지분을 조금 나눠 판다는 공고가 있습니다.','점심시간 얘깃거리','d'],
+ ['단골 식당 주인이 거스름돈과 함께 {F} 쿠폰을 건넵니다. 요즘 손님 절반이 이걸 들고 온답니다. 쿠폰 뒷면에 투자 안내가 작게 적혀 있습니다.','거스름돈과 쿠폰','d'],
+ ['등산길에 만난 은퇴한 은행 지점장이 {F}에 돈을 넣었다고 합니다. 40년 동안 남에게 돈을 빌려주던 사람입니다. 남은 몫이 조금 있답니다.','등산길의 지점장','t'],
+ ['결혼식 피로연에서 옆자리 손님이 {F} 대표의 사촌이라고 합니다. 갈비탕이 식을 때까지 회사 얘기를 했습니다. 명함 뒷면에 전화번호를 적어 줍니다.','피로연 옆자리','t'],
+ ['{F} 대표가 손으로 쓴 편지를 보냈습니다. 투자자가 될 만한 사람들에게 한 장씩 직접 썼답니다. 글씨가 뒤로 갈수록 작아집니다.','손으로 쓴 편지','t'],
+ ['비 오는 날 {F} 직원들이 역 앞에서 우산을 나눠 줍니다. 우산 손잡이에 투자 설명회 시간이 적혀 있습니다. 회사는 걸어서 5분 거리입니다.','우산 손잡이','t'],
+ ['운전사 없는 버스 안 광고판에 {F} 이름이 뜹니다. 버스가 그 회사 앞에 서자 여섯 명이 내렸습니다. 문 앞에 투자자를 찾는다는 안내판이 있습니다.','운전사 없는 버스','d',2032],
+ ['AI 비서가 이번 주 모임에서 나온 말을 정리해 줍니다. {F} 얘기가 열한 번 나왔답니다. 그중 세 명은 벌써 돈을 넣었습니다.','비서가 센 횟수','t',2034]];
+/* where one meets a firm: on the way home or at a table, each scene once before any comes again */
+const placeFor=(daily,n,y)=>{const L=MEET.map((x,i)=>i).filter(i=>(daily?i<4||MEET[i][2]==='d':i===1||i===2||MEET[i][2]==='t')&&(!MEET[i][3]||y>=MEET[i][3]));return L[(n*5+1)%L.length]};
 const DAILY=['net','soft','food','shop','style','air','fin','body','tale','move'];   // what one meets on the way home; the others are heard of at a table
 /* the round after: the paper worth has jumped */
 const RISE=['{F}{가|이} 새 투자를 받았습니다. 지난번보다 회사 값이 {K}배로 뛰었습니다. 담당자가 전화로 내 몫을 묻습니다.','{F} 이름이 뉴스에 나왔습니다. 새 투자자가 값을 {K}배로 쳐 줬다고 합니다. 대표가 직접 전화했습니다.'];
@@ -33,7 +45,7 @@ const helpsOf=job=>job==='judge'||job==='pros'?['meet','say','tell']:['meet','sa
 /* how much it adds, as a logarithm: a little each time and never more than about double */
 const GROW={star:.13,ok:.11,dud:.06},GMAX=.75,helpP=v=>Math.max(.35,Math.min(.88,.32+v*.0068)),savedP=g=>g<3?0:Math.min(.5,.12+g*.045);
 const josa=(n,t)=>t.replace(/\{F\}(?:\{([^|}]+)\|([^}]+)\})?/g,(_,a,b)=>{if(!a)return n;const c=n.charCodeAt(n.length-1)-44032;return n+(c>=0&&c%28?b:a)});
-const api={PSLOTS,THIN,most,US_TAX,US_FREE,ROUND,usTax,watch,MEET,RISE,CASE,josa,LOOK,sureOf,found,HELP,helpsOf,GROW,GMAX,helpP,savedP};
+const api={placeFor,PSLOTS,THIN,most,US_TAX,US_FREE,ROUND,usTax,watch,MEET,RISE,CASE,josa,LOOK,sureOf,found,HELP,helpsOf,GROW,GMAX,helpP,savedP};
 if(NODE){module.exports=api;return}
 const M=()=>root.VerdictMarket,P=()=>M().port,T=()=>S.turn,X=()=>M().EX,W=()=>P().W(),esc=x=>P().esc(x),won=n=>M().won(n),pre=()=>!!T()?.pre,judge=()=>!pre()&&(root.VerdictWorkPlay?.job()||'judge')==='judge',seed=()=>P().seed(),year=()=>M().year();
 const infl=(y=year())=>Math.pow(1.025,y-2026),free=()=>Math.round(US_FREE*Math.max(.6,infl())/10)*10,firm=id=>X().firm(id,seed()),val=(id,y=year())=>X().worth(id,y,seed()),held=(id,y=year())=>{const h=W().co[id];return h?h.u*val(id,y):0},priv=(id,y=year())=>{const h=pv()[id];return h?share(id,h)*val(id,y):0};
@@ -99,7 +111,7 @@ function school(){if(!pre())return;const y=year(),w=W(),s=seed(),L=[];
 function month(){upgrade();if(pre())return;const y=year(),w=W(),m=T().m,s=seed(),t0=T().m0||0;
  for(const id in pv()){const h=pv()[id],E=X().ending(id,s);if(!firm(id)||h.x)continue;if(E&&y>=E[0]){h.x=1;push('ivend',id,val(id)<=0?'closed':E[1])}else if(val(id)<=0){h.x=1;push('ivend',id,'closed')}else{const R=X().rounds(y,s).find(d=>d.f[0]===id);if(R&&R.n>(h.s??h.r)&&R.open){const k=val(id)/val(id,R.from-.1);if(k>=1.7&&!T().d.q?.some(q=>q[1]==='ivrise')){h.k=+k.toFixed(1);push('ivrise',id,R.n)}h.s=R.n}}}
  /* somebody calls about a young firm every half a year or so */
- if(m-t0>=8&&m-(w.dl||t0)>=6&&M().hash(s,'dc',m)<.2&&!w.reh&&Object.keys(pv()).length<PSLOTS&&M().have()>=300*infl()){const D=X().deals(y,s,seen()+2).filter(d=>!pv()[d.f[0]]&&!(w.met||[]).includes(d.f[0]));if(D.length){w.dl=m;const id=D[Math.floor(M().hash(s,'dp',m)*D.length)].f[0];(w.met??=[]).push(id);if(w.met.length>30)w.met.shift();const n=w.dn=(w.dn||0)+1;push('ivmeet',id,DAILY.includes(X().ind(id))?n%4:1+n%2)}}
+ if(m-t0>=8&&m-(w.dl||t0)>=6&&M().hash(s,'dc',m)<.2&&!w.reh&&Object.keys(pv()).length<PSLOTS&&M().have()>=300*infl()){const D=X().deals(y,s,seen()+2).filter(d=>!pv()[d.f[0]]&&!(w.met||[]).includes(d.f[0]));if(D.length){w.dl=m;const id=D[Math.floor(M().hash(s,'dp',m)*D.length)].f[0];(w.met??=[]).push(id);if(w.met.length>30)w.met.shift();const n=w.dn=(w.dn||0)+1;push('ivmeet',id,placeFor(DAILY.includes(X().ind(id)),n,y))}}
  if(judge()&&!w.cs&&m-t0>30&&M().hash(s,'pc',m)<.03){const id=[...Object.keys(pv()),...Object.keys(w.co).filter(i=>X().nat(i)==='kr'&&!X().isCoin(i)&&X().ind(i)!=='gold')].find(i=>(pv()[i]||w.co[i]).a>=500);if(id){w.cs=1;push('ivcase',id)}}}
 /* a save from before v16.5: what was held is worth what was paid for it and five in a hundred a year; a firm that is no more gives the money back */
 function upgrade(){const t=T(),w=t?.w;if(!w||w.ev===2)return;w.ev=2;const y=year(),s=seed(),back=a=>{M().pay(-a);if(!pre())root.VerdictBook?.line?.('inv',a)};for(const id in w.co||{}){const h=w.co[id],a=Math.round(h.a*Math.pow(1.05,Math.max(0,Math.min(12,y-h.y)))*(h.t?8:1)),f=firm(id),p=f?val(id,y):0;delete w.co[id];if(!f||p<=0||y<f[2]||X().gone(id,y,s))back(a);else if(X().isPriv(id,y,s)){const R=X().rounds(y,s).find(d=>d.f[0]===id);pv()[id]={a:h.a,u:a/p,y:h.y,r:R?R.n:0}}else w.co[id]={a:h.a,u:a/p,y:h.y}}

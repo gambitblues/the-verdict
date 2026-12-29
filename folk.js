@@ -98,14 +98,15 @@ const SECRET=[
 const PAYS=.78,UP=2.1,DOWN=.45;
 const susWord=v=>v>=60?'다들 수군거려요':v>=30?'가끔 말이 나와요':'';
 /* somebody asks where the money came from */
-const probeP=(i,dirty,x)=>cap(i===0?(dirty?.22:.93):i===1?(dirty?.5:.88):.1+x.insight*.004+(dirty?-.05:.1),.05,.95);
+const probeP=(i,dirty,x)=>cap(i===0?(dirty?.22:.93):i===1?(dirty?.5:.98):.1+x.insight*.004+(dirty?-.05:.1),.05,.98);
 /* a round of golf ends with an offer: [who, …] are ordinary LEADS (circle.js) */
 const GOLF=.4;
 /* between hello and what comes of it: a line for each, so nobody is met with the same words */
 const NEXT=['이대로 헤어지기는 조금 아쉽습니다.‖헤어지기 전에 뭘 제안할까요?','얘기를 나누는 동안 둘 다 시계를 안 봤습니다.‖이제 같이 뭘 할까요?','저녁까지 아무 약속이 없습니다.‖남는 시간에 같이 뭘 할까요?','비가 올 것 같습니다. 우산은 하나입니다.‖비가 오기 전에 뭘 제안할까요?','둘이 가려던 곳이 같은 방향입니다.‖가는 길에 같이 뭘 할까요?','말이 끊겼는데 어색하지 않았습니다.‖이제 같이 뭘 할까요?','근처에서 구수한 냄새가 납니다.‖같이 뭘 하자고 할까요?','휴대폰이 울렸는데 둘 다 안 받았습니다.‖이제 같이 뭘 할까요?','아직 해가 지지 않았습니다.‖해가 지기 전에 같이 뭘 할까요?','한 걸음 가다가 돌아봤더니 상대도 나를 돌아봤습니다.‖헤어지기 전에 뭘 제안할까요?','버스가 막 떠났습니다. 다음 차는 20분 뒤입니다.‖다음 버스를 기다리며 뭘 할까요?','서로 이름만 알고 아직 얘기를 별로 못 했습니다.‖이제 같이 뭘 할까요?'];
 const gapOf=r=>r<150?46:r<310?28:20;
 /* which of the twelve comes next */
-const nextFolk=(seed,r,met)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
+const working=(id,m)=>!/은퇴|퇴직|전직|명예교수/.test(Fc.castJob(id,Fc.ageAt(id,m),''));
+const nextFolk=(seed,r,met,m=r)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&working(id,m)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
 /* the first answer: what was asked gets answered before anybody talks of coffee [label, what came of it] */
 const HI={
  eunchan:[['“진짜 됐어. 넌 여전하네.”‖ease','은찬이 헬멧을 벗었습니다. 머리가 눌린 모양까지 그대로였습니다. “법복 입은 거 상상이 안 된다, 야.”'],['“옆집 고은찬 맞지?”‖check','“이제 알아봤냐.” 은찬이 주먹을 내밀었습니다. 초등학교 때 하던 그 인사였습니다.']],
@@ -158,7 +159,7 @@ function month(m){if(!on())return;const f=F(),k=K(),r=m-(T().m0||0),Q=Ds().state
  if(f.sus>=32&&m-(f.prAt??-99)>=48&&hash(seed(),'pb',m)<f.sus/700){f.prAt=m;return push('fkprobe')}
  if(!out_()&&f.sec<3&&r>=22&&m-(f.secAt??-99)>=70&&(S.run?.n||0)>0&&hash(seed(),'sc',m)<.05){f.secAt=m;f.sec++;return push('fksecret',Math.floor(hash(seed(),'sw')*4+f.sec)%4)}
  if(m-(f.faAt??-20)>=(r<310?36:12)){const x=f.fav.filter(x=>m-x.m>=36&&!k.gone[x.id]&&(k.v[x.id]||0)>=20)[0],w=x&&pickFav(x);if(w){f.faAt=m;f.fav=f.fav.filter(z=>z!==x);f.done.push(w);return push(x.dir>0?'fkowed':'fkowe',w,x.id,x.w)}}
- if(r>=f.at){const id=nextFolk(seed(),r,f.met);f.at=r+(id?gapOf(r):8);if(id){f.met.push(id);push('fkmeet',id)}}}
+ if(r>=f.at){const id=nextFolk(seed(),r,f.met,m);f.at=r+(id?gapOf(r):8);if(id){f.met.push(id);push('fkmeet',id)}}}
 const pickFav=x=>{const f=F(),L=(x.dir>0?OWED.filter(o=>o[1]==='broke'?(K().debt||0)>800:o[1]==='mom'?!K().momGone:true):OWE).map(o=>o[0]).filter(o=>f.done.filter(d=>d===o).length<(rel()>310?2:1));return (K().debt||0)>800&&L.includes('debt')?'debt':L.length?L[Math.floor(hash(seed(),'fv',x.id,x.dir)*L.length)]:null};
 
 /* ================= a table ================= */
@@ -181,7 +182,7 @@ function farewell(i){const q=top('fkbye');if(!q)return;const id=q[2],x=BYE[id],o
 function show(q){const [,k,a,b,w]=q,h=have();
  if(k==='fkbye'){const x=BYE[a];if(!x)return skip();return modal(x[0],`${J('echo')}${face(a,'')}<p class="fi-lead">${esc(x[1])}</p><div class="qk-opts">${x.slice(2).map((o,i)=>opt('fkBye',i,o[0],o[3]?won(price(o[3])):'')).join('')}</div>`,NO)}
  if(k==='fkmeet'){const s=FOLK[a];if(!s||K().met[a])return skip();ui.fkFirst=a;return modal(s.at[0],`${J('witness')}${face(a)}<p class="fi-lead">${esc(s.at[1])}</p><div class="qk-opts">${HI[a].map((h,i)=>opt('fkMeet',i+1,h[0])).join('')}${opt('fkMeet',0,'고개만 숙이고 지나간다‖hide')}</div>`,NO)}
- if(k==='fktwo'||k==='fkthree'){const s=FOLK[a],x=k==='fktwo'?s.two:s.three,bt=F().b[a];if(K().gone[a]||!bt)return skip();const O=k==='fktwo'?x.slice(3):x[bt.g?3:4],t=k==='fktwo'?x[2]:x[2][bt.g?0:1];return modal(x[1],`${J('witness')}${face(a)}<p class="fi-lead">${esc(money(t))}</p><div class="qk-opts">${O.map((o,i)=>opt(k==='fktwo'?'fkTwo':'fkThree',i,o[0],o[1]?won(price(o[1])):'',price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
+ if(k==='fktwo'||k==='fkthree'){const s=FOLK[a],x=k==='fktwo'?s.two:s.three,bt=F().b[a];if(K().gone[a]||!bt)return skip();const O=k==='fktwo'?x.slice(3):x[bt.g?3:4],t=k==='fktwo'?x[2]:x[2][bt.g?0:1];return modal(x[1],`${J('witness')}${face(a)}<p class="fi-lead">${esc(money(Ci().athome(t)))}</p><div class="qk-opts">${O.map((o,i)=>opt(k==='fktwo'?'fkTwo':'fkThree',i,o[0],o[1]?won(price(o[1])):'',price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
  if(k==='fkowed'||k==='fkowe'){const x=(k==='fkowed'?OWED:OWE).find(o=>o[0]===a);if(!x||K().gone[b])return skip();const d=k==='fkowed',t=d?x[2]:x[1],s=d?x[3]:x[2],O=x.slice(d?4:3);return modal(fill(t,b,w),`${J('witness')}${face(b)}<p class="fi-lead">${esc(fill(s,b,w))}</p><div class="qk-opts">${O.map((o,i)=>opt('fkFav',i,fill(o[0],b,w),!d&&o[1]?won(price(o[1])):'',!d&&price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
  if(k==='fksecret'){const s=SECRET[a],p=top1(),st=stake();if(out_())return skip();return modal(s[0],`${J('evidence')}<p class="fi-lead">${esc(s[1])}</p><div class="qk-opts">${opt('fkSecret',0,'비밀을 지키고 재판만 한다‖rule')}${opt('fkSecret',1,'내 돈으로 주식을 미리 산다‖gain',`${won(st)} · 오를 확률 ${pct(PAYS)} · 오르면 두 배쯤`,st<100)}${p?opt('fkSecret',2,`${nm(p)}에게 몰래 알려 준다‖care`,`오를 확률 ${pct(PAYS)}`):''}${opt('fkSecret',3,'알게 된 내용을 적고 사건에서 빠진다‖check')}</div>`,NO)}
  if(k==='fkout'){const m=a.k==='me',n=a.id?nm(a.id):'',A=OUT[m?'me':'pal'][a.ok?0:1];if(!m&&K().gone[a.id])return skip();return modal(A[0],`${J('flip')}${m?'':face(a.id)}<p class="fi-lead">${esc(sub(A[1],'N',n))}${m?` ${a.ok?`${won(a.a)}이 ${won(Math.round(a.a*UP))}이 됐습니다.`:`${won(a.a)}이 ${won(Math.round(a.a*DOWN))}이 됐습니다.`}`:''}</p><div class="qk-opts">${A[2].map((o,i)=>opt('fkOut',i,o[0],o[1]?won(price(o[1])):'',price(o[1])>h&&o[1]>30)).join('')}</div>`,NO)}
@@ -200,7 +201,7 @@ function meet(i){const q=top('fkmeet'),id=q?.[2],s=FOLK[id];if(!s)return;if(i===
  ui.fkId=id;ui.fkFirst=id;if(i===3)return seat('coffee');if(i<6)return sit(id,i===4?'meal':'drink');
  ui.fkFirst=null;shift();begin(id,-4);F().b[id]={s:1,at:mon()};const d=change({heart:2});Ci().note(`${nm(id)}${Ci().jo(nm(id),'을')} 처음 만난 날`);finish(nm(id),s.say,d,`${nm(id)}${Ci().jo(nm(id),'을')} 알게 됐어요`)}
 function two(i){const q=top('fktwo'),id=q?.[2],o=q&&FOLK[id].two[3+i],c=o&&price(o[1]);if(!o||c>have()&&o[1]>30)return;shift();pay(c);const b=F().b[id];Object.assign(b,{s:2,at:mon(),g:o[5]});tie(id,o[2]);more(o[6],id,FOLK[id].two[1]);const d=change(o[3]);Ci().note(`${nm(id)}: ${FOLK[id].two[1]}`);finish(FOLK[id].two[1],o[4],d,feel(id,o[2]))}
-function three(i){const q=top('fkthree'),id=q?.[2],o=q&&FOLK[id].three[F().b[id]?.g?3:4][i],c=o&&price(o[1]);if(!o||c>have()&&o[1]>30)return;shift();pay(c);Object.assign(F().b[id],{s:3,at:mon()});tie(id,o[2]);more(o[5],id,FOLK[id].three[1]);const d=change(o[3]);Ci().note(`${nm(id)}: ${FOLK[id].three[1]}`);finish(FOLK[id].three[1],o[4],d,feel(id,o[2]))}
+function three(i){const q=top('fkthree'),id=q?.[2],o=q&&FOLK[id].three[F().b[id]?.g?3:4][i],c=o&&price(o[1]);if(!o||c>have()&&o[1]>30)return;shift();pay(c);Object.assign(F().b[id],{s:3,at:mon()});tie(id,o[2]);more(o[5],id,FOLK[id].three[1]);const d=change(o[3]);Ci().note(`${nm(id)}: ${FOLK[id].three[1]}`);finish(FOLK[id].three[1],Ci().athome(o[4]),d,feel(id,o[2]))}
 function favor(i){const q=top('fkowed')||top('fkowe');if(!q)return;const d1=q[1]==='fkowed',x=(d1?OWED:OWE).find(o=>o[0]===q[2]),o=x[(d1?4:3)+i];if(!o)return;const [lab,...z]=o,c=d1?0:price(z.shift());if(c>have()&&c>30)return;const [v,fx,txt,m]=z;shift();pay(c);tie(q[3],v);more(m,q[3],'');const d=change(fx),t=fill(d1?x[2]:x[1],q[3],q[4]);Ci().note(t);finish(t,fill(txt,q[3],q[4]),d,feel(q[3],v))}
 function secret(i){const q=top('fksecret');if(!q)return;const s=SECRET[q[2]],f=F(),ok=hash(seed(),'ok',mon())<PAYS?1:0;let x,d;if(i===1){const a=stake();if(a<100)return;shift();pay(a);f.out.push({k:'me',a,ok,m:mon()+6});plant('insider');sus(16);d=change({stress:9});x='점심시간에 화장실 맨 끝 칸에 들어가 휴대폰으로 주식을 샀습니다. 매수 버튼을 누르는 데 4초가 걸렸고, 나오면서 손을 두 번 씻었습니다.'}
  else if(i===2){const p=top1();if(!p)return;shift();f.out.push({k:'pal',id:p,ok,m:mon()+6});plant('leak');sus(9);d=change({stress:8});x=sub('국밥을 먹다가 “그 회사, 괜찮아 보이더라”라고 말했습니다. {N|이} 숟가락을 멈추고 나를 보더니 더 묻지 않아서 오히려 겁이 났습니다.','N',nm(p))}

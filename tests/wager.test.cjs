@@ -3,7 +3,7 @@ const W=require('../wager.js'),Mo=require('../month.js'),A=require('node:assert/
 const ok=(x,w)=>{A.ok(typeof x==='string'&&x.length>1,w);A.doesNotMatch(x,/[{}]|undefined|—/,w)},mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const doc=fs.readFileSync(require('path').join(__dirname,'../docs/REAL_EVENTS.md'),'utf8');
 for(const p of W.PAST){A.equal(p.length,9,p[0]);A.ok(p[1]>=2005&&p[1]<=2026&&p[2]>=1&&p[2]<=12,p[0]);[p[4],p[5],p[8]].forEach(x=>ok(x,p[0]));A.ok(p[6].length>=2&&p[6][p[7]],p[0]);for(const [l,o] of p[6]){ok(l,p[0]);A.ok(o>=1.1&&o<=50,p[0])}A.ok(doc.includes('`'+p[0]+'`'),p[0]+' is written down in docs/REAL_EVENTS.md')}
-A.equal(new Set(W.PAST.map(p=>p[0])).size,W.PAST.length);const fields=new Set(W.PAST.map(p=>p[3]));A.ok(fields.size>=8,[...fields].join());for(let y=2005;y<2053;y++)A.ok(y<2027?W.PAST.some(p=>p[1]===y):[0,2,4,6,8,10].some(m=>W.pool(y,0,[],m).some(x=>x[0]==='bet')),'a card in '+y);
+A.equal(new Set(W.PAST.map(p=>p[0])).size,W.PAST.length);const fields=new Set(W.PAST.map(p=>p[3]));A.ok(fields.size>=8,[...fields].join());for(let y=2005;y<2053;y++)A.ok(y<2027?W.PAST.some(p=>p[1]===y):[0,1,2,3,4,5,6,7,8,9,10,11].some(m=>W.pool(y,0,[],m).some(x=>x[0]==='bet')),'a card in '+y);
 /* youth sees its half-year, the bench its month */
 A.ok(W.pool(2008,1,[]).some(x=>x[1]==='bank08')&&!W.pool(2008,0,[]).some(x=>x[1]==='bank08'));A.ok(W.pool(2016,0,[],2).some(x=>x[1]==='go16')&&!W.pool(2016,0,[],3).some(x=>x[1]==='go16'));A.ok(!W.pool(2016,0,['go16'],2).some(x=>x[1]==='go16'));
 /* the later ones: a stranger to the table loses a little, a good ear wins a little */

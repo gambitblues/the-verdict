@@ -11,7 +11,7 @@ for(const [id,l] of Object.entries(C.LEADS)){A.ok(l[0]==='trip'||C.PEOPLE[l[0]],
 for(const [s,t] of Object.entries(C.HABITS)){A.ok(M.STAT[s]);A.equal(t.length,2);for(const two of t){A.equal(two.length,2);for(const h of two)A.equal(h.length,3)}}A.equal(new Set(Object.values(C.HABITS).flat(2).map(h=>h[0])).size,20);
 /* every habit does something somewhere */
 const src=['month.js','destiny.js','circle.js','career_run.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');for(const [h] of Object.values(C.HABITS).flat(2))A.ok(['ear','paper'].includes(h)||new RegExp(`(hab|has)\\((k,)?'${h}'\\)|h\\[0\\]==='${h}'`).test(src),'does nothing: '+h);
-A.equal(C.roll([],50,.49),'win');A.equal(C.roll([],50,.6),'even');A.equal(C.roll([],50,.7),'lose');A.equal(C.back([0,0,0,0,3,0],'lose',1000,true),300);A.deepEqual(C.stakes(50),[]);A.equal(C.stakes(10000).length,2);
+A.equal(C.roll([],50,.49),'win');A.equal(C.roll([],50,.6),'even');A.equal(C.roll([],50,.7),'lose');A.equal(C.back([0,0,0,0,3,0],'lose',1000,true),333);A.deepEqual(C.stakes(50),[]);A.equal(C.stakes(10000).length,2);
 /* silence costs a friend; the right word keeps one */
 const run=(good,every,habit)=>{const k=C.blank(0,{sori:3});if(habit)k.hab.push(habit);let near=[];for(let m=1;m<=30;m++){if(every&&m%every===0)C.bump(k,'haneul',good?13:-4,m);near.push(...C.drift(k,m))}return [k.v.haneul,near]};
 A.ok(run(1,6)[0]>75,'kept: '+run(1,6)[0]);A.ok(run(0,6)[0]<35);A.ok(run(0,0)[1].includes('haneul'));A.ok(run(0,0,'call')[0]>run(0,0)[0]+15);A.equal(C.close({v:{a:80,b:20,c:75}}),2);

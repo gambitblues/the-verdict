@@ -72,7 +72,7 @@ const RULES=[
 /* said when somebody hands over what was taken against the law */
 const ILLEGAL={no:'2007도3061',date:'2007-11-15',a:'법을 어기고 모은 증거는 원칙적으로 유죄의 증거로 쓸 수 없다.'};
 const ruleFor=x=>RULES.find(r=>r.when(x))||null;
-const STAT={acquit:'실제 1심 형사재판에서 무죄는 100명 중 1명쯤이에요.',sexAcquit:'실제 성범죄 1심에서 무죄는 100명 중 3~5명쯤이에요.',civil:'실제 민사 1심에서 원고가 조금이라도 이긴 사건은 100건 중 54건쯤이에요.'};
+const STAT={acquit:'2020년대 실제 1심 형사재판에서 무죄는 100명 중 1명쯤이에요.',sexAcquit:'2020년대 실제 성범죄 1심에서 무죄는 100명 중 3~5명쯤이에요.',civil:'2020년대 실제 민사 1심에서 원고가 조금이라도 이긴 사건은 100건 중 54건쯤이에요.'};
 const statFor=({crim,side,category})=>crim?side<=0?(category==='sexual'?STAT.sexAcquit:STAT.acquit):'':STAT.civil;
 const api={GUIDE,RULES,ILLEGAL,STAT,guide,range,place,ruleFor,statFor};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
@@ -82,7 +82,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const TP=()=>root.VerdictTrialPlay,idOf=c=>String(c?.contentPack?.archetypeId||'').replace(/^sheet-/,'');
 const ctx=c=>{const cur=TP().curOf(c)||{},crim=c.kind==='criminal'&&!cur.decision;return {id:idOf(c),category:c.contentPack?.category||'',crim,charge:crim?String(cur.charge?.name||'').replace(/^성폭력처벌법위반\((.+)\)$/,'$1'):''}};
 const when=d=>{const [y,m]=d.split('-');return `${y}년 ${+m}월`};
-function card(c){const x=ctx(c),y=typeof year==='function'?year():9999,r=RULES.find(r=>r.when(x)&&+r.date.slice(0,4)<=y);return r?`<details class="pr-card"><summary><small>실제 대법원 판결 · ${r.no}</small><b>${esc(r.q)}</b></summary><p>${esc(r.a)}</p><p class="pr-look"><b>이 사건에서는</b> ${esc(r.look)}</p><small>${when(r.date)} 선고. 쉬운 말로 줄였어요.</small></details>`:''}
+function card(c){const x=ctx(c),y0=typeof year==='function'?year():9999,y1=typeof S!=='undefined'&&S.turn&&root.VerdictMarket?.year?.()||0,y=Math.floor(y1)===y0?y1:y0,r=RULES.find(r=>r.when(x)&&+r.date.slice(0,4)+(+r.date.slice(5,7)-1)/12<=y);return r?`<details class="pr-card"><summary><small>실제 대법원 판결 · ${r.no}</small><b>${esc(r.q)}</b></summary><p>${esc(r.a)}</p><p class="pr-look"><b>이 사건에서는</b> ${esc(r.look)}</p><small>${when(r.date)} 선고. 쉬운 말로 줄였어요.</small></details>`:''}
 const illegal=()=>`<p class="small pr-ill">실제 대법원 ${ILLEGAL.no} · ${ILLEGAL.a}</p>`;
 const mo=m=>{const y=Math.floor(m/12),r=m%12;return y&&r?`${y}년 ${r}개월`:y?`${y}년`:`${r}개월`};
 const span=(lo,hi)=>lo?`${mo(lo)}~${mo(hi)}`:`${mo(hi)}까지`;

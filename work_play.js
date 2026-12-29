@@ -21,6 +21,7 @@ function firms(p,r,back){modal('어느 로펌에 지원할까요?',`${J('order')
 function firmPick(i){if(!RN().FIRM[i])return;if(T().pre)return doorPick(W.FIRST.findIndex(f=>f[0]==='law'),i);move('law',i)}
 function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.cut)K().cut={v:p.cut,until:T().m+p.m};wage();
  return {...p,say:p.cut===1?`${p.n} ${p.m}개월이에요. 그동안 ${k==='solo'?'사무실 문을 닫아요':'월급이 없어요'}.`:p.cut?`${p.n} ${p.m}개월이에요. 월급의 3분의 1이 깎여요.`:`${p.n}${/[편책]$/.test(p.n)?'을':'를'} 받았어요.`}}
+const bar=m=>{K().cut={v:1,until:T().m+m,bar:1};wage()};
 const tally=()=>{const k=job();if(k==='judge')return null;const b=K().by[k]||{n:0,ok:0,bad:0};return {n:b.n,right:b.ok,wrong:b.bad}};
 const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{w.streak=0;if(bad)b.bad++}};
 function month(){const w=K();if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
@@ -136,9 +137,9 @@ function doorPick(i,firm){const t=T(),f=t.f,k=W.FIRST[i]?.[0];if(!t.pre||f.door|
 const xD=()=>({...Ds().x(),job:job(),yrs:yrs(),need:Math.max(W.needYears(yr()),T().f.way===2?3:0),rate:(()=>{const b=tally();return b?.n>=4?b.right/b.n-.4:0})(),rank:rung()});
 const nextYear=()=>K().knock===yr();
 function doors(){const L=Ds().doors(xD()),used=nextYear();
- modal('다른 길',`${J('echo')}${root.VerdictWave?`<button type="button" class="bk-open" data-action="bzBoard"><small>${root.VerdictWave.has()?'지금 하는 일은 어떤가요?':'법률 지식을 살려 차리는 회사'}</small><b>${root.VerdictWave.has()?'내 회사 보기':'내 회사를 차린다'} ›</b></button>`:''}<p class="fi-lead">지금은 ${esc(Ds().post())}, 월급 ${won(wage())}${K().cut?` (${K().cut.v===1?'정직 중':'감봉 중'})`:''}.</p>${used?'<p class="small ca-tip">올해는 이미 한 번 지원했어요. 내년에 다시 지원할 수 있어요.</p>':''}<div class="qk-opts">${L.map((o,i)=>opt('wkMove',i,o.n,o.wait?`${o.wait}년 더 일하면 지원할 수 있어요`:`${o.p>=100?'바로 할 수 있어요':`될 확률 ${o.k==='law'?`${firmP(o.p,0)}~${firmP(o.p,RN().FIRM.length-1)}`:o.p}%`} · 월급 ${won(W.payOf(o.k,o.r,yrs(),yr()))}${o.k==='solo'?' + 수임료':''}<br>${o.say}`,`data-k="${o.k}" ${o.wait||used?'disabled':''}`)).join('')}</div>`,'<button class="btn outline full" data-action="hubGo">그대로 있는다</button>')}
+ modal('다른 길',`${J('echo')}${root.VerdictWave?`<button type="button" class="bk-open" data-action="bzBoard"><small>${root.VerdictWave.has()?'지금 하는 일은 어떤가요?':'법률 지식을 살려 차리는 회사'}</small><b>${root.VerdictWave.has()?'내 회사 보기':'내 회사를 차린다'} ›</b></button>`:''}<p class="fi-lead">지금은 ${esc(Ds().post())}, 월급 ${won(wage())}${K().cut?` (${K().cut.v===1?'정직 중':'감봉 중'})`:''}.</p>${used?'<p class="small ca-tip">올해는 이미 한 번 지원했어요. 내년에 다시 지원할 수 있어요.</p>':''}<div class="qk-opts">${L.map((o,i)=>opt('wkMove',i,o.n,K().cut?.bar?`${K().cut.until-T().m}달 뒤에 지원할 수 있어요`:o.wait?`${o.wait}년 더 일하면 지원할 수 있어요`:`${o.p>=100?'바로 할 수 있어요':`될 확률 ${o.k==='law'?`${firmP(o.p,0)}~${firmP(o.p,RN().FIRM.length-1)}`:o.p}%`} · 월급 ${won(W.payOf(o.k,o.r,yrs(),yr()))}${o.k==='solo'?' + 수임료':''}<br>${o.say}`,`data-k="${o.k}" ${o.wait||used||K().cut?.bar?'disabled':''}`)).join('')}</div>`,'<button class="btn outline full" data-action="hubGo">그대로 있는다</button>')}
 const CAME={judge:'판사가 되어 받은 법복은 품이 조금 컸습니다. 판사석에 앉아 보니 예전에 내가 서던 자리가 아주 가까웠습니다.',pros:'검사 사무실 책상에 전화기가 두 대 있습니다. 한 대는 경찰과 통화할 때 쓰고, 다른 한 대는 아직 한 번도 울린 적이 없답니다.',law:'첫날 노트북 두 대와 헬스장 회원권을 받았습니다. 헬스장은 한 번도 못 갔습니다.',solo:'사무실을 열었는데 전화가 한 통도 오지 않았습니다. 고장인가 싶어 내 번호로 걸어 보니 잘됐습니다.',pub:'첫날 접견실에서 피고인이 물었습니다. “정말 제 변호사세요?” 그렇다고 했습니다. 그 말이 좋았습니다.',corp:'사원증을 목에 걸고 일한 첫날, 여섯 시가 되자 사람들이 퇴근하려고 일어섰습니다. 아직 해가 떠 있어 한참 창밖을 봤습니다.',prof:'연구실 책장이 비어 있었습니다. 첫 강의가 끝나고 학생 하나가 남아서 물었습니다. “다음 주에도 오세요?”',cons:'첫 출근 날 둥근 탁자에 의자가 아홉 개 놓여 있었습니다. 나를 맞으려고 나머지 여덟 명이 일어서서 기다리고 있었습니다.',pol:'직함 없이 이름만 크게 넣은 명함을 시장에서 삼백 장 돌렸습니다. 그중 마흔 장은 바닥에 버려져 있어 주웠습니다.'};
-function move(k,firm){const o=Ds().doors(xD()).find(o=>o.k===k),d=T().d;if(!o||o.wait||nextYear())return;if(k==='law'){if(firm==null)return firms(o.p,o.r,'<button class="qk-close" data-action="wkDoors">다른 직업을 고른다</button>');o.p=firmP(o.p,firm)}const w=K();w.knock=yr();const ok=W.hash(d.seed,'mv',k,yr())*100<o.p;
+function move(k,firm){const o=Ds().doors(xD()).find(o=>o.k===k),d=T().d;if(!o||o.wait||nextYear()||K().cut?.bar)return;if(k==='law'){if(firm==null)return firms(o.p,o.r,'<button class="qk-close" data-action="wkDoors">다른 직업을 고른다</button>');o.p=firmP(o.p,firm)}const w=K();w.knock=yr();const ok=W.hash(d.seed,'mv',k,yr())*100<o.p;
  if(!ok){const h=FX({stress:6,insight:1});save();return modal('이번에는 떨어졌습니다',`${J('flip')}<p class="qk-tag bad">${o.p}% 가능성 · 불합격</p>${quote(NODOOR[yr()%3])}${h}`,btn('hubGo','하던 일로 돌아간다 ▶'))}
  delete w.cur;w.on=1;Ds().go(k,o.r,false,firm);wage();const h=FX({stress:-4,insight:2});root.VerdictCircle?.note(`${Ds().post()} 첫 출근 날`);save();modal(Ds().post(),`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(Ds().post())}</span></div>${quote(CAME[k])}<p class="wk-fee">월급 <b>${won(wage())}</b></p>${h}`,btn('hubGo','첫 출근 ▶'))}
 /* the new career begins (month.js putOn) */
@@ -146,11 +147,13 @@ function begin(k){const w=K();w.on=1;if(k!=='judge'){Ds().go(k,0,true,T().f.firm
 
 /* ---------- others speak to me by what I am ---------- */
 const CALL={judge:'판사',pros:'검사',law:'변호사',solo:'변호사',pub:'변호사',corp:'변호사',prof:'교수'},CLOSED={pol:'의원',cons:'재판관'};
-const OTHER=/(?<=(?:부장|배석|옆방|담당|높은|젊은|선배|신입|다른|새로 온|전임|단독|재판장|그|경력|지방법원|고등법원|고법) ?)판사/g;
+const OTHER=/(?<=(?:부장|배석|막내|옆|동료|일하는|재판하는|재판한|참여한|쓰던|살던|퇴직한|사람|동기|쓴|옆방|담당|높은|젊은|선배|신입|다른|새로 온|전임|단독|재판장|그|경력|지방법원|고등법원|고법) ?)판사|판사(?= 셋|가 앉는|가 망치| 인형)/g;
 function tr(h){const k=job();if(k==='judge'||typeof h!=='string'||ui.asJudge||!/판사|집무실|배석|법복/.test(h))return h;let x=h.replace(OTHER,'\u0001');
  x=CALL[k]?x.replace(/판사(?!석|실)/g,CALL[k]).replace(/판결 (\d+)번/g,'사건 $1번'):x.replace(/판사님/g,CLOSED[k]+'님').replace(/판사(?!석|실)(가|는|를|와|라|예요|야|여서|였)?/g,(_,p)=>CLOSED[k]+({'가':'이','는':'은','를':'을','와':'과','라':'이라','예요':'이에요','야':'이야','여서':'이어서','였':'이었'}[p]||''));
  return x.replace(/\u0001/g,'판사').replace(/집무실/g,'사무실').replace(/배석판사들/g,'후배들').replace(/배석판사/g,'후배').replace(/배석이/g,'후배가').replace(/배석은/g,'후배는').replace(/배석을/g,'후배를').replace(/배석과/g,'후배와').replace(/배석/g,'후배').replace(/법복/g,'정장')}
-const raw=modal;modal=function(t,b,f){return T()?.d?.out&&!T().pre?raw(tr(t),tr(b),tr(f)):raw(t,b,f)};
+/* 검찰청 closed on 2 October 2026 and 공소청 took its place: the name of the year, wherever a scene says it */
+const named=h=>typeof h!=='string'||!/검찰청/.test(h)||!T()||T().pre||T().m<175?h:h.replace(/고등검찰청/g,'광역공소청').replace(/대검찰청|검찰청/g,'공소청');
+const raw=modal;modal=function(t,b,f){[t,b,f]=[t,b,f].map(named);return T()?.d?.out&&!T().pre?raw(tr(t),tr(b),tr(f)):raw(t,b,f)};
 
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+el?.dataset.i,g={wkGo:start,wkEffort:()=>effort(i),wkNo:refuse,wkLook:()=>look(el.dataset.k),wkDecide:decide,wkBack:draw,wkWay:()=>way(i),wkSay:()=>say(el.dataset.v),wkLater:()=>Mo().hub(),wkDeskGo:desk,wkDesk:()=>deskPick(i),wkDoor:()=>doorPick(i),wkFirm:()=>firmPick(i),wkDoors0:door,wkDoors:doors,wkMove:()=>move(el.dataset.k)}[a];
@@ -158,5 +161,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
 const score=()=>{const x=tally();return [isLaw()?'이긴 사건':'맞게 결정',`${x.right} / ${x.n}`]};
 /* a short case left open on a judge's desk before v16.2 goes back to the docket, to be heard as a trial */
 const old=()=>{const w=S.turn?.wk;if(w?.cur&&!T().pre&&job()==='judge'){const id=w.cur.id;delete w.cur;w.seen=(w.seen||[]).filter(x=>x!==id)}};
-root.VerdictWorkPlay={old,offer:k=>W.payOf(k,0,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
+root.VerdictWorkPlay={bar,old,offer:k=>W.payOf(k,0,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
 })(typeof window!=='undefined'?window:globalThis);
