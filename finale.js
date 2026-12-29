@@ -100,7 +100,7 @@ function named(){
  modal('세상이 붙인 이름',`<i data-juice="decide" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp exclude fi-stamp" data-c="red">${esc(v.name)}</span></div><p class="cr-line">${esc(S.name)}</p><p class="fi-lead fi-center">${esc(v.line)}</p>`,next('finaleWord'))}
 function parting(){
  const L=words(facts(),i=>root.VerdictTrialCore.unit(S.name+':word:'+S.run.n+':'+i));
- modal('마지막 한마디',`<i data-juice="echo" hidden></i><p class="fi-lead">${S.turn?.d?.out?'집':'법원'} 앞에서 기자가 묻습니다.‖“후배들에게 어떤 말을 남기시겠어요?”</p><div class="qk-opts">${L.map((w,i)=>`<button class="qk-opt" style="--i:${i}" data-action="finaleSay" data-w="${esc(w)}"><span><span>${esc(w)}</span></span></button>`).join('')}</div>`,'<p class="se-note">이 말이 기록에 남아요</p>')}
+ modal('마지막 한마디',`<i data-juice="echo" hidden></i><p class="fi-lead">${S.turn?.d?.out?'집':'법원'} 앞에서 기자가 묻습니다.‖“후배들에게 어떤 말을 남기시겠어요?”</p><div class="qk-opts">${L.map((w,i)=>`<button class="qk-opt" style="--i:${i}" data-action="finaleSay" data-w="${esc(w)}"><span><span>${esc(w)}</span></span></button>`).join('')}</div>`,'<span hidden></span>')}
 function say(w){
  const s=S.finale;if(!s?.name||s.word||!WORDS.includes(w))return;s.word=w;const x=facts(),h=hall();
  h.judges.push({name:S.name,title:s.name,line:s.line,word:w,n:x.n,never:x.never?1:0,right:x.right,wrong:x.wrong,best:x.best,years:x.years,age:x.age,style:S.style,step:S.turn?.d?.bestName||R().stepName(S.run.step)});h.judges=h.judges.slice(-30);s.at=h.judges.length;keep(h);save();card()}

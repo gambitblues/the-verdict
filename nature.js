@@ -3,6 +3,8 @@
  * Every scene is written the same way: the situation‖the question, and each choice‖the kind of person who says it.
  *   '담임 선생님이 묻습니다.‖무슨 과로 진학하고 싶어?'      '부모님과 상의해 볼게요‖ask'
  * This file turns the two marks into the question under the text and the line under the choice, counts what was chosen, and lets it matter:
+ * v16.5.3 the kind is no longer written under the choice (planner: "이런 설명을 보지않으면 더 재밌을거같아"): it is kept hidden there, counted, and only
+ * told when it has become who one is, on the page about me.
  *   a kind chosen 8, 30, 80 times makes one ability grow a little quicker, and the choice most like me says so.
  * Pure rules first (tests/nature.test.cjs). Saved in S.turn.na = {kind: times}. */
 (root=>{'use strict';
@@ -16,17 +18,17 @@ const top=c=>{const L=KINDS.map(k=>[k,c?.[k]||0]).sort((a,b)=>b[1]-a[1]);return 
 /* what a kind does to an effect: four in a hundred quicker for each level, on gains only */
 const help=(fx,c)=>{if(!fx||!c)return fx;const o={...fx};for(const k of KINDS){const l=level(c[k]),s=KIND[k][3];if(!l||!o[s])continue;if(s==='stress'){if(o[s]>0)o[s]=o[s]*(1-.05*l)}else if(o[s]>0)o[s]=o[s]*(1+.02*l)}return o};
 const plain=s=>String(s??'').replace(/‖[^<‖]*/g,''),kindOf=s=>{const m=String(s??'').match(/‖([a-z]+)$/);return m&&KIND[m[1]]?m[1]:null},ask=s=>{const m=String(s??'').match(/‖([^a-z][^‖]*)$/);return m?m[1]:''};
-/* the two marks, turned into what the screen shows. me: the kind this player is so far */
-const paint=(html,me)=>String(html??'').replace(/‖([a-z]+)/g,(_,k)=>KIND[k]?`<i class="way" data-w="${k}">${KIND[k][1]}${k===me?'<em>나답다</em>':''}</i>`:'')
+/* the two marks, turned into what the screen shows. */
+const paint=html=>String(html??'').replace(/‖([a-z]+)/g,(_,k)=>KIND[k]?`<i class="way" data-w="${k}" hidden></i>`:'')
  .replace(/(<p class="fi-lead[^"]*">[^<‖]*)‖([^<‖]+)<\/p>/g,(_,a,q)=>`${a}</p><p class="qk-q">${q.trim()}</p>`).replace(/‖([^<‖]+)/g,(_,q)=>`<b class="qk-q">${q.trim()}</b>`);
 const api={KIND,KINDS,STEP,level,top,help,plain,kindOf,ask,paint};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const T=()=>S.turn,C=()=>T()?.na||{},me=()=>top(C());
 let pend=null;
 const raw=modal;
-modal=function(t,b,f){let x=paint(b,me());
- if(pend&&T()){const k=pend,c=T().na??={},l=level(c[k]);pend=null;c[k]=(c[k]||0)+1;const up=level(c[k])>l;x+=`<p class="way-up ${up?'big':''}"><b>${KIND[k][0]}</b>${up?`${KIND[k][2]}이 됐어요. ${KIND[k][4]}`:`+1`}</p>`}
- return raw(plain(t),x,paint(f,me()))};
+modal=function(t,b,f){let x=paint(b);
+ if(pend&&T()){const k=pend,c=T().na??={},l=level(c[k]);pend=null;c[k]=(c[k]||0)+1;const up=level(c[k])>l;if(up)x+=`<p class="way-up big"><b>${KIND[k][0]}</b>${KIND[k][2]}이 됐어요. ${KIND[k][4]}</p>`}
+ return raw(plain(t),x,paint(f))};
 const before=clicker;
 clicker=function(e){const b=e.target.closest?.('.qk-opt,.t4-q,.choice');pend=b&&!b.disabled&&!b.dataset.short?b.querySelector('.way')?.dataset.w||null:null;try{return before(e)}finally{if(pend)pend=null}};
 /* beside the age, everywhere there is a home */

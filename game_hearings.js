@@ -214,7 +214,7 @@ function openDB(){if(!('indexedDB'in window))return Promise.reject(Error('Indexe
 async function records(id){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(STORE,'readonly');const q=t.objectStore(STORE).getAll();q.onsuccess=()=>res(q.result.filter(x=>x.player===id).sort((a,b)=>b.time-a.time));q.onerror=()=>rej(q.error)});}
 async function put(data,id){const db=await openDB();const previous=await records(id);return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE),ts=Date.now();s.put({id:id+'-'+ts,player:id,time:ts,data});for(const x of previous.slice(2))s.delete(x.id);tx.oncomplete=()=>res(ts);tx.onerror=()=>rej(tx.error)})}
 function valid(raw){try{const o=VerdictStore.parse(raw);return [1,2,3,4,5].includes(Number(o.version))&&o.cases&&o.market&&Array.isArray(o.journal)}catch{return false}}
-function status(s){lastOkay=s;const el=document.getElementById('verdict-save-status');if(el)el.textContent=s}
+function status(s){lastOkay=s;const el=document.getElementById('verdict-save-status');if(el)el.textContent=/못|실패/.test(s)?s:''}   // only when something is wrong
 function snapshot(){if(VerdictStore.flush()===false){status('저장하지 못했어요 · 백업 권장');return Promise.reject(Error('not written'))}const data=localStorage.getItem(KEY);if(!data||!valid(data))return Promise.reject(Error('invalid save'));
  const id=who(); // the active profile is not copied into its slot here; that copy doubled storage
  writing=writing.catch(()=>{}).then(()=>put(data,id)).then(ts=>{status('저장 완료 · '+new Date(ts).toLocaleTimeString('ko-KR'));return ts}).catch(e=>{status('저장 확인 실패 · 백업 권장');throw e});return writing;}
@@ -298,7 +298,7 @@ function controls(group,label){
  return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].filter(p=>group!=='gender'||p[0]!=='neutral'||avatarState().ink==='vector').map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+((group==='glasses'?(avatarState().glasses?'yes':'no'):avatarState()[group])===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
 }
 function drawEditor(editing){
- const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b><small>프로필·법정·홈에 동일하게 반영</small></div></div>'+
+ const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b></div></div>'+
  '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictMonth?.startCards?.()||'')+(window.VerdictTraits?.cardsHtml?.(S)||''))+
  controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
  modal(editing?'판사 프로필 변경':'나의 판사 만들기',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'법관 커리어 시작하기')+'</button>');

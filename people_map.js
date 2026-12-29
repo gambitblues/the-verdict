@@ -115,12 +115,12 @@ people=function(){
   page=!c?'<p class="muted">재판을 시작한 사건이 생기면 인물관계도가 그려집니다.</p>':
    `<label class="sr-only" for="pm-case">사건 고르기</label><select id="pm-case" class="pm-select" data-pmcase>${[['진행 중',cases.filter(x=>!S.cases[x.id].verdict)],['선고한 사건',cases.filter(x=>S.cases[x.id].verdict)]].filter(v=>v[1].length).map(([l,list])=>`<optgroup label="${l} ${list.length}건">${list.map(x=>`<option value="${esc(x.id)}" ${x===c?'selected':''}>${esc(short(x))}</option>`).join('')}</optgroup>`).join('')}</select>${caseMap(c)}`;
  }else{
-  page=total?`${radial(g)}<div class="pm-legend"><span><i style="background:#3f8f5a"></i>신뢰 55 이상</span><span><i style="background:#a8a399"></i>보통</span><span><i style="background:#c8442f"></i>20 미만(점선)</span><span>가까울수록 신뢰가 높아요</span></div><p class="muted small">사건 당사자와 증인은 '사건별 인물관계도'에서 사건마다 볼 수 있어요.</p>
+  page=total?`${radial(g)}<div class="pm-legend"><span><i style="background:#3f8f5a"></i>신뢰 55 이상</span><span><i style="background:#a8a399"></i>보통</span><span><i style="background:#c8442f"></i>20 미만(점선)</span><span>가까울수록 신뢰가 높아요</span></div>
    ${GROUPS.map(([k,l,col])=>groupList(k,l,col,g[k].slice().sort((a,b)=>b.trust-a.trust))).join('')}`:'<p class="muted">아직 만난 사람이 없어요. 사건을 맡으면 인물이 생깁니다.</p>';
  }
  const rest=pool(g);
  return `${heading('인간관계',`이어지는 인연 ${total}명 · 이름을 누르면 인물카드`)}<section class="panel pm">${tabs}${page}</section>
- ${rest.length?`<details class="panel pm-pool"><summary>법조계 명부 · 아직 만나지 않은 법조인 ${rest.length}명</summary><p class="muted small">사건이 배당될 때 이 명부에서 검사와 변호사가 정해집니다.</p><div class="pm-chips">${rest.map(id=>`<button data-action="npc" data-id="${esc(id)}">${esc(NPC[id].name)} <small>${esc(NPC[id].career||'')}</small></button>`).join('')}</div></details>`:''}`;
+ ${rest.length?`<details class="panel pm-pool"><summary>법조계 명부 · 아직 만나지 않은 법조인 ${rest.length}명</summary><div class="pm-chips">${rest.map(id=>`<button data-action="npc" data-id="${esc(id)}">${esc(NPC[id].name)} <small>${esc(NPC[id].career||'')}</small></button>`).join('')}</div></details>`:''}`;
 };
 document.addEventListener('change',e=>{const el=e.target.closest?.('[data-pmcase]');if(!el)return;ui.pmCase=el.value;render()});
 const priorClick=clicker;

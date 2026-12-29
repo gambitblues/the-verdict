@@ -33,7 +33,7 @@ function firstCard(){
  return `<section class="pl-first" aria-label="첫 재판"><img src="./art/hero-studio.jpg" alt="" width="640" height="400"><div class="pl-first-body">
   <p class="pl-eyebrow">${going?'나의 첫 재판 · 진행 중':'나의 첫 재판'}</p><h2>${esc(plain(c.name))}</h2>${hook?`<p class="pl-hook">${esc(hook)}</p>`:''}
   <button class="btn primary full" data-action="firstTrial" data-id="${esc(c.id)}">${wait?'사건 기록 다시 보기':going?'이어서 재판하기':'첫 재판 시작하기'}</button>
-  <p class="pl-note">${wait?'다음 기일이 열리면 알려 드려요. 그동안 다른 사건을 봐도 좋아요.':'셋 중 하나씩 고르면 돼요. 3분이면 판결까지 가요.'}</p></div></section>`;
+  <p class="pl-note">${wait?'다음 기일이 열리면 알려 드려요. 그동안 다른 사건을 봐도 좋아요.':''}</p></div></section>`;
 }
 async function startFirst(el){
  const c=CASES.find(x=>x.id===el.dataset.id);if(!c||el.disabled)return;
@@ -92,7 +92,7 @@ async function openCard(id){
  const mine=ui.modal;
  try{const blob=await drawCard(c);if(ui.modal!==mine)return;card={id,blob,url:URL.createObjectURL(blob)};
   const x=cardText(c),file=typeof File==='function'&&new File([blob],'verdict.png',{type:'image/png'}),native=!!(file&&navigator.canShare?.({files:[file]}));
-  modal('판결 카드',`<img class="pl-card" src="${card.url}" width="1080" height="1350" alt="${esc(`${x.title}. 나의 판결 ${x.verdict}. ${x.order}`)}"><p class="pl-note">숨은 진실은 카드에 들어가지 않아요.</p>`,
+  modal('판결 카드',`<img class="pl-card" src="${card.url}" width="1080" height="1350" alt="${esc(`${x.title}. 나의 판결 ${x.verdict}. ${x.order}`)}">`,
    `<div class="t4-stack">${native?'<button class="btn primary full" data-action="verdictCardShare">공유하기</button>':''}<button class="btn ${native?'outline':'primary'} full" data-action="verdictCardSave">이미지 저장</button><button class="btn outline full" data-action="dismiss">닫기</button></div>`);
  }catch(e){console.warn(e);if(ui.modal===mine)modal('판결 카드','<p>카드를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>')}
 }

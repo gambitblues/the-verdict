@@ -103,7 +103,7 @@ function profileHtml(){
  const L=p.lines;
  return `<section class="tv-career-review cl-profile"><h3>법관 ${careerYears()+1}년 차 · 판단 성향</h3><p><b>${esc(p.title)}</b></p><ul class="small">
   <li>자료를 증거로 쓸 수 있는지 판단하는 방식: ${esc(L.evidence)}</li><li>재판 진행: ${esc(L.trial)}</li><li>증인 신문: ${esc(L.witness)}</li><li>판결 이유: ${esc(L.reasons)}</li><li>주로 맡은 분야: ${esc(L.field)}</li></ul>
-  <p class="muted small">판결 ${p.n}건의 재판 기록을 바탕으로 정리했어요. 성향에는 따로 점수를 매기지 않아요.</p></section>`;
+  </section>`;
 }
 
 /* ---------- 5. 5년 회고 (a snapshot taken when the five years are reached) ---------- */
@@ -137,7 +137,7 @@ function afterEvents(c){
 function afterHtml(){
  const rows=mine().map(c=>({c,ev:afterEvents(c)})).filter(x=>x.ev.length>1).sort((a,b)=>(S.cases[b.c.id].closedWeek||0)-(S.cases[a.c.id].closedWeek||0)).slice(0,8);
  if(!rows.length)return '';
- return `<details class="panel cl-after"><summary><b>판결 뒤 이야기</b> <span class="muted small">${rows.length}건</span></summary><p class="muted small">선고 뒤 실제로 있었던 일만 적어요.</p>
+ return `<details class="panel cl-after"><summary><b>판결 뒤 이야기</b> <span class="muted small">${rows.length}건</span></summary>
   ${rows.map(({c,ev})=>`<article class="cl-after-case"><b>${esc(shortName(c))}</b><ol class="small">${ev.map(x=>`<li><span class="muted">${esc(x.when)}</span> ${esc(x.text)}</li>`).join('')}</ol></article>`).join('')}</details>`;
 }
 

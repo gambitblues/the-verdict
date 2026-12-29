@@ -232,7 +232,7 @@ function bookHtml(b){return b.n?`<div class="v6-book"><b>📘 ${b.y}년 나의 �
 function seasonTick(){
  const y=seasonDue();if(!y||typeof modal!=='function'||ui.modal)return;
  const s=SEASON(),b=yearbook(y);s.books[b.y]=b;s.pending=y;
- modal(`${y}년 법원 정기 인사`,`${bookHtml(b)}<p class="small">올해 일하고 싶은 재판부를 고르세요. 고른 분야의 사건을 더 자주 맡게 돼요. 다른 사건도 계속 맡아요.</p>
+ modal(`${y}년 법원 정기 인사`,`${bookHtml(b)}<p class="small">올해 일하고 싶은 재판부를 고르세요. 그 분야 사건을 더 자주 맡아요.</p>
   <div class="v6-depts">${DEPTS.map(([k,l,d])=>`<button class="choice ${s.dept===k?'on':''}" data-action="v6dept" data-dept="${k}"><span class="choice-index">⚖</span><span><strong>${l}</strong><small>${d}</small></span></button>`).join('')}
   <button class="btn outline full mt" data-action="v6dept" data-dept="${s.dept||'none'}">${s.dept?'지금 재판부에 남기':'희망하지 않기'}</button></div>`);
 }
