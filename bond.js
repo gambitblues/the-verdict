@@ -57,7 +57,7 @@ const TIE=[
  ['last','이사 가는 날의 산책','{N|이} 바닷가 마을로 이사하는 날입니다. 떠나기 전에 동네를 한 바퀴 돌고 싶답니다.‖“같이 한 바퀴 걸을래?”',[390,478],['응, 손잡고 걷자‖care',15,{heart:7,stress:4},'손을 잡고 걸으며 예전에 문방구와 오락실, 분식집이 있던 곳을 지났습니다. 가게가 다 바뀌었는데도 {N|은} 옛날 가게 자리를 하나도 틀리지 않고 짚었습니다.'],['응, 이사 간 데도 자주 갈게‖goal',13,{heart:5},'약속대로 계절마다 바닷가 마을에 갔습니다. {N|은} 갈 때마다 역까지 나와서 내 가방부터 뺏어 들었습니다.'],['응, 그전에 짐부터 확인하자‖check',10,{heart:5,stress:2},'상자를 하나 열어 보니 맨 밑에 내가 준 책갈피와 단추, 영화표가 있었습니다. 내가 준 기억조차 없는 것도 있었습니다.']]
 ].map(([id,t,a,b,...o])=>Array.isArray(a)?{id,t,m:a,x:b,o}:{id,t,m:b,x:a,o});
 const gapOf=r=>r<150?95:r<310?40:18;
-const nextTie=(seed,r,done)=>{const L=TIE.filter(x=>!done.includes(x.id)&&r>=x.m[0]&&r<=x.m[1]).map(x=>[x,(x.m[1]-r<gapOf(r)*2?-1:0)+hash(seed,'bd',done.length,x.id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
+const nextTie=(seed,r,done,out)=>{const L=TIE.filter(x=>!done.includes(x.id)&&!(out&&x.id==='kin')&&r>=x.m[0]&&r<=x.m[1]).map(x=>[x,(x.m[1]-r<gapOf(r)*2?-1:0)+hash(seed,'bd',done.length,x.id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
 /* who comes: the one who lives with me or is mine, unless they are the kind who does not; a parent; the nearest friend; nobody */
 const comes=x=>x.love&&!(x.nat==='cool'&&x.v<75)&&x.v>=30?'love':x.mom>=45?'mom':x.pal>=50?'pal':x.sib>=40?'sib':'none';
 const api={HOBBY,LIKES,LEVEL,levelOf,nearer,DOOR,SIDE,BED,ALONE,JOB,TIE,gapOf,nextTie,comes,hash};
@@ -86,8 +86,8 @@ function sick(){if(!on()||Ds().state().q.some(q=>q[1]==='bdsick'))return;const k
 const who=q=>q[2]==='love'||q[2]==='pal'?[img(q[3]),nm(q[3]),q[2]==='love'?'제일 먼저 온 사람':P(q[3])[1]]:q[2]==='mom'?[rel()>140?'f3-3':'f2-7','엄마','가게 문을 닫고 온 사람']:q[2]==='sib'?['m1-4','동생','하나뿐인 동생']:null,rel=()=>mon()-(T().m0||0);
 const words=q=>q[2]==='love'?DOOR[q[3]]||SIDE[P(q[3])?.[3]]||SIDE.warm:q[2]==='pal'?SIDE[P(q[3])[3]]:SIDE[q[2]];
 function month(m){if(!on())return;const b=B(),r=m-(T().m0||0),Q=Ds().state().q;if(Q.filter(q=>q[0]==='c').length>1)return;const l=loved();
- if(l&&JOB[l.id]&&!b.job.includes(l.id)&&m-l.m0>=7&&l.v>=34&&hash(seed(),'jb',m)<.2){b.job.push(l.id);Q.push(['c','bdjob',l.id]);return}
- if(r>=b.at){const x=nextTie(seed(),r,b.done),k=K(),L=Object.keys(k.met).filter(id=>!k.gone[id]&&!isLove(id)&&k.v[id]>=22&&!P(id)[2].startsWith('j-'));if(!x||!L.length){b.at=r+6;return}b.done.push(x.id);b.at=r+gapOf(r);Q.push(['c','bdtie',x.id,L.sort((a,c)=>hash(seed(),x.id,a)-hash(seed(),x.id,c))[0]])}}
+ if(l&&JOB[l.id]&&!(l.id==='doyun'&&Ds().out?.())&&!b.job.includes(l.id)&&m-l.m0>=7&&l.v>=34&&hash(seed(),'jb',m)<.2){b.job.push(l.id);Q.push(['c','bdjob',l.id]);return}
+ if(r>=b.at){const x=nextTie(seed(),r,b.done,!!Ds().out?.()),k=K(),L=Object.keys(k.met).filter(id=>!k.gone[id]&&!isLove(id)&&k.v[id]>=22&&!P(id)[2].startsWith('j-'));if(!x||!L.length){b.at=r+6;return}b.done.push(x.id);b.at=r+gapOf(r);Q.push(['c','bdtie',x.id,L.sort((a,c)=>hash(seed(),x.id,a)-hash(seed(),x.id,c))[0]])}}
 function show(q){if(q[1]==='bdsick'){const w=who(q),A=w?BED:ALONE;return modal('병실',`${J('echo')}${w?face(...w):''}<p class="fi-lead">${esc(fill(T().k?.momGone?words(q).replace('“엄마한테는 말 안 했어.” 엄마는 문밖에 서 있었습니다.','“엄마 있었으면 난리 났어.” 그러고는 귤을 세 개 까서 줬습니다.'):words(q),w?.[1]||''))}</p><div class="qk-opts">${A.map((o,i)=>opt('bdBed',i,o[0])).join('')}</div>`,NO)}
  if(q[1]==='bdjob'){const x=JOB[q[2]];if(!x||loved()?.id!==q[2])return skip();const n=nm(q[2]);return modal(x[0],`${J('witness')}${face(img(q[2]),n,Lv().jobOf(q[2]))}<p class="fi-lead">${esc(fill(x[1],n))}</p><div class="qk-opts">${x.slice(2).map((o,i)=>opt('bdJob',i,fill(o[0],n))).join('')}</div>`,NO)}
  const x=TIE.find(t=>t.id===q[2]);if(!x||!P(q[3])||K().gone[q[3]])return skip();const n=P(q[3])[0];modal(x.t,`${J('witness')}${face(P(q[3])[2],n,P(q[3])[1])}<p class="fi-lead">${esc(fill(x.x,n))}</p><div class="qk-opts">${x.o.map((o,i)=>opt('bdTie',i,fill(o[0],n))).join('')}</div>`,NO)}

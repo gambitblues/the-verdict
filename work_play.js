@@ -19,11 +19,11 @@ const wage=()=>{if(!T()||T().pre)return S.salary;const w=K(),on=w.cut&&w.cut.unt
 const RN=()=>root.VerdictReal,firmPay=()=>{const o=T()?.d?.out;return o?.k==='law'&&RN().FIRM[o.firm]?RN().FIRM[o.firm][2]:1},firmP=(p,i)=>Math.max(2,Math.min(94,p+RN().FIRM[i][1]));
 function firms(p,r,back){modal('어느 로펌에 지원할까요?',`${J('order')}<p class="fi-lead">로펌마다 붙을 확률과 월급이 다릅니다. 이번에는 한 곳에만 지원할 수 있습니다.</p><p class="qk-q">어디에 지원서를 낼까요?</p><div class="qk-opts">${RN().FIRM.map(([n,,m],i)=>opt('wkFirm',i,n,`붙을 확률 ${firmP(p,i)}% · 월급 ${won(Math.round(W.payOf('law',r,T().pre?0:yrs(),T().pre?year0():yr())*m))}`)).join('')}</div>`,back)}
 function firmPick(i){if(!RN().FIRM[i])return;if(T().pre)return doorPick(W.FIRST.findIndex(f=>f[0]==='law'),i);move('law',i)}
-function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.cut)K().cut={v:p.cut,until:T().m+p.m};wage();
+function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.cut){const c=K().cut,on=c&&c.until>T().m;K().cut={v:Math.max(p.cut,on?c.v:0),until:Math.max(T().m+p.m,on?c.until:0),...(on&&c.bar?{bar:1}:{})}}wage();
  return {...p,say:p.cut===1?`${p.n} ${p.m}개월이에요. 그동안 ${k==='solo'?'사무실 문을 닫아요':'월급이 없어요'}.`:p.cut?`${p.n} ${p.m}개월이에요. 월급의 3분의 1이 깎여요.`:`${p.n}${/[편책]$/.test(p.n)?'을':'를'} 받았어요.`}}
 const bar=m=>{K().cut={v:1,until:T().m+m,bar:1};wage()};
 const tally=()=>{const k=job();if(k==='judge')return null;const b=K().by[k]||{n:0,ok:0,bad:0};return {n:b.n,right:b.ok,wrong:b.bad}};
-const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{w.streak=0;if(bad)b.bad++}};
+const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{const half=Math.floor(T().m/6);if(root.VerdictGrowth?.power?.('steady')&&w.streak>1&&w.kept!==half)w.kept=half;else w.streak=0;if(bad)b.bad++}};
 function month(){const w=K();if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
 
 /* ---------- the file ---------- */
@@ -53,7 +53,7 @@ const voices=(f,own)=>[0,1].map(k=>{const s=k?'d':'p',x=f.voice(k);return x?`<di
 const itemOf=(f,x,fresh)=>`<div class="wk-item ${fresh?'new':''}"><b>${esc(f.say(x.title))}</b>${x.q?`<small>${esc(cut(f.say(x.q),70))}</small>`:''}<p>${x.kind==='say'?`“${esc(cut(f.say(x.text),110))}”`:esc(cut(f.say(x.text).split(/\s+\/\s+/).slice(0,2).join(' / '),130))}</p></div>`;
 const opt=(a,i,l,sub='',x='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${x}><span><span>${esc(l)}</span>${sub?`<b>${sub}</b>`:''}</span></button>`;
 const waiting=()=>{modal('기록을 가져오는 중','<div class="wk-wait" role="status"><i></i><i></i><i></i></div>','<button class="qk-close" data-action="hubGo">돌아가기</button>');return ui.modal};
-async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended||k==='judge')return;
+async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended||k==='judge'&&w.cut?.v!==1)return;
  if(Sh()&&!Sh().ids().length){const m=waiting();try{await Sh().load();if(ui.modal!==m)return;ui.modal=null}catch{if(ui.modal===m){ui.modal=null;render()}if(w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
  if(w.cut?.v===1)return modal(k==='solo'?'닫힌 사무실':'일을 쉬는 날',`${J('echo')}<p class="fi-lead">${w.cut.until-t.m}달 뒤에 다시 일할 수 있어요.</p>`,btn('hubGo','돌아가기 ▶'));
  if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,drawOf),n:w.sn=(w.sn??w.n+w.seen.length)+1};w.seen=[...w.seen,w.cur.id].slice(-260);save()}
@@ -78,7 +78,7 @@ function look(k){const f=file();if(!f)return;const q=f.q,l=q.left??2;if(l<=0||(q
 /* ---- the lawyer's way: three, each with its chance ---- */
 function ways(f){const L=f.opened,m=W.METHOD(L,f.mine),e=W.EFFORT[f.q.effort][0],p=(method,deal)=>Math.min(95,W.winP({L,mine:f.mine,method,effort:e,law:T().st.law,deal})+(root.VerdictWave?.is()==='o'?5:0));
  return [['hit',m.bad?`상대편의 ‘${cut(f.say(m.bad.title),22)}’부터 흔든다`:'상대편 증인을 몰아붙인다‖bold',p('hit')],['show',m.good?`우리 쪽에 유리한 ‘${cut(f.say(m.good.title),22)}’부터 내민다`:'의뢰인 말이 맞다고 주장한다‖frank',p('show')],['deal',f.cr?'죄를 인정하고 선처를 구한다‖care':'서로 양보해 합의한다‖ease',p('deal',true)]]}
-function decide(){const f=file();if(!f)return;const k=job(),lw=isLaw();if(lw&&f.q.effort==null)return;
+function decide(){const f=file();if(!f)return;const k=job(),lw=isLaw();if(lw&&f.q.effort==null)return;if(!lw&&T().ap<cost())return toast('이번 달에는 시간이 모자라요. 다음 달에 이어서 할 수 있어요.');
  if(lw)return modal('의뢰인을 어떻게 변호할까요?',`${J('order')}<div class="wk-items slim">${f.opened.map(x=>`<span>${esc(cut(f.say(x.title),18))}</span>`).join('')}</div><div class="qk-opts">${ways(f).map(([m,l,p],i)=>opt('wkWay',i,l,m==='deal'?`상대가 합의를 받아들일 확률 ${p}% · 수고비는 절반`:`이길 확률 ${p}%`)).join('')}</div>`,'<button class="qk-close" data-action="wkBack">기록으로 돌아가기</button>');
  const o=k==='pros'?W.CHARGE.map(([v,l])=>[v,l,v==='charge'?f.title:v==='less'?'증거로 확인된 죄만':'재판 없이 사건을 끝낸다']):VIEW[k].o.map(([v,l])=>[v,l,'']);
  modal(k==='pros'?'재판에 넘길까요?':VIEW[k].ask,`${J('order')}<div class="wk-items slim">${f.opened.map(x=>`<span>${esc(cut(f.say(x.title),18))}</span>`).join('')}</div><div class="qk-opts">${o.map(([v,l,s],i)=>opt('wkSay',i,l,s?esc(s):'',`data-v="${v}"`)).join('')}</div>`,'<button class="qk-close" data-action="wkBack">기록으로 돌아가기</button>')}
@@ -108,7 +108,7 @@ function say(v){const f=file(),k=job();if(!f||isLaw()||k==='judge'||T().ap<cost(
  const did=f.t==='did'||f.t==='reason'&&f.part,ok=(v==='p')===did;count(ok,!ok);
  finish(f,VIEW[k].o.find(o=>o[0]===v)[1].replace(/^.*\. /,''),ok?'맞게 봤어요':'잘못 봤어요',ok,pickOf(VSAY[k][ok?0:1],f),'',ok?{law:3,insight:3,fame:k==='pol'?6:2,stress:2}:{insight:3,stress:7,fame:k==='pol'?-4:-1},'',ok?'verdict':'flip')}
 /* what the seal says */
-const SEAL={'재판에 넘겼습니다':'기소','죄를 낮춰 넘겼습니다':'기소','재판에 넘기지 않았습니다':'불기소'};
+const SEAL={'재판에 넘겼습니다':'기소','더 가벼운 죄로 재판에 넘겼습니다':'기소','재판에 넘기지 않았습니다':'불기소'};
 /* the person of the case is remembered (again.js): for a client, how it ended for them; for a prosecutor, whether the right one was charged */
 function keepOne(f,ok){const A=root.VerdictAgain,k=job();if(!A||f.q.deal||!'law solo pub corp pros'.includes(k)||f.t==='reason')return;const did=f.t==='did';let kind=null,side='A';
  if(k==='pros'){const v=f.q.said;kind=v==='drop'?did?'loose':'free':did?'did':null}else if(f.cr)kind=f.mine!=='d'?null:did?ok?'loose':null:ok?'free':'jail';else{side=f.mine==='d'?'B':'A';const clean=side==='B'?!did:did;kind=clean?ok?'cr':'cw':null}

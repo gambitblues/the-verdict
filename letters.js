@@ -57,17 +57,17 @@ function remember(t){if(!T()||T().pre)return;const l=LE(),y=yearAt(T().m);
 const casual=id=>id==='sib'||Fk()?.SCHOOL.includes(id)||T().l?.id===id,tone=id=>id==='mom'?'mom':casual(id)?'near':'far';
 const alive=id=>id==='mom'?!K().momGone:id==='sib'?true:T().l?.id===id||!!K().met[id]&&!K().gone[id]&&(K().v[id]||0)>=30;
 function sender(m){const l=LE(),A=Object.keys(l.mem).filter(id=>l.mem[id].length&&alive(id)),n=Math.min(3,A.length-1),L=A.filter(id=>!n||!l.who.slice(-n).includes(id));return L.sort((a,b)=>l.mem[b].length+hash(seed(),m,b)*5-l.mem[a].length-hash(seed(),m,a)*5)[0]||null}
-const news1=()=>{const t=T(),k=K();return k.child&&t.m-k.child.m<14?'아이가 태어났다는':t.l?.wed!=null&&t.m-t.l.wed<14?'결혼했다는':t.d?.marks?.disc?'힘든 일이 있었다는':''};
+const news1=()=>{const t=T(),k=K();return k.child&&t.m-k.child.m<14?'아이가 태어났다는':t.l?.wed!=null&&t.m-t.l.wed<14?'결혼했다는':t.d?.discAt!=null&&t.m-t.d.discAt<14?'힘든 일이 있었다는':''};
 const facts=id=>{const p=Ci().PEOPLE[id];return {name:nm(id),job:(p&&Ci().job(id))||(id==='mom'?'분식집을 하는 엄마':id==='sib'?'동생':root.VerdictLove?.jobOf(id)||''),speech:id==='mom'?'엄마가 자식에게 쓰는 반말':casual(id)?'친한 사이의 반말':'존댓말',nature:Ci().NATURE[p?.[3]]||''}};
 /* November: who will write, and the asking. January: the letter is on the desk */
 function month(m){if(!on())return;const l=LE();if(m-(T().m0||0)<8)return;
  if(m%12===8&&!l.next){const id=sender(m);if(!id)return;const mem=l.mem[id].slice(),now=news1();l.next={id,y:yearAt(m),m,text:letter({seed:seed(),id,year:yearAt(m),tone:tone(id),mem,now})};
   root.VerdictAI?.letter?.({...facts(id),year:yearAt(m),memories:mem.map(([y,t])=>`${y}년: ${t}`),news:now?now.replace(/는$/,'다'):'',draft:l.next.text},l.next)}
- else if(m%12===10&&l.next){Ds().state().q.push(['c','letter1',l.next.id])}}
+ else if(m%12===10&&l.next){if(!alive(l.next.id)){l.next=null;return}Ds().state().q.push(['c','letter1',l.next.id])}}
 const J=k=>`<i data-juice="${k}" hidden></i>`,img=id=>id==='mom'?(T().m-(T().m0||0)>140?'f3-3':'f2-7'):id==='sib'?'m1-4':Ci().PEOPLE[id]?.[2]||PR().lface(id);
 const paper=(t,n)=>`<div class="le-paper">${String(t).split('\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}<b>${esc(n)}</b></div>`;
 const btn=(a,l)=>`<button class="btn primary full" data-action="${a}">${l}</button>`;
-function show(q){const l=LE(),x=l.next;if(!x||x.id!==q[2]){Ds().state().q.shift();save();return Ds().next()}
+function show(q){const l=LE(),x=l.next;if(!x||x.id!==q[2]||!x.lock&&!alive(x.id)){Ds().state().q.shift();save();return Ds().next()}
  if(!x.lock&&root.VerdictAI?.waitLife?.('letter',5000)){setTimeout(()=>{if(ui.leWait){ui.leWait=0;show(q)}},700);ui.leWait=1;return modal('편지 한 통',`${J('echo')}<div class="le-env"><i></i></div><p class="fi-lead fi-center">봉투를 뜯고 있습니다.</p>`,'<span hidden></span>')}
  x.lock=1;save();const n=nm(x.id);modal('편지 한 통',`${J('season')}<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${img(x.id)}.webp" alt=""></span><div><b>${esc(n)}</b><small>${x.y}년 겨울</small></div></div>${paper(x.ai||x.text,n)}<div class="qk-opts">${REPLY.map((r,i)=>`<button class="qk-opt" style="--i:${i}" data-action="lePick" data-i="${i}"><span><span>${r[0]}</span></span></button>`).join('')}</div>`,'<span hidden></span>')}
 function pick(i){const q=Ds().state().q[0],l=LE(),x=l.next,r=REPLY[i];if(q?.[1]!=='letter1'||!x||!r)return;Ds().state().q.shift();l.next=null;l.who=[...l.who,x.id].slice(-6);l.box.push([x.y,x.id,(x.ai||x.text).slice(0,900)]);l.box=l.box.slice(-24);

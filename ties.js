@@ -274,10 +274,10 @@ const J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-ex
 const next=()=>`<button class="btn primary full" data-action="dsNext">${Ds().pending()?'계속 ▶':Ds().out()?'돌아가기 ▶':'집무실로 ▶'}</button>`,opt=(a,i,l,b='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}"><span><span>${esc(l)}</span>${b?`<b>${esc(b)}</b>`:''}</span></button>`;
 const face=(e,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${e.face(s)}.webp" alt=""></span><div><b>${esc(e.n)}</b><small>${esc(e.post(s))} · ${esc(sch())} ${e.up}년 선배</small></div></div>`;
 const court=()=>T().w?.court||'seoul',job=()=>WP()?.job()||'judge';
-const inlaw=()=>{const l=T().l;const n=l?.wed&&Kn()?.worthOf?Kn().worthOf(T().lseed||1,l.id,root.VerdictLove?.nature())?.fam:null;return n==null?null:2-n},fam=()=>root.VerdictGear?.homeOf(seed())??null;
+const inlaw=()=>{const l=T().l;const n=l?.wed&&Kn()?.worthOf?Kn().worthOf(T().lseed||1,l.id,root.VerdictLove?.nature())?.fam:null;return n==null?null:2-n},fam=()=>root.VerdictGear?.homeOf(T().gd?.seed??seed())??null;
 /* for destiny.js: what the names add to what it already knows */
 const forX=()=>{if(!T()||T().pre)return {};const t=st();return {court:court(),fam:fam(),inlaw:inlaw(),home:T().k?.house??0,first:t.first,ties:t.m}};
-function facts(){const t=st(),r=WP()?.tally()||{n:0,right:0,wrong:0},j=job(),c=T().f,cash=Mk()?.have()??S.cash;return {r:rel(),j:j==='judge',out:j!=='judge',lawyer:['law','solo','pub','corp'].includes(j),u:tierOf(c),local:j==='judge'&&local(c,court()),far:j==='judge'&&court()!=='seoul'&&!local(c,court()),tie:t.v,owe:t.owe,...r,fame:T().st.fame,fam:fam(),inlaw:inlaw(),firm:t.first?.k==='law'&&j==='law'?firmTier(t.first.firm):null,home:T().k?.house??0,rank:T().d?.out?.r??T().d?.rank??0,poor:(T().k?.debt||0)>0||cash<pay()*2,rich:cash>pay()*6,at:t.at}}
+function facts(){const t=st(),r=WP()?.tally()||(c=>({n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}))(S.run?.count||{}),j=job(),c=T().f,cash=Mk()?.have()??S.cash;return {r:rel(),j:j==='judge',out:j!=='judge',lawyer:['law','solo','pub','corp'].includes(j),u:tierOf(c),local:j==='judge'&&local(c,court()),far:j==='judge'&&court()!=='seoul'&&!local(c,court()),tie:t.v,owe:t.owe,...r,fame:T().st.fame,fam:fam(),inlaw:inlaw(),firm:t.first?.k==='law'&&j==='law'?firmTier(t.first.firm):null,home:T().k?.house??0,rank:T().d?.out?.r??T().d?.rank??0,poor:(T().k?.debt||0)>0||cash<pay()*2,rich:cash>pay()*6,at:t.at}}
 const push=(...q)=>Ds().state().q.push(['c',...q]),busy=()=>Ds().state().q.some(q=>/^ts/.test(q[1]));
 function month(){const t=st();if(S.ended||T().pre)return;
  if(!t.first){const o=T().d?.out;t.first={k:job(),firm:o?.k==='law'?o.firm??null:null,court:court()};t.next=rel()+FIRST;if(job()==='judge'&&rel()<=2&&tierOf(T().f)!==null&&!T().w?.homes?.length&&!T().w?.live){push('tspost');return}}
@@ -289,7 +289,7 @@ function show(q){if(q[1]==='tspost')return posting();const s=by[q[2]];if(!s)retu
 const mv=(i,n)=>{const t=st();t.v[i]=cap(t.v[i]+n,0,100)};
 function answer(i){const q=Ds().state().q[0],s=q?.[1]==='tssc'&&by[q[2]],o=s?.o[i];if(!o)return;const t=st(),z=o[3]||{},w=words(s);Ds().state().q.shift();t.done.push(s.id);t.at[s.id]=rel();
  if(s.e!==undefined){if(z.tie)mv(s.e,z.tie);if(z.owe!==undefined)t.owe[s.e]=z.owe===0?0:cap(t.owe[s.e]+z.owe,-3,3)}if(z.all)[0,1,2].forEach(i=>mv(i,z.all));if(z.m==='turn')t.m.fall=0;else if(z.m)t.m[z.m]=Math.min(3,(t.m[z.m]||0)+1);
- const n=Math.round((z.loan||z.pay||0)*pay());if(n){S.cash+=n;Bk()?.line?.('etc',n);if(z.loan)t.loan={m:T().m+24,n};Ci()?.owe?.()}if(z.seed)Ds().plant(Ds().state(),z.seed,Ds().yr(),z.as);
+ const n=Math.round((z.loan||z.pay||0)*pay());if(n){S.cash+=n;Bk()?.line?.('etc',n);if(z.loan)t.loan={m:T().m+24,n};Ci()?.owe?.()}if(s.id==='b_due'&&n<0)delete t.loan;if(z.seed&&n>0&&!z.loan&&T().k)T().k.dirty=(T().k.dirty||0)+n;if(z.seed)Ds().plant(Ds().state(),z.seed,Ds().yr(),z.as);
  const d=Mo().change(T().st,o[2]);Ds().state().moved=1;Ci()?.note(s.n);save();modal(s.n,`${J(z.seed?'flip':'echo')}${quote(w(o[1]))}${FX(d)}`,next())}
 /* the first posting: three wishes, each with its chance */
 const areaName=k=>Mk().AREA[k][0];

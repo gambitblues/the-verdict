@@ -537,7 +537,7 @@ function archiveOld(all){let n=0;for(const c of S.generatedCases||[]){const st=S
  if(c.story?.evidenceDetails)c.story.evidenceDetails=c.story.evidenceDetails.map(e=>({id:e.id,title:e.title,type:e.type}));
  if(Array.isArray(c.stages))c.stages=c.stages.map(x=>({prompt:x.prompt,actions:[]}));
  for(const k of SPENT.case)delete c[k];if(c.story)for(const k of SPENT.story)delete c.story[k];if(c.legalRepresentation)delete c.legalRepresentation.challengePoints;
- {const f=st.trial4?.final;if(f){for(const k of SPENT.final)delete f[k];if(f.desk)f.desk={summary:f.desk.summary,community:{mode:f.desk.community?.mode,label:f.desk.community?.label}};if(f.sns)f.sns=f.sns.slice(0,4)}}
+ {const f=st.trial4?.final;if(f){f.nc??=(f.items||[]).filter(i=>String(i.key).startsWith('cite:')).length;/* how many reasons were written: read by career_life.js */for(const k of SPENT.final)delete f[k];if(f.desk)f.desk={summary:f.desk.summary,community:{mode:f.desk.community?.mode,label:f.desk.community?.label}};if(f.sns)f.sns=f.sns.slice(0,4)}}
  if(st.trial4){const t=st.trial4;t.log=(t.log||[]).slice(-12);if(t.match?.log)t.match.log=t.match.log.filter(l=>['번복','선고','새 자료','제출 거부','일부 인정'].includes(l.tag)).slice(-12)}
  c.archived=2;n++}
  if(n){FamilyEngine.prune(S,NPC);trimPeople()}return n}
@@ -831,7 +831,7 @@ function clicker(e){
  switch(action){
  case'tab':changeTab(el.dataset.tab);break;
  case'tablet':ui.tabletTab=el.dataset.sub;changeTab('tablet');break;
- case'openCase':ui.caseId=el.dataset.id;changeTab('court');break;
+ case'openCase':if(!S.cases[el.dataset.id]?.verdict&&(S.ended||window.VerdictDestiny?.out?.())){toast('법원을 떠나서 이 사건은 다른 판사가 맡았어요.');break}ui.caseId=el.dataset.id;changeTab('court');break;
  case'verdict':conclude(el.dataset.choice);break;
  case'nextWeek':advanceWeek();break;
  case'archiveSearch':ui.archiveQuery=document.querySelector('#archiveQuery')?.value||'';render();break;

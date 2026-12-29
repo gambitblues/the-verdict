@@ -212,7 +212,7 @@ const PAGE=['책상 위에 엄마가 임용장을 받던 날 사 준 새 수첩�
 const vow=id=>VOWS.find(v=>v.id===id),VOWT=36;
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 const vowsFor=(seed,n,x,top,last)=>VOWS.filter(v=>v.id!==last&&(!v.if||v.if(x,top))).sort((a,b)=>hash(seed,'v',n,a.id)-hash(seed,'v',n,b.id)).reduce((o,v)=>o.length<3&&!(v.id.startsWith('up_')&&o.filter(z=>z.id.startsWith('up_')).length>1)?[...o,v]:o,[]);
-const vowNow=(g,x)=>{const v=vow(g.id),p=v.p(x,g.b);return {v,p:Math.max(0,Math.min(v.need,Math.floor(p))),lost:p<0,ok:!v.fin&&p>=v.need}};
+const vowNow=(g,x)=>{const v=vow(g.id),p=v.p(x,g.b);return {v,p:Math.max(0,Math.min(v.need,Math.floor(p))),lost:p<0&&/^(clean|stand)$/.test(v.id),ok:!v.fin&&p>=v.need}};
 /* a new record. youth: the first two scenes of the weak thing are lived; a judge who starts on the bench skips them */
 const blank=(st,top,youth)=>{const L=K5.slice().sort((a,b)=>top[b]-top[a]);return {w:Object.fromEntries(K5.map(k=>[k,tierOf(st[k])])),up:{},way:{},gift:L[0],weak:L[4],wn:youth?0:2,wv:0,trap:0,nn:0,nick:null,vow:null,vn:0,vd:0,yr:[],log:[],at:-9}};
 const raise=(g,k,n)=>{const was=g.up[k]||0;g.up[k]=Math.min(MAXUP,was+n);return g.up[k]-was};

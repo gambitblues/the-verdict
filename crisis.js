@@ -64,7 +64,7 @@ const C={
   end:[['4년 뒤에 천 원에 60원꼴로 돌려받았습니다. 징계는 없었지만 인사 서류에 한 줄이 남았습니다. 이자라는 말만 들어도 손이 차가워집니다.',{insight:-3,fame:-7,stress:18},-3200],
    ['반쯤 돌려받았습니다. 그 뒤로 사기 사건 피고인이 “다들 욕심을 냈으니까요” 하면 기록을 덮고 얼굴을 봅니다.',{insight:9,heart:6,stress:7},-1300],
    ['이백 명이 돈을 거의 다 찾았습니다. 체육관에서 떡을 돌렸습니다. 수술받은 어머니가 직접 만든 떡이었습니다. 동창에게는 14년이 나왔습니다.',{insight:14,law:8,fame:6,stress:-8},-150]]},
- grudge:{w:'bench',n:'따라오는 발소리',k:'body',a:['퇴근길에 같은 차가 세 번째입니다. 우편함에 사진이 들어 있습니다. 내가 장을 보는 사진입니다. 뒷면에 날짜가 적혀 있습니다. 2년 전 내가 선고한 날입니다.',
+ grudge:{w:'bench',bench:1,n:'따라오는 발소리',k:'body',a:['퇴근길에 같은 차가 세 번째입니다. 우편함에 사진이 들어 있습니다. 내가 장을 보는 사진입니다. 뒷면에 날짜가 적혀 있습니다. 2년 전 내가 선고한 날입니다.',
    ['그날 선고한 사건을 다 꺼낸다','law',46,'그날은 다섯 건이었습니다. 한 건의 피고인이 지난달에 출소했습니다. 필체가 같았습니다.','다섯 건 모두 의심스러웠습니다. 의심하기 시작하니 방청석 전부가 그 사람 같았습니다.'],
    ['차 번호를 외워 신고한다','insight',46,'번호판에 진흙을 발랐는데 바퀴 자국은 그대로였습니다. 형사가 말했습니다. “바퀴로 찾은 건 처음입니다.”','번호가 한 자리 틀렸습니다. 엉뚱한 사람이 새벽에 조사를 받았습니다. 그 사람이 나를 고소했습니다.'],
    ['평소대로 지내며 길을 바꾼다','body',46,'매일 다른 길로 뛰었습니다. 두 주 만에 그 차가 먼저 지쳤습니다. 골목에서 돌다가 가로등을 박았습니다.','어느 길로 가든 있었습니다. 나흘째부터는 잠을 못 잤습니다.']],
@@ -75,7 +75,7 @@ const C={
   end:[['어느 밤 뒤에서 밀려 계단을 굴렀습니다. 갈비뼈가 두 대 나갔습니다. 그 사람은 다시 들어갔고, 나는 아직 뒤를 자주 봅니다.',{body:-6,stress:19},-600],
    ['발소리는 멈췄습니다. 왜 멈췄는지는 모릅니다. 그해부터 선고할 때 가족 얘기를 한 줄이라도 읽습니다.',{heart:9,law:4,stress:6},0],
    ['그 사람이 편지를 보냈습니다. 딸이 면회 대신 집으로 왔답니다. 사진이 한 장 들어 있었습니다. 이번에는 내가 안 찍힌 사진이었습니다.',{heart:14,insight:7,stress:-10},0]]},
- fake:{w:'bench',n:'내 얼굴이 나오는 영상',k:'fame',y:2020,a:['배석이 휴대폰을 엎어 놓고 말합니다. “판사님, 이거… 아셔야 할 것 같아서요.” 성관계 영상에 내 얼굴이 붙어 있습니다. 내가 아닙니다. 조회 수는 벌써 41만입니다. 내일 큰 사건 선고가 있습니다.',
+ fake:{w:'bench',bench:1,n:'내 얼굴이 나오는 영상',k:'fame',y:2020,a:['배석이 휴대폰을 엎어 놓고 말합니다. “판사님, 이거… 아셔야 할 것 같아서요.” 성관계 영상에 내 얼굴이 붙어 있습니다. 내가 아닙니다. 조회 수는 벌써 41만입니다. 내일 큰 사건 선고가 있습니다.',
    ['가짜라는 증거를 찾는다','insight',48,'귀 모양이 달랐습니다. 그리고 눈을 한 번도 안 깜빡였습니다. 나래에게 보내니 7분 만에 원본 얼굴을 찾아 왔습니다.','볼수록 나 같았습니다. 전문가도 “열에 아홉은”이라고만 했습니다. 사람들은 나머지 하나만 봤습니다.'],
    ['예정대로 선고하러 나간다','body',46,'방청석이 전부 나를 봤습니다. 끝까지 읽었습니다. 기자가 한 줄을 썼습니다. ‘판사는 목소리가 흔들리지 않았다.’','셋째 줄에서 목소리가 갈라졌습니다. 그 3초가 또 영상이 됐습니다.'],
    ['내가 먼저 공개한다','fame',38,'“제 얼굴을 붙인 가짜입니다. 보지 말아 주십시오. 저 말고도 당한 사람이 많습니다.” 그날 밤 신고가 삼백 건 늘었습니다.','“판사가 왜 저렇게 급해?” 아니라고 할수록 찾아보는 사람이 늘었습니다.']],
@@ -102,14 +102,14 @@ const C={
    ['바로 수술 날짜를 잡는다','body',44,'일찍 찾은 거였습니다. 의사가 처음으로 웃었습니다. “운이 좋으셨어요.” 침대에 누워 천장 타일을 셌습니다. 예순네 장이었습니다.','몸이 수술을 못 버틴답니다. 두 달 동안 몸무게부터 늘려야 합니다. 두 달이 길었습니다.'],
    ['다른 병원 세 곳에 물어본다','insight',46,'셋이 다 달랐습니다. 네 번째 의사가 옛날 사진을 찾아냈습니다. 7년 전에도 있던 그림자였습니다. 다만 조금 커졌습니다.','셋 다 다른 말을 했습니다. 고르는 데 다섯 주를 썼습니다. 그사이 2센티가 2.4가 됐습니다.'],
    ['가까운 사람에게 먼저 말한다','heart',44,'하늘이가 병원을 알아보고, 재하가 차를 몰았습니다. 접수창구에서 셋이 다 보호자라고 썼습니다.','말을 꺼내려다 날씨 얘기를 했습니다. 두 번 만나고 두 번 다 못 했습니다.']],
-  b:[['수술실 앞입니다. 맡고 있던 큰 사건이 석 주 뒤입니다. 재판을 넘기면 반년이 늦어집니다. 사람 하나가 갇혀 있는 사건입니다.','치료가 길어집니다. 머리카락이 빠지기 시작했습니다. 석 주 뒤가 큰 사건 선고입니다. 사람 하나가 갇혀 있습니다.'],
+  b:[['수술실 앞입니다. 맡고 있던 큰 사건이 석 주 뒤입니다. 재판을 넘기면 반년이 늦어집니다. 사람 하나가 갇혀 있는 사건입니다.','치료가 길어집니다. 머리카락이 빠지기 시작했습니다. 석 주 뒤에 큰 사건의 결론이 납니다. 사람 하나가 갇혀 있습니다.'],
    ['병실에서 기록을 읽는다','law',48,'링거를 꽂고 넉 장씩 읽었습니다. 간호사가 물었습니다. “재밌어요?” 석 주 뒤 법정에 섰고, 그 사람은 집에 갔습니다.','글씨가 두 줄로 보였습니다. 같은 쪽을 열한 번 읽었습니다. 결국 넘겼습니다. 갇힌 사람이 반년을 더 기다렸습니다.'],
    ['걷는 연습부터 한다','body',46,'복도 끝까지 열여섯 걸음, 다음 날 서른 걸음. 링거대를 끌고 걷는 사람들끼리 줄이 생겼습니다. 내가 맨 앞이었습니다.','복도 중간에서 주저앉았습니다. 벽을 잡고 있는데 옆 병실 아이가 손을 내밀었습니다. 여섯 살이었습니다.'],
    ['다 내려놓고 쉰다',1100,'반년을 쉬었습니다. 창밖 나무가 잎을 다 떨어뜨리고 다시 달 때까지요. 그렇게 오래 한 나무를 본 적이 없었습니다.']],
   end:[['살았습니다. 한쪽 폐를 조금 두고 왔습니다. 계단은 이제 한 번에 못 오릅니다. 층마다 쉬는 의자가 있으면 좋겠다고 적어 냈습니다.',{body:-9,stress:12},-900],
    ['5년이 지나야 다 나은 거랍니다. 달력에 해마다 동그라미를 칩니다. 동그라미 치는 날에는 재판을 넣지 않습니다.',{body:-2,heart:9,stress:-4},-300],
    ['깨끗하답니다. 병원 문을 나서는데 바람이 불었습니다. 바람이 이렇게 여러 가지 냄새가 나는 줄 몰랐습니다. 그날 저녁밥은 세 시간 동안 먹었습니다.',{body:8,heart:10,insight:5,stress:-22},-150]]},
- deposit:{w:'bench',n:'모르는 5천만 원',k:'law',a:['통장에 5천만 원이 들어와 있습니다. 보낸 사람은 모르는 이름입니다. 한 시간 뒤 기자가 전화합니다. “건설사에서 돈 받으셨죠?” 다음 주가 그 건설사 선고입니다. 누가 판을 짰습니다.',
+ deposit:{w:'bench',bench:1,n:'모르는 5천만 원',k:'law',a:['통장에 5천만 원이 들어와 있습니다. 보낸 사람은 모르는 이름입니다. 한 시간 뒤 기자가 전화합니다. “건설사에서 돈 받으셨죠?” 다음 주가 그 건설사 선고입니다. 누가 판을 짰습니다.',
    ['1분도 안 기다리고 신고한다','law',46,'신고 시각은 입금 47분 뒤, 기자 전화보다 13분 빨랐습니다. 그 13분이 나를 살렸습니다.','신고 창구가 점심시간이었습니다. 한 시간을 기다렸습니다. 기사가 먼저 나갔습니다.'],
    ['보낸 사람을 찾는다','insight',48,'계좌 주인은 요양원에 계신 어르신이었습니다. 통장을 팔았답니다. 산 사람이 놓고 간 명함이 베개 밑에 있었습니다.','계좌 주인은 어제 그만둔 유령 회사였습니다. 간판에 전화번호 자국만 남아 있었습니다.'],
    ['기자를 직접 만난다','fame',38,'기자가 녹음기를 껐습니다. “사실 제보가 너무 빨랐어요. 입금되기 전에 왔거든요.” 제보 시각을 적어 줬습니다.','한 시간을 말했는데 기사에는 ‘크게 당황했다’만 나왔습니다. 당황한 건 맞았습니다.']],
@@ -134,7 +134,9 @@ const GAP={pre:[1,1],m:[1,2]};       // from the landing to the turn, from the t
 function due(cr,time){const pre=time.pre!==undefined,now=pre?time.pre:time.m,c=cr.cur;
  if(c){if(c.pre&&!pre){c.pre=false;c.at=time.m-1;return null}return now-c.at>=GAP[pre?'pre':'m'][c.s-1]?[c.id,c.s]:null}
  const p=cr.plan.find(p=>!cr.done.some(d=>d.id===p.id)&&(pre?p.pre!==undefined&&now>=p.pre:p.m!==undefined&&now>=p.m));if(!p||!pre&&time.left<14)return null;
- if(C[p.id].y&&time.year<C[p.id].y){p.id=ID.filter(id=>C[id].w==='bench'&&!C[id].y&&!cr.plan.some(q=>q.id===id))[0]}return [p.id,0]}
+ if(C[p.id].y&&time.year<C[p.id].y){p.id=ID.filter(id=>C[id].w==='bench'&&!C[id].y&&!cr.plan.some(q=>q.id===id))[0]}
+ /* what only a judge can live through goes to somebody else */
+ if(time.out&&C[p.id].bench){const id=ID.find(id=>C[id].w==='bench'&&!C[id].bench&&!cr.plan.some(q=>q.id===id)&&!cr.done.some(d=>d.id===id));if(!id)return null;p.id=id}return [p.id,0]}
 /* the scene. s 0 a · 1 b · 2 end */
 function sceneOf(cr,q){const c=C[q[0]];if(q[1]===0)return {title:c.n,text:c.a[0],a:c.a.slice(1)};if(q[1]===1)return {title:c.n,text:c.b[0][cr.cur.v?0:1],a:c.b.slice(1)};const v=cr.cur.v,e=cr.cur.paid&&c.paid||c.end[v];return {title:c.n,text:e[0],end:v}}
 const oddsOf=(st,w)=>typeof w[1]==='number'?1:chance(st,w[1],w[2]);
@@ -155,11 +157,11 @@ const mon=()=>T().m-(T().m0||0),now=()=>pre()?pre().t:mon(),yr=()=>pre()?2005+Ma
 const R=()=>{const t=T();if(!t.cr){t.cr=blank(pre()?.seed??Math.floor(Math.random()*1e9),!!pre());if(!pre()){const m=mon();t.cr.plan=t.cr.plan.filter(p=>p.m>m)}else if(pre().t>YOUTH[1])t.cr.plan=t.cr.plan.filter(p=>p.pre===undefined)}return t.cr};
 const STAGE=['위기','고비','그 뒤'],WORD=['잃은 것이 있다','견뎌 냈다','뒤집었다'];
 const on=()=>`<button class="btn primary full" data-action="hubGo">${pre()||root.VerdictDestiny?.out()?'돌아가기':'집무실로'} ▶</button>`;
-function pop(){const t=T();if(!t||S.ended||!pre()&&!root.VerdictRun.on())return false;const c=R(),q=due(c,pre()?{pre:pre().t}:{m:mon(),year:yr(),left:480-(Number(S.ageShift)||0)*12-t.m});if(!q)return false;c.q=q;save();show();return true}
+function pop(){const t=T();if(!t||S.ended||!pre()&&!root.VerdictRun.on())return false;const c=R(),q=due(c,pre()?{pre:pre().t}:{m:mon(),year:yr(),left:480-(Number(S.ageShift)||0)*12-t.m,out:!!root.VerdictDestiny?.out?.()});if(!q)return false;c.q=q;save();show();return true}
 function show(){const c=R(),q=c.q;if(!q){Mo().hub();return}const s=sceneOf(c,q),st=T().st;s.text=s.text.replace('{죄}',S.judgeAvatar?.gender==='feminine'?'강제추행':'강간');const N=Mo().STAT;
  if(s.end!==undefined)return ending();
  modal(s.title,`${J(q[1]?'witness':'flip')}<div class="cs-top"><b>${STAGE[q[1]]}</b><span>${[0,1,2].map(i=>`<i class="${i<=q[1]?'on':''}"></i>`).join('')}</span></div><p class="fi-lead">${esc(s.text)}</p><div class="qk-opts">${s.a.map((w,i)=>`<button class="qk-opt" style="--i:${i}" data-action="csPick" data-i="${i}"><span><span>${esc(w[0])}</span><b>${typeof w[1]==='number'?`확실해요 · ${w[1]?won(w[1]):'그 대신 크게 이길 수는 없어요'}`:`${N[w[1]][0]} ${st[w[1]]} · 될 확률 ${Math.round(oddsOf(st,w)*100)}%`}</b></span></button>`).join('')}</div>`,`<p class="se-note">${st.stress>60?'지쳐 있어서 성공할 확률이 낮아졌어요':'능력치가 높을수록 잘 풀려요'}</p>`)}
-function pay(n){const t=T();if(!n)return;if(pre())t.won=Math.max(0,(t.won||0)+n);else{S.cash+=n;Ci()?.owe?.()}}
+function pay(n){const t=T();if(!n)return;if(pre()){const left=(t.won||0)+n;t.won=Math.max(0,left);if(left<0){const m=root.VerdictMates?.state();if(m){m.debt=(m.debt||0)-left;toast(`모자란 ${Math.round(-left).toLocaleString()}만 원은 부모님이 빌려서 내 주셨어요`)}}}else{S.cash+=n;Ci()?.owe?.()}}
 function pick(i){const t=T(),c=R(),q=c.q;if(!q||q[1]===2)return;const r=take(c,q,i,t.st,hash(c.seed,'r',q[0],q[1]),now(),!!pre());if(!r)return;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.4);save();
  modal(r.title,`${J(r.ok?'order':'flip')}<p class="cs-mark ${r.ok?'ok':'no'}">${r.sure?'잃은 게 있습니다':r.ok?'통했습니다':'안 통했습니다'}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${won(-r.won)}을 썼어요.</p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p><p class="se-note">아직 끝나지 않았어요</p>`,on())}
 function ending(){const t=T(),c=R(),q=c.q,r=take(c,q);if(/엄마뿐이/.test(r.text)&&!pre())r.text=Ci()?.athome(r.text)??r.text;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.5),[n,col]=Mo().STAT[r.k],up=r.top?root.VerdictGrowth?.lift(r.k,r.top):0;if(!pre()&&Ci())Ci().note(`${r.title}, 그 뒤`);save();

@@ -99,7 +99,7 @@ function judgeProfile(){
  for(const c of done){const t=S.cases[c.id].trial4||{};
   for(const e of t.evidence||[])if(e.decision){ev++;if(e.decision==='exclude'||e.decision==='conditional')strict++}
   heard+=(t.heard||[]).filter(h=>!/^(cf|face):/.test(String(h.q))).length;orders+=(t.courtOrders||[]).length;hearings+=t.daysDone||0;
-  cites+=(t.final?.items||[]).filter(i=>String(i.key).startsWith('cite:')).length;
+  cites+=t.final?.nc??(t.final?.items||[]).filter(i=>String(i.key).startsWith('cite:')).length;
   const f=c.kind==='criminal'?'형사':c.category==='family'?'가사':'민사';field[f]=(field[f]||0)+1}
  const r=n?{ev:ev?strict/ev:0,q:heard/n,o:orders/n,c:cites/n}:null;
  const top=Object.entries(field).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';

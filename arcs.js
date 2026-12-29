@@ -414,7 +414,7 @@ const chance=(st,k,need)=>cap(1/(1+Math.exp(-(st[k]-need-Math.max(0,(st.stress||
 const step=(v,s,o,ok)=>s===0?(ok?1:0):!o[1]?1:ok?v+1:v?1:0;
 /* what an end does to a person: relief is felt, but it is not a month's holiday */
 const endOf=fx=>({...fx,...(fx.stress<0?{stress:Math.round(fx.stress*.55)}:{})});
-const echoDue=(seed,mk,m)=>ECHO.find(e=>mk[e[0]]!=null&&mk[e[0]]>=0&&m-mk[e[0]]>=50+hash(seed,'are',e[0])*60);
+const echoDue=(seed,mk,m,x)=>ECHO.find(e=>(e[0]!=='vow'||!x||x.wed)&&mk[e[0]]!=null&&mk[e[0]]>=0&&m-mk[e[0]]>=50+hash(seed,'are',e[0])*60);
 const api={FIELD,ARCS,ECHO,MARK,fits,byId,FIRST,restOf,pick,chance,oddsOf,step,endOf,echoDue,hash,cap};
 if(NODE){module.exports=api;return}
 /* ================= the life ================= */
@@ -426,8 +426,8 @@ const exId=()=>(T().lh||[]).at(-1)?.[0],nameOf=id=>root.VerdictPrologue.LOVE[id]
 const now=()=>{const k=T().k||{};return {r:rel(),y:yr(),wed:!!T().l?.wed||!!T().f.married,kid:k.child?Math.floor((T().m-k.child.m)/12):null,mom:!k.momGone,own:(T().w?.homes||[]).some(h=>h.d==='buy'&&!h.up),rich:Mk().net()>pay()*300,jh:!k.gone?.jaeha,ex:!!exId()}};
 function month(m){if(S.ended||T().pre)return;const t=R(),q=Ds().state().q,busy=q.some(x=>/^ar/.test(x[1]));
  for(const k in t.mk){const e=MARK[k];if(!e)continue;if(e.s)T().st.stress=cap(T().st.stress+(Math.abs(e.s)<1?(hash(seed(),'ark',k,m)<Math.abs(e.s)?Math.sign(e.s):0):e.s),0,100);if(e.p){const n=Math.round(e.p*pay());S.cash+=n;root.VerdictBook?.line?.('etc',n)}}
- if(busy)return;const c=t.cur;if(c){if(m>=c.at){const a=byId(c.id);if(!a||c.s===1&&a.w.w&&!now().wed){t.cur=null;t.at=rel()+restOf(seed(),t.done.length);return}push('ar')}return}
- const e=echoDue(seed(),t.mk,m);if(e&&(e[0]!=='vow'||now().wed)){t.mk[e[0]]=-1;return push('arback',e[0])}
+ if(busy)return;const c=t.cur;if(c){if(m>=c.at){const a=byId(c.id);if(!a||c.s>=1&&(a.w.w&&!now().wed||a.w.mom&&!now().mom)){t.cur=null;t.at=rel()+restOf(seed(),t.done.length);return}push('ar')}return}
+ const e=echoDue(seed(),t.mk,m,now());if(e){t.mk[e[0]]=-1;return push('arback',e[0])}
  if(rel()<t.at||rel()>462||T().tn?.low||T().tn?.win||T().cr?.cur)return;const id=pick(seed(),t.done,now(),t.was);if(!id){t.at=rel()+6;return}
  t.done.push(id);remember(id);t.cur={id,s:0,v:0,at:m};push('ar')}
 const opt=(i,l,b)=>`<button class="qk-opt" style="--i:${i}" data-action="arPick" data-i="${i}"><span><span>${esc(words(l))}</span>${b?`<b>${b}</b>`:''}</span></button>`,skip=()=>{Ds().state().q.shift();save();return Ds().next()};
