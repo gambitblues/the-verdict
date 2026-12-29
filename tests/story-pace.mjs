@@ -47,6 +47,7 @@ try{const L=await Promise.all(Object.entries(WHO).map(async([n,w],i)=>[n,await l
  gate('큰 줄거리가 4년 넘게 끊기지 않는다',J.every(t=>t.mainGap[0]<=48),T.map(t=>`${t.mainGap[0]}달(${yr(t.mainGap[1])})`).join(' · '));
  gate('어느 해도 비지 않는다 (해마다 둘 넘게)',T.every(t=>t.per.slice(0,-1).every(n=>n>=(t.out?1:2))),T.map(t=>Math.min(...t.per.slice(0,-1))+'~'+Math.max(...t.per)).join(' · '));
  gate('끝으로 갈수록 말라 가지 않는다 (마지막 3분의 1이 처음의 절반 넘게, 법원 밖에서는 4할)',T.every(t=>t.third[2]>=t.third[0]*(t.out?.4:.5)),T.map(t=>t.third.join('/')).join(' · '));
+ gate('마지막 다섯 해에도 해마다 새 일이 있다 (넉 달에 하나 넘게)',T.every(t=>t.per.slice(-6,-1).reduce((a,n)=>a+n,0)>=15),T.map(t=>t.per.slice(-6,-1).join(' ')).join(' · '));
  gate('읽은 장면을 또 읽는 일은 열에 셋 아래',T.every(t=>t.again/t.B.length<.3),T.map(t=>Math.round(t.again/t.B.length*100)+'%').join(' · '));
  gate('같은 장면은 평생 세 번까지',T.every(t=>t.top[1]<=3),T.map(t=>`${t.top[1]}× ${t.top[0].slice(0,18)}`).join(' · '));
  gate('판사가 아닌 사람을 판사라고 부르지 않는다',L.every(([,l])=>!l.bad.length),L.flatMap(([,l])=>l.bad).slice(0,3).join(' / ')||'없음');

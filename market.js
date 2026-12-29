@@ -76,6 +76,14 @@ const drinkUp=(d,years=0,match=false)=>Math.max(2,Math.round((3+Math.log10(d[3])
 const MANNERS=5,bossUp=d=>Math.min(9,Math.round(2+Math.log10(d[3])*2.2));
 /* one expensive day: [id, group, name, what it is, price, effects, need, what is left] */
 const DAYS=[
+ ['robothome','쉼','집안일 로봇 들이기','빨래를 개고 단추도 달아요',2600,{stress:-24,heart:2},,'첫날 로봇이 내 양말을 색깔별로 줄 세웠습니다. 서랍을 열 때마다 조금 부끄럽습니다.'],
+ ['airtaxi','모험','하늘 택시로 출근하기','한강 위를 9분 만에 건너요',48,{stress:-9,fame:1},,'아래로 막힌 다리가 보였습니다. 법원 옥상에 내리니 법원장이 담배를 숨기고 있었습니다.'],
+ ['hologram','공연','돌아온 가수의 공연','서른 해 전 목소리 그대로예요',26,{heart:5,stress:-13},,'무대 위 가수는 스물다섯 살 그대로였습니다. 관객만 다 늙었습니다. 다들 가사를 외우고 있었습니다.'],
+ ['nophone','쉼','전파가 안 닿는 섬','사흘 동안 편지만 쓸 수 있어요',95,{stress:-30,insight:3},,'편지를 네 통 썼습니다. 답장은 내가 집에 온 뒤에 도착했습니다. 네 통 모두 글씨가 엉망이었습니다.'],
+ ['seabed','모험','바닷속 호텔','창밖으로 가오리가 지나가요',680,{stress:-26,heart:4},{body:35},'밤에 불을 끄자 물고기들이 창문에 붙어 나를 구경했습니다. 구경거리가 된 건 오랜만입니다.'],
+ ['memoir','배움','내 목소리로 책 읽어 두기','녹음실에서 엿새',70,{heart:6,insight:2,stress:-9},,'동화책 열두 권을 읽었습니다. 언젠가 들을 아이를 떠올리며 읽었는데 떠오른 건 어릴 때 엄마였습니다.'],
+ ['farmday','놀기','건물 안 논에서 벼 베기','비가 와도 해가 떠 있어요',13,{body:4,heart:2,stress:-11},,'기계가 다 할 수 있는데 사람들이 돈을 내고 낫질을 합니다. 나도 허리를 펴며 웃었습니다.'],
+ ['younghp','몸','새 무릎 연골 맞추기','내 세포로 길러요, 석 달',3400,{hp:16,body:5,stress:-6},,'계단을 두 칸씩 올랐습니다. 뒤따르던 의사가 그러지 말라고 소리쳤습니다.'],
  ['omakase','맛','스시 오마카세, 카운터석','초밥 열두 점을 먹는 동안 셰프만 말해요',28,{stress:-10,insight:1},,'열한 번째 초밥을 먹고 배가 불렀습니다. 셰프가 정성껏 만든 열두 번째 초밥도 남기지 않고 먹었습니다.'],
  ['hotel','쉼','한강이 보이는 호텔에서 하룻밤','휴대폰은 금고에 넣어요',55,{stress:-20},,'금고 비밀번호를 사건번호로 했다가 잊어버렸습니다. 덕분에 하루 더 쉬었습니다.'],
  ['yacht','쉼','한강 요트','반포대교 불빛 아래',70,{stress:-16,heart:2},,'물 위에서 법원 쪽을 봤습니다. 내 방 창문만 켜져 있었습니다. 불을 안 끄고 왔습니다.'],
@@ -107,6 +115,8 @@ const DAYS=[
  ['dance','배움','왈츠 두 달','하나 둘 셋, 하나 둘 셋',38,{body:4,heart:2,stress:-11},,'춤을 추다 상대방 발을 스물두 번 밟았습니다. 스물두 번 다 상대가 먼저 미안하다고 했습니다.'],
  ['market5','맛','새벽 수산시장','경매가 끝난 다섯 시',7,{insight:2,stress:-9},,'상인이 오징어를 한 마리 더 줬습니다. “새벽에 오는 사람은 다 사연이 있어.” 사연은 없었습니다. 잠이 안 왔을 뿐입니다.'],
  ['bakery','맛','빵집 여섯 군데 돌기','지하철 하루권',6,{body:1,stress:-10},,'네 번째 집에서 배가 불렀습니다. 여섯 번째 집 빵이 제일 맛있었습니다. 다음에는 거꾸로 돌 겁니다.']];
+/* what cannot be had before its year */
+const DFROM={moon:2021.5,robothome:2029,airtaxi:2030,hologram:2028,nophone:2027,seabed:2034,memoir:2031,farmday:2031,younghp:2033};
 /* giving: [id, name, for whom, price, months until something comes back, what comes back] */
 const GIVE=[
  ['scholar','장학금','공부를 그만두려던 아이 한 명의 4년치 학비',480,52,'장학금을 받은 아이가 졸업장 사본 뒷면에 연필로 편지를 써 보냈습니다. ‘누군지 모르지만, 4년 동안 매일 고마웠습니다. 저도 그런 사람이 되려고요.’'],
@@ -208,7 +218,7 @@ const LOANS=[['l1','1금융권','은행 신용 대출. 월급과 평판을 봐�
 const loanMax=(k,salary,have={},debt=0)=>Math.max(0,Math.floor(({l1:debt>0?0:salary*20,l2:salary*10,l3:5000}[k]-(have[k]||0)-(k==='l1'?(have.l2||0)+(have.l3||0)*2:0))/100)*100);
 /* every three years the list comes out. Half the time it is far away */
 const posting=(seed,n,now)=>{const L=Object.keys(AREA).filter(a=>a!==now),r=hash(seed,'post',n);return r<.3&&now!=='seoul'?'seoul':r<.48&&now!=='gyeonggi'?'gyeonggi':L[Math.floor(hash(seed,'pw',n)*L.length)]};
-const api={GROW,index,price,round,STYLE,GOODS,goods,sold,called,living,resale,carCost,fit,charm,flash,DRINKS,drink,TASTE,drinkWorth,drinkUp,MANNERS,bossUp,DAYS,GIVE,PAST,NEXT,IND:SK.IND,SIZE:FI.SIZE,EX,DIV,quality,says,hears,worth,list,firm:firmOf,CAP,SLOTS,soon,OLD,AREA,TOWN,TAG:TW.TAG,town,towns,areaOf,HOMES,dist,LOT,lotOdds,lotPlace,REDO,baseRate,lawTop,RATES,LOANS,loanMax,KIND,DEAL,KI,far,road,homeWorth,FEE,RENT,deposit,monthly,rentOf,INT,payOf,lend,netSale,rotten,register,tier,posting,taxOf,hash};
+const api={DFROM,GROW,index,price,round,STYLE,GOODS,goods,sold,called,living,resale,carCost,fit,charm,flash,DRINKS,drink,TASTE,drinkWorth,drinkUp,MANNERS,bossUp,DAYS,GIVE,PAST,NEXT,IND:SK.IND,SIZE:FI.SIZE,EX,DIV,quality,says,hears,worth,list,firm:firmOf,CAP,SLOTS,soon,OLD,AREA,TOWN,TAG:TW.TAG,town,towns,areaOf,HOMES,dist,LOT,lotOdds,lotPlace,REDO,baseRate,lawTop,RATES,LOANS,loanMax,KIND,DEAL,KI,far,road,homeWorth,FEE,RENT,deposit,monthly,rentOf,INT,payOf,lend,netSale,rotten,register,tier,posting,taxOf,hash};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 /* ================= screen ================= */
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -292,7 +302,7 @@ function glass(){const w=W(),y=year(),A=w.own.map(o=>[goods(o[0]),o[1]]).filter(
 /* ---- one expensive day */
 const GRP=['맛','공연','놀기','쉼','배움','모험','몸'];
 const lock=n=>n&&Object.entries(n).find(([k,v])=>T().st[k]<v);
-function days(g){g=ui.mkGrp=GRP.includes(g)?g:'맛';const w=W(),y=year(),t=T();modal('버킷리스트',`<div class="mk-tabs">${GRP.map(k=>`<button type="button" data-action="mkGrp" data-k="${k}" aria-pressed="${k===g}">${k}</button>`).join('')}</div><div class="qk-opts mk-days">${DAYS.filter(d=>(d[0]!=='moon'||y>=2021.5)&&d[1]===g).map((d,i)=>{const c=price('day',d[4],y),no=lock(d[6]),y0=w.xp[d[0]];return `<button class="qk-opt" style="--i:${i}" data-action="mkDay" data-k="${d[0]}" ${no||t.ap<1||y0&&y-y0<1?'disabled':short(c)}><span><span>${esc(d[2])}</span><b>${esc(d[3])}</b><b>${no?`체력 ${no[1]}부터`:won(c)}${y0?` · ${Math.floor(y0)}년에 다녀왔어요`:''}</b></span></button>`}).join('')}</div>${purse()}`,back())}
+function days(g){g=ui.mkGrp=GRP.includes(g)?g:'맛';const w=W(),y=year(),t=T();modal('버킷리스트',`<div class="mk-tabs">${GRP.map(k=>`<button type="button" data-action="mkGrp" data-k="${k}" aria-pressed="${k===g}">${k}</button>`).join('')}</div><div class="qk-opts mk-days">${DAYS.filter(d=>y>=(DFROM[d[0]]||0)&&d[1]===g).map((d,i)=>{const c=price('day',d[4],y),no=lock(d[6]),y0=w.xp[d[0]];return `<button class="qk-opt" style="--i:${i}" data-action="mkDay" data-k="${d[0]}" ${no||t.ap<1||y0&&y-y0<1?'disabled':short(c)}><span><span>${esc(d[2])}</span><b>${esc(d[3])}</b><b>${no?`체력 ${no[1]}부터`:won(c)}${y0?` · ${Math.floor(y0)}년에 다녀왔어요`:''}</b></span></button>`}).join('')}</div>${purse()}`,back())}
 function day(id){const d=DAYS.find(x=>x[0]===id),w=W(),t=T(),y=year(),c=price('day',d[4],y);if(!d||have()<c||lock(d[6])||t.ap<1||w.xp[id]&&y-w.xp[id]<1)return;pay(c);const again=!!w.xp[id];w.xp[id]=y;Mo().spend(1,'rest');const fx=again?Object.fromEntries(Object.entries(d[5]).map(([k,v])=>[k,k==='stress'?v*.7:v*.4])):d[5];if(id==='check'&&t.scar)t.scar--;const r=change(fx);if(!again)note(d[2]);save();modal(d[2],`${J('order')}${quote(again?`${Math.floor(y)}년에 다시 왔습니다. 처음 왔을 때만큼 설레지는 않았지만 어디에 앉아야 좋은지는 알았습니다.`:d[7])}${FX(r)}${!again?'<p class="small">올해 사진첩 후보에 올랐어요.</p>':''}`,`<div class="t4-stack">${btn('hubGo','집무실로 ▶')}${quiet('mkStreet','거리로')}</div>`)}
 /* ---- giving */
 function give(){const y=year(),w=W();modal('나눔',`${J('echo')}<div class="mk-give">${GIVE.map(g=>{const c=price('give',g[3],y);return `<button type="button" data-action="mkGive" data-k="${g[0]}" ${have()<c?'disabled':''}><b>${g[1]}</b><small>${esc(g[2])}</small><em>${won(c)}</em></button>`}).join('')}</div><p class="small mk-tip">지금까지 ${w.give.length}번 · 이름을 숨긴 건 ${w.give.filter(x=>x[2]).length}번</p>${purse()}`,back())}
@@ -484,6 +494,6 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
   mkSmall:()=>{const g=Lv().GIFTS[i],c=price('gift',g[2],year());if(have()<c)return;pay(c);Lv().gift(g[0],c,g[1],'')}}[a];if(f){e.preventDefault();f();return}return before(e)};
 /* the cars that only stand in the garage: insurance, tax, a place to stand */
 const garage=()=>{const w=W();return w.own.map(o=>goods(o[0])).filter(g=>g&&g[1]==='car'&&g[0]!==w.on.car).map(g=>Math.round(carCost(g,year())*.55))},owned=y=>W().homes.filter(h=>h.d==='buy'&&!h.up).reduce((a,h)=>a+val(h,y),0);
-root.VerdictMarket={port:{W,seed,esc,J,quote,FX,btn,quiet,opt,back,go,change,note,spark,pct,badge,capText,capOf,sizeNow,real,moodCard},parts,...api,short,debts:()=>owedAll()+W().homes.reduce((a,h)=>a+(h.d==='buy'?owedOn(h):h.l||0),0),garage,owned,purse,living,street,map,board,month,show,title:q=>TITLE[q[1]](q),sub:q=>SUB[q[1]],net,won,pic,bottleOf,year,have,pay,state:()=>S.turn?.w||null,lands,commute,loans:()=>(S.turn?.w?.reh?6000:0)+(S.turn?.w?.loan?.l2||0)+(S.turn?.w?.loan?.l3||0)*2,hasHome:()=>!!S.turn?.w?.homes?.length,homeName:()=>{const w=S.turn?.w;return w?.live?nameOf(w.live):w?.quarters?'관사 5층':''},rentNow:()=>-(S.turn?.w?.rent||0),
+root.VerdictMarket={port:{W,seed,esc,J,quote,FX,btn,quiet,opt,back,go,change,note,spark,pct,badge,capText,capOf,sizeNow,real,moodCard},parts,...api,short,equity:()=>W().homes.reduce((a,h)=>a+(h.d==='buy'&&!h.up?Math.max(0,val(h)-owedOn(h)):0),0),debts:()=>owedAll()+W().homes.reduce((a,h)=>a+(h.d==='buy'?owedOn(h):h.l||0),0),garage,owned,purse,living,street,map,board,month,show,title:q=>TITLE[q[1]](q),sub:q=>SUB[q[1]],net,won,pic,bottleOf,year,have,pay,state:()=>S.turn?.w||null,lands,commute,loans:()=>(S.turn?.w?.reh?6000:0)+(S.turn?.w?.loan?.l2||0)+(S.turn?.w?.loan?.l3||0)*2,hasHome:()=>!!S.turn?.w?.homes?.length,homeName:()=>{const w=S.turn?.w;return w?.live?nameOf(w.live):w?.quarters?'관사 5층':''},rentNow:()=>-(S.turn?.w?.rent||0),
  charmNow:taste=>charm(S.turn?.w?.on,taste)+[0,1,3,4][S.turn?.k?.house||0],flashNow:()=>flash(S.turn?.w?.on,S.salary||340),homes:()=>(S.turn?.w?.homes||[]).filter(h=>h.d==='buy').length,toast:()=>{const t=S.turn?.w?.toast;return t&&year()-t[0]<3?t[1]:0},away:()=>!!S.turn?.w?.quarters,flow:()=>S.turn?.w?.flow||0};
 })(typeof window!=='undefined'?window:globalThis);
