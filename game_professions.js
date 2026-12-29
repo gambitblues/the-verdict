@@ -252,7 +252,7 @@ async function firstFour(){
  for(const c of CASES){if(c.generated&&!c.contentPack?.archetypeId&&S.cases[c.id]&&!S.cases[c.id].verdict&&!(S.cases[c.id].actions||[]).length)S.cases[c.id].referred=true;}
  const active=CASES.filter(c=>c.generated&&c.contentPack?.archetypeId&&S.cases[c.id]&&!S.cases[c.id].verdict&&!S.cases[c.id].referred&&c.week<=S.week);
  const chosen=new Set(active.map(c=>c.contentPack?.archetypeId).filter(Boolean));
- const pool=CasePackEngine.pool(S).filter(x=>!chosen.has(x.a.id));
+ const pool=CasePackEngine.pool(S).filter(x=>!chosen.has(x.a.id)&&!(window.VerdictEra?.sinceYear(x.a)>year()));
  const picks=[];
  /* v13.5: drawn by the same weight as the hourly offers, and the first one is always a gripping case */
  const heat=a=>(window.VerdictHeat?.(a)||1)*(window.VerdictRipple?.load(a)??1),draw=L=>{let r=rand()*L.reduce((v,x)=>v+heat(x.a),0);for(const x of L){r-=heat(x.a);if(r<0)return x}return L.at(-1)};

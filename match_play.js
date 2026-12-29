@@ -15,7 +15,7 @@ let I=null;
 const sheetById=id=>{const s=SH.cases[id];return s&&!s.stub?s:null};   // an index stub (v8.2.3) is not a sheet until loaded
 /* v8.2.3: with the index build, each full sheet is fetched from case-data/ when its case is assigned or opened */
 const sheetLoads={};
-const fetchSheet=id=>sheetLoads[id]??=fetch(`./case-data/sheet-${id}.json`).then(r=>{if(!r.ok)throw new Error('sheet '+id+' '+r.status);return r.json()}).then(g=>{SH.cases[id]=g=window.VerdictEra?window.VerdictEra.shift(id,g):g;return g}).finally(()=>{delete sheetLoads[id]});
+const fetchSheet=id=>sheetLoads[id]??=fetch(`./case-data/sheet-${id}.json`).then(r=>{if(!r.ok)throw new Error('sheet '+id+' '+r.status);return r.json()}).then(g=>{/* the year is moved here, once: what toCurated makes of it is marked fromSheet and not moved again (curated_index.js) */SH.cases[id]=g=window.VerdictEra?window.VerdictEra.shift(id,g):g;return g}).finally(()=>{delete sheetLoads[id]});
 const archOf=c=>c?.contentPack?.archetypeId||c?.story?.packOrigin?.id;
 /* scripted-trial regression tests switch the sheet cases off for themselves (localStorage verdict_match_off=1) */
 const off=(()=>{try{return localStorage.getItem('verdict_match_off')==='1'}catch{return false}})();

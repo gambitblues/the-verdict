@@ -105,6 +105,7 @@ function gauge(t){
  let p=0,d=0,discord=0;
  for(const e of t.evidence){
   const known=e.revealed>=2?1:e.revealed===1?0.5:0,f=clamp(e.flaw)/100;
+  if(e.sd&&e.sd!=='p'){if(e.sd==='d'&&(e.decision==='use'||e.decision==='conditional'))d+=e.strength*(e.decision==='use'?0.55:0.4);continue}   // a paper that speaks for the accused
   if(e.decision==='use'){p+=e.strength*(1-f*known)*0.55;d+=f*known*30}
   else if(e.decision==='conditional'){p+=e.strength*(1-f*known*0.5)*0.4;d+=f*known*15}
   else if(e.decision==='exclude'){d+=6}

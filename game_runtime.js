@@ -266,9 +266,11 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
  const i=Math.floor(rand()*bp.premises.length), loc=choose(LOCATIONS);
  // Recurrence is a genuinely NEW incident, involving a previously tried individual.
  // Conviction/acquittal does not imply guilt in the new matter.
+ /* whom this story can be about: the sex and the years it is written for */
+ const cur0=window.VerdictCurated?.cases?.[bp.packOrigin?.id],sh0=window.VerdictSheets?.cases?.[bp.packOrigin?.id]?.people?.find(q=>q.key==='A'),suits=p=>{const sx=cur0?.sex?.A||sh0?.sex,ag=cur0?.profile?.A?.age||(sh0?.age?[+sh0.age-6,+sh0.age+6]:null),a=year()-(p.bornYear||year()-40);return (!sx||sx===(/남/.test(p.gender||'')?'남':'여'))&&(!ag||a>=ag[0]-3&&a<=ag[1]+3)};
  const previous=completed().filter(c=>c.generated&&c.who?.[0]
    &&LifeJustice.repeatDefendant(c,S.cases[c.id],NPC[c.who[0]],S.week)
-   &&year()-(NPC[c.who[0]].bornYear||year())<83).slice(-60);
+   &&year()-(NPC[c.who[0]].bornYear||year())<83&&suits(NPC[c.who[0]])).slice(-60);
  // Keep recurrence uncommon, but when chosen it must actually use that same person.
  const recidivist=forced&&bp.kind==='criminal'?forced:bp.kind==='criminal'&&previous.length&&rand()<.18?choose(previous):null;
  const prior=getPriorByKey(bp.key),caseId=`proc-${year()}-${String(serial).padStart(6,'0')}`;
@@ -284,6 +286,7 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
   c.story.lifeContext=`${NPC[lifeSeed.id].name}의 과거 생활 변화: ${lifeSeed.change}. 이 변화가 현재 사건의 법적 책임을 증명하지는 않습니다.`;
   c.story.lifeRelated=true;
  }
+ if(recidivist&&c.who?.[0]===recidivist.who?.[0])c.repeatDefendant={personId:c.who[0]};
  window.VerdictSex?.fix(c);
  const continuity=ContinuityEngine.audit(c,NPC,planning?.filingWeek??S.week,CASES);
  c.continuityAudit=continuity;
@@ -325,7 +328,7 @@ function createGeneratedCase(selectedCandidate=null,planning=null,forced=null){ 
 }
 function openCases(){return CASES.filter(c=>c.week<=S.week&&!S.cases[c.id]?.verdict&&!S.cases[c.id]?.referred)}
 function age(){return 26+year()-2012-(month()<2?1:0)+(Number(S?.ageShift)||0)}   // ageShift: set only in careers begun as a couple with the other player (before v16.3); the age already lived stays
-function yearsServed(){return year()-2012}
+function yearsServed(){return year()-(2012+Math.floor(((S.turn?.m0||0)+2)/12))}
 function currentPost(){
  if(typeof window!=='undefined'&&window.VerdictDestiny?.post?.())return window.VerdictDestiny.post();   // the ladder of destiny.js, once a life has one
  const y=yearsServed();const p=S.professional;
@@ -537,7 +540,7 @@ function archiveOld(all){let n=0;for(const c of S.generatedCases||[]){const st=S
  if(c.story?.evidenceDetails)c.story.evidenceDetails=c.story.evidenceDetails.map(e=>({id:e.id,title:e.title,type:e.type}));
  if(Array.isArray(c.stages))c.stages=c.stages.map(x=>({prompt:x.prompt,actions:[]}));
  for(const k of SPENT.case)delete c[k];if(c.story)for(const k of SPENT.story)delete c.story[k];if(c.legalRepresentation)delete c.legalRepresentation.challengePoints;
- {const f=st.trial4?.final;if(f){for(const k of SPENT.final)delete f[k];if(f.desk)f.desk={summary:f.desk.summary,community:{mode:f.desk.community?.mode,label:f.desk.community?.label}};if(f.sns)f.sns=f.sns.slice(0,4)}}
+ {const f=st.trial4?.final;if(f){f.nc??=(f.items||[]).filter(i=>String(i.key).startsWith('cite:')).length;/* how many reasons were written: read by career_life.js */for(const k of SPENT.final)delete f[k];if(f.desk)f.desk={summary:f.desk.summary,community:{mode:f.desk.community?.mode,label:f.desk.community?.label}};if(f.sns)f.sns=f.sns.slice(0,4)}}
  if(st.trial4){const t=st.trial4;t.log=(t.log||[]).slice(-12);if(t.match?.log)t.match.log=t.match.log.filter(l=>['번복','선고','새 자료','제출 거부','일부 인정'].includes(l.tag)).slice(-12)}
  c.archived=2;n++}
  if(n){FamilyEngine.prune(S,NPC);trimPeople()}return n}
@@ -831,7 +834,7 @@ function clicker(e){
  switch(action){
  case'tab':changeTab(el.dataset.tab);break;
  case'tablet':ui.tabletTab=el.dataset.sub;changeTab('tablet');break;
- case'openCase':ui.caseId=el.dataset.id;changeTab('court');break;
+ case'openCase':if(!S.cases[el.dataset.id]?.verdict&&(S.ended||window.VerdictDestiny?.out?.())){toast('법원을 떠나서 이 사건은 다른 판사가 맡았어요.');break}ui.caseId=el.dataset.id;changeTab('court');break;
  case'verdict':conclude(el.dataset.choice);break;
  case'nextWeek':advanceWeek();break;
  case'archiveSearch':ui.archiveQuery=document.querySelector('#archiveQuery')?.value||'';render();break;

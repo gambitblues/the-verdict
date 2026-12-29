@@ -135,7 +135,8 @@ const devName=d=>String(d||'다른 기기').replace(/-\w+$/,'');
 /* the player picks when both sides changed; nothing is lost either way */
 async function settle(uid,s,row){
  const take=await ask(`프로필 ${s}: 다른 기기(${esc(devName(row.device))})에서 ${new Date(row.updated_at).toLocaleString('ko-KR')}에 이어 한 기록이 있어요.<br>이 기기에도 아직 올리지 않은 기록이 있어요. 어느 쪽으로 이어 할까요?<br><small>고르지 않은 쪽도 지워지지 않고 보관돼요.</small>`,'다른 기기 기록으로 이어 하기','이 기기 기록 유지');
- if(take){await backup('replaced',uid,{[slotKey(s)]:slotValue(s)});await adopt(uid,s,row);return 'cloud'}
+ if(take){const now=slotValue(s);if(now!=null&&!await backup('replaced',uid,{[slotKey(s)]:now})){if(typeof toast==='function')toast('이 기기 기록을 보관하지 못해서 바꾸지 않았어요. 저장 공간을 비우고 다시 해 주세요.');return 'kept'}   // nothing is replaced without a copy
+  await adopt(uid,s,row);return 'cloud'}
  await put(uid,s,true);return 'local';
 }
 let adoptedLive=false;   // a cloud save replaced a slot while the game was already running → reload after pull
@@ -185,10 +186,11 @@ let freshSeen=0;
 async function freshCheck(uid){
  let at=0;try{const r=await rest(`fresh_starts?select=at&user_id=eq.${uid}`);if(!r.ok)return false;at=Date.parse((await r.json())?.[0]?.at||'')}catch{return false}
  if(!at||at<=Number(localStorage.getItem(FRESH(uid))||0))return false;
- try{window.VerdictStore?.flush()}catch{}try{window.VerdictStore?.halt()}catch{}
+ try{window.VerdictStore?.flush()}catch{}
  const mine=localStorage.getItem(OWNER)===uid,p=stash(uid),stashed=snapshot(k=>k.startsWith(p));
  const kept_=await backup('trash',uid,{...(mine?snapshot(k=>WORK.test(k)):{}),...stashed});
- if(!kept_)return false;   // could not keep a copy: change nothing, try again next round
+ if(!kept_)return false;   // could not keep a copy: change nothing (the game goes on saving), try again next round
+ try{window.VerdictStore?.halt()}catch{}
  if(mine)for(const k of workKeys())localStorage.removeItem(k);
  for(const k of Object.keys(stashed))localStorage.removeItem(k);
  for(const s of ['1','2']){localStorage.removeItem(REV(uid,s));localStorage.removeItem(PUSHED(uid,s))}

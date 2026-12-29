@@ -19,12 +19,12 @@ const wage=()=>{if(!T()||T().pre)return S.salary;const w=K(),on=w.cut&&w.cut.unt
 const RN=()=>root.VerdictReal,firmPay=()=>{const o=T()?.d?.out;return o?.k==='law'&&RN().FIRM[o.firm]?RN().FIRM[o.firm][2]:1},firmP=(p,i)=>Math.max(2,Math.min(94,p+RN().FIRM[i][1]));
 function firms(p,r,back){modal('어느 로펌에 지원할까요?',`${J('order')}<p class="fi-lead">로펌마다 붙을 확률과 월급이 다릅니다. 이번에는 한 곳에만 지원할 수 있습니다.</p><p class="qk-q">어디에 지원서를 낼까요?</p><div class="qk-opts">${RN().FIRM.map(([n,,m],i)=>opt('wkFirm',i,n,`붙을 확률 ${firmP(p,i)}% · 월급 ${won(Math.round(W.payOf('law',r,T().pre?0:yrs(),T().pre?year0():yr())*m))}`)).join('')}</div>`,back)}
 function firmPick(i){if(!RN().FIRM[i])return;if(T().pre)return doorPick(W.FIRST.findIndex(f=>f[0]==='law'),i);move('law',i)}
-function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.cut)K().cut={v:p.cut,until:T().m+p.m};wage();
+function fine(w){const k=job(),t=T().d.marks||{},p=W.punish(k,w,t.disc||0);if(p.cut){const c=K().cut,on=c&&c.until>T().m;K().cut={v:Math.max(p.cut,on?c.v:0),until:Math.max(T().m+p.m,on?c.until:0),...(on&&c.bar?{bar:1}:{})}}wage();
  return {...p,say:p.cut===1?`${p.n} ${p.m}개월이에요. 그동안 ${k==='solo'?'사무실 문을 닫아요':'월급이 없어요'}.`:p.cut?`${p.n} ${p.m}개월이에요. 월급의 3분의 1이 깎여요.`:`${p.n}${/[편책]$/.test(p.n)?'을':'를'} 받았어요.`}}
 const bar=m=>{K().cut={v:1,until:T().m+m,bar:1};wage()};
 const tally=()=>{const k=job();if(k==='judge')return null;const b=K().by[k]||{n:0,ok:0,bad:0};return {n:b.n,right:b.ok,wrong:b.bad}};
-const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{w.streak=0;if(bad)b.bad++}};
-function month(){const w=K();if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
+const count=(ok,bad)=>{const w=K(),b=w.by[job()]??={n:0,ok:0,bad:0};b.n++;w.n++;if(ok){b.ok++;w.ok++;w.streak++;w.best=Math.max(w.best,w.streak)}else{const half=Math.floor(T().m/6);if(root.VerdictGrowth?.power?.('steady')&&w.streak>1&&w.kept!==half)w.kept=half;else w.streak=0;if(bad)b.bad++}};
+function month(){const w=K();for(const x of w.inc||[]){x[1]--;S.cash+=x[0];root.VerdictBook?.line('case',x[0])}if(w.inc)w.inc=w.inc.filter(x=>x[1]>0);if(w.cut&&w.cut.until<=T().m)delete w.cut;w.no=0;wage()}
 
 /* ---------- the file ---------- */
 const LAWYER=['law','solo','pub','corp'],isLaw=()=>LAWYER.includes(job());
@@ -53,7 +53,7 @@ const voices=(f,own)=>[0,1].map(k=>{const s=k?'d':'p',x=f.voice(k);return x?`<di
 const itemOf=(f,x,fresh)=>`<div class="wk-item ${fresh?'new':''}"><b>${esc(f.say(x.title))}</b>${x.q?`<small>${esc(cut(f.say(x.q),70))}</small>`:''}<p>${x.kind==='say'?`“${esc(cut(f.say(x.text),110))}”`:esc(cut(f.say(x.text).split(/\s+\/\s+/).slice(0,2).join(' / '),130))}</p></div>`;
 const opt=(a,i,l,sub='',x='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${x}><span><span>${esc(l)}</span>${sub?`<b>${sub}</b>`:''}</span></button>`;
 const waiting=()=>{modal('기록을 가져오는 중','<div class="wk-wait" role="status"><i></i><i></i><i></i></div>','<button class="qk-close" data-action="hubGo">돌아가기</button>');return ui.modal};
-async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended||k==='judge')return;
+async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended||k==='judge'&&w.cut?.v!==1)return;
  if(Sh()&&!Sh().ids().length){const m=waiting();try{await Sh().load();if(ui.modal!==m)return;ui.modal=null}catch{if(ui.modal===m){ui.modal=null;render()}if(w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
  if(w.cut?.v===1)return modal(k==='solo'?'닫힌 사무실':'일을 쉬는 날',`${J('echo')}<p class="fi-lead">${w.cut.until-t.m}달 뒤에 다시 일할 수 있어요.</p>`,btn('hubGo','돌아가기 ▶'));
  if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,drawOf),n:w.sn=(w.sn??w.n+w.seen.length)+1};w.seen=[...w.seen,w.cur.id].slice(-260);save()}
@@ -66,19 +66,21 @@ const price=n=>Math.round(n*W.WAGE(yr())/10)*10;
 function intake(f){const e=feeOf(f),free=job()==='pub'||job()==='corp',ap=T().ap;
  modal(f.title,`${J('witness')}<p class="qk-tag">${job()==='pub'?'새로 맡은 사건':job()==='corp'?'회사에서 온 사건':'새 의뢰'}</p><p class="qk-hook">${esc(f.hook)}</p>${root.VerdictRipple?.brow(f.q.id)||''}${voices(f,f.mine)}${e.a||e.b?`<p class="wk-fee">${e.a?`착수금 <b>${won(price(e.a))}</b>`:''}${e.a&&e.b?' · ':''}${e.b?`이기면 <b>${won(price(e.b))}</b>${e.a?' 더':''}`:''}</p>`:''}
  <div class="qk-opts">${W.EFFORT.map(([k,n,look],i)=>{const c=cost()+1-i;return opt('wkEffort',i,n,`${c*(T().len||3)}일 · ${['사건을 더 조사해서 이길 확률이 올라요','사건을 한 번 더 조사해요','기록만 읽어요. 이길 확률이 떨어져요'][i]}`,c>ap?'disabled':'')}).join('')}${!free&&(f.w.no||0)<2?opt('wkNo',3,'맡지 않는다',e.a?'일을 시작할 때 받는 돈도 없어요':'로펌의 파트너 변호사가 싫어해요'):''}</div>`,quit)}
-function effort(i){const f=file(),e=W.EFFORT[i],c=cost()+1-i;if(!f||f.q.effort!=null||!e||!isLaw()||T().ap<c)return;f.q.effort=i;f.q.left=[2,1,0][i];f.q.got=[];Mo().spend(c,'trial');const a=price(feeOf(f).a);if(a){S.cash+=a;f.q.a=a;root.VerdictBook?.line('case',a)}save();draw()}
+/* what was agreed at the door is what is paid at the end */
+const winFee=(f,deal)=>{const b=f.q.b??price(feeOf(f).b);return deal?Math.round(b/2):b};
+function effort(i){const f=file(),e=W.EFFORT[i],c=cost()+1-i;if(!f||f.q.effort!=null||!e||!isLaw()||T().ap<c)return;f.q.effort=i;f.q.left=[2,1,0][i];f.q.got=[];Mo().spend(c,'trial');f.q.b=price(feeOf(f).b);const a=price(feeOf(f).a);if(a){S.cash+=a;f.q.a=a;root.VerdictBook?.line('case',a)}save();draw()}
 function refuse(){const w=K();if(!w.cur||w.cur.effort!=null||(w.no||0)>=2)return;w.no=(w.no||0)+1;{const f=file();if(f)root.VerdictAgain?.keep({k:'shut',n:f.nm[f.cr||f.mine==='p'?'A':'B'],t:f.title,f:faceFor(f,f.mine),j:job()})}const L=['사건을 맡지 않겠다고 하자 그 사람이 아직 낮인데도 불을 끄고 문을 닫고 나갔습니다.','명함을 달라기에 줬습니다. 전화가 오지는 않았습니다.','사건을 거절하자 그 사람이 복도에서 한참 전화를 했습니다. 다른 변호사를 찾는 듯했습니다.'],x=L[(w.seen.length+w.no)%3];delete w.cur;const h=FX(job()==='law'?{stress:2,fame:-1}:{stress:-1});save();modal('맡지 않은 사건',`${J('echo')}${quote(x)}${h}`,btn('hubGo','돌아가기 ▶'))}
 /* what lies on the table, what may still be asked for, and the decision */
 function record(f){const {q,tb,opened}=f,lw=isLaw(),k=job(),reform=W.reform(yr(),mon()),left=q.left??2,more=left>0?tb.more.filter(x=>!(q.got||[]).includes(x.k)).slice(0,3):[],last=q.got?.at(-1),v=VIEW[k];
  const head=q.got?.length||lw?'':`<p class="qk-tag">${k==='pros'?(q.n%3||!reform?'경찰이 보낸 사건':'중대범죄수사청이 보낸 사건'):lw?'기록':v.go}</p><p class="qk-hook">${esc(f.hook)}</p>${root.VerdictRipple?.brow(f.q.id)||''}${lw?'':voices(f)}`;
  const ask=lw?'사건을 더 알아보려면 뭘 확인할까요?':k==='pros'?reform?'수사한 곳에 다시 조사해 달라고 할 수 있어요':'경찰에 추가 수사를 요청할 수 있어요':'사건을 더 조사할 수 있어요';
  modal(f.title,`${J(last?'evidence':'witness')}${head}<div class="wk-items">${last?itemOf(f,opened.at(-1),true)+opened.slice(0,-1).reverse().map(x=>`<details class="wk-old"><summary>${esc(f.say(x.title))}</summary>${itemOf(f,x)}</details>`).join(''):opened.map(x=>itemOf(f,x)).join('')}</div>${more.length?`<p class="qk-ask">${ask} · ${left}번</p><div class="qk-opts">${more.map((x,i)=>opt('wkLook',i,f.say(x.title),x.kind==='say'?'사건 관계자를 만난다‖ask':'관련 자료를 받아 본다‖check',`data-k="${x.k}"`)).join('')}</div>`:''}`,
-  `<div class="t4-stack">${btn('wkDecide',lw?'어떻게 다툴까 ▶':'결정한다 ▶')}${quit}</div>`)}
+  `<div class="t4-stack">${lw||T().ap>=cost()?btn('wkDecide',lw?'어떻게 다툴까 ▶':'결정한다 ▶'):'<button class="btn primary full" disabled data-why="이번 달에는 시간이 모자라요. 다음 달에 이어서 할 수 있어요.">결정한다 ▶</button>'}${quit}</div>`)}
 function look(k){const f=file();if(!f)return;const q=f.q,l=q.left??2;if(l<=0||(q.got||[]).includes(k)||!f.tb.more.some(x=>x.k===k)||isLaw()&&q.effort==null)return;(q.got??=[]).push(k);q.left=l-1;save();draw()}
 /* ---- the lawyer's way: three, each with its chance ---- */
 function ways(f){const L=f.opened,m=W.METHOD(L,f.mine),e=W.EFFORT[f.q.effort][0],p=(method,deal)=>Math.min(95,W.winP({L,mine:f.mine,method,effort:e,law:T().st.law,deal})+(root.VerdictWave?.is()==='o'?5:0));
  return [['hit',m.bad?`상대편의 ‘${cut(f.say(m.bad.title),22)}’부터 흔든다`:'상대편 증인을 몰아붙인다‖bold',p('hit')],['show',m.good?`우리 쪽에 유리한 ‘${cut(f.say(m.good.title),22)}’부터 내민다`:'의뢰인 말이 맞다고 주장한다‖frank',p('show')],['deal',f.cr?'죄를 인정하고 선처를 구한다‖care':'서로 양보해 합의한다‖ease',p('deal',true)]]}
-function decide(){const f=file();if(!f)return;const k=job(),lw=isLaw();if(lw&&f.q.effort==null)return;
+function decide(){const f=file();if(!f)return;const k=job(),lw=isLaw();if(lw&&f.q.effort==null)return;if(!lw&&T().ap<cost())return toast('이번 달에는 시간이 모자라요. 다음 달에 이어서 할 수 있어요.');
  if(lw)return modal('의뢰인을 어떻게 변호할까요?',`${J('order')}<div class="wk-items slim">${f.opened.map(x=>`<span>${esc(cut(f.say(x.title),18))}</span>`).join('')}</div><div class="qk-opts">${ways(f).map(([m,l,p],i)=>opt('wkWay',i,l,m==='deal'?`상대가 합의를 받아들일 확률 ${p}% · 수고비는 절반`:`이길 확률 ${p}%`)).join('')}</div>`,'<button class="qk-close" data-action="wkBack">기록으로 돌아가기</button>');
  const o=k==='pros'?W.CHARGE.map(([v,l])=>[v,l,v==='charge'?f.title:v==='less'?'증거로 확인된 죄만':'재판 없이 사건을 끝낸다']):VIEW[k].o.map(([v,l])=>[v,l,'']);
  modal(k==='pros'?'재판에 넘길까요?':VIEW[k].ask,`${J('order')}<div class="wk-items slim">${f.opened.map(x=>`<span>${esc(cut(f.say(x.title),18))}</span>`).join('')}</div><div class="qk-opts">${o.map(([v,l,s],i)=>opt('wkSay',i,l,s?esc(s):'',`data-v="${v}"`)).join('')}</div>`,'<button class="qk-close" data-action="wkBack">기록으로 돌아가기</button>')}
@@ -89,8 +91,8 @@ const END={
  deal:['양쪽이 서명하면서 합의가 끝났습니다. 아무도 웃거나 울지 않았습니다.','의뢰인이 합의서에 도장을 찍고 한참 들여다보더니 말했습니다. “오늘은 자겠네요.”','합의서 마지막에 ‘서로 연락하지 않는다.’라고 고쳐 썼습니다. 그 문장을 보고 양쪽 다 고개를 끄덕였습니다.'],
  no:['상대가 합의를 거절해 결국 판결을 받았습니다. 결과는 우리가 바란 만큼 좋지 않았습니다.','합의 조건을 세 번 바꿨지만 상대가 세 번 다 거절했습니다. 결국 법원의 판결을 기다리게 됐습니다.'],
  lazy:['재판이 끝나고 의뢰인이 내가 읽지 않은 기록을 짚어 물었습니다. “42쪽은 읽으셨어요?”','재판에서 상대편이 내가 기록을 읽으며 놓친 날짜를 짚어 냈습니다.']};
-function way(i){const f=file();if(!f||!isLaw()||f.q.effort==null)return;const w=ways(f)[i];if(!w)return;const [m,,p]=w,{q,w:wk}=f,ok=W.hash(seed(),'win',q.n,q.effort,m)*100<p,deal=q.deal=m==='deal',bad=f.mine==='d'?f.t==='did':f.t==='didnt',clean=f.mine==='d'?f.t==='didnt':f.t==='did',lazy=q.effort===2,e=feeOf(f);
- const b=ok?price(e.b*(deal?.5:1)):0;if(b){S.cash+=b;root.VerdictBook?.line('case',b)}count(ok,!ok);wk.win+=ok?1:0;
+function way(i){const f=file();if(!f||!isLaw()||f.q.effort==null)return;const w=ways(f)[i];if(!w)return;const [m,,p]=w,{q,w:wk}=f,ok=W.hash(seed(),'win',q.n,q.effort,m)*100<p,deal=q.deal=m==='deal',bad=f.mine==='d'?f.t==='did':f.t==='didnt',clean=f.mine==='d'?f.t==='didnt':f.t==='did',lazy=q.effort===2;
+ const b=ok?winFee(f,deal):0;if(b){S.cash+=b;root.VerdictBook?.line('case',b)}count(ok,!ok);wk.win+=ok?1:0;
  const fx={...W.EFFORT[q.effort][4]};fx.stress=(fx.stress||0)+(ok?-2:4);fx.fame=ok?deal?1:f.imp>=5?6:4:lazy?-4:0;if(ok&&bad&&!deal)fx.stress+=5;if(!ok&&clean)fx.stress+=5;fx.heart=clean?3:0;fx.insight=q.effort===0?3:1;
  const text=pickOf(ok?deal?END.deal:END.win:deal?END.no:lazy?END.lazy:END.lose,f),after=deal?'':ok&&bad?f.mine==='d'?'실제로 그 일을 한 사람은 내가 풀어 준 사람이었습니다.':'실제로는 일어나지 않은 일을 근거로 재판에서 이겼습니다.':!ok&&clean?'의뢰인 말이 맞았습니다.':ok&&clean?'의뢰인의 말을 믿은 사람은 한 명뿐이었지만, 그 말은 사실이었습니다.':'';
  finish(f,deal?ok?'합의했습니다':'합의가 깨졌습니다':ok?f.cr?'무죄입니다':'이겼습니다':f.cr?'유죄입니다':'졌습니다',`${p}% 가능성`,ok,text,after,fx,b?`<p class="wk-fee">수고비 <b>+${won(b)}</b></p>`:'',ok?'verdict':'flip')}
@@ -108,13 +110,13 @@ function say(v){const f=file(),k=job();if(!f||isLaw()||k==='judge'||T().ap<cost(
  const did=f.t==='did'||f.t==='reason'&&f.part,ok=(v==='p')===did;count(ok,!ok);
  finish(f,VIEW[k].o.find(o=>o[0]===v)[1].replace(/^.*\. /,''),ok?'맞게 봤어요':'잘못 봤어요',ok,pickOf(VSAY[k][ok?0:1],f),'',ok?{law:3,insight:3,fame:k==='pol'?6:2,stress:2}:{insight:3,stress:7,fame:k==='pol'?-4:-1},'',ok?'verdict':'flip')}
 /* what the seal says */
-const SEAL={'재판에 넘겼습니다':'기소','죄를 낮춰 넘겼습니다':'기소','재판에 넘기지 않았습니다':'불기소'};
+const SEAL={'재판에 넘겼습니다':'기소','더 가벼운 죄로 재판에 넘겼습니다':'기소','재판에 넘기지 않았습니다':'불기소'};
 /* the person of the case is remembered (again.js): for a client, how it ended for them; for a prosecutor, whether the right one was charged */
 function keepOne(f,ok){const A=root.VerdictAgain,k=job();if(!A||f.q.deal||!'law solo pub corp pros'.includes(k)||f.t==='reason')return;const did=f.t==='did';let kind=null,side='A';
  if(k==='pros'){const v=f.q.said;kind=v==='drop'?did?'loose':'free':did?'did':null}else if(f.cr)kind=f.mine!=='d'?null:did?ok?'loose':null:ok?'free':'jail';else{side=f.mine==='d'?'B':'A';const clean=side==='B'?!did:did;kind=clean?ok?'cr':'cw':null}
  if(!kind)return;if(f.c.victimless&&['did','loose'].includes(kind))return;A.keep({k:kind,h:f.cr?A.harm(f.c.charge?.name||''):'',n:f.nm[side],t:f.title,f:faceFor(f,f.cr||side==='B'?'d':'p'),j:k,o:['jail','did'].includes(kind)?(f.imp>=5?150:24)+Math.floor(W.hash(seed(),'tm',f.q.n)*36):0})}
 /* what the court then said, 1 guilty (or for the plaintiff), .5 in part, -1 not; and what that set moving (ripple.js) */
-function ripple(f,ok){const k=job(),R=root.VerdictRipple;if(!R||!(isLaw()||k==='pros'))return '';const v=f.q.said,g=k==='pros'?W.judged(v,f.t,f.part):'',side=k==='pros'?v==='drop'||g==='F'?-1:v==='charge'&&g==='A'?1:.5:f.q.deal&&ok?.5:(f.mine==='p')===ok?1:-1;return R.other(f.q.id,side)}
+function ripple(f,ok){const k=job(),R=root.VerdictRipple;if(!R||!(isLaw()||k==='pros')||f.q.said==='drop')return '';/* no court ever spoke */const v=f.q.said,g=k==='pros'?W.judged(v,f.t,f.part):'',side=k==='pros'?v==='drop'||g==='F'?-1:v==='charge'&&g==='A'?1:.5:f.q.deal&&ok?.5:(f.mine==='p')===ok?1:-1;return R.other(f.q.id,side)}
 function finish(f,title,tag,ok,text,after,fx,extra,j){const w=K();w.log=[...w.log,[f.q.id,job(),ok?1:0,T().m]].slice(-60);keepOne(f,ok);delete w.cur;const lv=Mo().change(T().st,fx),truth=f.fact(),rp=ripple(f,ok);if(ok&&w.streak&&w.streak%5===0)root.VerdictCircle?.note(`${isLaw()?'다섯 사건을 연달아 이긴 날':'다섯 사건을 연달아 맞게 판단한 날'}`);Mo().check?.();save();
  modal(title,`${J(j)}${job()==='pros'?`<div class="j-stamped"><span class="j-stamp seal">${esc(SEAL[title]||'판결')}</span></div>`:''}${quote(text)}<p class="qk-tag ${ok?'good':'bad'}">${esc(tag)}</p><div class="cr-truth-panel"><h4>그날 실제로 있었던 일</h4><p>${esc(cut(truth,230))}</p>${after?`<p class="cr-verdictline"><b>${esc(after)}</b></p>`:''}</div>${rp}${extra}<p class="mo-fx">${Mo().FXhtml(lv)}</p>`,`<div class="t4-stack">${w.cur||T().ap<cost()?'':btn('wkGo',`다음 사건 · ${cost()*(T().len||3)}일 ▶`)+`<p class="se-note">${T().ap-cost()>0?`끝나면 ${(T().ap-cost())*(T().len||3)}일 남아요`:'이번 달 마지막 일이 돼요'}</p>`}<button class="${T().ap<cost()?'btn primary full':'qk-close'}" data-action="hubGo">돌아가기${T().ap<cost()?' ▶':''}</button></div>`)}
 
@@ -123,7 +125,7 @@ const deskAt=()=>{const w=K(),k=job(),L=W.DESK[k],s=w.sc[k]||[],left=L.map((_,i)
 const deskOpen=()=>!K().cut&&(job()!=='judge'||W.hash(seed(),'dt',T().m)<.3)&&(deskAt()!=null||T().m-(K().deskEnd??-99)>=20);
 function desk(){const t=T();if(t.ap<1||t.done.desk||!deskOpen())return;const w=K(),k=job();if(deskAt()==null)w.sc[k]=[];const i=deskAt(),s=W.DESK[k][i];ui.act='desk:'+i;
  modal(k==='judge'?'오늘의 당직':'오늘 책상 위',`${J('witness')}<p class="fi-lead">${esc(s[0])}</p><div class="qk-opts">${s.slice(1).map((o,i)=>opt('wkDesk',i,o[0])).join('')}</div>`,'<button class="qk-close" data-action="dismiss">나중에</button>')}
-function deskPick(n){const t=T(),w=K(),k=job(),i=+String(ui.act||'').split(':')[1],o=W.DESK[k][i]?.[n+1];if(!o||t.ap<1||t.done.desk)return;ui.act=null;(w.sc[k]??=[]).push(i);if(w.sc[k].length>=W.DESK[k].length)w.deskEnd=t.m;t.done.desk=1;Mo().spend(1,'trial');const h=FX(o[2]);save();
+function deskPick(n){const t=T(),w=K(),k=job(),i=+String(ui.act||'').split(':')[1],o=W.DESK[k][i]?.[n+1];if(!o||t.ap<1||t.done.desk)return;ui.act=null;(w.sc[k]??=[]).push(i);if(w.sc[k].length>=W.DESK[k].length)w.deskEnd=t.m;t.done.desk=1;Mo().spend(1,'trial');if(o[3]?.pay)(w.inc??=[]).push([o[3].pay,o[3].n]);const h=FX(o[2]);save();
  modal(o[0],`${J('echo')}${quote(o[1])}${h}`,btn('hubGo','돌아가기 ▶'))}
 
 /* ---------- the first door ---------- */
@@ -143,9 +145,9 @@ function doors(){const L=Ds().doors(xD()),used=nextYear();
 const CAME={judge:'판사가 되어 받은 법복은 품이 조금 컸습니다. 판사석에 앉아 보니 예전에 내가 서던 자리가 아주 가까웠습니다.',pros:'검사 사무실 책상에 전화기가 두 대 있습니다. 한 대는 경찰과 통화할 때 쓰고, 다른 한 대는 아직 한 번도 울린 적이 없답니다.',law:'첫날 노트북 두 대와 헬스장 회원권을 받았습니다. 헬스장은 한 번도 못 갔습니다.',solo:'사무실을 열었는데 전화가 한 통도 오지 않았습니다. 고장인가 싶어 내 번호로 걸어 보니 잘됐습니다.',pub:'첫날 접견실에서 피고인이 물었습니다. “정말 제 변호사세요?” 그렇다고 했습니다. 그 말이 좋았습니다.',corp:'사원증을 목에 걸고 일한 첫날, 여섯 시가 되자 사람들이 퇴근하려고 일어섰습니다. 아직 해가 떠 있어 한참 창밖을 봤습니다.',prof:'연구실 책장이 비어 있었습니다. 첫 강의가 끝나고 학생 하나가 남아서 물었습니다. “다음 주에도 오세요?”',cons:'첫 출근 날 둥근 탁자에 의자가 아홉 개 놓여 있었습니다. 나를 맞으려고 나머지 여덟 명이 일어서서 기다리고 있었습니다.',pol:'직함 없이 이름만 크게 넣은 명함을 시장에서 삼백 장 돌렸습니다. 그중 마흔 장은 바닥에 버려져 있어 주웠습니다.'};
 function move(k,firm){const o=Ds().doors(xD()).find(o=>o.k===k),d=T().d;if(!o||o.wait||nextYear()||K().cut?.bar)return;if(k==='law'){if(firm==null)return firms(o.p,o.r,'<button class="qk-close" data-action="wkDoors">다른 직업을 고른다</button>');o.p=firmP(o.p,firm)}const w=K();w.knock=yr();const ok=W.hash(d.seed,'mv',k,yr())*100<o.p;
  if(!ok){const h=FX({stress:6,insight:1});save();return modal('이번에는 떨어졌습니다',`${J('flip')}<p class="qk-tag bad">${o.p}% 가능성 · 불합격</p>${quote(NODOOR[yr()%3])}${h}`,btn('hubGo','하던 일로 돌아간다 ▶'))}
- delete w.cur;w.on=1;Ds().go(k,o.r,false,firm);wage();const h=FX({stress:-4,insight:2});root.VerdictCircle?.note(`${Ds().post()} 첫 출근 날`);save();modal(Ds().post(),`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(Ds().post())}</span></div>${quote(CAME[k])}<p class="wk-fee">월급 <b>${won(wage())}</b></p>${h}`,btn('hubGo','첫 출근 ▶'))}
+ w.on=1;Ds().go(k,o.r,false,firm);wage();const h=FX({stress:-4,insight:2});root.VerdictCircle?.note(`${Ds().post()} 첫 출근 날`);save();modal(Ds().post(),`${J('verdict')}<div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp use" data-c="green">${esc(Ds().post())}</span></div>${quote(CAME[k])}<p class="wk-fee">월급 <b>${won(wage())}</b></p>${h}`,btn('hubGo','첫 출근 ▶'))}
 /* the new career begins (month.js putOn) */
-function begin(k){const w=K();w.on=1;if(k!=='judge'){Ds().go(k,0,true,T().f.firm)}wage()}
+function begin(k){const w=K();w.on=1;if(k!=='judge'){Ds().go(k,0,true,T().f.firm)}if(T().ts||root.VerdictTies)(T().ts??={v:[30,30,30],owe:[0,0,0],done:[],at:{},m:{}}).f0={k,firm:k==='law'?T().f.firm??null:null};wage()}
 
 /* ---------- others speak to me by what I am ---------- */
 const CALL={judge:'판사',pros:'검사',law:'변호사',solo:'변호사',pub:'변호사',corp:'변호사',prof:'교수'},CLOSED={pol:'의원',cons:'재판관'};

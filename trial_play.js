@@ -104,7 +104,8 @@ const isF=p=>/여/.test(p?.gender||'');
 function swapName(c,p,old){if(!old||old===p.name)return;
  const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&v.includes(old))o[k]=v.split(old).join(p.name);else if(v&&typeof v==='object')walk(v)}};
  walk(c)}
-function setSex(c,id,g){const p=NPC[id];if(!p||!g||(g==='여')===isF(p))return;
+const known=(c,id)=>!!c.repeatDefendant&&c.repeatDefendant.personId===id;   // somebody who has stood here before stays who they are
+function setSex(c,id,g){const p=NPC[id];if(!p||known(c,id)||!g||(g==='여')===isF(p))return;
  const old=p.name;p.gender=g==='여'?'여성':'남성';p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});swapName(c,p,old)}
 const other=p=>isF(p)?'남':'여',same=p=>isF(p)?'여':'남';
 function fixSex(c){const s=curOf(c)?.sex;if(!s||!c.who||c.sexFixed===2)return;
@@ -117,7 +118,7 @@ function witnessSex(c,i,id){const r=curOf(c)?.sex?.W?.[i];if(!r)return;const ref
 
 /* ---------- who people are: ages, jobs, degrees and marriage that match the story ---------- */
 const ageOf=p=>p?.bornYear?year()-p.bornYear:null;
-function setAge(c,id,lo,hi,least=18){const p=NPC[id];if(!p)return;lo=Math.max(least,Math.round(lo));hi=Math.max(lo,Math.round(hi));const now=ageOf(p);
+function setAge(c,id,lo,hi,least=18){const p=NPC[id];if(!p||known(c,id))return;lo=Math.max(least,Math.round(lo));hi=Math.max(lo,Math.round(hi));const now=ageOf(p);
  if(now!=null&&now>=lo&&now<=hi)return;const age=lo+Math.floor(rand()*(hi-lo+1)),old=p.bornYear;p.bornYear=year()-age;p.ageAtStart=age;
  if(Math.abs((old||p.bornYear)-p.bornYear)>=8){const was=p.name;p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});swapName(c,p,was)}}
 const BLUE=/기사|정비공|사장|택배|간호조무사|대리운전|임대업|건물주|무직/;
@@ -125,7 +126,7 @@ function sanityDegree(p,job){const a=ageOf(p)||40;
  if(/석사|박사/.test(p.degree||'')&&(BLUE.test(job||'')||a<26))p.degree=a<23?'대학 재학':'학사'}
 function setJob(p,job){if(!job)return;p.career=job;if(p.jobHistory?.length)p.jobHistory[p.jobHistory.length-1].job=job}
 function fixProfile(c){const pr=curOf(c)?.profile;if(!pr||c.profileFixed||!c.who)return;c.profileFixed=true;
- ['A','B'].forEach((k,n)=>{const x=pr[k],id=c.who[n],p=NPC[id];if(!x||!p)return;
+ ['A','B'].forEach((k,n)=>{const x=pr[k],id=c.who[n],p=NPC[id];if(!x||!p||known(c,id))return;
   const a0=ageOf(NPC[c.who[0]]);
   if(x.same==='A'&&a0!=null)setAge(c,id,a0,a0);else if(x.younger==='A'&&a0!=null)setAge(c,id,Math.max(x.age[0],a0-10),a0-1);else setAge(c,id,x.age[0],x.age[1]);
   setJob(p,x.job);p.pin={...(p.pin||{}),...(x.deg?{deg:1}:{}),...(x.mar?{mar:1}:{}),...(x.kids!=null?{kids:1}:{})};if(x.deg)p.degree=x.deg;if(x.mar)p.maritalStatus=x.mar;if(x.kids!=null)p.children=x.kids;sanityDegree(p,x.job)})}
@@ -242,6 +243,8 @@ function ensure(c,st){
  });
  const history=S.trial4History||[],strict=!!curOf(c);
  const rolled=T.roll({id:c.id,archetypeId:c.contentPack?.archetypeId||c.id,truth:(['did','didnt','reason'].includes(c.linkedWorld)?c.linkedWorld:null)||T.truthFromStory(c.story?.privateTruth?.kind),evidence:evidenceSeeds(c),witnesses,strict},seed,history);
+ /* what a short record's paper points to, for the scale nobody sees (trial_core gauge) */
+ if(curOf(c)?.short)rolled.evidence.forEach((e,i)=>{const s=curOf(c).evidence?.[i]?.side;e.sd=(typeof s==='object'?s?.[rolled.truth]:s)||'n'});
  rolled.witnesses.forEach((w,i)=>{w.story=witnesses[i]?.story||'';if(strict)behaviour(c,i,w,seed)});
  const opponent=opponentOf(c),style=styleOf(opponent);
  const heat=/살인|치사/.test(c.tag)?20:/연예|celebrity/.test(c.tag+(c.contentPack?.category||''))?25:/성/.test(c.tag)?10:0;
@@ -678,7 +681,7 @@ function followEvidence(c,t,f,partial){
   issue:f.issue,side:partial&&!part?'n':side,check:tl(E.check),flaw:E.flaw||'none',title:tl(E.title)+(partial?' (일부)':''),shows:tl(R(E.shows)),...(E.says&&!partial?{says:tl(R(E.says))}:{}),caveat:tl(E.caveat)+(partial?' 일부만 나온 자료라 이것만으로 단정할 수 없다.':'')};
  const id='e'+t.evidence.length;
  const ns=T.roll({id:c.id+'-f-'+f.id,strict:true,evidence:[{id,title:detail.title,note:detail.caveat,scope:detail.shows,hintFlaw:detail.flaw}],witnesses:[],truth:t.truth},t.seed+':follow:'+f.id,[]).evidence[0];
- ns.detail=detail;ns.follow=f.id;ns.arrivedDay=t.day;ns.ordered=true;t.evidence.push(ns);return ns;
+ ns.detail=detail;if(curOf(c)?.short)ns.sd=detail.side||'n';ns.follow=f.id;ns.arrivedDay=t.day;ns.ordered=true;t.evidence.push(ns);return ns;
 }
 function followWitness(c,t,f){
  const W=f.witness,i=t.witnesses.length;
@@ -1342,7 +1345,7 @@ function sentenceOf(c,sp,v){
  else if(v.type==='fine'){order=`피고인을 벌금 ${won(v.fine)}에 처한다.`;text=`벌금 ${won(v.fine)}`;value=sp.ref.kind==='fine'?v.fine:0}
  else{order=`피고인을 징역 ${ym(v.months)}${fineToo?` 및 벌금 ${won(v.fine)}`:''}에 처한다.${v.type==='suspend'?` 다만 이 판결 확정일부터 ${v.susp}년간 위 징역형의 집행을 유예한다.`:''}`;
   text=`징역 ${ym(v.months)}${v.type==='suspend'?`, 집행유예 ${v.susp}년`:''}${fineToo?`, 벌금 ${won(v.fine)}`:''}`;
-  value=sp.ref.kind==='months'?(v.type==='suspend'?v.months*0.5:v.months):Infinity}
+  value=sp.ref.kind==='months'?v.months:Infinity}
  if(fineToo&&v.type!=='death')text=text.includes('벌금')?text:text+`, 벌금 ${won(v.fine)}`;
  const lo=sp.ref.lo,hi=sp.ref.hi,f=v.factors||[];
  if(v.type!=='death'||true){const add=addonOrders(c,v);if(add.order){order+=' '+add.order;text+=add.text}}

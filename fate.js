@@ -31,9 +31,9 @@ const LOW=[
    ['하늘이에게 전화한다‖ask','하늘이는 기사로 쓰지 않겠다고 먼저 말했습니다. 그러고는 자기가 날린 돈 얘기를 한 시간 했습니다. 나보다 많았습니다.',{heart:3,stress:-9},{f:'told'}],
    ['아무에게도 말하지 않는다‖hide','평소처럼 웃으며 저녁을 먹었습니다. 밤에 화장실에서 물을 틀어 놓고 한참 서 있었습니다.',{stress:9,insight:3},{f:'hid'}]]],
  ['값을 매기는 사람','중고 가게 주인이 우리 집을 돌며 물건마다 노란 종이를 붙입니다. 종이에는 값이 적혀 있습니다. 시계 앞에서 주인이 묻습니다.‖이것도 파실 거예요?',
-  [['네, 다 가져가세요‖bold','트럭이 떠나고 나니 발소리가 울렸습니다. 벽에 액자가 있던 자리만 하얗습니다. 그 돈으로 석 달 치 이자를 냈습니다.',{stress:4,insight:3},{won:3}],
+  [['네, 다 가져가세요‖bold','트럭이 떠나고 나니 발소리가 울렸습니다. 벽에 액자가 있던 자리만 하얗습니다. 그 돈으로 석 달 치 이자를 냈습니다.',{stress:4,insight:3},{won:3,own:.9}],
    ['시계만은 안 팔게요‖care','시계를 빼고 받은 돈은 생각보다 적었습니다. 매일 아침 태엽을 감습니다. 그 시간만큼은 예전과 같습니다.',{heart:4,stress:-3},{won:1.6}],
-   ['제가 직접 하나씩 팔아 볼게요‖goal','주말마다 물건 사진을 찍어 올렸습니다. 책상을 사 간 학생이 의자는 덤이냐고 물었습니다. 덤으로 줬습니다.',{heart:3,body:2,stress:2},{won:4}]]],
+   ['제가 직접 하나씩 팔아 볼게요‖goal','주말마다 물건 사진을 찍어 올렸습니다. 책상을 사 간 학생이 의자는 덤이냐고 물었습니다. 덤으로 줬습니다.',{heart:3,body:2,stress:2},{won:4,own:1.1}]]],
  ['먼저 온 전화','예전에 내가 밥을 자주 사던 친구에게 전화가 왔습니다. 소문을 들었답니다. 돌려받을 생각 없이 보낸 돈이 벌써 내 통장에 들어와 있습니다.‖이 돈을 어떻게 할까요?',
   [['고맙게 받고 꼭 갚겠다고 한다‖frank','차용증을 써서 사진으로 보냈습니다. 답장은 ‘글씨 여전하네’였습니다. 그 사진을 휴대폰 첫 화면에 넣어 뒀습니다.',{heart:6,stress:-9},{won:5,f:'owe'}],
    ['그대로 돌려보낸다‖rule','돈을 돌려보내자 다음 날 문 앞에 쌀 한 포대가 왔습니다. 그건 돌려보낼 수가 없었습니다.',{heart:4,stress:-2},{}],
@@ -78,7 +78,9 @@ const line=n=>{S.cash+=n;Bk()?.line?.('inv',n);Ci()?.owe?.()};
 const shares=()=>{const W=T().w||{};return Object.keys(W.co||{}).filter(id=>!(W.co[id].lk>yr())&&root.VerdictBourse?.net1?.(id)>0)};
 const sums=()=>{const h=Math.max(0,Mk().have()),sh=shares().reduce((a,id)=>a+root.VerdictBourse.net1(id,.98),0),home=Mk().equity?.()||0,loan=Math.round(home*.4);return {third:Math.round(h/3),all:h,every:Math.round(h+sh+loan),loan,sh}};
 const wed=()=>!!T().l?.wed||!!T().f.married||!!T().k?.child;
-function month(m){if(S.ended||T().pre)return;const t=R(),q=Ds().state().q,now=Mk().net(),p=pay(),busy=q.some(x=>/^tn/.test(x[1]));
+/* what an answer brings: a share of the purse, so many months' pay, or what the things in the house fetch if that is more */
+const worth=(c,x)=>x.share?-Math.round(Math.max(0,S.cash)*x.share):x.won?Math.round(Math.max(x.won*pay(),x.own?(Mk().ownWorth?.()||0)*x.own:0)):0;
+function month(m){if(S.ended||T().pre)return;{const t=R();if(t.owe&&m>=t.owe.m){const n=t.owe.n;delete t.owe;S.cash-=n;Bk()?.line?.('etc',-n);Ci()?.owe?.();Ci()?.note('어려울 때 받은 돈을 갚은 날');toast(`친구에게 빌린 ${won(n)}을 갚았어요`)}}const t=R(),q=Ds().state().q,now=Mk().net(),p=pay(),busy=q.some(x=>/^tn/.test(x[1]));
  if(t.on&&m>=t.on.m&&!busy)return push('tnend');
  if(m%3===0){t.hist.push(Math.round(now));if(t.hist.length>9)t.hist.shift()}
  /* one story at a time; the other may begin once this one is told */
@@ -94,18 +96,20 @@ const flags=()=>{const t=R();return {...t.f,kept:!!t.win&&Mk().net()>=t.win.a*.5
 const optsOf=(c,f)=>c[2].map((o,i)=>[o,i]).filter(([o])=>!o[3]?.go||!['pub','cons'].includes(Ds().out()?.k)&&!(Ds().out()?.k==='pol'&&Ds().out().r>=1));
 function show(q){const t=R();
  if(q[1]==='tnbig'){const b=bigOf(q[2]);if(!b||t.on)return skip();const s=ui.tnS=sums(),p=chance(b,T().st.insight),pc=Math.round(p*100),owns=s.loan>0;
-  return modal(b[4],`${J('witness')}${face(b[3])}<p class="fi-lead">${esc(b[5])}</p><p class="small tn-odds">${b[8]}달 뒤에 ${b[7]}배가 될 확률 <b>${pc}%</b>. 안 되면 거의 다 잃어요.</p><div class="qk-opts">${opt(0,'통장의 3분의 1만 넣을게요‖check',won(s.third),s.third<100)}${opt(1,'통장에 있는 돈을 다 넣을게요‖bold',won(s.all),s.all<100)}${s.every>s.all*1.1?opt(2,owns?'주식도 팔고 집도 맡기고 다 넣을게요‖goal':'주식까지 팔아서 다 넣을게요‖goal',`${won(s.every)}${owns?` · 안 되면 빚 ${won(s.loan)}`:''}`):''}${opt(3,'이번에는 안 할게요‖ease')}</div>`,'<span hidden></span>')}
+  return modal(b[4],`${J('witness')}${face(b[3])}<p class="fi-lead">${esc(b[5])}</p><p class="small tn-odds">${b[8]}달 뒤에 ${b[7]}배가 될 확률 <b>${pc}%</b>. 안 되면 거의 다 잃어요.</p><div class="qk-opts">${opt(0,'통장의 3분의 1만 넣을게요‖check',won(s.third),s.third<100)}${opt(1,'통장에 있는 돈을 다 넣을게요‖bold',won(s.all),s.all<100)}${s.every>s.all*1.1?opt(2,owns?'주식도 팔고 집도 맡기고 다 넣을게요‖goal':'주식까지 팔아서 다 넣을게요‖goal',`${won(s.every)}${owns?` · 이 가운데 ${won(s.loan)}은 집 대출이에요`:''}`):''}${opt(3,'이번에는 안 할게요‖ease')}</div>`,'<span hidden></span>')}
  if(q[1]==='tnend'){const g=t.on,b=g&&bigOf(g.id);if(!b)return skip();Ds().state().q.shift();const ok=hash(seed(),'tne',g.id,g.m)<g.p,v=Math.round(g.a*(ok?b[7]:REST));t.on=null;line(v);const d=Mo().change(T().st,ok?{stress:-14,fame:3}:{stress:g.k===0?8:20,insight:5});Ci()?.note(ok?`${b[4]}에 건 돈이 ${b[7]}배가 된 날`:`${b[4]}에 건 돈을 잃은 날`);save();
-  return modal(b[4],`${J(ok?'verdict':'flip')}${quote(b[ok?9:10])}<p class="cr-result">${won(g.a)}이 ${won(v)}이 됐습니다.${!ok&&g.loan?` 집을 맡기고 빌린 ${won(g.loan)}은 빚으로 남았습니다.`:''}</p>${FX(d)}`,next())}
+  return modal(b[4],`${J(ok?'verdict':'flip')}${quote(b[ok?9:10])}<p class="cr-result">${won(g.a)}이 ${won(v)}이 됐습니다.${(n=>g.loan&&n>0?` 집 대출은 ${won(n)} 남아 있습니다.`:'')((T().w?.homes||[]).reduce((a,h)=>a+(h.d==='buy'?h.l:0),0))}</p>${FX(d)}`,next())}
  const c=chap();if(!c)return skip();const f=flags();
- modal(c[0],`${J('witness')}<p class="fi-lead">${esc(val(c[1],f))}</p><div class="qk-opts">${optsOf(c,f).map(([o,i])=>{const x=o[3]||{},n=x.share?-Math.round(Math.max(0,S.cash)*x.share):x.won?Math.round(x.won*pay()):0,l=c===LOW[0]&&i===0&&!wed()?'동생에게 말한다‖frank':pal(val(o[0],f));return opt(i,l,x.go?'지금 자리를 그만둬요':n<0?`${won(-n)}을 써요`:n?`${won(n)}이 들어와요`:'')}).join('')}</div>`,'<span hidden></span>')}
+ modal(c[0],`${J('witness')}<p class="fi-lead">${esc(val(c[1],f))}</p><div class="qk-opts">${optsOf(c,f).map(([o,i])=>{const x=o[3]||{},n=worth(c,x),l=c===LOW[0]&&i===0&&!wed()?'동생에게 말한다‖frank':pal(val(o[0],f));return opt(i,l,x.go?'지금 자리를 그만둬요':n<0?`${won(-n)}을 써요`:n?x.f==='owe'?`${won(n)}을 빌려요 · 2년 뒤에 갚아요`:`${won(n)}이 들어와요`:'')}).join('')}</div>`,'<span hidden></span>')}
 function pick(i){const q=Ds().state().q[0],t=R();if(!/^tn/.test(q?.[1]||''))return;
  if(q[1]==='tnbig'){const b=bigOf(q[2]),s=ui.tnS||sums();Ds().state().q.shift();if(i===3){const d=Mo().change(T().st,{stress:-3,insight:2});save();return modal(b[4],`${J('echo')}${quote('명함만 받아 서랍에 넣었습니다. 몇 달 뒤 그 이름을 뉴스에서 찾아보게 될 것 같습니다.')}${FX(d)}`,next())}
   const a=[s.third,s.all,s.every][i];if(!(a>=100)||i<2&&a>Mk().have()){save();return Ds().next()}
   if(i===2)for(const id of shares()){const g=root.VerdictBourse.net1(id,.98);delete T().w.co[id];S.cash+=g}
-  t.on={id:b[0],a,k:i,p:chance(b,T().st.insight),m:T().m+b[8],loan:i===2?s.loan:0};line(-a);const d=Mo().change(T().st,{stress:[3,8,14][i]});save();
+  t.on={id:b[0],a,k:i,p:chance(b,T().st.insight),m:T().m+b[8],loan:i===2?s.loan:0};
+  /* what is lent on a house stands against that house, not in the overdraft: it is not sold before the answer is known */
+  if(i===2&&s.loan>0){let left=s.loan;const L=T().w.homes.filter(h=>h.d==='buy'&&!h.up).sort((x,y)=>Mk().equityOf(y)-Mk().equityOf(x));for(const h of L){const n=Math.min(left,Math.round(Mk().equityOf(h)*.4)+1);h.l+=n;left-=n;S.cash+=n;Bk()?.line?.('loan',n);if(left<=0)break}}line(-a);const d=Mo().change(T().st,{stress:[3,8,14][i]});save();
   return modal(b[4],`${J('order')}${quote(['계약서에 이름을 쓰는 데 3초가 걸렸습니다. 나오면서 계산기를 한 번 더 두드려 봤습니다.','통장에 0이 하나만 남았습니다. 돌아오는 길에 버스비를 내면서 그걸 알았습니다.','도장을 여섯 번 찍었습니다. 마지막 도장은 집 서류였습니다. 손에 묻은 인주가 저녁까지 안 지워졌습니다.'][i])}<p class="small">${b[8]}달 뒤에 결과가 나와요.</p>${FX(d)}`,next())}
- const c=chap(),o=c?.[2][i],low=q[1]==='tnlow';if(!o)return;const f=flags(),x=o[3]||{},w=low?t.low:t.win,n=x.share?-Math.round(Math.max(0,S.cash)*x.share):x.won?Math.round(x.won*pay()):0;
+ const c=chap(),o=c?.[2][i],low=q[1]==='tnlow';if(!o)return;const f=flags(),x=o[3]||{},w=low?t.low:t.win,n=worth(c,x);if(x.own&&T().w){T().w.own=[];T().w.on={}}if(x.f==='owe')t.owe={m:T().m+24,n};
  let say=pal(val(o[1],f));if(low&&w.s===0&&i===0&&!wed())say='동생이 한참 말이 없다가 물었습니다. “밥은 먹었어?” 그날 저녁 동생이 라면 두 개를 들고 왔습니다.';
  Ds().state().q.shift();if(n){S.cash+=n;Bk()?.line?.('etc',n);Ci()?.owe?.()}if(x.f)t.f[x.f]=1;w.s++;if(w.s>=(low?LOW:WIN).length){if(low)t.low=null;else t.win=null}
  const d=Mo().change(T().st,o[2]);Ci()?.note(c[0]==='내일도 출근할까'?String(val(o[0],f)).replace(/‖.*$/,'')+'고 정한 날':c[0]);if(x.go)Ds().go(x.go);save();modal(c[0],`${J(x.go?'season':'echo')}${quote(say)}${FX(d)}`,next())}

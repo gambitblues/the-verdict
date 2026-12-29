@@ -77,6 +77,9 @@ function pick(i){const id=ui.hd,s=SC[id],o=s?.o[i],m=hm();if(!o)return;const z=o
 function term(){const m=T()?.hm;if(!m||!pre()||T().pre.hs||!(m.debt>0))return;m.had=1;const [d,o]=strain(m.debt);Pa()?.nudge?.(-d,-o,0)}
 function pop(){const t=T(),m=t?.hm;if(!m||!pre()||t.pre.hs||m.at===t.pre.t)return false;const n=t.pre.t,h=m.hd||{},id=!h.night&&m.debt>=250&&n>=2&&n<10&&Pa()?.dadHere()?'night':!h.light&&m.debt>=450&&n>=4&&n<12?'light':null;if(!id)return false;m.at=n;save();scene(id);return true}
 function month(){const t=T(),m=t?.hm;if(!m||pre()||S.ended)return;if(m.debt>0&&!m.loan){m.loan={n:Math.round(m.debt*GROWN),m:t.m};m.had=1;m.debt=0}
+ /* what I borrowed myself before the first pay: nine years for the tuition, five for the first home together (prologue.js) */
+ if(!m.own){m.own=[];if(t.f.tuition)m.own.push([9,108]);if(t.f.nest)m.own.push([35,60])}
+ for(const o of m.own)if(o[1]>0){o[1]--;S.cash-=o[0];Bk()?.line?.('loan',-o[0]);if(!o[1])Ci()?.note(o[0]===9?'학자금 대출을 다 갚은 날':'첫 집 대출을 다 갚은 날')}if(m.own.some(o=>o[1]>0))Ci()?.owe?.();
  const L=m.loan;if(L&&!L.end&&!L.pay&&t.k?.momGone)L.end='gone';if(L&&!L.end){const was=!!L.pay,a=step(L,t.m);if(a){S.cash-=a;Bk()?.line?.('give',-a);Ci()?.owe?.()}else{const [d,o]=strain(L.n/GROWN);Pa()?.nudge?.(-d/6,-o/6,0)}if(was&&L.end){Ci()?.note('부모님 빚을 다 갚은 날');Pa()?.nudge?.(3,3,8);toast('부모님 빚을 다 갚았어요. 엄마가 ‘완납’ 종이 사진을 보냈어요')}}
  const q=Ds().state().q;if(q.some(q=>/^hd/.test(q[1])))return;const c=t.k?.child,id=due({r:rel(),m:t.m,L,vow:m.vow,hd:m.hd,had:m.had,mom:!t.k?.momGone,kid:c?(t.m-(c.m??t.m))/12:0});if(id)q.push(['c','hd',id])}
 function show(q){const id=q[1]==='mtdebt'?(hm().loan?hm().vow?'vow':'ask':null):q[2];if(!SC[id]||/^(vow|ask|shop)$/.test(id)&&!left()){Ds().state().q.shift();save();return Ds().next()}scene(id)}

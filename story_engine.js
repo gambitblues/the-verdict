@@ -68,7 +68,7 @@ const StoryEngine = (()=>{
   const a=prev?.who?.[0]||(!criminal&&lifeActorId&&people[lifeActorId]?lifeActorId:null)||makeNPC(criminal?'피고인':'원고');
   const b=makeNPC(criminal?'피해자':'피고');
   const pa=people[a],pb=people[b];
-  if(bp.key==='murder'){pb.alive=false;pb.deathWeek=week;pb.careerAtDeath=pb.career;}
+  if(bp.key==='murder'&&!/미수/.test(bp.tag||'')){pb.alive=false;pb.deathWeek=week;pb.careerAtDeath=pb.career;}
   const actual=pick(['다툼의 핵심 행위가 있었다','핵심 행위는 있었지만 주장된 범위가 다르다','현재 주장과 다른 경위가 있었다'],r);
   const truthKind=['substantial','partial','contradicted'][between(0,2,r)];
   const agency=criminal?{name:`${loc.split(' ')[0]} 수사팀`,detective:makeNPC('담당 수사관'),skill:between(37,93,r),workload:between(15,90,r),integrity:between(60,98,r)}:null;

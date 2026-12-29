@@ -17,7 +17,7 @@ const lawOf=(kind,law)=>kind==='c'?{charge:{name:law[0],law:law[1],min:law[2],ma
 /* offences whose victim is nobody who could stand at the door later: an animal, a paper, an office, a child */
 const nobody=(kind,law)=>kind==='c'&&/동물|위조|비밀|약사법|의료법|업무방해|배임수재|개인정보|아동복지/.test(law[0]);
 const stub=([id,kind,category,title,hook,law,o])=>({id,short:true,logline:hook,summary:hook,since:o.y||0,sex:who(kind,o),profile:ages(o),...lawOf(kind,law),...(kind==='c'?o.part?{partial:true}:{reasonAcquits:true}:{}),...(nobody(kind,law)?{victimless:true}:{})});
-const KEY=[[/횡령|배임/,'embezzle'],[/뇌물|비밀누설/,'bribe'],[/개인정보/,'privacy'],[/강간|추행|촬영|허위영상|간음|성매매/,'sexual'],[/스토킹/,'stalking'],[/살인/,'murder'],[/과실|교통|동물/,'accident'],[/상해|폭행|감금|아동/,'assault'],[/방화/,'fire'],[/업무방해/,'defamation'],[/./,'fraud']];
+const KEY=[[/횡령|배임/,'embezzle'],[/뇌물|비밀누설/,'bribe'],[/개인정보/,'privacy'],[/강간|추행|촬영|허위영상|간음|성매매/,'sexual'],[/스토킹/,'stalking'],[/살인미수/,'assault'],[/살인/,'murder'],[/과실|교통|동물/,'accident'],[/상해|폭행|감금|아동/,'assault'],[/방화/,'fire'],[/업무방해/,'defamation'],[/./,'fraud']];
 const type=([id,kind,category,title,hook,law])=>{const crim=kind==='c',big=crim&&(law[4]||law[3]>=10);return {id,category,baseKey:crim?KEY.find(([re])=>re.test(law[0]))[1]:'contract',kind:crim?'criminal':'civil',tag:crim?law[0].replace(/^성폭력처벌법위반\((.+)\)$/,'$1'):'민사',icon:'⚖️',importance:big?law[4]?5:4:3,
  legal:crim?`${law[0]} (${law[1]})`:`민사 청구 (${law[0]})`,title,premise:hook,trigger:hook,motive:'법정에서 가려야 할 사정',relationship:'당사자',incident:{cause:hook,action:title,aftermath:'재판이 열렸다'},
  evidence:['첫 자료','다음 자료','증언'].map(t=>({title:t,proves:'법정에서 확인할 자료',limitation:'다른 기록과 함께 봐야 합니다'})),questions:['그날 무엇을 보았는지 묻는다','무엇이 갈리는지 본다','기록끼리 맞는지 본다'],causalTags:[category,crim?law[0]:'민사','짧은 기록']}};
