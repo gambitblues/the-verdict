@@ -145,7 +145,7 @@ try{
  assert.equal(B.bad.length,0,B.bad.length+' order problems');
  /* a short record holds only a paper or two back: they can be asked for at the first hearing */
  assert.deepEqual(B.shut,[]);
- assert.equal(B.trials,60*SEEDS+150*Math.min(8,SEEDS));
+ assert.equal(B.trials,60*SEEDS+167*Math.min(8,SEEDS));
  const ratio=B.meaningful/B.hearings,own=B.ownIssued/B.issued;
  console.log(`  ✓ B ${B.trials} trials · ${B.hearings} hearings with orders open · case-specific choice available ${(ratio*100).toFixed(1)}% · orders given ${B.issued}, from the case's own nodes ${(own*100).toFixed(1)}%`);
  console.log(`    hearings reached ${JSON.stringify(B.lastDays)} · results ${JSON.stringify(B.kinds)} · 석명 ${JSON.stringify(B.exp)}`);
