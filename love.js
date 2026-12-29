@@ -174,7 +174,7 @@ function answer(k,i){const q=top(k),l=L(),D=root.VerdictDestiny;if(!q)return;shi
  if(k==='lvgone'){const ok=i!==1&&hash(seed(),'gn',mon())<goneP(i);if(!ok)return part();l.v=38;l.cut=0;seenNow();d=change({stress:6,heart:3});t=fill(i?'문 앞에 둔 편지가 이틀 뒤에 돌아왔습니다. 맞춤법 세 군데가 빨갛게 고쳐져 있고 맨 밑에 ‘토요일에 와요.’라고 적혀 있었습니다.':'법복을 입은 채로 찾아가자 {N|이} 문을 열고 나를 보더니 웃음을 터뜨렸습니다. “들어와요. 법복은 벗고요. 무서우니까.”',l.id)}
  save();modal(nameOf(l.id),`${J('echo')}${quote(t)}${FX(d)}`,nxt())}
 /* before the robe: four seasons without an evening together and it is over */
-function term(did){const t=T(),f=t.f;if(!f.lover||f.married||!pre())return null;const p=t.pre;if((did||[]).some(x=>x==='date')||p.gave===p.t-1){p.quiet=0;return null}p.quiet=(p.quiet||0)+1;const id=f.lover;if(p.quiet<4)return null;p.quiet=0;f.lover=null;f.love=0;(t.lh??=[]).push([id,'이별',-1,'']);const d=change({stress:14});return modal(nameOf(id),`${J('flip')}${face(id)}${quote(fill('{N}의 마지막 문자에는 ‘시험 끝나면 만나자는 말만 네 번 들었어.’라고 적혀 있었습니다. 내가 네 번이나 그 말을 했는지 몰랐습니다.',id))}${FX(d)}`,btn('hubGo','휴대폰을 내려놓는다 ▶'))||true}
+function term(did){const t=T(),f=t.f;if(!f.lover||f.married||!pre())return null;const p=t.pre;if((did||[]).some(x=>x==='date')||p.gave===p.t-1){p.quiet=0;return null}p.quiet=(p.quiet||0)+1;const id=f.lover;if(p.quiet<4)return null;p.quiet=0;f.lover=null;f.love=0;if(t.hm?.f?.id===id)t.hm.f.st='end';(t.lh??=[]).push([id,'이별',-1,'']);const d=change({stress:14});return modal(nameOf(id),`${J('flip')}${face(id)}${quote(fill('{N}의 마지막 문자에는 ‘시험 끝나면 만나자는 말만 네 번 들었어.’라고 적혀 있었습니다. 내가 네 번이나 그 말을 했는지 몰랐습니다.',id))}${FX(d)}`,btn('hubGo','휴대폰을 내려놓는다 ▶'))||true}
 /* an evening at home counts */
 const touch=()=>{const l=L();if(l&&wed(l)){l.v=cap(l.v+3,0,100);l.last=mon()}};
 const before=clicker;
