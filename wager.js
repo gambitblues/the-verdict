@@ -83,6 +83,8 @@ const NEXT=[
  ['judge',2031,0,'사람 판사 대 기계 판사','판사 셋과 기계가 같은 사건 백 건을 각각 판결합니다. 방송국에서 결과를 촬영하러 왔습니다.‖어느 쪽이 실제 판결을 더 많이 맞힐까요?',[['사람이 더 맞힌다',5],['기계가 더 맞힌다',5]],'사회자가 봉투를 열어 결과를 읽었습니다. “{A}.” 방청객들은 이긴 쪽보다 진 쪽에 더 오래 박수를 보냈습니다.','연습 때 나온 결과는 ‘{A}’였다고 한다'],
  ['mars',2039,0,'화성에 사람이 내린다','사람을 태운 우주선이 화성에 착륙하기까지 7분 남았습니다. 착륙하는 7분 동안은 지구와 통신이 끊깁니다.‖우주선이 무사히 착륙할까요?',[['무사히 내린다',6],['미뤄진다',4]],'7분 뒤 통신이 다시 연결되자 화면에 착륙 결과가 떴습니다. ‘{A}.’ 다들 자리에서 일어나 화면을 보고 있었습니다.','관제실 직원이 내기에서 ‘{A}’ 쪽을 골랐다'],
  ['uni',2036,0,'남북이 한 팀으로','남북한 선수가 한 팀을 이뤄 탁구 결승에 올랐습니다. 같은 유니폼을 입은 두 선수는 말투가 다릅니다.‖남북한 팀이 어떤 메달을 딸까요?',[['금메달',4],['은메달',6]],'남북한 팀이 딴 메달은 {A}이었습니다. 시상대에서 둘이 키를 맞추려고 한 명이 까치발을 들었습니다.','함께 연습한 선수는 {A}이라고 예상한다'],
+ ['moon',2032,0,'달에 닿은 한국 우주선','한국이 만든 착륙선이 달 앞까지 갔습니다. 법원 구내식당 텔레비전 앞에 사람들이 식판을 들고 서 있습니다.‖착륙선이 달에 무사히 내릴까요?',[['무사히 내린다',6],['넘어진다',4]],'화면에 자막이 떴습니다. ‘{A}.’ 식판을 든 사람들이 한참 자리에 앉지 않았습니다.','방송에 나온 연구원은 ‘{A}’ 쪽에 고개를 끄덕였다'],
+ ['cafe',2043,0,'마지막 종이 신문','백 년 넘은 신문사가 내일부터 종이 신문을 찍지 않습니다. 실무관들이 마지막 신문 1면을 맞혀 보자고 합니다.‖마지막 1면에는 무엇이 실릴까요?',[['창간호 사진',5],['빈 종이',5]],'새벽에 배달된 마지막 1면은 {A}였습니다. 법원 매점에 있던 신문은 아홉 시 전에 다 팔렸습니다.','신문사 앞 인쇄소 직원은 {A}라고 했다'],
  ['whale',2033,7,'동해에 돌아온 고래','울산 앞바다에서 어미 고래와 새끼 고래가 발견됐답니다.‖올해 동해에서 고래가 몇 마리 보일까요?',[['열 마리 아래',5],['열 마리 넘게',5]],'연구선이 돌아와 발표한 고래 수는 {A}였습니다. 신문 1면에 고래 꼬리 사진이 실렸습니다.','선장이 내기에서 {A} 쪽을 고르는 걸 봤다']];
 /* somebody unknown: [id, year, who, what is known, price, how it goes (P: fixed star/ok/none), months, the good news, a card, money back ×, fx] */
 const PATRON=[
@@ -117,8 +119,9 @@ function later(seed,id,year,insight=50){const n=NEXT.find(x=>x[0]===id),sum=n[5]
 const put=(t,a)=>t.replace(/\{A\}(였|이었)/g,(_,j)=>a+(/[가-힣]$/.test(a)&&(a.charCodeAt(a.length-1)-0xAC00)%28>0?'이었':'였')).replace(/\{A\}/g,a);
 const past=id=>{const p=PAST.find(x=>x[0]===id);return p&&{id,year:p[1],field:p[3],title:p[4],talk:p[5],ans:p[6],win:p[7],seen:p[8]}};
 /* what may come up now. In youth a half-year holds its events; on the bench the card comes in its own month (0–11, m = null for youth) */
+const MON={ks:9,cl:4,oly:6,wc:5,kwc:5,pres:2,nobel:9};   // the month such a thing happens in (0 = January)
 function pool(year,half,seen=[],m=null){const y=Math.floor(year),L=[];for(const p of PAST)if(p[1]===y&&(m===null?half===2||(p[2]>=9?1:0)===half:p[2]===m+1)&&!seen.includes(p[0]))L.push(['bet',p[0]]);
- if(m===null||m%2===0)for(const n of NEXT)if(y>=n[1]&&(n[2]?(y-n[1])%n[2]===0:y<n[1]+3)&&!seen.includes(n[2]?n[0]+y:n[0]))L.push(['bet',n[0]]);
+ for(const n of NEXT)if((m===null||(MON[n[0]]??-1)===m||MON[n[0]]===undefined&&m%2===0)&&y>=n[1]&&(n[2]?(y-n[1])%n[2]===0:y<n[1]+3)&&!seen.includes(n[2]?n[0]+y:n[0]))L.push(['bet',n[0]]);
  for(const p of PATRON)if(y>=p[1]&&y<p[1]+3&&!seen.includes(p[0]))L.push(['pat',p[0]]);return L}
 /* stakes: a meal, a proper bet, a lot. For a judge the last one is no longer a pastime (형법 246조: 일시오락 정도에 불과한 경우는 예외) */
 const STAKE=(year,robe)=>robe?[5,30,150].map(n=>Math.round(n*Math.pow(1.025,year-2026))):[2,8,25];
@@ -134,7 +137,7 @@ const done=()=>`<button class="btn primary full" data-action="hubGo">${pre()?'�
 /* called when a month or a term has just begun and nothing else asks for attention */
 function pop(){const t=T();if(!t||S.ended||false)return false;const g=G(),p=pre();if(!p&&!root.VerdictRun.on())return false;const n=now(),y=Mk().year(),Y=Math.floor(y);if(g.pre!==!!p){g.pre=!!p;g.at=p?n-1:n-3}
  const mth=p?null:(n+2)%12,half=p?p.t%2:0,L=pool(y+1e-6,half,g.seen,mth);if(!L.length)return false;const bets=L.filter(x=>x[0]==='bet'),pats=L.filter(x=>x[0]==='pat'),real=bets.filter(x=>PAST.some(e=>e[0]===x[1]));
- /* a year never goes by without one */ const none=g.yr!==Y,late=p?half!==0:mth>=9||real.length&&!PAST.some(e=>e[1]===Y&&e[2]>mth+1),roll=hash(seed(),'pop',n,!!p);if(!(none&&late)&&(n-g.at<(p?1:3)||roll>(real.length?.86:p?.5:.12)))return false;
+ /* a year never goes by without one */ const none=g.yr!==Y,late=p?half!==0:mth>=9||bets.some(x=>MON[x[1]]===mth)||real.length&&!PAST.some(e=>e[1]===Y&&e[2]>mth+1),roll=hash(seed(),'pop',n,!!p);if(!(none&&late)&&(n-g.at<(p?1:3)||roll>(real.length?.86:p?.5:.12)))return false;
  const pool_=real.length?real:bets.length?bets:pats,from=pats.length&&!(none&&late&&bets.length)&&hash(seed(),'kind',n)<.2?pats:pool_,[k,id]=from[Math.floor(hash(seed(),'pick',n)*from.length)];
  g.at=n;if(k==='bet')g.yr=Y;const nx=NEXT.find(x=>x[0]===id);g.seen.push(k==='bet'&&nx?.[2]?id+Y:id);g.seen=g.seen.slice(-140);ui.wg={k,id,y:Y};save();k==='bet'?bet():patron();return true}
 const stamp=t=>`<span class="wg-once">${t}</span>`;
@@ -146,7 +149,7 @@ function play(k){const b=cur(),x=ui.wg,robe=!pre(),a=STAKE(Mk().year(),robe)[k];
 function pass(){const b=cur(),k=ui.wg?.k;ui.wg=null;save();if(k==='pat'||!b)return root.VerdictMonth.hub();modal(b.title,`${J('echo')}<div class="wg-res"><small>결과</small><b>${esc(b.ans[b.win][0])}</b></div>${quote(b.seen)}<p class="small">이번 내기에는 돈을 걸지 않았어요.</p>`,done())}
 function patron(){const p=PATRON.find(x=>x[0]===ui.wg?.id);if(!p)return;const robe=!pre(),c=cost(p),H=heard(seed(),p[0],T().st.insight);modal(p[2],`${J('witness')}<div class="wg-top pat"><b>후원</b><span>아직 이름이 알려지지 않은 사람</span>${stamp('지금 한 번뿐')}</div><p class="fi-lead">${esc(p[3])}</p><ul class="ci-list">${H.map(h=>`<li><span>${esc(h)}</span></li>`).join('')}</ul>${robe&&H.length<3?'':''}`,`<div class="t4-stack"><button class="btn primary full" data-action="wgHelp" ${Mk().have()<c?'disabled':''}>${won(c)} 보탠다‖care ▶</button><button class="qk-close" data-action="wgPass">악수만 하고 온다‖hide</button></div>`)}
 const cost=p=>p[5]?p[4]:Mk().price('give',p[4],Mk().year());
-function help(){const p=PATRON.find(x=>x[0]===ui.wg?.id),c=p&&cost(p);if(!p||Mk().have()<c)return;ui.wg=null;Mk().pay(c);const g=G(),y=Mk().year();g.pat.push([p[0],c,y+(p[6]?p[6]/2:2.5+hash(seed(),'due',p[0])*5)]);const d=Mo().change(T().st,{heart:3,stress:-4});save();modal(p[2],`${J('order')}${quote('후원금 봉투를 받은 사람이 두 번 고개를 숙여 인사했습니다. 내 이름을 묻더니 수첩 첫 장에 적었습니다.')}${FX(d)}`,done())}
+function help(){const p=PATRON.find(x=>x[0]===ui.wg?.id),c=p&&cost(p);if(!p||Mk().have()<c)return;ui.wg=null;Mk().pay(c);const g=G(),y=Mk().year();g.pat.push([p[0],c,Math.min(y+(p[6]?p[6]/2:2.5+hash(seed(),'due',p[0])*5),Math.max(y+.5,2051))]);const d=Mo().change(T().st,{heart:3,stress:-4});save();modal(p[2],`${J('order')}${quote('후원금 봉투를 받은 사람이 두 번 고개를 숙여 인사했습니다. 내 이름을 묻더니 수첩 첫 장에 적었습니다.')}${FX(d)}`,done())}
 /* years later (from circle.js, once a month) */
 function month(){const g=T().g;if(!g)return;const y=Mk().year(),q=root.VerdictDestiny.state().q;const i=g.pat.findIndex(x=>!x[3]&&y>=x[2]);if(i>=0){g.pat[i][3]=1;q.push(['c','wgback',g.pat[i][0]])}}
 const found=id=>G().pat.find(x=>x[0]===id);

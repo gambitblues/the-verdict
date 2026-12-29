@@ -25,7 +25,7 @@ try{
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
  const r=await page.evaluate(()=>{
-  const D=window.VerdictDocket,db=S.realtimeInbox,P=CasePackEngine.pool(S),N=P.length,title=id=>P.find(x=>x.a.id===id)?.a.title;
+  const D=window.VerdictDocket,db=S.realtimeInbox,P=CasePackEngine.pool(S).filter(x=>VerdictEra.sinceYear(x.a)<=year()),N=P.length,title=id=>P.find(x=>x.a.id===id)?.a.title;
   const arch=c=>c.contentPack?.archetypeId,mine=()=>CASES.filter(c=>arch(c));
   const out={rounds:0,fresh:0,reused:0,problems:[]};
   db.offers=[];let k=0;

@@ -89,11 +89,12 @@ const C={
  loan:{w:'bench',n:'내 이름으로 된 빚',k:'law',a:['은행에서 독촉장이 왔습니다. 6천만 원. 빌린 적이 없습니다. 서류에 내 주민등록증이 붙어 있습니다. 사진은 다른 사람입니다. 석 달 전 잃어버린 지갑이 떠오릅니다.',
    ['서류를 한 장씩 뜯어본다','law',46,'도장이 찍힌 날 나는 법정에 있었습니다. 재판 기록에 오후 2시 10분이라고 적혀 있습니다. 대출 상담도 오후 2시 10분이었습니다.','서류는 완벽했습니다. 나보다 나 같은 사람이 썼습니다. 은행원이 말했습니다. “본인 확인 다 하셨는데요.”'],
    ['상담한 직원을 만난다','insight',46,'직원이 볼펜을 세 번 떨어뜨렸습니다. “그분이… 자주 오시는 분이라서요.” 자주 온다는 그 사람을 직원은 이름으로 불렀습니다.','직원은 지난주에 그만뒀답니다. 의자가 아직 따뜻해 보였습니다.'],
-   ['다른 데도 빌렸는지 다 조회한다','insight',42,'네 군데 더 있었습니다. 다섯째는 오늘 오후에 나갈 예정이었습니다. 40분 남기고 막았습니다.','조회하는 사이에 다섯째가 나갔습니다. 9천이 됐습니다.']],
+   ['다른 데도 빌렸는지 밤새 다 조회한다','body',42,'네 군데 더 있었습니다. 다섯째는 오늘 오후에 나갈 예정이었습니다. 40분 남기고 막았습니다.','조회하는 사이에 다섯째가 나갔습니다. 9천이 됐습니다.']],
   b:[['범인을 알았습니다. 사촌입니다. 명절에 내 지갑을 주워 준 사람입니다. 이모가 전화해서 울기만 합니다.','월급이 압류됐습니다. 그리고 범인을 알았습니다. 사촌입니다. 이모가 문 앞에 앉아 있습니다. “한 번만.”'],
    ['고소한다','law',48,'사촌은 다 인정했습니다. 도박이었습니다. 이모는 석 달 동안 전화를 안 받았습니다. 넉 달째에 반찬이 왔습니다.','가족끼리라 봐주자는 말이 온 집안에서 왔습니다. 고소장은 석 달을 돌다가 흐지부지됐습니다. 빚은 흐지부지되지 않았습니다.'],
    ['사촌을 직접 만난다','heart',50,'PC방 구석에서 자고 있었습니다. 밥을 먹였습니다. 세 그릇째에 말했습니다. “나 치료받고 싶어.” 자수도 자기 발로 했습니다.','미안하다고 했습니다. 울면서요. 이튿날 내 이름으로 대출이 하나 더 나갔습니다.'],
    ['내가 갚는다',2600,'이모가 큰절을 하려고 해서 같이 무릎을 꿇었습니다. 끝난 줄 알았습니다. 사촌은 고맙다는 문자에 마침표를 안 찍었습니다.']],
+  paid:['내가 갚은 돈은 돌아오지 않았습니다. 사촌은 소식이 없습니다. 이모는 해마다 만 원씩 보냅니다. 받을 때마다 받았다고 전화합니다.',{heart:6,stress:7},0],
   end:[['신용이 돌아오는 데 5년 걸렸습니다. 명절에는 근무를 섰습니다. 돈보다 식탁이 없어진 게 컸습니다.',{heart:-5,law:-2,stress:17},-2400],
    ['은행이 절반을 물었습니다. 사촌은 소식이 없습니다. 이모는 해마다 만 원씩 보냅니다. 받을 때마다 받았다고 전화합니다.',{law:6,heart:6,stress:7},-700],
    ['빚은 전부 무효가 됐습니다. 사촌은 치료를 마치고 택배 일을 합니다. 우리 집에 오는 날은 문 앞에서 이름을 크게 말합니다. 자기 이름을요.',{law:12,heart:9,stress:-7},0]]},
@@ -135,12 +136,12 @@ function due(cr,time){const pre=time.pre!==undefined,now=pre?time.pre:time.m,c=c
  const p=cr.plan.find(p=>!cr.done.some(d=>d.id===p.id)&&(pre?p.pre!==undefined&&now>=p.pre:p.m!==undefined&&now>=p.m));if(!p||!pre&&time.left<14)return null;
  if(C[p.id].y&&time.year<C[p.id].y){p.id=ID.filter(id=>C[id].w==='bench'&&!C[id].y&&!cr.plan.some(q=>q.id===id))[0]}return [p.id,0]}
 /* the scene. s 0 a · 1 b · 2 end */
-function sceneOf(cr,q){const c=C[q[0]];if(q[1]===0)return {title:c.n,text:c.a[0],a:c.a.slice(1)};if(q[1]===1)return {title:c.n,text:c.b[0][cr.cur.v?0:1],a:c.b.slice(1)};const v=cr.cur.v,e=c.end[v];return {title:c.n,text:e[0],end:v}}
+function sceneOf(cr,q){const c=C[q[0]];if(q[1]===0)return {title:c.n,text:c.a[0],a:c.a.slice(1)};if(q[1]===1)return {title:c.n,text:c.b[0][cr.cur.v?0:1],a:c.b.slice(1)};const v=cr.cur.v,e=cr.cur.paid&&c.paid||c.end[v];return {title:c.n,text:e[0],end:v}}
 const oddsOf=(st,w)=>typeof w[1]==='number'?1:chance(st,w[1],w[2]);
 /* takes a way; r = 0..1. Returns what is read and paid; the end gives its effects */
-function take(cr,q,i,st,r,now,pre){const c=C[q[0]];if(q[1]===2){const v=cr.cur.v,[text,fx,won]=c.end[v];cr.done.push({id:q[0],v});cr.cur=null;return {text,fx,won,end:v,k:c.k,title:c.n,top:v===2?3:v===1?1:0}}
+function take(cr,q,i,st,r,now,pre){const c=C[q[0]];if(q[1]===2){const v=cr.cur.v,[text,fx,won]=cr.cur.paid&&c.paid||c.end[v];cr.done.push({id:q[0],v});cr.cur=null;return {text,fx,won,end:v,k:c.k,title:c.n,top:v===2?3:v===1?1:0}}
  const w=(q[1]?c.b:c.a)[i+1];if(!w)return null;const sure=typeof w[1]==='number',ok=sure||r<oddsOf(st,w);
- if(q[1]===0)cr.cur={id:q[0],s:1,v:ok?1:0,at:now,pre};else{const was=cr.cur.v;cr.cur={...cr.cur,s:2,at:now,v:sure?1:ok?was+1:was?1:0}}
+ if(q[1]===0)cr.cur={id:q[0],s:1,v:ok?1:0,at:now,pre};else{const was=cr.cur.v;cr.cur={...cr.cur,s:2,at:now,v:sure?1:ok?was+1:was?1:0,...(sure&&w[1]?{paid:1}:{})}}
  return {text:sure?w[2]:ok?w[3]:w[4],ok,sure,won:sure?-w[1]:0,fx:ok?sure?{stress:6}:{[w[1]]:6,stress:4}:{stress:12},title:c.n}}
 const blank=(seed,youth)=>({seed,plan:plan(seed,youth),cur:null,done:[]});
 const api={C,ID,chance,plan,GAP,due,sceneOf,oddsOf,take,blank,hash};
@@ -161,7 +162,7 @@ function show(){const c=R(),q=c.q;if(!q){Mo().hub();return}const s=sceneOf(c,q),
 function pay(n){const t=T();if(!n)return;if(pre())t.won=Math.max(0,(t.won||0)+n);else{S.cash+=n;Ci()?.owe?.()}}
 function pick(i){const t=T(),c=R(),q=c.q;if(!q||q[1]===2)return;const r=take(c,q,i,t.st,hash(c.seed,'r',q[0],q[1]),now(),!!pre());if(!r)return;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.4);save();
  modal(r.title,`${J(r.ok?'order':'flip')}<p class="cs-mark ${r.ok?'ok':'no'}">${r.sure?'잃은 게 있습니다':r.ok?'통했습니다':'안 통했습니다'}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${won(-r.won)}을 썼어요.</p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p><p class="se-note">아직 끝나지 않았어요</p>`,on())}
-function ending(){const t=T(),c=R(),q=c.q,r=take(c,q);c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.5),[n,col]=Mo().STAT[r.k],up=r.top?root.VerdictGrowth?.lift(r.k,r.top):0;if(!pre()&&Ci())Ci().note(`${r.title}, 그 뒤`);save();
+function ending(){const t=T(),c=R(),q=c.q,r=take(c,q);if(/엄마뿐이/.test(r.text)&&!pre())r.text=Ci()?.athome(r.text)??r.text;c.q=null;pay(r.won);const d=Mo().change(t.st,r.fx,.5),[n,col]=Mo().STAT[r.k],up=r.top?root.VerdictGrowth?.lift(r.k,r.top):0;if(!pre()&&Ci())Ci().note(`${r.title}, 그 뒤`);save();
  modal(r.title,`${J(r.end===2?'season':'echo')}<div class="cs-top"><b>${STAGE[2]}</b><span><i class="on"></i><i class="on"></i><i class="on"></i></span></div><p class="cs-end e${r.end}">${WORD[r.end]}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(r.text)}</blockquote>${r.won?`<p class="small">${r.won<0?`모두 ${won(-r.won)}이 나갔어요.`:`${won(r.won)}을 받았어요.`}</p>`:''}${up?`<p class="gr-lift" style="--c:${col}">${n} 한도 <b>+${up}</b></p>`:''}<p class="mo-fx">${Mo().FXhtml(d)}</p>`,on())}
 const lines=()=>(S.turn?.cr?.done||[]).map(d=>`${C[d.id].n} · ${WORD[d.v]}`);
 const before=clicker;

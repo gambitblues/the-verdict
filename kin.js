@@ -108,7 +108,7 @@ const SC=[
  ['inlaw','love',[60,478],'wed','{N}의 삼촌이 건 전화','{N}의 삼촌이 처음으로 내게 전화해 가게 소송 얘기를 꺼냅니다. 내가 판사라서 물어볼 게 있답니다.‖어느 재판부가 맡아야 우리한테 유리해요?',
   ['그건 말씀드릴 수 없어요‖rule',0,{law:4,stress:4},'대답을 거절했더니 명절에 삼촌이 내게서 멀리 떨어져 앉았습니다. {N|이} 내 접시에 갈비를 하나 더 올려 줬습니다.',{lv:3}],
   ['아는 변호사 번호만 드릴게요‖care',0,{heart:3},'삼촌은 소개받은 변호사에게 사건을 맡겼습니다. 1년간 소송을 벌인 끝에 절반쯤 이겼습니다. 삼촌이 보내 온 과일을 돌려보내느라 애를 먹었습니다.',{lv:5}],
-  ['재판부 얘기 조금만 해 드릴게요‖bold',0,{stress:7},'재판부 얘기를 조금 해 드렸더니 삼촌이 내 말을 온 집안에 퍼뜨렸습니다.',{lv:6,seed:'call'}]],
+  ['재판부 얘기 조금만 해 드릴게요‖bold',0,{stress:7},'재판부 얘기를 조금 해 드렸더니 삼촌이 내 말을 온 집안에 퍼뜨렸습니다.',{lv:6,seed:'call',as:'kin:court'}]],
  ['career2','love',[50,420],'wed','{N}의 새 일자리','{N}에게 먼 도시에서 평생 기다려 온 일자리 제안이 왔습니다. 가면 주말에만 만날 수 있어 {N|이} 안 가도 된다고 하지만 가고 싶은 눈치입니다.‖나 그 도시로 일하러 가도 될까?',
   ['응, 꼭 가 봐‖care',120,{heart:6,stress:7},'가라고 한 뒤로 일요일 저녁마다 역에서 헤어졌습니다. 2년 뒤 {N|이} 돌아와 말했습니다. “그때 안 갔으면 너한테 평생 ‘그때 갈 걸 그랬나?’ 하고 물었을 거야.”',{lv:9}],
   ['나도 그쪽 법원에 지원해 볼게‖bold',30,{heart:4,fame:-3},'그쪽 법원으로 옮기겠다고 신청하면서 이유를 ‘같이 살려고’라고 적었습니다. 인사 담당자가 그 칸에 그렇게 쓴 사람은 처음이랍니다.',{lv:14}],
@@ -166,7 +166,7 @@ const SC=[
  ['senior1','mate',[40,420],'mate:sangwoo','상우 선배의 밥자리','늘 밥을 사 주는 길상우 선배가 오늘은 식당에 건설업을 하는 친구를 데려왔습니다. 선배는 그냥 밥만 먹는 자리라고 합니다.‖선배 친구와 함께하는 식사 자리에서 어떻게 할까요?',
   ['내 밥값을 내고 먼저 일어난다‖rule',4,{law:5,stress:3},'내 밥값을 내고 나오자 상우 선배가 복도에서 “너 참 어렵게 산다”라고 했습니다. 2년 뒤 그 건설사가 뉴스에 나왔고 선배는 나와 단둘이 만나 밥을 샀습니다.',{pal:-4,hand:1}],
   ['명함은 안 받겠다고 분명히 말한다‖frank',0,{insight:3,stress:5},'명함을 거절했더니 그 사람이 식탁에 명함을 두고 갔습니다. 종업원이 뛰어나와 건네주는 바람에 하마터면 받을 뻔했습니다.',{pal:4}],
-  ['끝까지 남아 함께 어울린다‖bold',0,{fame:3,stress:-3},'끝까지 어울리다 노래방까지 갔습니다. 그 사람이 내가 노래하는 모습을 휴대폰으로 찍었습니다.',{pal:12,seed:'golf'}]],
+  ['끝까지 남아 함께 어울린다‖bold',0,{fame:3,stress:-3},'끝까지 어울리다 노래방까지 갔습니다. 그 사람이 내가 노래하는 모습을 휴대폰으로 찍었습니다.',{pal:12,seed:'golf',as:'kin:song'}]],
  ['rumor','mate',[70,420],'mate:chaewon','술을 보냈다는 소문','법원 엘리베이터에 내가 타자 사람들이 말을 멈춥니다. 채원이 문자로 내가 윗사람에게 술을 보냈다는 소문이 돈다고 알려 줍니다.‖술을 보냈다는 소문에 어떻게 대응할까요?',
   ['감사실에 조사를 요청한다‖rule',0,{law:4,fame:3,stress:7},'직접 조사를 요청하자 감사실 직원이 “조사해 달라고 온 사람은 처음이네요”라고 했습니다. 조사는 일주일 만에 끝났지만 소문은 열흘 더 돌았습니다.',{pal:6}],
   ['처음 소문낸 사람을 찾는다‖check',0,{insight:5,stress:6},'세 사람에게 차례로 물어보니 자판기 앞에서 나온 얘기라고 했습니다. 정작 그 자리에 있던 사람들은 모두 그런 말을 한 적이 없답니다.',{pal:2}],
@@ -191,9 +191,87 @@ const SC=[
  ['phishme','life',[100,478],'any','검찰을 사칭한 전화','서울중앙지검 직원이라는 사람이 전화로 내 명의의 통장이 범죄에 쓰였다고 합니다. 말투는 진짜 같은데 불러 준 사건 번호가 한 자리 더 깁니다.‖수상한 검찰 전화에 어떻게 대응할까요?',
   ['번호가 한 자리 많다고 말한다‖frank',0,{law:4,stress:-7},'번호가 틀렸다고 하자 상대가 잠시 말이 없더니 “진짜 판사님이세요?” 하고 전화를 끊었습니다. 한 달 동안 법원 식당에서 이 얘기로 다들 웃었습니다.',{p:['insight',.35,.007],no:[{stress:12,insight:3},'번호가 틀렸다고 하자 상대가 앱을 깔아 직접 확인해 보라고 했습니다. 앱을 깔았더니 {$1200}이 빠져나갔습니다. 신고서에 내 직업을 쓰려니 손이 멈췄습니다.',{lose:1200}]}],
   ['끊고 검찰청에 직접 확인한다‖check',0,{insight:3},'검찰청에 직접 전화하니 직원이 웃음을 참으며 말했습니다. “오늘 같은 전화 받고 문의하신 판사님만 세 번째예요.”',{}],
-  ['시간을 끌며 통화를 녹음한다‖bold',0,{insight:4,stress:3},'상대와 47분 동안 통화하며 녹음한 내용이 경찰 교육 자료로 쓰였습니다. 내 목소리는 바꿔 달라고 했습니다.',{}]]
+  ['시간을 끌며 통화를 녹음한다‖bold',0,{insight:4,stress:3},'상대와 47분 동안 통화하며 녹음한 내용이 경찰 교육 자료로 쓰였습니다. 내 목소리는 바꿔 달라고 했습니다.',{}]],
+ /* v16.6 the second half of a life has its own scenes: nothing here comes before the twentieth year */
+ ['sibshop','fam',[240,400],'sib','동생이 사장이 된 날','동생이 쉰이 다 돼 작은 가구 공방을 열었습니다. 손님이 올 때마다 의자 다리가 하나씩 짧습니다. 동생이 톱을 내려놓고 묻습니다.‖솔직히 말해 봐. 접을까?',
+  ['네가 만든 의자를 하나 산다‖care',60,{heart:5,stress:-4},'집에 들인 의자가 조금 기울었습니다. 다리 밑에 접은 종이를 괴었습니다. 동생이 놀러 올 때마다 종이를 몰래 바꿔 놓습니다.',{sib:14,hand:2}],
+  ['다리 길이부터 다시 재자고 한다‖check',0,{insight:4},'둘이 자로 재 보니 작업대가 기울어 있었습니다. 작업대를 고치자 의자가 똑바로 섰습니다. 동생이 허탈하게 웃었습니다.',{sib:12}],
+  ['그만두고 싶으면 그만둬도 된다고 한다‖ease',0,{heart:3,stress:-3},'동생은 하루를 울고 다음 날 다시 문을 열었습니다. 그만둬도 된다는 말을 들으니 그만두기 싫어졌답니다.',{sib:9}]],
+ ['sibsick','fam',[320,460],'sib','동생의 수술 동의서','동생이 수술을 받게 됐습니다. 보호자 이름을 쓰는 칸 앞에서 동생이 나를 봅니다. 어릴 때 주사 맞기 전 얼굴과 똑같습니다.‖나 괜찮겠지?',
+  ['괜찮아, 여기 있을게‖care',0,{heart:7,stress:6},'여섯 시간 동안 수술실 앞 의자에 앉아 있었습니다. 마취에서 깬 동생이 처음 한 말은 “아직도 있었어?”였습니다.',{sib:18}],
+  ['의사에게 하나씩 물어보자‖ask',0,{insight:4,stress:3},'둘이 적어 간 질문이 열네 개였습니다. 의사가 마지막 질문에서 웃었습니다. 수술 뒤에 맥주를 마셔도 되느냐는 질문이었습니다.',{sib:13}],
+  ['주사 맞고 울었던 얘기를 꺼낸다‖ease',0,{heart:4,stress:-4},'동생이 자기는 안 울었다고 우겼습니다. 수술실 문이 닫힐 때까지 둘이 그걸로 다퉜습니다.',{sib:15}]],
+ ['alarm','love',[250,420],'wed','거실의 이불 한 채','{N|이} 요즘 거실에서 잡니다. 내 코 고는 소리 때문이랍니다. 그런데 새벽에 보니 안방 문이 열려 있고 {N|이} 문 앞에 앉아 있습니다. 묻자 이렇게 말합니다.‖조용하니까 더 못 자겠어. 어떡하지?',
+  ['같이 거실에서 자자고 한다‖bold',0,{heart:4,stress:-7},'거실에 이불을 나란히 폈습니다. 코를 골 때마다 발로 차기로 했습니다. 아침에 보니 정강이에 멍이 셋이었습니다.',{lv:12}],
+  ['병원에 가서 코골이를 고친다‖goal',120,{body:3,stress:-3},'기계를 쓰고 자니 코 고는 소리가 사라졌습니다. {N|은} 일주일 만에 그 소리가 조금 그립다고 했습니다.',{lv:9}],
+  ['귀마개를 사 준다‖gain',2,{stress:-1},'{N|이} 귀마개를 끼고 안방으로 돌아왔습니다. 내가 부르는 소리도 못 듣습니다. 가끔 일부러 못 듣는 것 같기도 합니다.',{lv:2}]],
+ ['forget','love',[340,470],'wed','세 번째 가스 불','{N|이} 이번 달에만 세 번째로 가스 불을 켜 놓고 나왔습니다. 병원에서 검사를 받자고 하자 {N|이} 신발을 신다 말고 묻습니다.‖만약에 내가 너를 못 알아보면 어떡해?',
+  ['날마다 다시 인사하면 되지‖care',0,{heart:8,stress:5},'검사 결과는 나이에 맞는 건망증이었습니다. 그래도 {N|은} 그날부터 아침마다 처음 만난 사람처럼 인사합니다. 나도 고개를 숙입니다.',{lv:18}],
+  ['지금부터 같이 적어 두자‖check',0,{insight:4,heart:4},'냉장고 문이 쪽지로 가득합니다. 마지막 쪽지에는 {N}의 글씨로 내 이름과 ‘좋은 사람’이라고 적혀 있습니다.',{lv:15}],
+  ['가스 대신 전기로 바꾸자‖goal',180,{stress:-4},'주방을 바꾸는 데 하루가 걸렸습니다. {N|이} 새 불판에 라면을 끓이며 말했습니다. “대답은 안 했다?” 저녁에 대답했습니다.',{lv:8}]],
+ ['twotrip','love',[380,476],'wed','결혼 전에 못 간 곳','{N|이} 서랍에서 누렇게 바랜 기차표 두 장을 찾았습니다. 처음 만난 해에 비가 와서 못 쓴 표입니다. {N|이} 표를 창에 비춰 보며 묻습니다.‖우리, 지금이라도 갈까?',
+  ['내일 바로 가자‖bold',70,{heart:6,stress:-16,body:1},'역 이름은 바뀌었지만 바다는 그대로였습니다. 바랜 표를 역무원에게 보여 주자 그 사람이 태어나기 전 날짜라며 사진을 찍었습니다.',{lv:16}],
+  ['표를 액자에 넣어 걸자‖care',4,{heart:4,stress:-6},'현관에 건 표를 보고 손님마다 어디 가는 거냐고 묻습니다. {N|은} 매번 다른 곳을 댑니다.',{lv:9}],
+  ['그날 왜 싸웠는지 기억나냐고 묻는다‖ask',0,{insight:3,stress:-5},'비 때문이 아니라 싸워서 못 간 거였습니다. 둘이 기억하는 이유가 달랐습니다. 서른 해 만에 내가 사과했습니다.',{lv:12}]],
+ ['kidborrow','life',[300,470],'any','집에 온 조카의 서류','다 자란 조카가 서류를 내밉니다. 친구와 회사를 차리는데 보증을 서 줄 어른이 필요하답니다. 서류의 금액은 {$9000}입니다.‖보증 한 번만 서 주시면 안 돼요?',
+  ['보증은 안 되고 {$800}을 줄게‖rule',800,{law:3,heart:3},'조카가 실망한 얼굴로 봉투를 받았습니다. 세 해 뒤 회사가 문을 닫던 날 조카가 전화했습니다. “그때 안 서 주셔서 다행이에요.”',{hand:3}],
+  ['같이 서류를 끝까지 읽자‖check',0,{law:5,insight:3},'마지막 장에 작은 글씨로 다른 사람의 빚까지 떠안는다고 적혀 있었습니다. 조카가 서류를 가방에 도로 넣었습니다.',{}],
+  ['네가 하겠다는데 서 줘야지‖bold',0,{heart:5,stress:9},'조카가 허리를 깊이 숙였습니다. 두 해 뒤에 회사가 자리를 잡고 서류가 돌아왔습니다. 그동안 우편함을 열 때마다 손이 멈췄습니다.',{p:['insight',.45,.004],no:[{heart:3,stress:16},'열한 달 뒤 은행에서 편지가 왔습니다. 조카의 전화는 꺼져 있었습니다. 내가 갚아야 할 돈이 적혀 있었습니다.',{lose:9000}]}]],
+ ['oldpal','pal',[330,470],'pal','비밀번호를 잊은 {N}','{N|이} 휴대폰 비밀번호를 잊어버려 사흘째 아무하고도 연락을 못 했습니다. 외우는 번호가 내 것밖에 없어서 공중전화로 걸었답니다.‖나 좀 데리러 올래?',
+  ['지금 바로 갈게‖bold',0,{heart:5,stress:-5},'전국에 몇 대 안 남은 공중전화 옆에 {N|이} 쪼그려 앉아 있었습니다. 그 번호를 아직 외우고 있다는 게 조금 자랑스러워 보였습니다.',{pal:14}],
+  ['비밀번호가 뭐였을지 같이 맞혀 보자‖check',0,{insight:4,stress:-6},'생일도 전화번호도 아니었습니다. 아홉 번째에 풀렸습니다. 우리가 처음 만난 해였습니다.',{pal:16}],
+  ['택시를 불러 줄게‖ease',3,{stress:-1},'택시가 {N|을} 집까지 데려다줬습니다. 저녁에 문자가 왔습니다. ‘보고 싶어서 전화한 거였는데.’',{pal:-2}]],
+ ['palwill','pal',[390,476],'pal','{N}의 봉투','{N|이} 봉투를 하나 건넵니다. 자기 장례식에서 틀 노래와 부를 사람들 이름이 적혀 있답니다. 아픈 데는 없답니다. 그냥 미리 써 봤답니다.‖네가 맡아 줄래?',
+  ['맡을게. 대신 내 것도 맡아 줘‖frank',0,{heart:7,stress:-4},'둘이 카페에 앉아 내 것도 썼습니다. 노래를 고르다가 웃음이 터졌습니다. 옆자리 학생이 이어폰을 뺐습니다.',{pal:17}],
+  ['지금 그 노래부터 들어 보자‖ease',0,{heart:5,stress:-9},'차 안에서 노래를 크게 틀었습니다. 신나는 노래였습니다. {N|이} 말했습니다. “다들 울면 이걸로 때리려고.”',{pal:14}],
+  ['그런 건 아직 이르다고 한다‖hide',0,{stress:4},'{N|이} 봉투를 가방에 도로 넣었습니다. 돌아가는 길에 둘 다 날씨 얘기만 했습니다.',{pal:-5}]],
+ ['matefarewell','mate',[330,466],'mate:eunbyeol','은별의 사직서','후배였던 조은별 부장판사가 사직서를 들고 내 방에 왔습니다. 이십 년 넘게 일했지만 요즘은 선고 전날마다 토한답니다. 책상에 종이를 올려놓고 묻습니다.‖선배님은 어떻게 버티셨어요?',
+  ['나도 못 버틴 날이 많았다고 한다‖frank',0,{heart:6,stress:-3},'못 버틴 날들을 하나씩 얘기했습니다. 은별이 사직서를 반으로 접었습니다. 버린 건지 넣어 둔 건지는 묻지 않았습니다.',{pal:15}],
+  ['반년만 쉬고 와서 정하자고 한다‖care',0,{heart:5,law:2},'은별은 반년 동안 제주에서 귤을 땄습니다. 돌아온 날 얼굴이 까맣게 타 있었습니다. 사직서는 귤 상자에 두고 왔답니다.',{pal:13}],
+  ['그만둬도 괜찮다고 한다‖ease',0,{heart:4,stress:4},'은별이 법복을 벗던 날 복도에 사람이 가득했습니다. 두 달 뒤에 온 사진 속 은별은 머리를 짧게 잘랐습니다.',{pal:10}]],
+ ['peer3','mate',[360,474],'mate:chaewon','채원의 마지막 재판','동기 임채원이 마지막 재판을 마치고 내 방에 들렀습니다. 처음 임용되던 날 나눠 가진 볼펜을 꺼냅니다. 내 것은 십 년 전에 잃어버렸습니다.‖네 볼펜은 아직 있어?',
+  ['미안, 잃어버렸어‖frank',0,{heart:4,stress:-5},'채원이 웃으면서 자기 볼펜을 두 동강 냈습니다. 반쪽씩 나눠 가졌습니다. 이제 둘 다 글씨를 쓸 수 없습니다.',{pal:15}],
+  ['집에 잘 있다고 한다‖hide',0,{stress:5},'채원이 고개를 끄덕였습니다. 퇴임식 날 내 책상에 새 볼펜이 놓여 있었습니다. 쪽지에는 ‘거짓말 못하더라’라고 적혀 있었습니다.',{pal:7}],
+  ['같이 마지막 판결문을 읽는다‖care',0,{law:4,heart:4},'소리 내어 읽는데 채원이 둘째 장에서 멈췄습니다. 띄어쓰기가 하나 틀렸답니다. 서른 해 동안 하나도 안 변했습니다.',{pal:13}]],
+ ['robotdoc','life',[230,470],'any','사람 의사를 찾는 줄','건강검진 결과를 기계가 읽어 줍니다. ‘이상 없음’이라는데 어쩐지 마음이 안 놓입니다. 옆 창구에는 사람 의사를 만나려는 줄이 길게 서 있습니다.‖어떻게 할까요?',
+  ['두 시간 기다려 사람 의사를 만난다‖check',14,{insight:3,stress:-4,body:1},'의사도 같은 말을 했습니다. 다만 “요즘 잠은 주무세요?” 하고 물었습니다. 기계는 묻지 않은 말이었습니다.',{}],
+  ['결과를 믿고 집에 간다‖ease',0,{stress:-6},'집에 가는 길에 만두를 샀습니다. 이상 없는 사람답게 두 판을 먹었습니다.',{}],
+  ['줄 선 사람들에게 왜 기다리는지 묻는다‖ask',0,{heart:4,insight:3},'앞에 선 할아버지가 말했습니다. “기계는 내 손을 안 잡아 주잖아.” 할아버지 차례가 될 때까지 말동무를 했습니다.',{}]],
+ ['namesake','life',[270,474],'any','나와 이름이 같은 사람','인터넷에 내 이름을 검색하니 처음 보는 사람이 나옵니다. 스무 살 가수입니다. 이제 내 이름을 치면 그 사람만 천 장이 나옵니다.‖기분이 어떤가요?',
+  ['노래를 들어 본다‖ask',0,{heart:3,stress:-7},'노래가 생각보다 좋았습니다. 출근길에 들었습니다. 실무관이 누구 노래냐고 묻길래 내 이름을 댔습니다.',{}],
+  ['공연 표를 산다‖bold',11,{stress:-10,fame:1},'표에 적힌 가수 이름과 예매자 이름이 같았습니다. 입구 직원이 두 번 확인하고 앞자리로 옮겨 줬습니다.',{}],
+  ['내 옛 기사를 찾아 오려 둔다‖check',0,{insight:3,fame:1},'마흔두 번째 쪽에서 내 기사가 나왔습니다. 사진 속 나는 스물아홉 살이었습니다. 한참 들여다봤습니다.',{}]],
+ ['flood','life',[250,470],'any','여름마다 물이 차는 골목','사흘 동안 비가 내려 옆 골목 반지하에 물이 찼습니다. 해마다 있는 일이 됐습니다. 새벽 두 시, 누가 우리 집 문을 두드립니다. 물에 젖은 이웃이 묻습니다.‖아이만 좀 맡아 주실 수 있어요?',
+  ['가족 모두 들어오라고 한다‖care',0,{heart:8,stress:4},'거실에 네 사람이 잤습니다. 아침에 일어나니 이불이 네모반듯하게 개어져 있고 식탁에 달걀말이가 있었습니다.',{}],
+  ['장화를 신고 물을 푸러 간다‖bold',0,{body:4,heart:5},'다섯 집 사람들이 새벽까지 줄지어 물을 퍼냈습니다. 해가 뜰 때쯤 처음으로 서로 이름을 물었습니다.',{}],
+  ['구청과 소방서에 전화한다‖rule',0,{law:3,insight:2},'전화가 열한 번 만에 연결됐습니다. 물 푸는 차가 왔고 그해 가을 골목에 새 배수구가 생겼습니다.',{}]],
+ ['lastclass','life',[380,476],'any','교복 입은 아이들의 질문','모교에서 졸업생으로 불러 줬습니다. 교실은 그대로인데 칠판이 없습니다. 맨 뒷자리 아이가 손을 듭니다.‖다시 고3이 되면 똑같이 사실 거예요?',
+  ['아니, 더 많이 놀 거야‖ease',0,{heart:5,stress:-10},'선생님만 빼고 다 웃었습니다. 나오는 길에 그 아이가 따라와 물었습니다. “진짜 놀아도 돼요?” 조금은, 하고 답했습니다.',{}],
+  ['응, 또 그럴 것 같아‖goal',0,{fame:3,insight:3,stress:-5},'아이들이 고개를 갸웃했습니다. 사실은 나도 말하고 나서 조금 놀랐습니다.',{}],
+  ['너라면 어떻게 하고 싶어?‖ask',0,{heart:6},'아이가 한참 생각하다 말했습니다. “저는 그냥 안 틀리고 싶어요.” 나도 그 나이에 똑같은 생각을 했습니다.',{}]],
+ /* the last four years: everybody can count them */
+ ['countdown','life',[424,478],'any','달력의 빨간 동그라미','사무실 달력 맨 뒷장에 누가 빨간 동그라미를 쳐 놨습니다. 내가 마지막으로 출근하는 날입니다. 실무관이 지우개를 들고 옆에 섰습니다.‖지워 드릴까요?',
+  ['그대로 두라고 한다‖frank',0,{insight:3,stress:-5},'날마다 그 앞을 지나갑니다. 어느 날 동그라미 옆에 작은 글씨가 생겼습니다. ‘케이크는 딸기로.’',{}],
+  ['내가 직접 지운다‖bold',0,{stress:-4,body:1},'지운 자리에 빨간 물이 들었습니다. 다음 날 누가 똑같은 자리에 파란 동그라미를 쳤습니다.',{}],
+  ['누가 그렸는지 묻는다‖ask',0,{heart:4,stress:-3},'복도 전체가 모른다고 했습니다. 막내 직원 손가락에 빨간 자국이 있었습니다. 같이 밥을 먹었습니다.',{}]],
+ ['handover','life',[430,478],'any','서랍을 물려받을 사람','내 자리를 이어받을 사람이 인사하러 왔습니다. 스물아홉 살입니다. 책상을 쓰다듬다가 깊게 팬 자국을 발견합니다.‖여기는 왜 이래요?',
+  ['내가 주먹으로 친 자리라고 한다‖frank',0,{heart:5,stress:-6},'그날 얘기를 해 주자 젊은 사람이 자국에 자기 주먹을 대 봤습니다. 딱 맞았습니다.',{}],
+  ['나도 물려받을 때부터 있었다고 한다‖hide',0,{insight:3,stress:-3},'사실이기도 했습니다. 자국은 두 개였습니다. 하나는 내 것이 아닙니다.',{}],
+  ['당신이 이유를 지어 보라고 한다‖ease',0,{heart:4,stress:-8},'“코끼리가 앉았다.” 둘이 웃었습니다. 그 사람이라면 괜찮겠다고 생각했습니다.',{}]],
+ ['lastcommute','life',[440,478],'any','늘 같은 칸에 타는 사람','같은 시간 지하철 같은 칸에서 십 년 넘게 마주친 사람이 있습니다. 한 번도 말을 한 적은 없습니다. 오늘 그 사람이 꽃다발을 들고 탔습니다.‖말을 걸어 볼까요?',
+  ['오늘 무슨 날이냐고 묻는다‖ask',0,{heart:6,stress:-7},'오늘이 마지막 출근이랍니다. 그 사람이 꽃 한 송이를 빼서 나에게 줬습니다. “먼저 갑니다.”',{}],
+  ['고개만 숙여 인사한다‖care',0,{heart:4,stress:-5},'그 사람도 고개를 숙였습니다. 다음 날부터 그 자리는 비어 있었습니다. 그제야 무슨 꽃다발이었는지 알았습니다.',{}],
+  ['평소처럼 휴대폰만 본다‖hide',0,{stress:4,insight:2},'두 정거장 뒤에 그 사람이 내렸습니다. 문이 닫힐 때 눈이 마주쳤습니다.',{}]],
+ ['sibold','fam',[436,478],'sib','동생과 앉은 마루','동생과 마루에 앉아 콩을 깝니다. 둘 다 머리가 하얗습니다. 동생이 콩 한 알을 튕기며 묻습니다.‖어릴 때 내 저금통, 네가 깼지?',
+  ['응, 내가 깼어‖frank',0,{heart:5,stress:-11},'“오십 년을 기다렸다.” 동생이 콩을 한 움큼 던졌습니다. 둘이 마루를 기어다니며 콩을 주웠습니다.',{sib:16}],
+  ['증거 있어?‖rule',0,{law:2,stress:-10},'동생이 방에 들어가 깨진 저금통 조각을 들고 나왔습니다. 그걸 아직 갖고 있었습니다.',{sib:14}],
+  ['돼지 저금통을 하나 사 준다‖care',2,{heart:5,stress:-8},'동생이 동전을 넣고 흔들었습니다. 이번에는 깨지 말랍니다. 우리 집 현관에 두고 갔습니다.',{sib:15}]],
+ ['wedold','love',[430,478],'wed','둘이 보낼 하루','퇴근하니 {N|이} 종이에 동그라미를 그려 놨습니다. 퇴직한 뒤 하루를 어떻게 보낼지 나눈 시간표입니다. ‘같이’라고 적힌 칸이 두 시간뿐입니다.‖나는 더 늘리고 싶은데, 너는?',
+  ['하루 전부로 하자고 한다‖bold',0,{heart:4,stress:-6},'일주일 연습해 봤습니다. 나흘째에 둘 다 각자 방으로 들어갔습니다. 네 시간으로 정했습니다.',{lv:11}],
+  ['산책과 저녁밥을 같이 하자고 한다‖check',0,{insight:3,stress:-7},'새 시간표를 냉장고에 붙였습니다. 산책 칸에는 {N}의 글씨로 ‘손잡기’라고 적혀 있습니다.',{lv:14}],
+  ['두 시간이면 많다고 농담한다‖ease',0,{stress:-5},'{N|이} 종이를 접어 비행기를 날렸습니다. 비행기는 내 이마에 맞았습니다. 그날 저녁은 같이 먹었습니다.',{lv:7}]]
 ].map(([id,g,m,who,t,x,...o])=>({id,g,m,who,t,x,o}));
-const gapOf=r=>r<150?26:r<310?14:7;
+const gapOf=r=>r<150?26:r<310?14:r<420?7:5;
 /* next: who is there now, what is nearly too late goes first */
 const nextScene=(seed,r,done,has)=>{const L=SC.filter(s=>!done.includes(s.id)&&r>=s.m[0]&&r<=s.m[1]&&has(s));if(!L.length)return null;const g=L.map(s=>[s,(s.m[1]-r<gapOf(r)*2?-1:0)+hash(seed,'kn',done.length,s.id)]).sort((a,b)=>a[1]-b[1]);return g[0][0]};
 const api={HAND,handOf,warmth,hold,charm,charmWord,years,momWord,HOME,OWN,CAR,worthOf,known,says,split,caught,adviceP,odds,G,SC,gapOf,nextScene,blank,hash,cap};
@@ -239,11 +317,11 @@ function month(m){if(!on())return;const n=N(),k=K(),t=T(),r=m-(t.m0||0),out=!!Ds
  if(r>=(n.at||5)&&!Q.some(q=>/^kn/.test(q[1]))&&!busy){const s=nextScene(seed(),r,n.done,has);if(s){n.done.push(s.id);n.at=r+gapOf(r);const w=s.who==='pal'?palFor(s.id):null;push('knsc',s.id,w)}else n.at=r+4}}
 const palFor=id=>{const L=PALS().filter(x=>!P(x)[2].startsWith('j-')).sort((a,b)=>hash(seed(),id,a)-hash(seed(),id,b));return id==='envy'?L.sort((a,b)=>K().v[a]-K().v[b])[0]:L[0]};
 const has=s=>{const k=K(),l=L(),w=s.who,out=!!Ds().out?.();return w==='mom'?!k.momGone:w==='nomom'?!!k.momGone:w==='gran'?!!k.child&&!k.momGone&&mon()-k.child.m<120:w==='near'?!!l&&!wed(l)&&l.v>=(s.id==='meetfam'?60:32)&&T().f.lover===l.id:w==='wed'?!!l&&wed(l):w==='pal'?PALS().length>1&&!(s.id==='hike9'&&rel()<320):w.startsWith('mate:')?!out&&!!k.met[w.slice(5)]&&!k.gone[w.slice(5)]:w==='ex'?!!(T().lh||[]).length:true};
-const caughtNow=()=>{const a=L(),b=L2();return a&&b?caught({insight:T().st.insight,nat:natOf(a.id),wed:wed(a),months:b.two||0,stress:T().st.stress}):0};
+const caughtNow=(more=0)=>{let a=L(),b=L2();if(!a||!b)return 0;const two=Math.max(a.two||0,b.two||0)+more;if(wed(b)||!wed(a)&&T().f.lover===b.id)a=b;return caught({insight:T().st.insight,nat:natOf(a.id),wed:wed(a),months:two,stress:T().st.stress})};
 
 /* ================= a scene ================= */
 const scOf=q=>SC.find(s=>s.id===q[2]);
-const words=(t,q)=>{const s=scOf(q),w=q[3],l=L(),e=(T().lh||[]).at(-1);let x=String(t).replace(/\{\$(\d+)\}/g,(_,n)=>won(price(+n)));x=sub(x,'E',e?nameOf(e[0]):'그 사람');return sub(x,'N',w?P(w)[0]:s.g==='love'&&l?nameOf(l.id):'')};
+const words=(t,q)=>{const s=scOf(q),w=q[3],l=L(),e=(T().lh||[]).at(-1);let x=String(s.who==='near'?Ci().athome(t):t).replace(/\{\$(\d+)\}/g,(_,n)=>won(price(+n)));x=sub(x,'E',e?nameOf(e[0]):'그 사람');return sub(x,'N',w?P(w)[0]:s.g==='love'&&l?nameOf(l.id):'')};
 const who=(s,q)=>{const l=L(),e=(T().lh||[]).at(-1);return q[3]?faceOf(P(q[3])[2],P(q[3])[0],P(q[3])[1]):s.who.startsWith('mate:')?faceOf(P(s.who.slice(5))[2],P(s.who.slice(5))[0],P(s.who.slice(5))[1]):s.g==='love'&&l?faceOf(img(l.id),nameOf(l.id),wed(l)?'같이 사는 사람':'만나는 사람'):s.who==='sib'?faceOf(SIBF,'동생','하나뿐인 동생'):['mom','gran'].includes(s.who)?faceOf(MOMF(),'엄마',momWord(N().mom.hp)):s.who==='ex'&&e?faceOf(img(e[0]),nameOf(e[0]),'옛사람'):''};
 const fits=(s,q)=>has(s)&&(!q[3]||!K().gone[q[3]]);
 const DEEP={x:'막차가 끊긴 밤, {N|이} 현관에서 우산을 들고 나를 붙잡습니다. 비는 좀처럼 그칠 기미가 없습니다.‖“비 그칠 때까지 있다 갈래요?”',o:['있다 간다','아직은 천천히 만나자고 한다‖frank','밤새 얘기만 하자고 한다‖care'],
@@ -251,7 +329,7 @@ const DEEP={x:'막차가 끊긴 밤, {N|이} 현관에서 우산을 들고 나�
 const AFTER_COOL='{N|이} 아침도 안 먹고 나가더니 하루가 지나서야 답장을 보냈습니다. 처음 만났을 때가 제일 좋다던 말이 생각났습니다.';
 const SPARK={x:'오랜 친구인 {N|과} 헤어지기 싫어서 버스 정류장을 세 번이나 그냥 지나쳤습니다. 오늘은 눈도 제대로 못 마주치겠습니다.‖친구에게 좋아한다고 말할까요?',yes:'좋아한다고 하자 {N|이} 내 소매를 잡았습니다. “난 네가 두 번째 정류장에서 말할 줄 알았어.” 버스가 또 한 대 지나갔습니다.',no:'좋아한다고 하자 {N|이} 한참 뒤에 말했습니다. “친구로라도 계속 보고 싶으니까 못 들은 걸로 할게.” 그 뒤로 둘이서만 만난 적은 없었습니다.',stay:'친구로 남기로 하고 버스에 타자 {N|이} 창밖에서 손을 흔들었습니다. 다음 주에도 예전처럼 만나서 다행이었습니다.',wait:'고백은 다음으로 미루고 버스를 탔습니다. {N|은} 내 마음을 눈치챘는지 모르겠습니다.'};
 function show(q){const k=q[1],l=L(),b=L2();
- if(k==='knsc'){const s=scOf(q);if(!s||!fits(s,q))return skip();const h=have();return modal(words(s.t,q),`${J('witness')}${who(s,q)}<p class="fi-lead">${esc(words(s.x,q))}</p><div class="qk-opts">${s.o.map((o,i)=>{const c=price(o[1]),p=o[4]?.p?odds(o[4].p,T().st):0;return opt('knPick',i,words(o[0],q),[p?`잘될 확률 ${pct(p)}`:'',c?won(c)+(c>h&&c>30&&!dear(c,s)?' · 모자란 만큼 빚이 돼요':''):''].filter(Boolean).join(' · '),c>h&&c>30&&dear(c,s))}).join('')}</div>`,NO)}
+ if(k==='knsc'){const s=scOf(q);if(!s||!fits(s,q))return skip();const h=have();return modal(words(s.t,q),`${J('witness')}${who(s,q)}<p class="fi-lead">${esc(words(s.x,q))}</p><div class="qk-opts">${s.o.map((o,i)=>{const c=price(o[1]),p=o[4]?.p?odds(o[4].p,T().st):0;return opt('knPick',i,words(o[0],q),[p?`잘될 확률 ${pct(p)}`:o[4]?.tip?`내 말이 맞을 확률 ${pct(adviceP(T().st.insight))}`:'',c?won(c)+(c>h&&c>30&&!dear(c,s)?' · 모자란 만큼 빚이 돼요':''):''].filter(Boolean).join(' · '),c>h&&c>30&&dear(c,s))}).join('')}</div>`,NO)}
  if(k==='kndeep'){if(!l||wed(l)||l.deep)return skip();return modal(nameOf(l.id),`${J('season')}${faceOf(img(l.id),nameOf(l.id),'연인')}<p class="fi-lead">${esc(sub(DEEP.x,'N',nameOf(l.id)))}</p><div class="qk-opts">${DEEP.o.map((o,i)=>opt('knDeep',i,o)).join('')}</div>`,NO)}
  if(k==='knspark'){const id=q[2];if(!P(id)||K().gone[id]||b)return skip();const p=sparkP();return modal(P(id)[0],`${J('witness')}${faceOf(P(id)[2],P(id)[0],Ci().job(id))}<p class="fi-lead">${esc(sub(SPARK.x,'N',P(id)[0]))}</p>${l?`<p class="small ci-warn">${esc(nameOf(l.id))}${Ci().jo(nameOf(l.id),'이')} 집에 불을 켜 놓고 기다려요.</p>`:''}<div class="qk-opts">${opt('knSpark',0,'좋아한다고 고백한다‖frank',`잘될 확률 ${pct(p)}`)}${opt('knSpark',1,'계속 친구로 지낸다‖care')}${opt('knSpark',2,'오늘은 그냥 버스를 탄다‖hide')}</div>`,NO)}
  if(k==='kntip'){const id=q[2];if(!P(id)||K().gone[id])return skip();const n=P(id)[0];return modal(q[3]?'그때 그 말':'전화를 안 받는 친구',`${J('flip')}${faceOf(P(id)[2],n,Ci().job(id))}<p class="fi-lead">${esc(sub(q[3]?'{N|이} 뛰어와서 내 말대로 투자한 돈이 세 배가 됐다고 합니다. “이 돈이면 우리 애 수술비를 낼 수 있어.”‖친구에게 뭐라고 할까요?':'{N|이} 적금을 깨서 내 말대로 투자했다가 돈이 반의반만 남았다고 합니다. 나를 원망하지는 않는다지만 목소리에 힘이 없습니다.‖돈을 잃은 친구에게 뭘 해 줄까요?','N',n))}</p><div class="qk-opts">${(q[3]?['잘됐다며 안아 준다‖care','네가 잘한 거라고 한다‖frank','밥이나 사라고 한다‖ease']:['잃은 돈을 조금 메워 준다‖care','술을 들고 찾아간다‖bold','미안하다고 말한다‖frank']).map((o,i)=>opt('knTip',i,o,!q[3]&&i===0?won(price(400)):'',!q[3]&&i===0&&have()<price(400))).join('')}</div>`,NO)}
@@ -262,12 +340,12 @@ const sparkP=()=>cap(.16+T().st.heart*.004+charmNow()*.0035,.1,.85),forgive=()=>
 function apply(m,q){const n=N(),k=K(),l=L(),w=q[3]||(scOf(q).who.startsWith('mate:')?scOf(q).who.slice(5):null);
  if(m.mom){n.mom.v=cap(n.mom.v+m.mom,0,100);n.mom.last=mon()}if(m.hp)n.mom.hp=cap(n.mom.hp+m.hp,5,100);if(m.sib){n.sib.v=cap(n.sib.v+m.sib,0,100);n.sib.last=mon()}
  if(m.pal&&w){if(m.pal<=-50){k.v[w]=5;k.gone[w]=mon()}else bumpPal(w,m.pal);if(m.pal>=13)root.VerdictFolk?.fav(w,1,`‘${words(scOf(q).t,q)}’`)}if(m.lv&&l){l.v=cap(l.v+m.lv,0,100);if(m.lv>0)l.last=mon()}if(m.clue&&l)l.n=(l.n||0)+m.clue;if(m.hand)hand(m.hand);if(m.child&&k.child)k.child.b=cap(k.child.b+m.child,0,100);
- if(m.lose){S.cash-=price(m.lose);Ci().owe()}if(m.gain)S.cash+=price(m.gain);if(m.back)(n.back??=[]).push({m:mon()+12,n:price(m.back)});if(m.seed)Ds().plant(Ds().state(),m.seed,Ds().yr());
+ if(m.lose){S.cash-=price(m.lose);Ci().owe()}if(m.gain)S.cash+=price(m.gain);if(m.back)(n.back??=[]).push({m:mon()+12,n:price(m.back)});if(m.seed)Ds().plant(Ds().state(),m.seed,Ds().yr(),m.as);
  if(m.tip&&w){const id=w;n.tips.push({id,m:mon()+10,ok:hash(seed(),'tp',id,mon())<adviceP(T().st.insight)?1:0})}}
 /* somebody with nothing can still take the cheapest way, on credit: a scene never locks */
 const dear=(c,s)=>c>Math.min(...s.o.map(o=>price(o[1])));
 function pick(i){const q=top('knsc'),s=q&&scOf(q),o=s?.o[i];if(!o)return;const c=price(o[1]);if(c>have()&&c>30&&dear(c,s))return;const title=words(s.t,q);let [,,fx,txt,m={}]=o;if(m.p&&hash(seed(),'pk',s.id,mon())>=odds(m.p,T().st)){[fx,txt,m={}]=m.no}
- const line=words(txt,q);shift();S.cash-=c;Ci().owe();const d=change(fx);apply(m,q);Ci().note(title);save();modal(title,`${J('echo')}${quote(line)}${FX(d)}${m.tip?`<p class="small">성격을 맞히면 평생 가는 사이가 되고, 틀리면 사이가 멀어져요. 성격을 맞힐 확률은 ${pct(adviceP(T().st.insight))}쯤이에요.</p>`:m.lose?`<p class="small">${won(price(m.lose))}이 나갔어요.</p>`:m.gain?`<p class="small">${won(price(m.gain))}이 들어왔어요.</p>`:m.seed?'<p class="small">남에게 말하지 않은 일이 하나 생겼어요.</p>':''}`,nxt())}
+ const line=words(txt,q);shift();S.cash-=c;Ci().owe();const d=change(fx);apply(m,q);Ci().note(title);save();modal(title,`${J('echo')}${quote(line)}${FX(d)}${m.tip?`<p class="small">내 말이 맞으면 평생 가는 사이가 되고, 틀리면 사이가 멀어져요.</p>`:m.lose?`<p class="small">${won(price(m.lose))}이 나갔어요.</p>`:m.gain?`<p class="small">${won(price(m.gain))}이 들어왔어요.</p>`:m.seed?'<p class="small">남에게 말하지 않은 일이 하나 생겼어요.</p>':''}`,nxt())}
 function deep(i){if(!top('kndeep'))return;const l=L();if(!l)return skip();shift();const nt=natOf(l.id),n=nameOf(l.id);let x=DEEP.a[i],d;if(i===0){l.deep=1;l.v=cap(l.v+(nt==='cool'?2:13),0,100);if(nt==='cool')x=AFTER_COOL;d=change({stress:-16,heart:3})}else if(i===1){l.v=cap(l.v+(['steady','warm','doubt'].includes(nt)?7:nt==='cool'?-7:1),0,100);d=change({insight:3,stress:-3})}else{l.v=cap(l.v+8,0,100);l.n=(l.n||0)+1;const left=[0,1,2].find(k=>!l.s.includes(k));if(left!=null)l.s.push(left);d=change({insight:4,stress:-6})}
  l.last=mon();save();modal(n,`${J('echo')}${quote(sub(x,'N',n))}${FX(d)}${i===0?'<p class="ca-up">둘 사이가 조금 더 가까워졌어요</p>':''}`,nxt())}
 function spark(i){const q=top('knspark');if(!q)return;const id=q[2],n=P(id)[0],t=T();shift();const kn=N();let x,d;if(i===2){kn.sp--;x=SPARK.wait;d=change({stress:3})}else if(i===1){(kn.no??=[]).push(id);bumpPal(id,4);x=SPARK.stay;d=change({heart:3})}
@@ -293,7 +371,7 @@ function two(i){const l=L();if(!l)return;if(i===0)return Lv().second();if(i===1)
 function swap(){const t=T();if(!t.l||!t.l2)return;[t.l,t.l2]=[t.l2,t.l];save();Lv().open()}
 /* what is known about somebody, for the card in love.js */
 const facts=l=>{const w=worth(l.id),n=(l.n||0)+(l.s?.length||0)*.5,f=known(n,l.sure||wed(l)),nt=natOf(l.id),pr=v=>won(Mk().price('day',v,Mk().year())),q='아직 몰라요';return `<li><b>집안</b><span>${f.fam?`${HOME[w.fam][0]}. ${HOME[w.fam][1]}`:q}</span></li><li><b>사는 곳</b><span>${f.own?`${OWN[w.own][0]} · ${CAR[w.car]}`:q}</span></li><li><b>모은 돈</b><span>${f.save?(s=>`${s<0?`빚이 ${pr(-s)}쯤 있어요`:`${pr(s)}쯤`}${f.true?'':' (본인 말로는)'}`)(says(w,nt,f.true)):q}</span></li>`};
-const twoLine=()=>{const b=L2(),l=L();if(!l)return '';if(!b)return '';const n=nameOf(b.id);return `<button type="button" class="kn-two" data-action="knSwap"><img src="./art/people/${img(b.id)}.webp" alt=""><span><b>${esc(n)}에게 간다</b><small>이번 달에 들킬 확률 ${pct(caughtNow())}</small></span></button>`};
+const twoLine=()=>{const b=L2(),l=L();if(!l)return '';if(!b)return '';const n=nameOf(b.id);return `<button type="button" class="kn-two" data-action="knSwap"><img src="./art/people/${img(b.id)}.webp" alt=""><span><b>${esc(n)}에게 간다</b><small>이번 달에 들킬 확률 ${pct(caughtNow(1))}</small></span></button>`};
 /* two purses become one */
 function wedding(l){const w=worth(l.id),v=Math.round(Mk().price('day',Math.abs(w.all),Mk().year())*(w.all<0?-1:1));Bk()?.line('mate',v);S.cash+=v;Ci().owe();if(w.fam===0)hand(3);return `${HOME[w.fam][0]}에서 자란 사람이에요. 살림을 합치니 ${v>=0?`${won(v)}이 보태졌어요`:`빚 ${won(-v)}도 같이 왔어요`}.`}
 
@@ -313,7 +391,7 @@ function open(tab){if(!on())return;const n=N(),k=K(),t=T(),l=L(),b=L2(),c=charmN
   :tab==='love'?[l,b].filter(Boolean).map((x,i)=>row(img(x.id),nameOf(x.id),wed(x)?'같이 사는 사람':i?'몰래 만나는 사람':x.deep?'깊은 사이':'만나는 사람',x.v,i?'<button type="button" data-action="knSwap">보기</button>':'<button type="button" data-action="lvOpen">보기</button>')).concat((t.lh||[]).slice(-6).map(x=>row(img(x[0]),nameOf(x[0]),x[1]==='이혼'?'갈라선 사람':'헤어진 사람',0,'','off')))
   :L_.map(x=>{const id=Object.keys(k.met).find(i=>P(i)[0]===x[0]);return row(x[1],x[0],k.gone[id]?'연락이 끊겼어요':n.ever.includes(id)?'평생 갈 사이':`${Ci().job(id)} · ${root.VerdictFolk?.ageOf(id)||''} · ${root.VerdictMates?.MATE[id]?'고등학교 친구 · ':alum(id)?RN.uni(mySchool())+' 동문 · ':''}${Ci().level(k.v[id])}`,x[2],k.gone[id]?'':(root.VerdictBond?.button(id)||'')+(root.VerdictFolk?.button(id)||''),k.gone[id]?'off':'')});
  modal('내 사람들',`${J('echo')}<div class="kn-me"><div><small>매력</small><b>${c}</b><span>${charmWord(c)}</span></div><div><small>사람들이 말하는 나</small><b class="w">${h[1]}</b><span>${h[2]}</span></div></div>
- <div class="mk-tabs">${TABS.map(([k_,x])=>`<button type="button" data-action="knTab" data-k="${k_}" aria-pressed="${k_===tab}">${x}</button>`).join('')}</div>${L_.length?orbit(L_.slice(0,12)):''}<ul class="kn-list">${list.join('')||`<li class="none">${tab==='love'?'지금은 만나는 사람이 없어요.':'아직 아는 사람이 없어요.'}</li>`}</ul>${b&&tab==='love'?`<p class="small ci-warn">이번 달에 들킬 확률 ${pct(caughtNow())}</p>`:''}${tab==='pal'?root.VerdictFolk?.ledger()||'':''}`,
+ <div class="mk-tabs">${TABS.map(([k_,x])=>`<button type="button" data-action="knTab" data-k="${k_}" aria-pressed="${k_===tab}">${x}</button>`).join('')}</div>${L_.length?orbit(L_.slice(0,12)):''}<ul class="kn-list">${list.join('')||`<li class="none">${tab==='love'?'지금은 만나는 사람이 없어요.':'아직 아는 사람이 없어요.'}</li>`}</ul>${b&&tab==='love'?`<p class="small ci-warn">이번 달에 들킬 확률 ${pct(caughtNow(1))}</p>`:''}${tab==='pal'?root.VerdictFolk?.ledger()||'':''}`,
  `<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${quiet('alOpen',`온라인 사진첩${root.VerdictAlbum?.fresh()?` · 새 사진 ${root.VerdictAlbum.fresh()}장`:''}`)}${tab==='love'&&!l?quiet('lvOpen','누군가를 만나러 간다'):tab==='pal'||tab==='mate'?quiet('actOpen','약속 보러 가기','data-k="meet"'):''}</div>`)}
 const kidWord=()=>{const a=Math.floor((mon()-K().child.m)/12);return a<1?'아직 걷지 못해요':`${a}살`};
 function call(w){const x=N()[w];if(!x||x.call===mon()||w==='mom'&&K().momGone)return;x.call=mon();x.last=mon();x.v=cap(x.v+4,0,100);const i=x.cn=(x.cn||0)+1,d=change({stress:-3});save();modal(w==='mom'?'엄마':'동생',`${J('echo')}${quote(CALL[w][i%CALL[w].length])}${FX(d)}`,btn('knOpen','전화를 끊는다 ▶'))}

@@ -75,7 +75,7 @@ function make(PAST,NEXT,hash,rate){
  /* ---- who is born */
  function born(seed){const L=life(seed);if(L.gen)return L.gen;const G=[],UPS=[...SK.UP_HEAD,...FI.HEAD],used=new Set([...PAST,...NEXT].map(f=>f[1])),call=(H,i,tl,gap='')=>{let n;const N=H.length,U=SK.UP_TAIL;for(let a=0;a<N*U.length;a++){n=H[(i+a)%N]+gap+(a<N?tl:U[Math.floor(a/N+i)%U.length]);if(!used.has(n))break}used.add(n);return n};
   const seat=(k,us)=>{const tails=us?SK.US_MAKE[k].map(x=>x[0]):Object.keys(SK.MAKE[k]),H=us?SK.US_HEAD:FI.HEAD,o=Math.floor(hash(seed,'nm',k,us?1:0)*H.length),j0=us?Math.floor(US.indexOf(k)*3.7):0;let no=0;(us?SEAT_US:SEAT).forEach(([n,z,gap],si)=>{for(let j=0;j<n;j++){let y=z==='start'?Y0-1+hash(seed,'b0',k,si,j)*gap:Y0-2-hash(seed,'b0',k,us?1:0,si,j)*(z==='big'?30:z==='mid'?18:7);for(let q=0;y<Y1-8&&q<40;q++){if(q===0||y>=Y0){const id=`~${k}${us?'@':''}~${si}${j}~${q}`,h=x=>hash(seed,id,x),tl=tails[no%tails.length],late=!us&&z!=='start'&&y>=2027&&h('lt')<.6,yg=z==='start';
-     const what=yg?'':us?SK.US_MAKE[k][no%tails.length][1]:late?SK.LATER[k][Math.floor(h('lw')*4)]:SK.MAKE[k][tl][(Math.floor(no/6)+Math.floor(hash(seed,'w0',k)*3))%3],line=us?SK.US_LINE[z]:FI.LINE[z];
+     const what=yg?'':us?SK.US_MAKE[k][no%tails.length][1].replace('글을 쓰는 인공지능을 만들어요',y<2019?'외국어를 옮겨 주는 프로그램을 만들어요':'글을 쓰는 인공지능을 만들어요'):late?SK.LATER[k][Math.floor(h('lw')*4)]:SK.MAKE[k][tl][(Math.floor(no/6)+Math.floor(hash(seed,'w0',k)*3))%3],line=us?SK.US_LINE[z]:FI.LINE[z];
      G.push({id,k,z,us,y:Math.floor(y*4)/4,n:z==='start'?call(UPS,Math.floor(h('n1')*UPS.length),SK.UP_TAIL[Math.floor(h('n2')*SK.UP_TAIL.length)]):call(H,o+j0+no*7,tl,us?' ':''),what:yg?'':what+'. '+line[Math.floor(h('l')*line.length)],c0:Math.round({big:3e4,mid:2500,small:260,start:260}[z]*(us?z==='big'?9:4:1)*Math.pow(1.025,Math.max(Y0,y)-2016)*Math.exp(h('c')*{big:2.2,mid:1.8,small:1.6,start:2.2}[z]))});no++}y=Math.max(y,y<Y0?Y0+hash(seed,'bf',k,us?1:0,si,j)*gap*.8:0)+gap*(.7+hash(seed,'bg',k,us?1:0,si,j,q)*.6)}}})};
   for(const k of KIDS)seat(k,false);for(const k of US)seat(k,true);
   /* what the young ones do, handed out in the order they are born, so that no two of a trade say the same at one time */
@@ -120,7 +120,10 @@ function make(PAST,NEXT,hash,rate){
  const rounds1=(id,y,seed)=>{const P=path(id,seed);if(!P?.end)return 0;let n=0;roundsOf(P,id,seed).forEach((r,i)=>{if(r<=y)n=i});return n};
  const isPriv=(id,y,seed)=>{const P=path(id,seed);return !!P?.end&&y<P.end[0]};
  const gone=(id,y,seed)=>{const P=path(id,seed);return !!P?.end&&P.end[1]==='sold'&&y>=P.end[0]};
- function worth(id,y,seed){const P=path(id,seed);if(!P)return 0;if(P.end){if(gone(id,y,seed))return raw(P,id,P.end[0]-.01,seed)*(1.12+hash(seed,'pr',id)*.25);if(y<P.end[0]){const R=roundsOf(P,id,seed);let k=R[0];for(const r of R)if(r<=y)k=r;return raw(P,id,k,seed)}}const v=raw(P,id,y,seed);return v<.01?0:v}
+ /* what the courts of this life have done to a trade (ripple.js) */
+ let shock_=null;const setShock=f=>{shock_=f};
+ const worth=(id,y,seed)=>{const v=worth0(id,y,seed);return v>0&&shock_?v*shock_(ind(id),id,y):v};
+ function worth0(id,y,seed){const P=path(id,seed);if(!P)return 0;if(P.end){if(gone(id,y,seed))return raw(P,id,P.end[0]-.01,seed)*(1.12+hash(seed,'pr',id)*.25);if(y<P.end[0]){const R=roundsOf(P,id,seed);let k=R[0];for(const r of R)if(r<=y)k=r;return raw(P,id,k,seed)}}const v=raw(P,id,y,seed);return v<.01?0:v}
  /* a name so big that, had it gone as remembered, it would stand at 60–270조 (more in America) or 0.4–6조 */
  const AT=Object.fromEntries(PAST.map(f=>{const v=CUR[f[0]].v,e=Math.max(1,v.at(-1)||0,Math.sqrt(Math.max(...v))),us=USA.has(f[0]);return [f[0],(BIG.includes(f[0])||us&&!YG[f[0]]?(us?US_BIG.includes(f[0])?2.4e6:1.6e5:3e5)*Math.exp(hash('c',f[0])*(us&&US_BIG.includes(f[0])?2.4:1.8)):YG[f[0]]?9e3*Math.exp(hash('c',f[0])*2):5e3*Math.exp(hash('c',f[0])*2.9))/e]}));
  const worthOf=(id,y,seed)=>c0Of(id,seed)*worth(id,y,seed);
@@ -141,7 +144,7 @@ function make(PAST,NEXT,hash,rate){
  const BAR={oil:.2,rate:.0075,fx:.06,semi:.22,china:.1};
  const news=(y,seed)=>Object.keys(BAR).map(k=>{const a=mac(k,y-1,seed),b=mac(k,y,seed),d=k==='rate'?b-a:b/a-1;return {k,v:b,d,big:Math.abs(d)>=BAR[k],s:Math.abs(d)/BAR[k]}});
  const flow=(y,seed,home)=>{const a=y-.5,b=y+.5,g=f=>{const p=f(a),q=f(b);return p>0?q/p-1:0},m=k=>g(t=>mac(k,t,seed));return {stock:m('kr')*.7+m('us')*.3,home:g(home),coin:y<2012.5?0:m('coin'),dollar:m('fx'),gold:m('gold')}};
- return {flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
+ return {setShock,flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
 const api={make,KIDS,US,BIG};
 if(NODE)module.exports=api;else root.VerdictEcon=api;
 })(typeof window!=='undefined'?window:globalThis);

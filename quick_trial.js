@@ -103,7 +103,7 @@ function open(c,t){
  const row=(id,role,line)=>line?`<div class="qk-voice">${id?avatar(id):'<span class="qk-none" aria-hidden="true">⚖</span>'}<p><small>${esc(role)}</small>“${esc(cut(line,60))}”</p></div>`:'';
  const accuser=crim?[c.side?.[0]&&NPC[c.side[0]]?c.side[0]:null,`검사${c.side?.[0]&&NPC[c.side[0]]?' '+NPC[c.side[0]].name:''}`]:[c.who?.[0],`${cur?.decision?'신청인':'원고'} ${NPC[c.who?.[0]]?.name||''}`],defend=crim?[c.who?.[0],`피고인 ${NPC[c.who?.[0]]?.name||''}`]:[c.who?.[1],`${cur?.decision?'상대방':'피고'} ${NPC[c.who?.[1]]?.name||''}`];
  const n=total(c,t),L=first(c,t);
- modal(plain(c.name),`<i data-juice="witness" hidden></i><div class="qk-top"><span>${c.tag?`<i class="qk-tag">${esc(c.tag)}</i>`:''}${window.VerdictMonth?.mine(c)?'<i class="qk-tag ca-mine">내 전문분야</i>':''}</span><small>확인 ${n}번</small></div><p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${row(...accuser,A)}${row(...defend,B)}${window.VerdictMonth?.turn?.().f?.hs4&&!(S.run?.n)?'<p class="qk-first">아빠가 재판받은 시간은 4분이었습니다. 이제는 내가 판사가 되어 피고인석에 앉은 사람을 재판합니다.</p>':''}<p class="qk-ask">무엇부터 확인할까요?</p><div class="qk-opts">${L.map((o,i)=>optOf(o,i,'qkStart')).join('')}</div>`,
+ modal(plain(c.name),`<i data-juice="witness" hidden></i><div class="qk-top"><span>${c.tag?`<i class="qk-tag">${esc(c.tag)}</i>`:''}${window.VerdictMonth?.mine(c)?'<i class="qk-tag ca-mine">내 전문분야</i>':''}</span><small>확인 ${n}번</small></div><p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${window.VerdictRipple?.badge(c)||''}${row(...accuser,A)}${row(...defend,B)}${window.VerdictMonth?.turn?.().f?.hs4&&!(S.run?.n)?'<p class="qk-first">아빠가 재판받은 시간은 4분이었습니다. 이제는 내가 판사가 되어 피고인석에 앉은 사람을 재판합니다.</p>':''}<p class="qk-ask">무엇부터 확인할까요?</p><div class="qk-opts">${L.map((o,i)=>optOf(o,i,'qkStart')).join('')}</div>`,
   `<div class="qk-foot"><button class="qk-close" data-action="qkLeave">나중에</button></div>`);
 }
 const optOf=(o,i,a)=>`<button class="qk-opt ${o.top?'top':''} ${o.who?'':'line'}" style="--i:${i}" data-action="${a}" data-i="${i}">${o.who?avatar(o.who):''}<span><b>${esc(o.tag)}</b><span>${esc(o.text)}</span>${o.sense?'<small>말하지 않은 게 있는 눈치예요</small>':o.worth?'<small>꼭 봐야 할 자료 같아요</small>':''}</span></button>`;
@@ -208,7 +208,7 @@ clicker=function(e){
   if(a==='qkAbil'){if(s.illegal||s.n>=s.max)return;s.from=weigh(c,t).tilt;const r=ability(c,t,el.dataset.k);if(r)step(c,st,t,r);return}
   if(a==='qkBack'){s.offer??=[];return play(c,t)}
   if(a==='qkBelieve'){s.belief=el.dataset.k;save();const y=document.querySelector('#modal-root .modal')?.scrollTop||0;judge(c,t);const m=document.querySelector('#modal-root .modal');if(m)m.scrollTop=y;return}
-  if(a==='qkJudge')return judge(c,t);
+  if(a==='qkJudge'){if(window.VerdictRipple?.eve(c))return;return judge(c,t)}
   if(a==='qkVerdict'){const L=sentences(c,el.dataset.id);if(L.length>1)return sentenceScreen(c,t,L);if(L.length)return deliver(c,st,t,L[0].v);Q().setOption(c,el.dataset.id);return deliver(c,st,t,Q().state(c))}
   if(a==='qkSentence'){const o=s.sent?.[+el.dataset.i];if(o)deliver(c,st,t,o.v);return}
   return}
@@ -216,5 +216,5 @@ clicker=function(e){
  const was=ui.caseId,out=before(e);
  if((a==='acceptDocket'&&ui.caseId!==was)||a==='openCase'){const x=x_();if(x&&ui.tab==='court'&&!x.st.verdict&&!ui.modal&&on(x.t))go(x.c)}
  return out};
-window.VerdictQuick={go,on,options,draw,weigh,belief,sentences,total,sentences};
+window.VerdictQuick={judge:id=>{const c=CASES.find(c=>c.id===id),t=S.cases[id]?.trial4;if(c&&t)judge(c,t)},go,on,options,draw,weigh,belief,sentences,total,sentences};
 })();
