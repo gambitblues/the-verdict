@@ -31,16 +31,29 @@ const priorTablet=tablet;tablet=function(){return pre()&&!ui.nvSet?youngTablet()
 const page=tab=>!T()||S.ended?empty(tab==='shop'?'쇼핑':'투자','지금은 갈 수 없어요.'):tab==='shop'?shop():invest();
 const priorRender=render;render=function(){priorRender.apply(this,arguments);document.body.classList.toggle('young',!!S?.name&&pre())};
 /* ---- to and fro */
-const calm=()=>root.VerdictPolish?.still()??matchMedia('(prefers-reduced-motion: reduce)').matches,FROM={left:[36,0],right:[-36,0],up:[0,36],down:[0,-36]};
-function go(tab,dir){changeTab(tab);const m=document.querySelector('.main');if(m&&dir&&!calm()&&m.animate)m.animate([{transform:`translate(${FROM[dir].map(v=>v+'px').join(',')})`,opacity:.35},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'})}
+const calm=()=>root.VerdictPolish?.still()??matchMedia('(prefers-reduced-motion: reduce)').matches,main=()=>document.querySelector('.main');
+/* v16.7.2 a page of paper: it lifts under the finger, turns on the edge it is bound at, and the next page lies beneath. [bound at, axis, which way] */
+const LEAF={left:['0% 50%','Y',-1],right:['100% 50%','Y',1],up:['50% 0%','X',1],down:['50% 100%','X',-1]},EASE='cubic-bezier(.45,.05,.3,1)';
+const bend=(dir,deg)=>{const [,ax,way]=LEAF[dir],lean=Math.sin(Math.min(1,deg/100)*Math.PI)*2.4*way;return `perspective(1500px) rotate${ax}(${(deg*way).toFixed(1)}deg) skew${ax}(${(ax==='Y'?lean:-lean).toFixed(2)}deg)`};
+/* the page as it stands in the window, taken up as a sheet; until the next page is there, plain paper lies under it */
+function leaf(dir){const m=main();if(!m?.animate)return null;drop();const t=document.createElement('div'),p=document.createElement('div'),s=document.createElement('i'),c=m.cloneNode(true),r=m.getBoundingClientRect(),n=document.querySelector('.bottom-nav')?.getBoundingClientRect(),low=n&&n.width>innerWidth/2&&n.height?n.top:innerHeight,top=Math.max(0,r.top),left=n&&n.height&&n.width<innerWidth/2&&n.left<innerWidth/2?Math.max(r.left,n.right):Math.max(0,r.left),wide=r.right-left,bg=getComputedStyle(document.body).backgroundColor,paper=/, 0\)$|transparent/.test(bg)?'#f3ead6':bg;
+ t.className='shell nv-turn';t.inert=true;t.setAttribute('aria-hidden','true');t.style.cssText=`left:${left}px;top:${top}px;width:${wide}px;height:${Math.max(0,low-top)}px`;s.style.background=paper;s.className='nv-under';p.className='nv-leaf';p.dataset.d=dir;p.style.transformOrigin=LEAF[dir][0];p.style.backgroundColor=paper;
+ c.style.cssText=`left:${r.left-left}px;top:${r.top-top}px;width:${r.width}px;min-height:${r.height}px`;c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));p.append(c);t.append(s,p);document.body.append(t);return {t,p,s,dir,deg:0}}
+const drop=()=>{document.querySelectorAll('.nv-turn').forEach(x=>x.remove());held=null};
+let held=null;
+function go(tab,dir){const l=dir&&!calm()?held?.dir===dir?held:leaf(dir):null;held=null;if(!l)drop();changeTab(tab);if(!l)return;
+ l.s.style.background='';if(!l.t.isConnected)document.body.append(l.t);const o={duration:460,easing:EASE,fill:'forwards'};l.s.animate([{opacity:.42},{opacity:0}],o);l.p.animate([{transform:bend(dir,l.deg)},{transform:bend(dir,(l.deg+100)/2)},{transform:bend(dir,100)}],o).finished.catch(()=>{}).then(()=>l.t.remove())}
+/* under the finger: up to a quarter of the way, with the give of paper; let go and it falls back */
+const flat=()=>{const l=held;held=null;if(l)l.p.animate([{transform:bend(l.dir,l.deg)},{transform:bend(l.dir,0)}],{duration:240,easing:'cubic-bezier(.34,1.2,.64,1)',fill:'forwards'}).finished.catch(()=>{}).then(()=>l.t.remove())};
+function lift(dir,d){if(calm())return;held??=leaf(dir);if(!held)return;held.deg=26*(1-Math.exp(-d/190));held.p.style.transform=bend(dir,held.deg)}
 const free=()=>typeof ui!=='undefined'&&!ui.modal&&S?.name&&!document.querySelector('#verdict-entry,.t4-sheet-veil')&&ui.tab!=='court'&&!root.VerdictStart?.open;
 const sideways=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.matches?.('.t4-pager,input,textarea,select,[contenteditable]'))return true;if(n.scrollWidth>n.clientWidth+8&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true}return false};
 const inner=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement)if(n.scrollHeight>n.clientHeight+8&&/auto|scroll/.test(getComputedStyle(n).overflowY))return true;return false};
 let s=null;
-addEventListener('touchstart',e=>{s=null;if(e.touches.length!==1||!free())return;const t=e.touches[0],d=document.documentElement;if(t.clientX<22||t.clientX>innerWidth-22)return;s={x:t.clientX,y:t.clientY,at:performance.now(),side:!sideways(e.target),top:scrollY<=2&&!inner(e.target),end:scrollY+innerHeight>=d.scrollHeight-4&&!inner(e.target)}},{passive:true});
-addEventListener('touchmove',e=>{if(e.touches.length>1)s=null},{passive:true});
-addEventListener('touchcancel',()=>s=null,{passive:true});
-addEventListener('touchend',e=>{const a=s;s=null;if(!a||!free())return;const t=e.changedTouches[0],dir=dirOf(t.clientX-a.x,t.clientY-a.y,performance.now()-a.at);if(!dir||(dir==='left'||dir==='right')&&!a.side||dir==='up'&&!a.end||dir==='down'&&!a.top)return;const to=goes(ui.tab,dir);if(to)go(to,dir)},{passive:true});
+addEventListener('touchstart',e=>{s=null;drop();if(e.touches.length!==1||!free())return;const t=e.touches[0],d=document.documentElement;if(t.clientX<22||t.clientX>innerWidth-22)return;s={x:t.clientX,y:t.clientY,at:performance.now(),side:!sideways(e.target),top:scrollY<=2&&!inner(e.target),end:scrollY+innerHeight>=d.scrollHeight-4&&!inner(e.target)}},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length>1){s=null;return flat()}if(!s?.side)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,x=Math.abs(dx),dir=dx<0?'left':'right';if(!s.on){if(Math.abs(dy)>12&&Math.abs(dy)>x)return s.side=false;if(x<14||x<Math.abs(dy)*1.7||!free()||!goes(ui.tab,dir))return;s.on=dir}if(dir===s.on)lift(dir,x-14);else flat()},{passive:true});
+addEventListener('touchcancel',()=>{s=null;flat()},{passive:true});
+addEventListener('touchend',e=>{const a=s,k=held;s=null;if(!a||!free())return flat();const t=e.changedTouches[0],dx=t.clientX-a.x,dir=dirOf(dx,t.clientY-a.y,performance.now()-a.at)||(k&&Math.abs(dx)>innerWidth*.34?k.dir:null);if(!dir||(dir==='left'||dir==='right')&&!a.side||dir==='up'&&!a.end||dir==='down'&&!a.top)return flat();const to=goes(ui.tab,dir);if(to)go(to,dir);else flat()},{passive:true});
 const hint=()=>{try{if(!('ontouchstart' in root)||localStorage.getItem('court_swipe'))return;localStorage.setItem('court_swipe','1');setTimeout(()=>toast('화면을 옆이나 위아래로 밀어도 메뉴를 옮길 수 있어요'),500)}catch{}};
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
  if(a==='tab'&&el.closest('.bottom-nav')){ui.nvSet=false;hint()}
