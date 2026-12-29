@@ -29,7 +29,8 @@ const crush=(v,s,i,mine,f)=>f?.id||i<3?null:MATES.filter(id=>(SEX[id]||mine)===m
 const yesP=(v,heart,more=0)=>Math.round(cap(22+(v-NEAR)*1.1+heart*.35+more,15,90)),placeOf=id=>MATE[id][2];
 /* after twenty: whom one meets again and when. College terms, then months since the first day at work */
 const U_AT=[3,5,7,9],F_AT=[10,40,75,110,150,190,230,270],R_AT={r2:52,r3:172,r4:300},CLOSE=60;
-const level=(v,id)=>v>=CLOSE?'찐친':v>=35?'친한 친구':v>=15?'아는 친구':id==='seoha'?'얼굴만 아는 사이':'같은 반';
+/* the same words as for everybody one knows later on (circle.js level): what is close at eighteen is not less at thirty */
+const level=v=>v>=75?'평생 갈 사이':v>=50?'가까운 사이':v>=25?'아는 사이':'서먹한 사이';
 /* the heart, for whoever it is */
 const HEART={
  tell:['집에 가는 길','{N|과} 골목을 나란히 걷습니다. 요즘 {N} 생각에 문제집이 눈에 안 들어옵니다. 집 앞에서 {N|이} 멈춰 서서 묻습니다.‖나한테 할 말 있어?',[{l:'좋아한다고 말한다',w:'frank',k:'say'},{l:'수능 끝나고 말할게',w:'hide',k:'wait',m:'{N|이} 고개를 끄덕이고 손가락을 걸었습니다. 그날부터 수능이 하루라도 빨리 왔으면 했습니다.',fx:{stress:-3}},{l:'아니야, 잘 가',w:'ease',k:'none',m:'{N|이} 손을 흔들고 들어갔습니다. 불이 켜질 때까지 서 있다가 집에 왔습니다.',fx:{stress:4}}]],
