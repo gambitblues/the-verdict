@@ -1,0 +1,24 @@
+/* v16.10 what my lessons cost at home, and whether borrowing all of it is simply the best thing to do. Run: node tests/home-debt.test.cjs */
+const A=require('node:assert/strict'),fs=require('fs'),D=require('../home_debt.js'),G=require('../mates.js'),N=require('../nature.js'),M=require('../month.js'),H=require('../high.js'),Ge=require('../gear.js'),P=require('../parents.js');
+for(const [id,s] of Object.entries(D.SC)){A.equal((s.t.match(/‖/g)||[]).length,1,id);A.match(s.t,/[?？]$/);A.ok(s.t.length<175,id+' '+s.t.length);A.equal(s.o.length,3);A.equal(new Set(s.o.map(o=>o[0].split('‖')[1])).size,3,id);
+ for(const o of s.o){A.ok(N.KIND[o[0].split('‖')[1]],id);A.ok(o[0].split('‖')[0].length<=22,id+o[0]);A.ok(o[1].length<130,id+' '+o[1].length);for(const k in o[2])A.ok(k==='stress'||M.STAT[k],id+k)}A.ok(s.o.some(o=>!o[3].cost&&o[3].k!=='all'),id+': one answer is free');A.ok(!/undefined|—|에 대한|를 통해|아내|남편|누나|오빠|언니/.test(JSON.stringify(s)),id)}
+/* a family can only borrow so much, and more is not to be had by waiting */
+A.ok(D.LIMIT[0]<D.LIMIT[1]&&D.LIMIT[1]<D.LIMIT[2]);A.equal(D.room(480,0),20);A.equal(D.room(900,0),0);A.ok(D.limit(1,1)>D.limit(1,0));for(const b of G.HOMEBILL)A.ok(b[0]<D.LIMIT[0],'the poorest house hears of it too');
+A.equal(G.HOMEBILL.flatMap(b=>b[3]||b.slice(-1)[0]).filter(o=>o.vow).length,2,'a promise can be made');
+/* the roads of a loan */
+const go=(first,later,vow=0)=>{const L={n:1400,m:0},hd={},told=[];let paid=0;for(let m=1;m<300;m++){paid+=D.step(L,m);const id=D.due({r:m,m,L,vow,hd,had:1,mom:true,kid:(m-60)/12});if(!id)continue;told.push(id);hd[id]=1;const k={vow:first,ask:first,shop:later}[id];if(k)paid+=D.settle(L,k,m)}return {told,paid:Math.round(paid),L}};
+const all=go('all'),part=go('part',0,1),late=go('no','all',1),long=go('no','long'),lost=go('no','lost',1);
+A.deepEqual(all.told,['ask','paid','kid']);A.deepEqual(part.told,['vow','kept','kid']);A.deepEqual(lost.told,['vow','shop','lost','kid']);A.ok(all.paid>=1400&&all.paid<1420&&part.paid>all.paid&&part.paid<1520&&late.paid>1500&&long.paid>late.paid);A.equal(lost.paid,0);A.equal(lost.L.end,'lost','looking away ends it only with the shop');
+for(const x of [all,part,late,long])A.equal(x.L.end,'paid');
+/* what it does to the two of them, eight years of it */
+const [d,o]=D.strain(1000);A.ok(d*14>25&&d*14<60&&o<d);A.ok(D.strain(99999)[0]<=5);
+{const live=(debt)=>{let hp=66-D.strain(debt)[0]*14;for(let r=0;r<600;r++){hp=Math.max(0,hp-P.wear(0,P.dadAge(r)));if(P.dadGoes(r,hp))return P.dadAge(r)}},a=live(0),b=live(500),c=live(1000);console.log(`  dad lives to ${a.toFixed(1)} · 빚 500 ${b.toFixed(1)} · 빚 1000 ${c.toFixed(1)}`);A.ok(c<=b&&b<=a&&a-c>=.5,'it is seen in a life')}
+/* what the money can buy now: a year at school in each kind of house, all it can borrow or none */
+const K=Object.keys(H.SUB),ix=n=>H.UNI.findIndex(u=>u[0]===n),year=(seed,home,plan)=>{const s=H.start(seed);let t=20,debt=0;for(const [,,ev] of H.TURN){const n={},ls={};let use=0,fresh=0;for(let i=0;i<ev;i++)for(const we of [0,1]){if(we?t>26:t>55){t=Math.max(0,t-28);if(we)fresh=1;continue}const low=K.slice().sort((a,b)=>s[a]-s[b]),l=plan.find(l=>(ls[l]||0)<G.LESSON[l][4]&&G.owed(use+G.LESSON[l][2],home)-G.owed(use,home)<=D.room(debt+G.owed(use,home),home)),where=s[low[0]]<H.WEEK.weak?'sch':'read';let L=[low[0]];if(l){ls[l]=(ls[l]||0)+1;use+=G.LESSON[l][2];if(G.LESSON[l][5]==='two')L=low.slice(0,2)}
+ for(const x of L){s[x]=Math.min(100,s[x]+H.brings(s[x],{...(l?{mul:G.LESSON[l][3]}:{where}),t,n:n[x],we,fresh,sp:H.speed(seed,x,0)}));n[x]=(n[x]||0)+1}if(!we)fresh=0;t=Math.min(100,t+H.wears(l?9:H.EVE[where][3],we))}debt+=G.owed(use,home);t=Math.max(0,t-8);for(const k of K)s[k]=Math.max(0,s[k]-H.DRIFT)}return [H.chance(H.avg(H.paper(s,t,seed,'day')),ix('서울대')),debt]};
+const ALL=['pro','tutor','all','one'],mean=(home,plan)=>{const L=Array.from({length:500},(_,i)=>year(i+1,home,plan));return [0,1].map(j=>L.reduce((a,x)=>a+x[j],0)/500)},R=[0,1,2].map(h=>mean(h,ALL)),net=mean(0,['net']);
+console.log('  서울대: 인강 '+net.map(Math.round)+' · 끝까지 빌리면 '+R.map((r,h)=>`${['빠듯한','그럭저럭','넉넉한'][h]} 집 ${Math.round(r[0])}% (빚 ${Math.round(r[1])})`).join(' · '));
+for(let h=0;h<3;h++)A.ok(R[h][1]<=D.LIMIT[h]);A.ok(R[0][0]<R[1][0]&&R[1][0]<R[2][0]&&R[0][0]>net[0]+2,'still worth something in the poorest house');A.ok(R[0][0]<=20&&R[2][0]<=40,'and no sure thing in the best');
+/* the puzzle of dad's trial can be solved by reading: one paper only was made at another time than the night it is about */
+{const when=H.NIGHT[0][1].match(/(\d+)월 (\d+)일/).slice(1).join(),day=H.PAPERS.map(p=>p[1].match(/(\d+)월 (\d+)일/).slice(1).join());A.deepEqual(day.map(x=>x===when),[true,false,true]);const s=H.SCENE[2];for(const w of ['비','밤','빨간불','파란불','오토바이'])A.ok(s[3].includes(w),w+' is told before the papers')}
+console.log('home debt tests passed · '+Object.keys(D.SC).length+' scenes');
