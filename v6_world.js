@@ -69,12 +69,13 @@ function makeBench(kind){
  const id=freshNPC(role,Math.max(1,S.caseSerial||1),'law'),p=NPC[id];
  const age={assoc:[29,33],clerk:[26,30],officer:[38,55]}[kind];
  p.bornYear=year()-(age[0]+Math.floor(rand()*(age[1]-age[0]+1)));p.ageAtStart=year()-p.bornYear;
- p.role=role;p.career=role;p.socialStatus='법조계';p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});
+ p.role=role;p.career=role;p.socialStatus='법조계';p.jobHistory=[{year:year(),job:role,reason:'재판부에 합류'}];p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});
  if(kind!=='officer')p.degree=rand()<0.3?'석사':'학사';p.educationField='법학';
  S.relations[id]??=45;
  remember(id,'재판부',`${S.name||'재판장'} 재판부의 ${role}로 함께 일하기 시작함`,null);
  return {id,kind,since:today(),skill:kind==='assoc'?Math.round(52+rand()*26):kind==='clerk'?Math.round(40+rand()*28):0,cases:0};
 }
+const noClerks=()=>year()===2012&&(S.week||0)<6;
 function bench(){
  if(typeof S==='undefined'||!S?.name)return null;
  S.bench??={alumni:[]};const b=S.bench;
@@ -83,7 +84,7 @@ function bench(){
  if(o&&o.alive!==false&&year()-o.bornYear>=60){o.role='퇴직 참여관';o.career='퇴직';(o.jobHistory??=[]).push({year:year(),job:'퇴직',reason:'정년퇴직'});
   b.alumni.push({id:b.officer.id,was:'참여관',now:'정년퇴직',year:year()});b.alumni=b.alumni.slice(-20);
   message(b.officer.id,'오늘로 법원을 떠납니다. 재판장님은 늘 기록을 꼼꼼히 남겨 주셔서 정리하기 좋았어요.');b.officer=null}
- for(const k of ['assoc','clerk','officer'])if(!b[k]||!NPC[b[k].id]||NPC[b[k].id].alive===false)b[k]=makeBench(k);
+ for(const k of ['assoc','clerk','officer'])if((!b[k]||!NPC[b[k].id]||NPC[b[k].id].alive===false)&&!(k==='clerk'&&noClerks()))b[k]=makeBench(k);
  return b;
 }
 const advisorFor=c=>{const b=bench();return b?(c.importance>=4?b.assoc:b.clerk):null};

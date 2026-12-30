@@ -15,6 +15,7 @@ window.LifeJustice=(()=>{
   p.gender??=pick(r,['여성','남성']);
   p.parentWealth??=number(r,5,95);p.wealth??=number(r,5,95);
   p.parentsOrigin??=pick(r,ps);p.siblings??=pick(r,sib);
+  if(/어려웠던/.test(p.parentsOrigin))p.parentWealth=Math.min(p.parentWealth,35);else if(/넉넉한/.test(p.parentsOrigin))p.parentWealth=Math.max(p.parentWealth,65);
   p.parentRelationship??=pick(r,['가까움','다소 소원함','주기적으로 왕래','연락이 거의 없음']);
   p.childhoodLocation??=pick(r,['서울','수도권','광역시','중소도시','농촌']);
   p.degree??=pick(r,['고졸','전문학사','학사','석사','박사']);

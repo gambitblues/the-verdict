@@ -52,6 +52,7 @@ const sideBy=(x,t,a)=>{const s=byT(x,t);return s==='p'||s==='d'?s:a&&typeof a===
 function items(cur,t){const L=[];(cur.evidence||[]).forEach((e,i)=>L.push({k:'e'+i,kind:'doc',title:e.title,text:byT(e.excerpt,t)||byT(e.shows,t)||'',side:sideBy(e.side,t,e.excerpt),weak:!!e.flaw&&e.flaw!=='none',note:byT(e.caveat,t)||''}));
  (cur.witnesses||[]).forEach((w,i)=>{const Q=(w.q||[]).filter(q=>!q.hidden),q=Q.find(q=>q.a&&typeof q.a==='object')||Q[0];if(q)L.push({k:'w'+i,kind:'say',title:w.role,q:q.q,text:byT(q.a,t)||'',side:sideBy(q.side,t,q.a),weak:false,note:byT(w.stake,t)||''})});
  if(cur.late)L.push({k:'l',kind:'doc',title:cur.late.title,text:byT(cur.late.excerpt,t)||byT(cur.late.shows,t)||'',side:sideBy(cur.late.side,t,cur.late.excerpt),weak:false,note:byT(cur.late.caveat,t)||''});
+ (cur.followUps||[]).forEach((f,i)=>{const e=f.evidence;if(e)L.push({k:'f'+i,kind:'doc',title:e.title,text:byT(e.excerpt,t)||byT(e.shows,t)||'',side:sideBy(e.side,t,e.excerpt),weak:!!e.flaw&&e.flaw!=='none',note:byT(e.caveat,t)||''})});
  return L.filter(x=>x.text)}
 const truthOf=(id,seed)=>{const u=hash(seed,'truth',id);return u<.44?'did':u<.76?'didnt':'reason'};
 /* what the police sent: three things; what may still be asked for: the rest, the most telling first */

@@ -122,7 +122,7 @@ const ARCS=[
  ['매일 짧은 편지를 쓴다‖goal','heart',50,'천 통 가까이 썼습니다. {N}의 방 벽이 편지로 덮였습니다.','보름쯤 쓰다 끊겼습니다. 다시 시작하려니 첫 줄이 어려웠습니다.'],
  ['질투가 난다고 말한다‖frank','insight',48,'{N|이} 깔깔 웃더니 뒤에 있던 사람들을 한 명씩 소개했습니다. 다들 내 얘기를 이미 알고 있었습니다.','{N|이} 잠깐 말이 없다가 일하러 가야 한다고 했습니다. 거기는 아침이니까요.']],
  c:[['삼 년 뒤 공항에서 만난 우리는 존댓말이 섞였습니다. 서로 모르는 버릇이 늘었습니다.',{stress:14,heart:-3},{love:-20}],['돌아온 {N|은} 새벽에 일어나고 나는 밤에 깨 있습니다. 가운데 네 시간은 같이 보냅니다.',{heart:5,stress:-4},{love:8}],['{N|이} 돌아오며 상자를 하나 부쳤습니다. 내 편지가 날짜대로 묶여 있었습니다. 맞춤법을 고친 자국이 있었습니다.',{heart:10,insight:4,stress:-12},{love:20,m:'vow'}]]},
-{id:'wedding',d:'love',w:{s:1,r:[120,400]},u:1,g:[4,14],n:'마흔 넘어 온 사람',a:['버스 정류장에서 우산이 뒤집혔습니다. 옆에 있던 사람도 같이 뒤집혔습니다. 둘 다 흠뻑 젖어 서로를 보고 웃었습니다. 버스는 이미 갔습니다.','다음 버스까지 뭘 할까요?',
+{id:'wedding',d:'love',w:{s:1,free:1,r:[120,400]},u:1,g:[4,14],n:'마흔 넘어 온 사람',a:['버스 정류장에서 우산이 뒤집혔습니다. 옆에 있던 사람도 같이 뒤집혔습니다. 둘 다 흠뻑 젖어 서로를 보고 웃었습니다. 버스는 이미 갔습니다.','다음 버스까지 뭘 할까요?',
  ['커피를 마시자고 한다‖bold','heart',44,'젖은 채로 커피를 두 잔씩 마셨습니다. 그 사람은 지도를 만드는 사람이었습니다. 버스를 세 대 보냈습니다.','말을 꺼내는데 버스가 왔습니다. 그 사람이 창문으로 손을 흔들었습니다.'],
  ['부러진 우산을 같이 고친다‖check','insight',46,'우산 두 개를 합쳐 하나를 만들었습니다. 한 사람은 들고 가야 했습니다. 그 사람이 번호를 줬습니다.','둘 다 손재주가 없었습니다. 우산은 더 망가졌습니다.'],
  ['날씨 얘기를 한다‖ease','heart',48,'“이 동네는 서쪽 언덕 때문에 비가 옆으로 와요.” 날씨 얘기를 그렇게 재미있게 하는 사람은 처음이었습니다.','날씨 얘기는 1분 만에 끝났습니다. 남은 9분은 길었습니다.']],
@@ -296,7 +296,7 @@ const ARCS=[
  ['불이 난 까닭을 직접 밝힌다‖check','law',48,'벽 속 전선에 십 년 전부터 금이 가 있었습니다. 지은 회사가 고개를 숙였습니다.','전문가마다 말이 달랐습니다. 그사이 이자가 나갔습니다.'],
  ['이웃들과 같이 요구한다‖ask','heart',48,'열한 집이 한 종이에 이름을 썼습니다. 한 집씩 만날 때와는 대답이 달랐습니다.','두 집이 먼저 합의하고 빠졌습니다. 회의실 의자가 비어 갔습니다.'],
  ['있는 돈으로 먼저 짓는다‖goal',0,3500,'새 벽지를 고르다가 연기 냄새가 나는 것 같아 창문을 열었습니다. 냄새는 내 머릿속에 있었습니다.']],
- c:[['보상은 절반도 못 받았습니다. 지금도 잘 때 휴대폰과 신발을 머리맡에 둡니다.',{stress:18,insight:2},{c:-16,m:'burnt'}],['새집은 조금 작습니다. 대신 이웃끼리 이름을 압니다. 불이 난 날을 모두의 생일로 정했습니다.',{heart:8,stress:-3},{c:-4}],['새집 현관에 그을린 냉장고 자석을 붙였습니다. 이듬해 옆 마을에 불이 났을 때 우리 열한 집이 이불을 싣고 갔습니다.',{heart:12,law:4,stress:-10},{m:'rebuilt'}]]},
+ c:[['보상은 절반도 못 받았습니다. 지금도 잘 때 휴대폰과 신발을 머리맡에 둡니다.',{stress:18,insight:2},{c:-16}],['새집은 조금 작습니다. 대신 이웃끼리 이름을 압니다. 불이 난 날을 모두의 생일로 정했습니다.',{heart:8,stress:-3},{c:-4}],['새집 현관에 그을린 냉장고 자석을 붙였습니다. 이듬해 옆 마을에 불이 났을 때 우리 열한 집이 이불을 싣고 갔습니다.',{heart:12,law:4,stress:-10},{m:'rebuilt'}]]},
 {id:'swap',d:'fate',w:{r:[60,420]},u:1,g:[1,10],n:'바뀐 가방',a:['공항에서 내 가방과 똑같은 가방을 들고 왔습니다. 열어 보니 현금 다발과 아이 그림이 들어 있습니다. 이름표는 없습니다.','어떻게 할까요?',
  ['공항에 바로 돌려준다‖rule','law',42,'분실물 창구 직원이 벌떡 일어났습니다. 십 분 전에 주인이 울면서 다녀갔답니다.','창구 문이 닫혀 있었습니다. 경비원이 내 얼굴과 돈을 번갈아 봤습니다.'],
  ['그림으로 주인을 찾는다‖check','insight',46,'그림 귀퉁이에 병원 이름이 찍혀 있었습니다. 어린이 병동 7층이었습니다.','그림에는 고래뿐이었습니다. 고래를 그린 아이는 너무 많았습니다.'],
@@ -403,10 +403,10 @@ const ECHO=[
 const MARK={fragile:{s:.5},steady:{s:-.5},simple:{s:-.4},vow:{s:-.4},latelove:{s:-.5},wednesday:{s:-.3},friendforlife:{s:-.2},watched:{s:.3},runner:{s:-.2},maker:{p:.05},innkeeper:{p:.04},partner:{p:.03},burnt:{s:.2}};
 const within=(r,v)=>!r||v!=null&&v>=r[0]&&v<=r[1];
 /* x: {r, y, wed, kid (age or null), mom, own, rich, jh, ex} */
-const fits=(w,x)=>within(w.r,x.r)&&within(w.y,x.y)&&(!w.w||x.wed)&&(!w.s||!x.wed)&&(!w.c||within(w.c,x.kid))&&(!w.nochild||x.kid==null)&&(!w.mom||x.mom)&&(!w.nomom||!x.mom)&&(!w.own||x.own)&&(!w.rich||x.rich)&&(!w.jh||x.jh)&&(!w.ex||x.ex);
+const fits=(w,x)=>within(w.r,x.r)&&within(w.y,x.y)&&(!w.w||x.wed)&&(!w.s||!x.wed)&&(!w.c||within(w.c,x.kid))&&(!w.nochild||x.kid==null)&&(!w.mom||x.mom)&&(!w.nomom||!x.mom)&&(!w.own||x.own)&&(!w.rich||x.rich)&&(!w.jh||x.jh)&&(!w.ex||x.ex)&&(!w.free||!x.love);
 const byId=id=>ARCS.find(a=>a.id===id),FIRST=seed=>12+Math.floor(hash(seed,'ar0')*12),restOf=(seed,n)=>8+Math.floor(hash(seed,'arr',n)*11);
 /* the next one: a field not met lately, the other mood than the last two, not one of the life before, and what is nearly too late a little sooner */
-const pick=(seed,done,x,prior=[])=>{const last=done.map(byId).filter(Boolean),L=ARCS.filter(a=>!done.includes(a.id)&&fits(a.w,x));if(!L.length)return null;
+const pick=(seed,done,x,prior=[])=>{const last=done.map(byId).filter(Boolean),L=ARCS.filter(a=>!done.includes(a.id)&&fits(a.w,x)&&(x.end==null||x.r+a.g[0]+a.g[1]<=x.end));if(!L.length)return null;
  const n=d=>last.filter(a=>a.d===d).length,mood=last.slice(-2),score=a=>hash(seed,'arp',a.id)+(last.at(-1)?.d===a.d?3:0)+n(a.d)*.55+(mood.length>1&&mood.every(b=>!!b.u===!!a.u)?.5:0)+(prior.includes(a.id)?.8:0)-(a.w.r&&a.w.r[1]-x.r<40?.35:0)-(a.w.c||a.w.nochild||a.w.ex||a.w.rich?.3:0);
  return L.sort((a,b)=>score(a)-score(b))[0].id};
 const chance=(st,k,need)=>cap(1/(1+Math.exp(-(st[k]-need-Math.max(0,(st.stress||0)-60)*.2)/9)),.08,.92),oddsOf=(st,o)=>o[1]?chance(st,o[1],o[2]):1;
@@ -422,8 +422,8 @@ const T=()=>S.turn,Mk=()=>root.VerdictMarket,Mo=()=>root.VerdictMonth,Ds=()=>roo
 const SEEN='court_arcs',prior=()=>{try{return JSON.parse(localStorage.getItem(SEEN))||[]}catch{return []}},remember=id=>{try{localStorage.setItem(SEEN,JSON.stringify([...prior().filter(x=>x!==id),id].slice(-26)))}catch{}};
 const R=()=>T().ar??={at:Math.max(FIRST(seed()),rel()>30?rel()+4:0),done:[],cur:null,mk:{},was:prior()},seed=()=>Ds().state().seed??1,rel=()=>T().m-(T().m0||0),pay=()=>S.salary||340,yr=()=>Mk().year(),price=n=>Mk().price('day',n,yr()),won=n=>Mk().won(Math.round(n));
 const push=(...q)=>Ds().state().q.push(['c',...q]),J=k=>`<i data-juice="${k}" hidden></i>`,quote=x=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(x)}</blockquote>`,FX=d=>`<p class="mo-fx">${Mo().FXhtml(d)}</p>`,next=()=>`<button class="btn primary full" data-action="dsNext">${Ds().pending()?'계속 ▶':Ds().out()?'돌아가기 ▶':'집무실로 ▶'}</button>`;
-const exId=()=>(T().lh||[]).at(-1)?.[0],nameOf=id=>root.VerdictPrologue.LOVE[id]?.[0]||'그 사람',words=t=>String(t).replace(/\{([NE])(?:\|([^}]+))?\}/g,(_,k,j)=>{const n=k==='N'?root.VerdictLove?.name?.()||nameOf(T().f.lover):nameOf(exId());return n+(j?Ci().jo(n,j):'')});
-const now=()=>{const k=T().k||{};return {r:rel(),y:yr(),wed:!!T().l?.wed||!!T().f.married,kid:k.child?Math.floor((T().m-k.child.m)/12):null,mom:!k.momGone,own:(T().w?.homes||[]).some(h=>h.d==='buy'&&!h.up),rich:Mk().net()>pay()*300,jh:!k.gone?.jaeha,ex:!!exId()}};
+const exId=()=>(T().lh||[]).filter(x=>T().m-x[2]>=120).at(-1)?.[0],nameOf=id=>root.VerdictPrologue.LOVE[id]?.[0]||'그 사람',words=t=>String(t).replace(/\{([NE])(?:\|([^}]+))?\}/g,(_,k,j)=>{const n=k==='N'?root.VerdictLove?.name?.()||nameOf(T().f.lover):nameOf(exId());return n+(j?Ci().jo(n,j):'')});
+const now=()=>{const k=T().k||{};return {r:rel(),y:yr(),wed:!!T().l?.wed||!!T().f.married,kid:k.child?Math.floor((T().m-k.child.m)/12):null,mom:!k.momGone,own:(T().w?.homes||[]).some(h=>h.d==='buy'&&!h.up),rich:Mk().net()>pay()*300,jh:!k.gone?.jaeha,ex:!!exId(),love:!!root.VerdictLove?.name?.(),end:Math.max(120,480-(Number(S.ageShift)||0)*12-(T().m0||0))}};
 function month(m){if(S.ended||T().pre)return;const t=R(),q=Ds().state().q,busy=q.some(x=>/^ar/.test(x[1]));
  for(const k in t.mk){const e=MARK[k];if(!e)continue;if(e.s)T().st.stress=cap(T().st.stress+(Math.abs(e.s)<1?(hash(seed(),'ark',k,m)<Math.abs(e.s)?Math.sign(e.s):0):e.s),0,100);if(e.p){const n=Math.round(e.p*pay());S.cash+=n;root.VerdictBook?.line?.('etc',n)}}
  if(busy)return;const c=t.cur;if(c){if(m>=c.at){const a=byId(c.id);if(!a||c.s>=1&&(a.w.w&&!now().wed||a.w.mom&&!now().mom)){t.cur=null;t.at=rel()+restOf(seed(),t.done.length);return}push('ar')}return}
