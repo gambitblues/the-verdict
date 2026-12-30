@@ -164,7 +164,7 @@ const opt=(a,i,l,sub='',dis)=>`<button class="qk-opt" style="--i:${i}" data-acti
 const ring=(id,cls='')=>`<span class="ca-ring ${cls}" style="--p:${Math.round(K().v[id]??26)}"><img src="./art/people/${PEOPLE[id][2]}.webp" alt="${esc(PEOPLE[id][0])}"></span>`;
 const face=(id,sub)=>`<div class="j-face mo-talk">${ring(id,'huge')}<div><b>${esc(PEOPLE[id][0])}</b><small>${esc(sub||K().left?.[id]&&'법원을 그만둔 후배'||Fc.castJob(id,Fc.ageAt(id,mon()),PEOPLE[id][1]))}</small><small class="ci-lv">${level(K().v[id]??26)}</small></div></div>`;
 const apply=fx=>{const d=Mo().change(T().st,fx||{});return d},note=x=>{x=root.VerdictNature?.plain(x)??x;const k=K();k.yl.push([mon(),x]);k.yl=k.yl.slice(-40);root.VerdictLetter?.remember(x)},push=(...q)=>Ds().state().q.push(['c',...q]);
-const seen=(id,n)=>bump(K(),id,n*(n>0?root.VerdictKin?.mult()??1:1)+(n>0?(hab('stay')?3:0)+(root.VerdictGrowth?.perk()==='warm'?2:0)+(Mo().node('p1')?3:0):0),mon());
+const seen=(id,n)=>bump(K(),id,n*(n>0?(root.VerdictKin?.mult()??1)*(root.VerdictMonth?.life?.().close??1):1)+(n>0?(hab('stay')?3:0)+(root.VerdictGrowth?.perk()==='warm'?2:0)+(Mo().node('close')?3:0):0),mon());
 /* only for two who are married now, and young enough for it to be true */
 const canAsk=()=>{const f=T().f,k=K();return !!f.married&&!k.child&&!k.due&&26+Math.floor((T().m0||0)/12)+Math.floor((k.m-(T().m0||0))/12)<=44};
 const child=(t,c=K().child)=>String(t).replace(/\{C(?:\|([^}]+))?\}/g,(_,j)=>c.name+(j?jo(c.name,j):'')),pet=t=>String(t).replace(/\{P(?:\|([^}]+))?\}/g,(_,j)=>K().pet.name+(j?jo(K().pet.name,j):''));

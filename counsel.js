@@ -17,7 +17,7 @@ const sum=(L,t,s,half)=>L.reduce((a,x)=>a+val(x,t,s,half),0),told=(L,t)=>L.filte
  * g: S A right · T right, thin reasons · B near · C half · L right but not proved · F wrong. court: 1 guilty · .5 of less · -1 not guilty · null never asked */
 /* two records that show it are asked for, however few were looked at */
 /* j: who judges (bench.js). To one a witness is worth half a paper, to another more than one; without a judge every record counts one */
-function charge({v,t,part,use,rep,stop,fit=0,j}){const B=j==null?null:Bn(),L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),heavy=B?B.total(j,L.filter(x=>shows(x,t))):n,need=B?B.need(j):2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
+function charge({v,t,part,use,rep,stop,fit=0,j,all,firm}){const B=j==null?null:Bn(),L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),heavy=B?B.total(j,L.filter(x=>shows(x,t))):n,need=B?B.need(j,(all||L).filter(x=>shows(x,t)),firm):2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
  if(v==='drop')return {g:t==='did'?'F':half?'C':n>=2?'S':n?'A':'T',court:null};
  /* a charge suspended says they did it and lets them go: right for a small thing, by somebody who may be let off once, and shown by the records */
  if(v==='defer')return {g:free?'F':n<1?'B':fit<0?n>1?'S':'A':fit>0?'F':half?'A':'B',court:null};
@@ -51,7 +51,7 @@ const words=z=>z.fine?`벌금 ${z.fine.toLocaleString()}만 원`:`징역 ${month
 /* what the court gives, whoever asked: by the case and by the two things */
 const given=(c,demand,half,fit,hand=1)=>{const z=scale(usual(c,demand),(half?.6:1)*(fit<0?.65:fit>0?1.4:.95)*hand,c,half);if(z.m&&z.m<=36&&fit<=0)z.susp=fit<0?2:3;return z};
 /* against what was asked: 1 I asked for too much, -1 too little, 0 about right */
-const against=(ask,z)=>{const r=(ask.fine||ask.m)/(z.fine||z.m);return r>1.3?1:r<.77?-1:0};
+const against=(ask,z,eye)=>{const r=(ask.fine||ask.m)/(z.fine||z.m);return r>(eye?1.55:1.3)?1:r<(eye?.62:.77)?-1:0};
 const said=z=>z.susp?`징역 ${months(z.m)}, 집행유예 ${z.susp}년`:words(z);
 const after=z=>z.fine?`벌금 ${z.fine.toLocaleString()}만 원을 내야 해요`:z.susp?'교도소에는 가지 않지만 전과가 남았어요':`교도소에 ${months(z.m)} 있어야 해요`;
 /* ================= words ================= */

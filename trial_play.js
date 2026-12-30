@@ -880,7 +880,7 @@ function partyOf(c,t){const P=curOf(c)?.party;if(!P)return null;const id=c.who?.
 function askParty(c,t,qid){
  const P=partyOf(c,t);if(!P||t.qLeft<=0)return '';const q=P.q.find(x=>x.id===qid);if(!q||t.party.asked.includes(qid))return '';
  t.qLeft--;t.party.asked.push(qid);
- const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE*(1-.8*(window.VerdictYouth?.w('front')||0));   /* somebody who always spoke up is spoken to (youth.js) */
+ const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE*(window.VerdictBench?.DEF[roomOf(c)?.d]?.[1]??1)*(1-.8*(window.VerdictYouth?.w('front')||0));   /* somebody who always spoke up is spoken to (youth.js) */
  const key=t.truth in q.a?t.truth:'reason',text=silent?'그 질문에는 답하지 않겠습니다.':tell(c,t,q.a[key]),side=silent?'n':(q.side?.[key]||'n');
  t.heard.push({w:'party',q:'party:'+qid,side,issue:q.issue,day:t.day,text,label:silent?`${P.role} 진술 거부`:`${P.role} 진술`,party:true,silent});
  const nm=NPC[t.party.id]?.name||P.role;
@@ -1173,12 +1173,15 @@ const fillN=(txt,n)=>String(txt||'').replace(/%n%/g,n);   // %n% = years / hours
 const unitOf=a=>a.unit||'년';
 const fineUnit=max=>max>=3000?100:max>=1000?50:10;   // 100만 / 50만 / 10만 원 steps
 /* What has to be decided after the verdict itself, and the reference range shown to the player. */
+/* who sits across from me in this case, and what that one asks for (bench.js). An old save keeps what was asked */
+const roomOf=c=>window.VerdictBench&&S.turn?.d?.seed!=null&&S.cases[c.id]?.trial4?.room!==0?window.VerdictBench.room(S.turn.d.seed,c.id,isCriminal(c)&&!isDecision(c)):null;
+const askedOf=c=>{const d=curOf(c)?.demand,k=window.VerdictBench?.asksFor(roomOf(c)?.a)??1,ch=curOf(c)?.charge;return d==null||k===1?d:typeof d==='object'?{fine:Math.max(50,Math.round(d.fine*k/50)*50)}:Math.max(ch?.min||.5,Math.min(ch?.max||50,Math.round(d*k*2)/2))};
 function sentenceSpec(c,dir){
  const side=T.sideOf(dir),partial=side===0.5;
  if(side<=0||isDecision(c))return null;
  if(isCriminal(c)){
   const ch=chargeOf(c);if(!ch)return null;const pen=penaltyOf(ch);
-  const tm=window.VerdictSeats?.times(curOf(c).charge?.crime||curOf(c).charge?.name||'')||1,dm0=curOf(c).demand,dm=typeof dm0==='number'&&tm!==1?Math.max(ch.min||0,Math.min(ch.max,Math.round(dm0*tm*2)/2)):dm0,k=partial?0.6:1;   // a law I wrote myself (seats.js)
+  const tm=window.VerdictSeats?.times(curOf(c).charge?.crime||curOf(c).charge?.name||'')||1,dm0=askedOf(c),dm=typeof dm0==='number'&&tm!==1?Math.max(ch.min||0,Math.min(ch.max,Math.round(dm0*tm*2)/2)):dm0,k=partial?0.6:1;   // a law I wrote myself (seats.js)
   if(typeof dm==='object'&&dm.fine){const f=dm.fine*k;return {mode:'crim',ch,pen,demand:dm,ref:{kind:'fine',lo:Math.round(f*0.8/10)*10,hi:Math.round(f*1.2/10)*10}}}
   const real=window.VerdictPrecedents?.rangeOf?.(c,partial);if(real)return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:Math.min(ch.max*12,Math.round(real.lo*tm)),hi:Math.min(ch.max*12,Math.round(real.hi*tm)),label:real.label}};   // the courts' own table (precedents.js)
   const d=Math.round(dm*12*k),lo=Math.max(Math.round(ch.min*12),Math.round(d*0.8)),hi=Math.min(ch.max*12,Math.round(d*1.2));
@@ -1351,7 +1354,7 @@ function sentenceOf(c,sp,v){
  if(v.type!=='death'||true){const add=addonOrders(c,v);if(add.order){order+=' '+add.order;text+=add.text}}
  return {text,order,label:crimLabel,score:{what:'형량',value,lo,hi,mitig:f.filter(x=>CRIM_FACTORS.find(y=>y[0]===x)?.[2]<0).length,aggr:f.filter(x=>CRIM_FACTORS.find(y=>y[0]===x)?.[2]>0).length}};
 }
-const demandText=c=>{const d=curOf(c)?.demand;return d==null?'':typeof d==='object'?`벌금 ${won(d.fine)}`:`징역 ${ym(Math.round(d*12))}`};
+const demandText=c=>{const d=askedOf(c);return d==null?'':typeof d==='object'?`벌금 ${won(d.fine)}`:`징역 ${ym(Math.round(d*12))}`};
 function askVerdict(optionId){
  const x=current();if(!x||x.st.verdict)return;
  const {c,st}=x,t=ensure(c,st);
@@ -2383,6 +2386,7 @@ window.VerdictTrialPlay={
   decide(c,t,e,choice){e.decision=choice;if(choice==='conditional')condOf(c,t,e);if(choice!=='use'&&e.flawType!=='none')e.publicFlaw=true;addLog(t,'증거',`${e.title}: ${T.LABEL.decision[choice]}`)},
   extra:c=>Math.max(-1,Math.min(2,qpdOf(c)-(isCriminal(c)?QPD:8))),
   voices(c,t){const au=window.VerdictSheets?.story?.[c.contentPack?.archetypeId],b=briefOf(c),cur=curOf(c);return ['A','B'].map((k,i)=>tell(c,t,au?.['claim'+k]||b?.['claim'+k]||cur?.claims?.[i]||''))},
+  asked:askedOf,room:roomOf,
   state:vstate,setOption,spec:sentenceSpec,problems:legalProblems,sentence:sentenceOf,months:legalMonths,addons:addonsOf,remedies:remediesOf},
  /* the one way into a trial, from any button */
  briefOf,heardText,

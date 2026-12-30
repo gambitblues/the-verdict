@@ -43,11 +43,17 @@ const keep=({house=0,child=-1,pet=false})=>[0,18,42,95][house]+(child<0?0:child<
 const interest=(debt,loan=0)=>Math.round(loan*.0035+Math.min(debt,5000)*.0065+Math.max(0,debt-5000)*.0125);
 /* only the bench teaches these. three roads, three steps, each needs the one before */
 const NODES=[
- ['c1','법정','말끝이 들린다','숨기는 증인을 더 잘 알아봐요',12],['c2','법정','한 장 더 넘긴다','사건마다 한 번 더 살펴봐요',34],['c3','법정','흔들리지 않는 의자','한 번 틀려도 연속이 지켜져요',66],
- ['o1','집무실','속독','재판이 한 차례 짧아져요',15],['o2','집무실','색인표','공부와 답사가 3할 더 남아요',30],['o3','집무실','믿을 만한 배석','달마다 한 번 더 움직여요',72],
+ ['c1','법정','말끝이 들린다','숨기는 증인을 더 잘 알아봐요',12],['c2','법정','한 장 더 넘긴다','사건마다 한 번 더 살펴봐요',34],['c3','법정','흔들리지 않는 의자','한 번 틀려도 연속이 지켜져요',84],
+ ['o1','집무실','속독','재판이 한 차례 짧아져요',15],['o2','집무실','색인표','공부와 답사가 3할 더 남아요',30],['o3','집무실','믿을 만한 배석','달마다 한 번 더 움직여요',90],
  ['p1','사람','이름을 외운다','누굴 만나든 조금 더 가까워져요',12],['p2','사람','여섯 시 퇴근','쉬면 건강이 절반 더 차요',28],['p3','사람','문 열린 방','인사 심사에서 조금 유리해요',58]];
+/* the other two trades learn as much as a judge does, in their own words: [..., use] */
+const ROAD={judge:NODES,pros:[["q1","수사","기록을 되짚다","사건마다 기록을 한 번 더 봐요",12,"look"],["q2","수사","다음 증거","상대가 내밀 기록을 미리 알아요",34,"read"],["q3","수사","사건을 묶어 보다","사건 하나에 드는 날이 줄어요",84,"short"],["q4","공판","짧은 반문","법정에서 답할 때 유리해요",15,"court"],["q5","공판","다시 말문을 열다","한 번 틀려도 연속이 이어져요",30,"steady"],["q6","공판","구형의 눈금","구형할 때 형량을 더 잘 짚어요",94,"ask"],["q7","검사실","형사와 한 통화","형사의 믿음이 더 빨리 쌓여요",12,"client"],["q8","검사실","당직 뒤 낮잠","일할 때 덜 지쳐요",28,"tire"],["q9","검사실","한발 앞선 보고","승진 심사에서 조금 유리해요",66,"rise"]],
+ law:[["w1","상담","끝까지 듣기","의뢰인의 믿음이 더 빨리 쌓여요",12,"client"],["w2","상담","지난 얘기를 잇다","사람들과 더 빨리 가까워져요",34,"close"],["w3","상담","합의의 실마리","합의할 때 금액을 더 잘 짚어요",84,"ask"],["w4","변론","빠뜨린 한 장","사건마다 기록을 한 번 더 봐요",15,"look"],["w5","변론","상대의 다음 수","상대가 내밀 기록을 미리 알아요",30,"read"],["w6","변론","바로 선 답변","법정에서 답할 때 유리해요",94,"court"],["w7","사무실","판례 옆 메모","공부한 내용이 더 오래 남아요",12,"learn"],["w8","사무실","서면의 뼈대","사건 하나에 드는 날이 줄어요",28,"short"],["w9","사무실","비워 둔 오후","달마다 한 번 더 움직여요",66,"turn"]]};
+/* what a lesson is good for. A thing learnt in one trade goes along to the next, and the same thing learnt twice counts once */
+const GOOD={c1:'ear',c2:'look',c3:'steady',o1:'short',o2:'learn',o3:'turn',p1:'close',p2:'rest',p3:'rise',...Object.fromEntries([...ROAD.pros,...ROAD.law].map(n=>[n[0],n[5]]))},has=(nd,use)=>!!nd?.some(id=>GOOD[id]===use);
+const roadOf=job=>['judge','cons'].includes(job)?'judge':job==='pros'?'pros':'law',nodeOf=id=>Object.values(ROAD).flat().find(n=>n[0]===id);
 const EARN={S:3,A:2,B:1,C:0,F:0};
-const open=(nd,id)=>{const i=NODES.findIndex(n=>n[0]===id);return i>=0&&!nd.includes(id)&&(i%3===0||nd.includes(NODES[i-1][0]))};
-const api={tally,count,tops,gainOf,wearOf,keep,interest,SLEEP,len,turns,hpMax,HP,tire,REP,RATE,STATS,grow,wear,NODES,EARN,open,cap};
+const open=(nd,id)=>{const L=Object.values(ROAD).find(L=>L.some(n=>n[0]===id))||[],i=L.findIndex(n=>n[0]===id);return i>=0&&!nd.includes(id)&&(i%3===0||nd.includes(L[i-1][0]))};
+const api={tally,count,tops,gainOf,wearOf,keep,interest,SLEEP,len,turns,hpMax,HP,tire,REP,RATE,STATS,grow,wear,NODES,ROAD,GOOD,has,roadOf,nodeOf,EARN,open,cap};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictDays=api;
 })(typeof window!=='undefined'?window:globalThis);
