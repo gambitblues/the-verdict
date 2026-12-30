@@ -823,3 +823,6 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 /* v17.1 what a good thing goes on doing (perks.js) */
 .mk-row em.mk-perk,.mk-glass em.mk-perk{display:block;margin-top:3px;font-style:normal;font-size:12.5px;line-height:1.45;font-weight:700;color:#1d6b3f}.mk-glass em.mk-perk{color:#9fe3b6}
 .mk-gain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;padding:12px;border-radius:14px;background:#e4f1e6}.mk-gain small{flex-basis:100%;color:#2c4a36;font-size:12.5px}.mk-gain b{padding:5px 10px;border-radius:99px;background:#1d6b3f;color:#fff;font-size:13px}
+/* v17.1 who it is for (gifts.js) */
+.gf-who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gf-who button{display:grid;justify-items:center;gap:4px;padding:10px 4px;border:0;border-radius:14px;background:var(--a-fill);color:var(--a-ink);font:inherit;min-height:44px;box-shadow:0 2px 0 rgba(60,40,10,.18)}.gf-who button:active{transform:scale(.97)}.gf-who button:focus-visible{outline:3px solid #2f6ea8;outline-offset:2px}.gf-who img{width:64px;height:64px;border-radius:14px;object-fit:cover}.gf-who b{font-size:14px}.gf-who small{font-size:12px;line-height:1.35;color:#5a4d38;text-align:center}
+.mk-show.sm{height:72px;padding:4px;margin:8px 0}.mk-show.sm svg{height:62px}.gf-perk{margin:6px 0 8px;font-size:13px;font-weight:700;line-height:1.45;color:#1d6b3f}
