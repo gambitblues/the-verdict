@@ -93,7 +93,7 @@ function temperHtml(s){
   const on=t.picked===c.id;
   return '<button type="button" class="start-card temper-card'+(on?' selected':'')+'" data-action="temperPick" data-id="'+esc(c.id)+'" aria-pressed="'+on+'"><b>'+esc(c.title)+'</b><span>'+esc(c.line)+'</span><em>'+words(c).map(esc).join(' · ')+'</em></button>';
  }).join('');
- return '<div class="start-cards"><div class="onboard-choice-head"><strong>타고난 성향</strong><small>다섯 가지 중 하나 · 재판 분위기가 달라져요 · 시작 때만 고를 수 있어요</small></div><div class="start-card-list">'+items+'</div></div>';
+ return '<details class="start-cards"'+(typeof document!=='undefined'&&document.querySelector('.start-cards')?.open?' open':'')+'><summary><strong>타고난 성향</strong><small>안 골라도 돼요</small></summary><div class="start-card-list">'+items+'</div></details>';
 }
 const cardsHtml=temperHtml;
 
