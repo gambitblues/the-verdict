@@ -25,11 +25,12 @@ const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:3
 const KEY={law:'l',pol:'p',prof:'f',pros:'s',solo:'o',pub:'b',corp:'c',cons:'n'};
 const GOALS=[['r1','부장판사'],['r2','고등법원 판사'],['r3','법원장'],['r4','대법관'],['r5','대법원장'],['s1','부장검사'],['s3','검사장'],['s4','검찰총장'],['l2','파트너 변호사'],['l4','로펌 대표'],['o1','이름난 변호사'],['o3','변호사협회장'],['b1','공익법률센터장'],['c2','법무실장'],['c3','최고법률책임자'],['f1','로스쿨 원장'],['n1','헌법재판소장'],['p1','국회의원'],['p2','장관'],['p4','대통령'],['fall','징계나 수사']];
 /* the other doors, open to whoever has worked long enough. x adds {job, yrs (years at work), stay (years in this job), tried} */
+const Lw=x=>(x.job==='judge'||x.job==='pros')&&x.rank>=1?2:x.yrs>=10&&x.st.fame>=38?2:x.yrs>=4?1:0;   // whoever cannot open a door of one's own walks in by the years behind them
 const DOORS=[
  {k:'judge',n:'경력 판사로 지원한다',from:['law','solo','pub','corp','pros','prof'],yrs:x=>x.need,r:x=>x.d?.left?Math.min(1,x.d.left.rank):0,p:x=>30+(x.st.law-50)*1.1+x.rate*22+(x.st.heart-45)*.3-(x.d.marks?.disc||0)*30-(x.age>50?20:0),say:'법원이 경력을 심사해요. 판사가 되면 직접 판결을 내려요'},
  {k:'pros',n:'경력 검사로 지원한다',from:['law','solo','pub','corp'],yrs:()=>2,p:x=>38+(x.st.law-50)*.8+(x.st.insight-45)*.8-(x.d.marks?.disc||0)*30-(x.age>45?25:0),say:'경찰 수사 기록을 보고 사건을 재판에 넘길지 정해요'},
- {k:'law',n:'대형 로펌으로 옮긴다',from:['judge','pros','solo','pub','corp','prof'],yrs:()=>0,p:x=>34+(x.st.law-45)*.9+(x.st.fame-15)*.7+(x.job==='judge'||x.job==='pros'?22:0),r:x=>x.rank>=1&&(x.job==='judge'||x.job==='pros')?2:0,say:'월급이 제일 많고 퇴근이 제일 늦어요'},
- {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons','pol'],yrs:x=>x.green?x.yrs+1:0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'의뢰인을 직접 고르고 맡은 일에 따라 수입이 달라져요'},
+ {k:'law',n:'대형 로펌으로 옮긴다',from:['judge','pros','solo','pub','corp','prof'],yrs:()=>0,p:x=>34+(x.st.law-45)*.9+(x.st.fame-15)*.7+(x.job==='judge'||x.job==='pros'?22:0),r:Lw,say:'월급이 제일 많고 퇴근이 제일 늦어요'},
+ {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons','pol'],yrs:x=>x.green?x.yrs+1:0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'법원 앞에 사무실을 얻어야 해요. 의뢰인을 직접 고르고 수입은 맡은 일에 따라 달라요'},
  {k:'pub',n:'국선전담변호사가 된다',from:['law','solo','corp','judge','pros','prof'],yrs:()=>0,p:x=>58+(x.st.heart-40)*1.1,say:'변호사를 선임할 돈이 없는 피고인을 변호해요'},
  {k:'corp',n:'회사 법무팀에 들어간다',from:['law','solo','pub','judge','pros','pol'],yrs:()=>2,p:x=>46+(x.st.law-48)*.7+(x.st.insight-45)*.5,r:x=>x.yrs>=12?1:0,say:'저녁에 퇴근하고 휴가도 쓸 수 있어요. 회사 일만 맡아요'},
  {k:'prof',n:'로스쿨 교수가 된다',from:['judge','pros','law','solo','pub','corp','cons','pol'],yrs:()=>8,p:x=>12+(x.st.law-60)*1.2+(x.st.fame-20)*.3,say:'학생들에게 법을 가르치고 논문을 써요'},
@@ -436,7 +437,8 @@ function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Mat
  if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('가족의 도움',4);if(x.toast&&rung<=3)add('윗사람과 술자리',x.toast);
  if(x.old)add('새 도구를 안 쓴다는 소문',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
  return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
-function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,top=Ti()?.topOf(x,rung,x.d.out?.k,T.top)??T.top,miss=(x.d.out||x.d).miss||0;if(miss&&!T.vote)why.push(['후배들이 먼저 승진함',-Math.min(18,miss*3,T.top)/w]);const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,top)}}
+function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,top=Ti()?.topOf(x,rung,x.d.out?.k,T.top)??T.top,miss=(x.d.out||x.d).miss||0;/* v17.2 (planner, 2026-12-30: "시간만 지나면 반드시 성공하는것만 아니면 … 노력을 하면 당연히 올라가야겠지만 … 너무 스트레스는 주지말고"): passed over after a good year is remembered in my favour, after a poor one it is not */
+ if(miss&&!T.vote){const good=(Rk().recent(x.d.rk,1)[0]??1)>=2;/* the narrow seats: next year somebody younger is on the list, however good I was */why.push(T.top<=30?['새 후보들이 나옴',-Math.min(18,miss*3,T.top)/w]:good?['지난번에 아깝게 떨어짐',Math.min(12,miss*4)/w]:['후배들이 먼저 승진함',-Math.min(12,miss*3)/w])}const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,top)}}
 /* may the next rung be decided this year */
 function due(x){const d=x.d,T=track(d)[rungOf(d)+1];if(!T)return false;if(d.frozen>x.year)return false;const sat=x.year-(d.out?d.out.since:d.since);if(sat<(T.need||0)-(T.need?Rk().fast(d.rk,rungOf(d)+1):0))return false;if(T.vote===4)return general(x.year);if(T.vote===5)return presidential(x.year);return true}
 /* what a hearing digs up: everything still in the ground, more often than not */

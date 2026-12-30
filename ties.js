@@ -20,7 +20,7 @@ const fade=y=>cap(1-(y||0)/30,.33,1);
 /* x: what destiny.js knows of a life + {court, fam 0·1·2, inlaw 0·1·2, home 0~3 the neighbourhood, first {k,firm,court}, ties {push, rise, fall, far}} */
 function pull(x,rung,k){const f=x.f||{},u=tierOf(f),o=[],add=(l,v)=>{if(Math.round(v))o.push([l,v])},y=x.y0?x.year-x.y0:rung*8,z=fade(y),acc=x.n>=20?x.right/x.n:null,b=x.ties||{},won=acc!==null&&acc>=.66&&x.st.fame>=48&&x.n>=40;
  if(u!==null){
-  if(!k){if(rung<=2)add(u>=2?'같은 학교 선배들':'서울에 같은 학교 선배가 드묾',[-6,-3,4,8][u]*z*1.2);else if(rung>=4)add(u>=2?'추천하는 자리에 앉은 학교 선배들':'추천하는 자리에 학교 선배가 없음',[-29,-21,-3,18][u]);else add(u>=2?'같은 학교 선배들':'같은 학교 선배가 드묾',[-6,-3,6,14][u]);
+  if(!k){if(rung<=2)add(u>=2?'같은 학교 선배들':'서울에 같은 학교 선배가 드묾',[-6,-3,4,8][u]*z*1.2);else if(rung>=4)add(u>=2?'추천하는 자리에 앉은 학교 선배들':'추천하는 자리에 학교 선배가 없음',[-36,-27,-2,24][u]);else add(u>=2?'같은 학교 선배들':'같은 학교 선배가 드묾',[-6,-3,6,14][u]);
    if(rung<=3&&local(f,x.court))add('이 지역에 많은 학교 선배들',rung===3?17:9);
    if(u<=1&&won&&rung>=2)add('학교 이름 없이 실력으로 알려짐',rung>=4?[12,7][u]:[5,3][u]);if(u===3&&acc!==null&&acc<.5)add('학교 이름에 못 미친다는 말',-12)}
   else if(k==='law')add(u>=2?'로펌에 있는 학교 선배들':'로펌에 학교 선배가 드묾',[-9,-4,6,9][u]*z*1.2);

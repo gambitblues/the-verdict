@@ -15,7 +15,7 @@ const P={
  silver:{grow:{heart:.03},warm:.2},gold:{grow:{heart:.06},warm:.4},dia:{grow:{heart:.1},warm:.8}};
 const NUM=['ease','calm','hp','road','warm'],kindOf=id=>/^(casio|seiko|tag|iwc|rolex|patek)$/.test(id)?'watch':/^(jansport|porter|porterb|gucci|lvback|lvbrief|chanel)$/.test(id)?'bag':/^(silver|gold|dia)$/.test(id)?'ring':'car';
 /* everything that is owned, together: inside a kind the best of each use, across kinds they add up */
-function sum(ids){const by={};for(const id of ids||[]){const p=P[id];if(!p)continue;const o=by[kindOf(id)]??={grow:{}};for(const k of [...NUM,'turn'])if(p[k])o[k]=Math.max(o[k]||0,p[k]);for(const k in p.grow||{})o.grow[k]=Math.max(o.grow[k]||0,p.grow[k])}
+function sum(ids,more=[]){const by={};for(const [id,p] of [...(ids||[]).map(i=>[i,P[i]]),...more]){if(!p)continue;const o=by[P[id]?kindOf(id):id==='car'||id==='driver'?'car':id]??={grow:{}};for(const k of [...NUM,'turn'])if(p[k])o[k]=Math.max(o[k]||0,p[k]);for(const k in p.grow||{})o.grow[k]=Math.max(o.grow[k]||0,p.grow[k])}
  const r={turn:0,ease:0,calm:0,hp:0,road:0,warm:0,grow:{}};for(const o of Object.values(by)){for(const k of [...NUM,'turn'])r[k]+=o[k]||0;for(const k in o.grow)r.grow[k]=(r.grow[k]||0)+o.grow[k]}return r}
 const ease=(was,is,e)=>is<was&&e?.ease?was-(was-is)*(1-e.ease):is;
 const help=(fx,e)=>{if(!fx||!e)return fx;let o=fx;for(const k in e.grow)if(fx[k]>0){if(o===fx)o={...fx};o[k]=fx[k]*(1+e.grow[k])}return o};
@@ -25,9 +25,11 @@ function words(e){const L=[];if(e.turn)L.push(`한 달에 ${e.turn}번 더`);if(
 const api={P,kindOf,sum,ease,help,words};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 const ids=()=>(S.turn?.w?.own||[]).map(o=>o[0]);let key='',cur=null;
-const now=()=>{const k=ids().join();if(k!==key||!cur){key=k;cur=sum(k?k.split(','):[])}return cur};
+/* the chair's own car and mine do not add up: of a kind the best counts */
+const chair=()=>(root.VerdictRanks?.deal?.()||[]).map(k=>[k,root.VerdictRanks.DEAL[k][2]]);
+const now=()=>{const c=chair(),k=ids().join()+'|'+c.map(x=>x[0]).join();if(k!==key||!cur){key=k;cur=sum(ids(),c)}return cur};
 /* what this one would add to what I have */
-const adds=id=>{const a=sum(ids()),b=sum([...ids(),id]),d={grow:{}};for(const k of [...NUM,'turn'])d[k]=Math.round((b[k]-a[k])*100)/100;for(const k in b.grow){const v=b.grow[k]-(a.grow[k]||0);if(v>.001)d.grow[k]=v}return d};
+const adds=id=>{const c=chair(),a=sum(ids(),c),b=sum([...ids(),id],c),d={grow:{}};for(const k of [...NUM,'turn'])d[k]=Math.round((b[k]-a[k])*100)/100;for(const k in b.grow){const v=b.grow[k]-(a.grow[k]||0);if(v>.001)d.grow[k]=v}return d};
 root.VerdictPerks={...api,now,adds,mine:()=>words(now()),of:id=>words({grow:{},...P[id]}),line:id=>`<em class="mk-perk">${words({grow:{},...P[id]}).join(' · ')}</em>`,
  month:()=>{const t=S.turn,e=now();if(!t)return;if(e.calm)t.st.stress=Math.max(0,t.st.stress-e.calm);if(e.hp)t.hp=(t.hp??80)+e.hp;if(e.warm)root.VerdictLove?.warm(e.warm)}};
 })(typeof window!=='undefined'?window:globalThis);
