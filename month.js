@@ -81,7 +81,7 @@ function fresh(cut=1){const t=turn();t.hp=Math.min(maxOf(t),hpOf(t)+(root.Verdic
 /* n things of a kind: days pass, the body pays */
 function spend(n,kind){const t=turn();t.ap=Math.max(0,t.ap-n);for(let i=0;i<n;i++)(t.cal??=[]).push([kind,t.len||3]);t.hp=D().tire(hpOf(t),kind,n,sleepOf(t),maxOf(t),node('p2')?1.5:1);(t.did??=[]).push(kind);if(!pre()||!root.VerdictTerm.hearing)root.VerdictYouth?.deed(kind,n);t.did=t.did.slice(-40)}
 const used=t=>Math.min(30,(t.cal||[]).reduce((a,c)=>a+c[1],0));
-function sleep(){const t=turn();t.sleep={1:2,2:0,0:1}[sleepOf(t)];const l=D().len(t.st.body,hpOf(t),t.sleep);t.ap=Math.max(0,Math.min(D().turns(l)+extra()-(t.cal||[]).length,Math.floor((30-used(t))/l)+extra()));t.len=l;save();render()}
+function sleep(){const t=turn();t.sleep={1:2,2:0,0:1}[sleepOf(t)];const l=D().len(t.st.body,hpOf(t),t.sleep);const u=root.VerdictTerm?.univ(),all=D().turns(l)+extra();t.ap=Math.max(0,Math.min((u?root.VerdictUni.half(all):all)-(t.cal||[]).length,(u?Math.round((21-used(t))/l):Math.floor((30-used(t))/l))+extra()));t.len=l;save();render()}
 /* every gain goes through here: by fractions, slower the higher, the body with the years */
 const PL=x=>root.VerdictNature?.plain(x)??x;
 const uniRate=()=>root.VerdictTerm?.univ()?root.VerdictUni.RATE.card:1;
