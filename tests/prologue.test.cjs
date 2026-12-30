@@ -23,7 +23,7 @@ A.deepEqual([...bad].slice(0,10),[]);A.deepEqual(P.PRE.filter(c=>!seenCh.has(c.i
 const of=(a,b)=>(stat[a+' '+b]||0),all=a=>['곧장','늦은 합격','로스쿨','늦은 로스쿨'].reduce((n,b)=>n+of(a,b),0),rate=a=>of(a,'곧장')/all(a);A.ok(rate('공부함')>rate('놈')+.25,'study pays: '+rate('공부함')+' / '+rate('놈'));A.ok(rate('놈')>.03,'and the idle may still be lucky');A.ok(of('놈','늦은 합격')+of('놈','늦은 로스쿨')>0);
 for(const y of [2012,2013,2014])A.ok(stat.robe[y]>0,'somebody has a card printed in '+y+JSON.stringify(stat.robe));for(const y in stat.robe)A.ok(+y>=2012&&+y<=2023,'a card in '+y);
 const avg=k=>stat.st.reduce((a,s)=>a+s[k],0)/stat.st.length;for(const k of ['insight','law','heart','body'])A.ok(avg(k)>25&&avg(k)<80,k+' '+avg(k));
-A.equal(P.ageAt(0),19);A.equal(P.term(0),'2005년 봄');A.equal(P.term(13),'2011년 가을');A.equal(P.way({pt:11}).end,16);A.equal(P.way({pt:5}).end,14);A.equal(P.way({way:2}).end,14);A.equal(P.way({way:2,ls:26}).end,32);
+A.equal(P.ageAt(0),19);A.equal(P.term(0),'2005년 3월');A.equal(P.term(1,.99),'2006년 2월');A.equal(P.term(0,.5),'2005년 6월');A.equal(P.term(13),'2011년 9월');A.equal(P.way({pt:11}).end,16);A.equal(P.way({pt:5}).end,14);A.equal(P.way({way:2}).end,14);A.equal(P.way({way:2,ls:26}).end,32);
 for(const c of P.CARDS)if(c.s)for(const g of ['u','p','w'])for(const [x,...o] of c.s[g]){A.ok(x&&o.length===3);for(const [l,r,fx] of o)A.ok(l&&r&&Object.keys(fx).length)}
 A.equal(Object.keys(stat.mj).length,6,'every specialty is somebody\'s');
 for(const [id,q] of Object.entries(C.PEOPLE)){A.ok(fs.existsSync('art/people/'+q[2]+'.webp'),id);A.equal(q[5].length,3);let on=0;for(const g of ['u','p','w'])on+=C.PLACES[g].filter(x=>x[3].includes(id)).length;A.ok(on>=1,id+' can be met')}

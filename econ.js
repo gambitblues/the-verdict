@@ -44,14 +44,19 @@ function make(PAST,NEXT,hash,rate){
  const pull=(w,y,seed)=>{const L=life(seed),A=(L.pull??={})[w]??=(()=>{const a=[0];for(let q=0;q<(Y1-KNOWN)*4;q++)a.push(a[q]+(era(KNOWN+q/4+.125,seed)?.v[w]||0)/4);return a})();const x=cap((y-KNOWN)*4,0,A.length-1.001),i=Math.floor(x);return A[i]+(A[i+1]-A[i])*(x-i)};
  /* two lives are kept, no more. The one called null is the world as remembered, with nothing early, late, strong or weak */
  const LIVES=new Map();
+ /* a life that was already past 2026 when the market grew wilder (v16.12) keeps the prices it bought at */
+ let calm=()=>false;const setCalm=f=>{calm=f;LIVES.clear()};
  function life(seed){let L=LIVES.get(seed);if(L)return L;const own=[...LIVES.keys()].filter(k=>k!==null);if(seed!==null&&own.length>1)LIVES.delete(own[0]);L={p:{},h:seed===null?0:Math.floor(hash(seed,'econ')*2**31)};LIVES.set(seed,L);return L}
  /* ---- the movers, quarter by quarter, as logarithms */
  function macro(seed){const L=life(seed);if(L.mac)return L.mac;const n=seed===null,h=n?0:L.h,r=i=>rnd(h,900+i),sh=n?0:(r(0)-.5)*.9,csh=n?0:(r(1)-.5)*.6,pw=k=>n?1:.86+r(10+k)*.3,M={sh,csh},K=['kr','us','oil','semi','china','fx','coin','gold'];
   const src={...W,coin:table(CUR.coin?{...Object.fromEntries(CUR.coin.k.map((k,i)=>[k,CUR.coin.v[i]]))}:'2012:1'),gold:CUR.goldbar||table('2011:1')};
   K.forEach((k,j)=>{const A=M[k]=[],T=src[k],s=k==='fx'||k==='gold'?0:k==='coin'?csh:sh,flop=k==='coin'&&!n&&r(3)<.27,p=k==='fx'||k==='gold'?1:k==='coin'&&!n?flop?.32:.55+r(4)*.45:pw(j),z=Math.log(lerp(T,cap(Y0+s,Y0,KNOWN)));let e=0;for(let q=0;q<=NOW;q++){const y=Y0+q/4;if(!n&&s!==0)e=e*.8+gau(h+j*77,q)*(k==='coin'?.05:.018);A.push((Math.log(lerp(T,cap(y+s,T.k[0],KNOWN)))-z)*p+e-(flop?.14*Math.max(0,y-2013):0))}});
   if(n){for(const k of K)while(M[k].length<=NQ)M[k].push(M[k].at(-1));M.rate=[];for(let q=0;q<=NQ;q++)M.rate.push(rate(Math.min(KNOWN,Y0+q/4),0));return L.mac=M}
-  const P=3.4+r(30)*1.3,ph=r(31)*6.28,P2=6+r(32)*4,ph2=r(33)*6.28,cyc=y=>.34*Math.sin(6.2832*(y-KNOWN)/P+ph),cy2=y=>.16*Math.sin(6.2832*(y-KNOWN)/P2+ph2);M.ev=[];
-  for(let q=NOW;q<NQ;q++){const y=Y0+q/4,v=era(y+.125,seed)?.v||{stock:.05,coin:0,dollar:0,gold:0},g=j=>gau(h+j*131,q),u=rnd(h+5,q),dk=(.062+v.stock)/4+g(1)*.032;M.kr.push(M.kr[q]+dk);M.us.push(M.us[q]+(.07+v.stock*.75)/4+g(2)*.03);
+  const P=3.4+r(30)*1.3,ph=r(31)*6.28,P2=6+r(32)*4,ph2=r(33)*6.28,/* the years to come: pieces of the real 1989–2025, three to six years at a time, the two countries together, never the same piece twice running (stocks.js REAL). Inside a year the quarters wander and still end where the year ended */
+  CR=(()=>{if(calm())return null;const K=SK.REAL.kr.slice(1).map((v,i)=>Math.log(v/SK.REAL.kr[i])),A=SK.REAL.us.map(v=>Math.log(1+v/100)),n=K.length,kr=[],us=[],used=[];let cum=0,top=0;/* after a fall as deep as any that was, the climb comes next */for(let i=0;kr.length<(NQ-NOW)/4+1;i++){const len=3+Math.floor(rnd(h+21,i)*4);let at=0;for(let t=0;t<14;t++){at=Math.floor(rnd(h+22,i*17+t)*(n-len+1));if(!used.some(u=>Math.abs(u-at)<4)&&!(cum<top-.5&&K[at]+K[at+1]<.15))break}used.push(at);if(used.length>4)used.shift();for(let k=0;k<len;k++){kr.push(K[at+k]);us.push(A[at+k]);cum+=K[at+k]-.02;top=Math.max(top,cum)}}
+   const mk=kr.reduce((a,b)=>a+b,0)/kr.length,mu=us.reduce((a,b)=>a+b,0)/us.length,bridge=(o,y)=>{const e=[0,1,2,3].map(k=>gau(h+o,y*4+k)*.075),m=(e[0]+e[1]+e[2]+e[3])/4;return e.map(x=>x-m)};
+   return {kr:kr.flatMap((v,y)=>bridge(23,y).map(e=>(v-mk*.85)/4+e)),us:us.flatMap((v,y)=>bridge(24,y).map((e,k)=>(v-mu*.8)/4+e*.5+bridge(23,y)[k]*.4))}})(),cyc=y=>.34*Math.sin(6.2832*(y-KNOWN)/P+ph),cy2=y=>.16*Math.sin(6.2832*(y-KNOWN)/P2+ph2);M.ev=[];
+  for(let q=NOW;q<NQ;q++){const y=Y0+q/4,v=era(y+.125,seed)?.v||{stock:.05,coin:0,dollar:0,gold:0},g=j=>gau(h+j*131,q),u=rnd(h+5,q),dk=CR?(.012+v.stock*.36)/4+CR.kr[q-NOW]:(.062+v.stock)/4+g(1)*.032;M.kr.push(M.kr[q]+dk);M.us.push(M.us[q]+(CR?(.03+v.stock*.3)/4+CR.us[q-NOW]:(.07+v.stock*.75)/4+g(2)*.03));
    let j=0;if(u<.028){j=.3+rnd(h+6,q)*.25;M.ev.push([y,'oil',1])}else if(u<.054){j=-.3-rnd(h+6,q)*.25;M.ev.push([y,'oil',-1])}
    M.oil.push(M.oil[q]+(.35+.012*(y-KNOWN)-M.oil[q])*.09+j+.35*dk+g(3)*.07);
    M.semi.push(M.semi[q]+.012+cyc(y+.25)-cyc(y)+.45*dk+g(4)*.05);
@@ -144,7 +149,7 @@ function make(PAST,NEXT,hash,rate){
  const BAR={oil:.2,rate:.0075,fx:.06,semi:.22,china:.1};
  const news=(y,seed)=>Object.keys(BAR).map(k=>{const a=mac(k,y-1,seed),b=mac(k,y,seed),d=k==='rate'?b-a:b/a-1;return {k,v:b,d,big:Math.abs(d)>=BAR[k],s:Math.abs(d)/BAR[k]}});
  const flow=(y,seed,home)=>{const a=y-.5,b=y+.5,g=f=>{const p=f(a),q=f(b);return p>0?q/p-1:0},m=k=>g(t=>mac(k,t,seed));return {stock:m('kr')*.7+m('us')*.3,home:g(home),coin:y<2012.5?0:m('coin'),dollar:m('fx'),gold:m('gold')}};
- return {setShock,flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
+ return {setShock,setCalm,flow,OLD,ind,nat,theme,isCoin,firm,quality,fate,CLS,eras,era,pull,worth,worthOf,up1,sizeOf,state,list,rounds,rounds1,deals,roundsOf:(id,seed)=>roundsOf(path(id,seed),id,seed),isPriv,gone,ending:(id,seed)=>path(id,seed)?.end,says,wind,news,mac,trade,rises,booms,born,path}}
 const api={make,KIDS,US,BIG};
 if(NODE)module.exports=api;else root.VerdictEcon=api;
 })(typeof window!=='undefined'?window:globalThis);

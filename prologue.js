@@ -12,7 +12,9 @@ const LOVE={yeoreum:['한여름','f1-5','m1-14'],doyun:['서도윤','f1-6','m1-6
 const lover=f=>f.lover?LOVE[f.lover]:null,lface=k=>root.VerdictMates?.MATE[k]?root.VerdictMates.faceId(k):LOVE[k][G()==='f'?1:2];
 const F={jaeha:'m1-7',haneul:'m1-2',dad:'m2-11',mom:'f2-7',han:'l-f2',chief:'j-m1'};
 const p=(n,a,b)=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?a:b);           // 이/가 …
-const term=(t)=>`${2005+Math.floor(t/2)}년 ${t%2?'가을':'봄'}`;
+/* a half-year begins in March or in September and is told by the month it stands in (planner, 2026-12-31: "2005년 봄보다 2005년 3월 이렇게 한달씩 흐르니까").
+ * into: how much of the half-year has gone, 0 to 1 */
+const term=(t,into=0)=>{const m=(t%2?9:3)+Math.min(5,Math.floor(Math.max(0,into)*6+1e-9));return `${2005+Math.floor(t/2)+(m>12?1:0)}년 ${m>12?m-12:m}월`};
 const ageAt=t=>19+Math.floor((t+1)/2);
 /* the road, from what has happened: when the training starts, when the work starts, when the robe comes. pt = the half-year of the pass */
 /* v16 (planner: "변호사인생 6개월씩 가는 것도 해제하고 시간 똑같이"): the half-years end with the training. From the first business card on, everybody
