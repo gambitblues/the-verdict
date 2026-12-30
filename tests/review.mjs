@@ -26,7 +26,7 @@ try{
  /* 11 · no court for a judge who may not sit */
  assert.equal(await p.evaluate(()=>{S.turn.ap=9;S.turn.wk??=VerdictWork.blank();S.turn.wk.cut={v:1,until:S.turn.m+3};const r=VerdictMonth.canTry();delete S.turn.wk.cut;return r}),false);
  /* 9 · one file at a desk is one, and it is not a sentence I passed; 8 · a new door does not give the month back */
- assert.equal(await p.evaluate(async()=>{await VerdictShort.load();VerdictDestiny.state();VerdictDestiny.go('pros',0);S.turn.d.q=[];S.turn.wk=VerdictWork.blank();const n=VerdictFinale.facts().n;S.turn.wk.cur={id:VerdictShort.ids()[0],n:1};S.turn.ap=9;S.turn.d.q=[];press('wkGo');press('wkSay',{v:'charge'});return [S.turn.wk.n,VerdictFinale.facts().n-n].join()}),'1,0','one file at the desk, and no verdict of a judge');
+ assert.equal(await p.evaluate(async()=>{await VerdictShort.load();VerdictDestiny.state();VerdictDestiny.go('pros',0);S.turn.d.q=[];S.turn.wk=VerdictWork.blank();const n=VerdictFinale.facts().n;S.turn.wk.cur={id:VerdictShort.ids()[0],n:1};S.turn.ap=9;S.turn.d.q=[];press('wkGo');S.turn.wk.cur.use=VerdictWorkPlay.file().opened.slice(0,2).map(x=>x.k);press('wkSay',{v:'charge'});press('wkRep',{v:'stop'});return [S.turn.wk.n,VerdictFinale.facts().n-n].join()}),'1,0','one file at the desk, and no verdict of a judge');
  assert.equal(await p.evaluate(()=>{S.turn.ap=0;S.turn.wk.knock=0;S.turn.d.q=[];press('wkMove',{k:'solo'});return [S.turn.d.out?.k,S.turn.ap].join()}),'solo,0');
  /* 10 · the old company's bad news is not the new one's */
  assert.equal(await p.evaluate(()=>{S.turn.bz={k:'edu',a:3000,v:100,q:10,m:1,at:999,done:[],sum:0,n:0,last:0};S.turn.d.q=[['c','bzbust'],['c','bzday',1]];press('bzSell');return S.turn.d.q.length}),0);
