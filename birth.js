@@ -118,7 +118,7 @@ const tier=s=>O()?O().tier:tierOf(s??seed()),sd=()=>O()?.sd??1,school=()=>O()?SD
 function born(){const s=T().pre.hs?.seed??T().pre.seed,k=pickHome(s),H=HOME[k];T().ho={id:k,tier:H[F.tier],sd:H[F.sd],mv:null,done:[],at:0,g:[]};const st=SD[H[F.sd]].start,hs=T().pre.hs;if(hs)for(const z in hs.s)hs.s[z]=cap(hs.s[z]+st,20,100);save();page()}
 const POS={sea:[0,51,74],port:[0,65,68],farm:[0,64,45],mine:[0,64,32],bread:[0,31,24],chick:[0,38,29],gukbap:[0,40,46]};
 const mapOf=()=>{const A=POS[id()]||root.VerdictMarket?.AREA?.[house()[F.area]],K=root.VerdictMarket?.port?.korea;return A&&K?K(`<span class="bo-pin" style="left:${A[1]}%;top:${A[2]}%"></span>`):''};
-function page(){const H=house();modal(H[F.town],`${J('season')}<div class="bo-map">${mapOf()}</div><p class="fi-lead">${esc(H[F.place])}</p><p class="fi-lead">${esc(H[F.line])}</p>`,'<button class="btn primary full" data-action="hubGo">2004년 3월 ▶</button>')}
+function page(){const H=house();modal(H[F.town],`${J('season')}<div class="bo-map">${mapOf()}</div><p class="fi-lead">${esc(H[F.place])}</p><p class="fi-lead">${esc(H[F.line])}</p>`,'<button class="btn primary full" data-action="hsGo">2004년 3월 ▶</button>')}
 /* ---- what happens */
 const faces=()=>(Pa()?.faces?.()||[]).slice(0,2).map(f=>`<span class="cv-portrait"><img src="./art/people/${f[0]}.webp" alt=""></span>`).join('');
 function open(k){const L=LUCK[k];modal(L.n,`${J('witness')}<div class="bo-two">${faces()}</div><p class="fi-lead">${esc(h(L.s))}</p><div class="qk-opts">${L.o.map((o,i)=>`<button class="qk-opt" style="--i:${i}" data-action="boPick" data-i="${i}"><span><span>${esc(h(o[0]))}</span></span></button>`).join('')}</div>`,'<span hidden></span>')}

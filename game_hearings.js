@@ -54,7 +54,9 @@ function freshPool(exceptSlot){
 }
 /* v16.1 (planner: "강력사건, 성범죄를 비율을 많이 늘려줘"): weights doubled. v13.5 (planner): this is a game — the gripping cases come more often. Only how often a case is offered; never its truth. */
 const HOT=/살인|치사|사망|강도|납치|감금|방화|스토킹|협박|공갈|마약|불륜|외도|유기|시신/,HEAT={homicide:7,sexual:6,violence:3};
-const heat=a=>Math.max(HEAT[a?.category]||1,HOT.test(`${a?.title||''} ${a?.tag||''}`)?4:0)*(/^fam-/.test(a?.id||'')?1.6:1);   // what the country knows comes more often
+/* v17 (planner, 2026-12-30: "형사사건이 많아야 재밌지 민사도 불륜이나 가정법원 사례들"): of the civil files it is the family court that is worth a desk; a rooster or a goldfish turns up once in a while */
+const heat=a=>{const civil=!!a?.kind&&!/^(criminal|c|decision)$/.test(a.kind),home=a?.category==='family';
+ return Math.max(HEAT[a?.category]||1,HOT.test(`${a?.title||''} ${a?.tag||''}`)?4:0)*(civil?home?7:.35:home?3:1.4)*(/^fam-/.test(a?.id||'')?1.6:1)};
 window.VerdictHeat=heat;
 function preview(item){const a=item.a,cur=window.VerdictCurated?.cases[a.id];
  return {title:a.title,tag:a.tag,category:a.category,kind:a.kind,archetypeId:a.id,packId:item.pack.packId,importance:a.importance||3,
@@ -68,7 +70,7 @@ function offerPair(slot){
  const sum=weighted.reduce((v,x)=>v+x.w,0);let pick=(hashOf(slot)%Math.ceil(sum*2))/2,a=weighted[0].item;
  for(const x of weighted){if(pick<x.w){a=x.item;break}pick-=x.w}
  const rest=list.filter(x=>x.a.id!==a.a.id&&normTitle(x.a.title)!==normTitle(a.a.title));if(!rest.length)return [preview(a)];
- const contrast=rest.filter(x=>x.a.kind!==a.a.kind||Math.abs((x.a.importance||3)-(a.a.importance||3))>=2);
+ const contrast=rest.filter(x=>x.a.category!==a.a.category||Math.abs((x.a.importance||3)-(a.a.importance||3))>=2);
  /* 2026-11-10: the judge's wished-for department weighs the second case too (it used to count only for the first, so
   * the wish showed up much less than the ×3 it promises) */
  const pool2=contrast.length?contrast:rest,w2=pool2.map(x=>heat(x.a)*(window.VerdictRipple?.load(x.a)??1)*(window.VerdictV6?.deptWeight?.(x.a)||1)),sum2=w2.reduce((v,x)=>v+x,0);

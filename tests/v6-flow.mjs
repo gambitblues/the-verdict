@@ -7,6 +7,7 @@
  * 6 expert witnesses return: a registered expert is called again for a matching role
  * 7 pressure messages: refuse / report / ignore, and an ignored request surfacing months after the verdict
  * 8 personnel season: February yearbook + department choice that makes those cases come more often */
+import {SHORT} from './lib/counts.mjs';
 import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
@@ -38,7 +39,7 @@ try{
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
  await page.waitForFunction(()=>!!S.bench?.assoc&&(S.casePacks||[]).some(p=>p.packId==='v6-new-30'),null,{timeout:30000});
- assert.equal(await page.evaluate(()=>CasePackEngine.pool(S).length),227);
+ assert.equal(await page.evaluate(()=>CasePackEngine.pool(S).length),60+SHORT);
  // free up the docket so test cases can be created
  await page.evaluate(()=>{for(const c of S.generatedCases)S.cases[c.id].referred=true;save()});
 
