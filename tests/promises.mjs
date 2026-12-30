@@ -55,5 +55,11 @@ try{await Promise.all([(async()=>{
   /* debts from school are paid month by month */
   t.f.tuition=1;t.hm??={};t.hm.own=null;const c1=S.cash;VerdictHomeDebt.month?.(t.m);o.own=[c1-S.cash,t.hm.own?.[0]?.[1]];
   return o});
- assert.equal(r.usd,true,'no dollars in rehabilitation');assert.deepEqual(r.firm,[0,true],'the firm borrows, not me');assert.equal(r.left,'법원을 그만둔 후배');assert.ok(r.photo[0]>0&&r.photo[1]===0,'photo '+r.photo);assert.deepEqual(r.own,[9,107]);await p.close()})()]);
+ assert.equal(r.usd,true,'no dollars in rehabilitation');assert.deepEqual(r.firm,[0,true],'the firm borrows, not me');assert.equal(r.left,'법원을 그만둔 후배');assert.ok(r.photo[0]>0&&r.photo[1]===0,'photo '+r.photo);assert.deepEqual(r.own,[9,107]);await p.close()})(),
+/* how one was as a student is seen in the work, in the money and at the door (v16.11) */
+(async()=>{const p=await open('judge'),r=await p.evaluate(async()=>{S.run=VerdictRun.fresh();S.run.n=9;const t=VerdictMonth.turn();VerdictDestiny.state();t.d.q=[];S.powers={};S.cash=90000;VerdictMarket.port.W();await VerdictCurated.loadAll();const o={},pool=CasePackEngine.pool(S).slice(0,46),cs=[];for(const it of pool){try{const c=createGeneratedCase(it);cs.push(c?.id?c:CASES.at(-1))}catch{}}
+  for(const k of [null,...VerdictYouth.KEYS]){t.yo=k?{c:{},k:[k,k==='desk'?'eye':'desk']}:null;const n=o[k||'none']={odd:0,sense:0,worth:0,party:0,len:0};for(const c of cs){await VerdictQuick.go(c);ui.modal=null;const T4=S.cases[c.id]?.trial4;if(!T4)continue;T4.quick??={n:0};const L=VerdictQuick.options(c,T4);n.odd+=L.some(x=>x.odd);n.sense+=L.some(x=>x.sense);n.worth+=L.some(x=>x.worth);const sd=T4.seed;for(const q of VerdictTrialPlay.quick.partyOf(c,T4)?.q||[])for(let j=0;j<6;j++){T4.seed='yo'+j;T4.qLeft=9;T4.party.asked=[];VerdictTrialPlay.quick.askParty(c,T4,q.id);n.party+=!!T4.heard.pop()?.silent}T4.seed=sd}
+   n.look=['paper','boss','use'].map(w=>VerdictYouth.looks(w));n.suit=['hit','show','deal'].map(w=>VerdictYouth.suits(w))}
+  return o});
+ const z=r.none;assert.deepEqual([z.odd,z.sense,z.worth],[0,0,0]);assert.ok(r.eye.odd>0,'eye '+JSON.stringify(r.eye));assert.ok(r.people.sense>5,'people '+JSON.stringify(r.people));assert.ok(r.street.worth>5,'street '+JSON.stringify(r.street));assert.ok(z.party>8&&r.front.party<z.party*.6,'front '+z.party+' '+r.front.party);assert.deepEqual(r.desk.look,[10,0,0]);assert.deepEqual(r.people.suit,[0,2,4]);await p.close()})()]);
  assert.deepEqual(errs,[]);console.log('PASS: what the screens promise is what happens')}finally{await b.close();srv.close()}

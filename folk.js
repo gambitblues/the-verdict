@@ -118,7 +118,7 @@ const NEXT=['이대로 헤어지기는 조금 아쉽습니다.‖헤어지기 �
 const gapOf=r=>r<150?46:r<310?28:20;
 /* which of the twelve comes next */
 const working=(id,m)=>!/은퇴|퇴직|전직|명예교수/.test(Fc.castJob(id,Fc.ageAt(id,m),''));
-const nextFolk=(seed,r,met,m=r)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&working(id,m)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
+const nextFolk=(seed,r,met,m=r,like)=>{const L=Object.keys(FOLK).filter(id=>!met.includes(id)&&working(id,m)&&r>=FOLK[id].m[0]&&r<=FOLK[id].m[1]).map(id=>[id,(FOLK[id].m[1]-r<50?-1:0)+hash(seed,'fk',id)-(like?.(id)||0)*.5]).sort((a,b)=>a[1]-b[1]);return L[0]?.[0]||null};
 /* the first answer: what was asked gets answered before anybody talks of coffee [label, what came of it] */
 const HI={
  eunchan:[['“진짜 됐어. 넌 여전하네.”‖ease','은찬이 헬멧을 벗었습니다. 머리가 눌린 모양까지 그대로였습니다. “법복 입은 거 상상이 안 된다, 야.”'],['“옆집 고은찬 맞지?”‖check','“이제 알아봤냐.” 은찬이 주먹을 내밀었습니다. 초등학교 때 하던 그 인사였습니다.']],
@@ -178,7 +178,7 @@ function month(m){if(!on())return;const f=F(),k=K(),r=m-(T().m0||0),Q=Ds().state
  if(f.sus>=32&&m-(f.prAt??-99)>=48&&hash(seed(),'pb',m)<f.sus/700){f.prAt=m;return push('fkprobe')}
  if(!out_()&&f.sec<3&&r>=22&&m-(f.secAt??-99)>=70&&(S.run?.n||0)>0&&hash(seed(),'sc',m)<.05){f.secAt=m;f.sec++;return push('fksecret',Math.floor(hash(seed(),'sw')*4+f.sec)%4)}
  if(m-(f.faAt??-20)>=(r<310?36:12)){const x=f.fav.filter(x=>m-x.m>=36&&!k.gone[x.id]&&(k.v[x.id]||0)>=20)[0],w=x&&pickFav(x);if(w){f.faAt=m;f.fav=f.fav.filter(z=>z!==x);f.done.push(w);return push(x.dir>0?'fkowed':'fkowe',w,x.id,x.w)}}
- if(r>=f.at){const id=nextFolk(seed(),r,f.met,m);f.at=r+(id?gapOf(r):8);if(id){f.met.push(id);push('fkmeet',id)}}}
+ if(r>=f.at){const id=nextFolk(seed(),r,f.met,m,root.VerdictYouth?.like);f.at=r+(id?gapOf(r):8);if(id){f.met.push(id);push('fkmeet',id)}}}
 const pickFav=x=>{const f=F(),L=(x.dir>0?OWED.filter(o=>o[1]==='broke'?(K().debt||0)>800:o[1]==='mom'?!K().momGone:true):OWE).map(o=>o[0]).filter(o=>f.done.filter(d=>d===o).length<(rel()>310?2:1));return (K().debt||0)>800&&L.includes('debt')?'debt':L.length?L[Math.floor(hash(seed(),'fv',x.id,x.dir)*L.length)]:null};
 
 /* ================= a table ================= */

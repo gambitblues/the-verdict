@@ -880,7 +880,7 @@ function partyOf(c,t){const P=curOf(c)?.party;if(!P)return null;const id=c.who?.
 function askParty(c,t,qid){
  const P=partyOf(c,t);if(!P||t.qLeft<=0)return '';const q=P.q.find(x=>x.id===qid);if(!q||t.party.asked.includes(qid))return '';
  t.qLeft--;t.party.asked.push(qid);
- const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE;
+ const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE*(1-.8*(window.VerdictYouth?.w('front')||0));   /* somebody who always spoke up is spoken to (youth.js) */
  const key=t.truth in q.a?t.truth:'reason',text=silent?'그 질문에는 답하지 않겠습니다.':tell(c,t,q.a[key]),side=silent?'n':(q.side?.[key]||'n');
  t.heard.push({w:'party',q:'party:'+qid,side,issue:q.issue,day:t.day,text,label:silent?`${P.role} 진술 거부`:`${P.role} 진술`,party:true,silent});
  const nm=NPC[t.party.id]?.name||P.role;
@@ -1585,6 +1585,7 @@ function condBox(c,t,e,locked){
 /* v14.0 '눈치': who in this trial is hiding something (one of them, then all of them) — never what, or which way */
 function sensed(t,i){if((t.read||[]).includes(i)&&!t.witnesses[i].owned)return true;const n=t.final?0:window.VerdictRun?.power?.('ear')||0;if(!n)return false;
  const L=t.witnesses.map((w,k)=>({w,k})).filter(x=>['protect','fear','flip'].includes(x.w.attitude)&&!x.w.owned&&!x.w.flipped).map(x=>x.k);return (n>1?L:L.slice(0,1)).includes(i)}
+const hiding=(t,i)=>t.witnesses.findIndex(w=>['protect','fear','flip'].includes(w.attitude)&&!w.owned&&!w.flipped)===i;
 /* '기록 감각': the one paper worth asking for (it exists, and nobody has it yet) */
 function worthAsking(c,t,o){return !!window.VerdictRun?.power?.('paper')&&exists(c,t,o)}
 function exists(c,t,o){if(!o.follow)return false;const f=(curOf(c)?.followUps||[]).find(x=>x.id===o.follow);
@@ -2375,7 +2376,7 @@ window.VerdictMatchPlay?.bind({setSex,setAge,setJob});
 window.VerdictTrialPlay={
  missedOf,truthText,
  /* what the light trial needs of the courtroom: the same functions, no copies */
- quick:{/* papers the parties brought, still on the table of an older hearing, go into the record */
+ quick:{hiding,/* papers the parties brought, still on the table of an older hearing, go into the record */
   settle(c,t){for(const k of t.cards)if(pend(k)&&k.type==='filing'){k.choice='filed';if(k.source==='late'){if(!t.lateDone&&curOf(c)?.late)addLate(c,t);continue}const f=curOf(c)?.followUps?.find(x=>x.id===k.followId);if(f?.evidence&&!t.evidence.some(e=>e.follow===f.id))followEvidence(c,t,f,false).filedBy=k.by}},
   P,name:wName,role:(c,t,i)=>{const d=wDetail(c,i);return d?.role?tell(c,t,d.role):t.witnesses[i].role},rows:evRows,sensed,worthAsking,exists,partyOf,askParty,faceOff,addLate,label:plainLabel,
   decide(c,t,e,choice){e.decision=choice;if(choice==='conditional')condOf(c,t,e);if(choice!=='use'&&e.flawType!=='none')e.publicFlaw=true;addLog(t,'증거',`${e.title}: ${T.LABEL.decision[choice]}`)},

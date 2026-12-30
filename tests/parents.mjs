@@ -10,7 +10,7 @@ try{await Promise.all([(async()=>{
  /* at the university: a cough, a check-up, and he lives */
  const p=await open('school'),r=await p.evaluate(()=>{const bad=[],t=S.turn,no=(x,w)=>{const y=sick(x);if(y)bad.push(w+': '+y)};t.f.sch=11;t.f.uni=2;t.won=300;t.pre.t=3;ui.modal=null;render();const hub=document.querySelector('.mo-hub').innerText;press('paOpen');no(txt(),'page');const cough=/숨이 좀 차네/.test(txt());
   for(const k of ['call','herb','meal'])if(document.querySelector(`#modal-root [data-action="paDo"][data-k="${k}"]`)?.disabled)bad.push('shut '+k);press('paDo',{k:'call'});no(txt(),'call');tap('paOpen');const once=document.querySelector('#modal-root [data-k="call"]').disabled;press('paDo',{k:'check'});no(txt(),'check');const found=/작은 점/.test(txt())&&t.f.dadok===1;
-  tap('paOpen');no(txt(),'again');return {bad,hub:/건국대 법학과 2학년/.test(hub)&&/부모님/.test(hub),cough,once,found,won:t.won}});
+  tap('paOpen');no(txt(),'again');return {bad,hub:/건국대\s+법학과 2학년/.test(hub)&&/부모님/.test(hub),cough,once,found,won:t.won}});
  assert.deepEqual(r.bad,[]);assert.deepEqual([r.hub,r.cough,r.once,r.found],[true,true,true,true]);assert.ok(r.won<300);
  /* the two scenes of those years come by themselves; the last ride has two ways to end */
  const u=await p.evaluate(()=>{const P=VerdictParents,t=S.turn,out=[];delete t.f.dadok;for(const n of [2,5]){t.pre.t=n;ui.modal=null;out.push(P.pop()?txt().split('\n')[0]:null);const x=sick(txt());if(x)out.push(x);tap('paPick',0);tap('paDone')}const PR=VerdictPrologue,at=11,f=t.f,done=PR.PRE.map(c=>c.id).filter(i=>!/^dad(ok)?$/.test(i));f.pt??=9;const a=PR.next(at,done,{...f,dadok:1,_:t.st,_d:1})?.id,b=PR.next(at,done,{...f,dadok:0,_:t.st,_d:1})?.id;return {out,a,b,ok:f.dadok}});

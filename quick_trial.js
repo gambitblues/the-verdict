@@ -23,16 +23,19 @@ const reads=()=>(window.VerdictMonth?.turn?.().st?.law||0)>=60;
 const scale=(c,t,from)=>{if(!reads())return '';const w=weigh(c,t),[a,b]=words(c);return `<div class="qk-scale" role="img" aria-label="기록은 ${w.tilt>.08?a:w.tilt<-.08?b:'가운데'} 쪽"><span>${b}</span><div><i style="--from:${((from??w.tilt)*50).toFixed(1)}%;--to:${(w.tilt*50).toFixed(1)}%"></i></div><span>${a}</span></div>`};
 
 /* ---------- what can be picked now ---------- */
+/* the student I was reads a case in one way first (youth.js): all the time what I am, every other look what goes along with it */
+const yo=(k,n)=>{const w=window.VerdictYouth?.w(k)||0;return w===1||w>0&&n%2===0};
 function options(c,t){
+ const at=t.quick?.n||0;
  const L=[],cur=TP().curOf(c),iss=TP().issuesOf(c),q=Q();
  for(const is of iss){if((t.faced||[]).includes(is.id))continue;const pr=TP().clashPair(t,is.id);if(pr)L.push({k:'face',id:is.id,top:1,tag:'마주 세운다',text:`${q.name(t,pr[0])}, ${q.name(t,pr[1])}. 둘의 말이 달라요`})}
  t.witnesses.forEach((w,i)=>{const e=TP().conflicts(c,t,i)[0];if(e)L.push({k:'confront',id:i+'|'+e.id,top:1,who:w.id,tag:`${q.name(t,i)}에게 따진다`,text:`${q.P(cut(e.title,30),'을')} 보여 준다`})});
- for(const e of t.evidence)if(!e.decision)L.push({k:'evidence',id:e.id,tag:'자료를 연다',text:cut(e.title,40)});
+ for(const e of t.evidence)if(!e.decision)L.push({k:'evidence',id:e.id,odd:e.flawType&&e.flawType!=='none'&&yo('eye',at),tag:'자료를 연다',text:cut(e.title,40)});
  t.witnesses.forEach((w,i)=>{const qs=TP().questions(c,t,i).filter(v=>!(w.askedIds||[]).includes(v.id)&&!(w.blocked||[]).includes(v.id)).sort((a,b)=>!!a.auto-!!b.auto);
-  for(const v of qs.slice(0,2))L.push({k:'ask',id:i+'|'+v.id,who:w.id,sense:q.sensed(t,i),tag:`${q.name(t,i)}에게 묻는다`,text:cut(TP().tell(c,t,v.q),64)})});
+  for(const v of qs.slice(0,2))L.push({k:'ask',id:i+'|'+v.id,who:w.id,sense:q.sensed(t,i)||yo('people',at)&&q.hiding(t,i),tag:`${q.name(t,i)}에게 묻는다`,text:cut(TP().tell(c,t,v.q),64)})});
  const P=q.partyOf(c,t);if(P)for(const v of P.q.filter(v=>!t.party.asked.includes(v.id)).slice(0,1))L.push({k:'party',id:v.id,who:t.party.id,tag:`${P.role}에게 직접 묻는다`,text:cut(TP().tell(c,t,v.q),64)});
  for(const o of TP().orders.available(c,t)){const f=o.follow&&(cur?.followUps||[]).find(v=>v.id===o.follow);
-  if(f?.evidence)L.push({k:'order',id:o.key,worth:q.worthAsking(c,t,o),tag:'자료를 내라고 한다',text:cut(TP().tell(c,t,f.evidence.title),40)});
+  if(f?.evidence)L.push({k:'order',id:o.key,worth:q.worthAsking(c,t,o)||yo('street',at)&&q.exists(c,t,o),tag:'자료를 내라고 한다',text:cut(TP().tell(c,t,f.evidence.title),40)});
   else if(f?.witness)L.push({k:'order',id:o.key,tag:'새 증인을 부른다',text:cut(TP().tell(c,t,f.witness.role),40)})}
  return L;
 }
@@ -48,7 +51,7 @@ function draw(c,t){
 
 /* ---------- doing it ---------- */
 const lastHeard=t=>t.heard[t.heard.length-1];
-function show(c,t,e){const it=TP().citables(c,t).find(i=>i.key==='e:'+e.id)||{},rows=Q().rows(c,t,e);return {doc:e.title,text:cut(rows.length?rows.slice(0,2).join(' / '):e.scope||'',150),side:it.side||TP().evDetail(c,e)?.side||'n'}}
+function show(c,t,e){const it=TP().citables(c,t).find(i=>i.key==='e:'+e.id)||{},rows=Q().rows(c,t,e);return {doc:e.title,text:cut(rows.length?rows.slice(0,yo('desk',t.quick?.n||0)?3:2).join(' / '):e.scope||'',yo('desk',t.quick?.n||0)?220:150),side:it.side||TP().evDetail(c,e)?.side||'n'}}
 function take(c,t,e){const d=TP().evDetail(c,e);
  if(e.flawType==='illegal'){t.quick.illegal=e.id;return {doc:e.title,text:cut(TP().tell(c,t,d?.how||e.note||''),130),side:'n',ask:true,j:'evidence'}}
  Q().decide(c,t,e,e.flawType!=='none'?'conditional':'use');return {...show(c,t,e),...(e.note&&e.flawType!=='none'?{note:cut(e.note,70)}:{}),j:'evidence'}}
@@ -106,7 +109,7 @@ function open(c,t){
  modal(plain(c.name),`<i data-juice="witness" hidden></i><div class="qk-top"><span>${c.tag?`<i class="qk-tag">${esc(c.tag)}</i>`:''}${window.VerdictMonth?.mine(c)?'<i class="qk-tag ca-mine">내 전문분야</i>':''}</span><small>확인 ${n}번</small></div><p class="qk-hook">${esc(cut(TP().tell(c,t,hook),130))}</p>${window.VerdictRipple?.badge(c)||''}${row(...accuser,A)}${row(...defend,B)}${window.VerdictMonth?.turn?.().f?.hs4&&!(S.run?.n)?'<p class="qk-first">아빠가 재판받은 시간은 4분이었습니다. 이제는 내가 판사가 되어 피고인석에 앉은 사람을 재판합니다.</p>':''}<p class="qk-ask">무엇부터 확인할까요?</p><div class="qk-opts">${L.map((o,i)=>optOf(o,i,'qkStart')).join('')}</div>`,
   `<div class="qk-foot"><button class="qk-close" data-action="qkLeave">나중에</button></div>`);
 }
-const optOf=(o,i,a)=>`<button class="qk-opt ${o.top?'top':''} ${o.who?'':'line'}" style="--i:${i}" data-action="${a}" data-i="${i}">${o.who?avatar(o.who):''}<span><b>${esc(o.tag)}</b><span>${esc(o.text)}</span>${o.sense?'<small>말하지 않은 게 있는 눈치예요</small>':o.worth?'<small>꼭 봐야 할 자료 같아요</small>':''}</span></button>`;
+const optOf=(o,i,a)=>`<button class="qk-opt ${o.top?'top':''} ${o.who?'':'line'}" style="--i:${i}" data-action="${a}" data-i="${i}">${o.who?avatar(o.who):''}<span><b>${esc(o.tag)}</b><span>${esc(o.text)}</span>${o.odd?'<small>어디서 났는지 먼저 봐야 할 자료예요</small>':o.sense?'<small>말하지 않은 게 있는 눈치예요</small>':o.worth?'<small>꼭 봐야 할 자료 같아요</small>':''}</span></button>`;
 /* the first three, before the doors open: the same three every time the case is read */
 function first(c,t){const had=t.quick;t.quick={n:0};const L=draw(c,t);if(had)t.quick=had;else delete t.quick;return L}
 function play(c,t){
