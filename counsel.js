@@ -1,7 +1,7 @@
 /* v16.17 the trial from the other two chairs (planner, 2026-12-30: "셋다 각각의 재미가 있었으면해" · "검사 변호사 재판도 바로 작업해줘"; the review is docs/codex/2026-12-30-roles.md).
  *  prosecutor  two records to stand on → to court or not → what the defence puts on the table, and an answer → how much to ask for → what the court did.
  *              Being right is not enough: with records that show nothing the guilty walk out.
- *  lawyer      the client can be asked again with a record in hand, and tells the truth only to the right one → what to aim for and two records → the other side's move → the end
+ *  lawyer      the client can be sat down with (meet.js) → what to aim for and two records → the other side's move → the end
  *  The records are the ones every desk has (work.js items): `tell` marks one that reads differently in each truth. Nothing here is told on the screen before the end.
  * Pure rules and words; the screens are in work_play.js. Tested by tests/counsel.test.cjs. */
 (root=>{
@@ -53,10 +53,6 @@ const said=z=>z.susp?`징역 ${months(z.m)}, 집행유예 ${z.susp}년`:words(z)
 const after=z=>z.fine?`벌금 ${z.fine.toLocaleString()}만 원을 내야 해요`:z.susp?'교도소에는 가지 않지만 전과가 남았어요':`교도소에 ${months(z.m)} 있어야 해요`;
 /* ================= words ================= */
 const jong=w=>{const c=String(w).replace(/[’”)\]]+$/,'').slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28>0},jo=(w,a,b)=>w+(jong(w)?a:b);
-/* the client again, with a record on the table */
-const CLIENT={
- own:['의뢰인이 기록을 끝까지 읽고 종이를 뒤집어 놓았습니다. 물을 한 잔 달라고 했습니다.','의뢰인이 “그걸 어디서 구하셨어요?” 하고 물었습니다. 그러고는 문이 닫혔는지 확인했습니다.','의뢰인이 한참 손톱만 보다가 말했습니다. “변호사님한테는 말해야겠네요.”','의뢰인이 웃으며 받았다가 두 번째 줄에서 멈췄습니다. 더 읽지 않고 말을 꺼냈습니다.'],
- calm:['의뢰인은 기록을 읽고도 처음과 같은 말을 했습니다. 순서도 같았습니다.','의뢰인이 고개를 저었습니다. “그걸 봐도 제가 할 말은 똑같아요.”','의뢰인이 기록을 돌려주며 말했습니다. “그건 저도 처음 봐요. 제가 말씀드린 건 그대로예요.”']};
 /* the other side stands up */
 const MOVE={doc:t=>`상대편이 서류를 한 장 내밉니다. ‘${t}’입니다.`,say:t=>`상대편이 새 증인을 불렀습니다. ${jo(t,'이','가')} 증인석에 앉습니다.`,old:t=>`상대편이 내가 빼놓은 ‘${t}’부터 묻습니다. 왜 그 기록은 말하지 않느냐고 합니다.`,doubt:t=>`상대편이 ‘${t}’ 한 가지만으로는 아무것도 알 수 없다고 합니다. 판\u2060사가 내 쪽을 봅니다.`};
 /* a prosecutor's two endings that were not there before */
@@ -68,6 +64,6 @@ const ASKED={low:'판\u2060사가 준 벌은 내가 요청한 것보다 무거�
 const PART={p:{ok:['법원은 서류로 확인되는 만큼만 인정했습니다. 의뢰인이 숫자를 두 번 세더니 말했습니다. “이만큼이면 됐어요.”','판사가 확실한 부분만 받아들였습니다. 의뢰인은 나머지를 포기하겠다고 직접 서명했습니다.'],no:['확실하다고 여긴 부분까지 인정받지 못했습니다. 의뢰인이 “처음부터 다 달라고 할걸” 하고 말했습니다.','줄여서 청구했는데도 증거가 모자란다는 말을 들었습니다. 의뢰인이 서류 봉투를 거꾸로 들고 나갔습니다.']},x:{ok:['법원이 조건을 두 가지 달아 결정했습니다. 양쪽 다 바라던 것의 절반쯤을 얻었습니다.'],no:['조건을 붙이자는 말은 받아들여지지 않았습니다. 법원은 상대편 말대로 결정했습니다.']},ok:['법원은 우리가 인정한 부분만 책임을 물었습니다. 의뢰인이 판결문을 접어 안주머니에 넣었습니다. “그건 제가 한 거니까요.”','판\u2060사가 우리 말대로 둘로 나눠 판단했습니다. 의뢰인은 고개를 끄덕이고 먼저 악수를 청했습니다.'],no:['일부만 인정하겠다고 했지만 법원은 나머지도 믿어 주지 않았습니다. 의뢰인이 “다 인정한 셈이 됐네요” 하고 말했습니다.','판\u2060사는 어디까지가 맞는 말인지 알 수 없다고 했습니다. 나눠서 다툰 것이 오히려 불리했습니다.']};
 const GOAL={x:{p:[['win','신청을 받아들이게 한다‖bold'],['part','조건이 붙어도 받아들이게 한다‖check'],['deal','서로 양보해 합의한다‖ease']],d:[['win','신청을 막는다‖bold'],['part','조건을 붙이자고 한다‖check'],['deal','서로 양보해 합의한다‖ease']]},d:{crim:[['win','하지 않았다고 끝까지 다툰다‖bold'],['part','한 부분만 인정하고 나머지를 다툰다‖check'],['deal','인정하고 벌을 줄여 달라고 한다‖frank']],civil:[['win','청구를 모두 막는다‖bold'],['part','일부만 책임지겠다고 한다‖check'],['deal','서로 양보해 합의한다‖ease']]},p:{civil:[['win','청구한 것을 모두 받는다‖bold'],['part','확실한 것만 받는다‖check'],['deal','서로 양보해 합의한다‖ease']]}};
 const pick=(L,...k)=>L[Math.floor(hash(...k)*L.length)];
-const api={shows,val,sum,told,charge,chance,lied,owns,move,CIRC,circ,months,usual,scale,asks,words,given,against,said,after,CLIENT,MOVE,LOST,STOP,THIN,ASKED,PART,GOAL,pick,jo};
+const api={shows,val,sum,told,charge,chance,lied,owns,move,CIRC,circ,months,usual,scale,asks,words,given,against,said,after,MOVE,LOST,STOP,THIN,ASKED,PART,GOAL,pick,jo};
 if(NODE)module.exports=api;else root.VerdictCounsel=api;
 })(typeof window!=='undefined'?window:globalThis);
