@@ -13,3 +13,8 @@ a.equal(S.pool({crim:true,side:1,type:'suspend'}),'light');a.equal(S.pool({crim:
 // a big case: more to win, something to lose
 const x=(g,o)=>{const r={...R.fresh(),step:9,xp:100};R.advance(r,g,o);return r.xp};a.ok(x('A',{special:true,risk:true})>x('A'));a.ok(x('F',{risk:true})<100&&x('F')>100);const z=R.fresh();R.advance(z,'F',{risk:true});a.equal(z.xp,0);
 console.log('season tests passed');
+/* v16.15 a half-year asks only when there is something to ask: two wrong verdicts always, a tired body, a perfect run, or now and then; never the same number for everybody */
+{const why=S.why,life=(f)=>{let asked=-9,n=0;const w={};for(let k=0;k<80;k++){const r=why({...f(k),k,asked});if(r){asked=k;n++;w[r]=(w[r]||0)+1}}return [n,w]},calm=life(k=>({n:3,right:2,wrong:k%9===0?1:0,stress:35,hp:80})),good=life(k=>({n:5,right:k%3?5:4,wrong:0,stress:30,hp:85})),bad=life(k=>({n:4,right:2,wrong:k%2?2:0,stress:55,hp:70})),none=life(()=>({n:0,right:0,wrong:0,stress:20,hp:90}));
+a.ok(calm[0]>=22&&calm[0]<=32,'calm '+calm[0]);a.ok(good[0]>=30&&good[0]<=45&&good[1].hot,'good '+good[0]);a.ok(bad[0]>=36&&bad[0]<=60&&bad[1].wrong>=36,'bad '+bad[0]);a.equal(none[0],0);
+for(const w in S.WHY){for(const id of S.WHY[w])a.ok(S.FORKS.some(f=>f.id===id),id);a.ok(!S.LEAD[w]||S.LEAD[w].length>=3);let last=[];for(let k=0;k<40;k++){const f=S.pickFork(k,last,w);a.ok(f);last=[...last,f.id].slice(-4)}}
+console.log(`half-years that ask, of 80: calm ${calm[0]} good ${good[0]} bad ${bad[0]} empty ${none[0]}`)}

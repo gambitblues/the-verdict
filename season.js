@@ -31,7 +31,13 @@ const FORKS=[
  {id:'screen',from:2032,who:'화면 속 증인',t:'증인이 다른 나라에 있습니다',q:'화면이 한 박자씩 늦습니다. 법정에 부르면 두 달이 걸립니다.',a:[['법정으로 부른다','숨기는 증인을 알아봐요 · 신뢰는 천천히',{ear:2,rate:.9}],['화면으로 듣는다','신뢰는 빨리',{rate:1.2}]]},
  {id:'bench',who:'동료 판사',t:'어려운 사건을 나누자고 합니다',q:'서로 자신 있는 걸 바꿔 맡죠. 전 증인 신문이 싫어요.',a:[['바꾼다','숨기는 증인을 알아봐요 · 사건마다 한 번 덜',{ear:2,ask:-1}],['내 사건은 내가','사건마다 한 번 더',{ask:1}]]}
 ];
-const pickFork=(k,last=[])=>{const L=FORKS.filter(f=>!last.includes(f.id)&&(!f.from||2012+k/2>=f.from));return L[((k*7+3)%L.length+L.length)%L.length]};
+/* v16.15 what the last half-year was like decides whether anything is asked, and what (planner: "아주좋아" to "판사로 살면 누구나 똑같이 79번 고릅니다"):
+ *  wrong  two verdicts or more that were wrong · tired  the body gives in · hot  everything right, four or more · calm  now and then, whatever is next
+ * x: {n verdicts, right, wrong, stress, hp, k, asked: the half-year last asked in} */
+const WHY={wrong:['pace','junior','tape','cold','interp','site','prison'],tired:['rest','bench','late','screen'],hot:['big','press','students','course','draft']};
+const why=x=>x.wrong>=2?'wrong':x.k-(x.asked??-9)<2?null:x.stress>=62||x.hp<40?'tired':x.right>=4&&!x.wrong?'hot':x.k-(x.asked??-9)>=3&&x.n>0?'calm':null;
+const LEAD={wrong:['지난번 그 사건들, 기록을 조금 더 볼 시간이 있었으면 어땠을까요.','틀린 판결문 두 장이 아직 책상 위에 있습니다.','복도에서 지난 판결 얘기를 하다가 내가 지나가자 다들 말을 멈췄습니다.'],tired:['요즘 거울을 보면 눈 밑이 까맣습니다.','점심을 거른 날이 먹은 날보다 많습니다.','계단을 오르다 두 번 쉬었습니다.'],hot:['반년 동안 한 번도 틀리지 않았다는 말이 법원에 돌았습니다.','요즘 내 이름을 먼저 꺼내는 사람이 늘었습니다.','옆 재판부에서 내 판결문을 빌려 갔습니다.']};
+const pickFork=(k,last=[],w)=>{const ok=f=>!last.includes(f.id)&&(!f.from||2012+k/2>=f.from),own=WHY[w]&&FORKS.filter(f=>WHY[w].includes(f.id)&&ok(f)),L=own?.length?own:FORKS.filter(ok);return L[((k*7+3)%L.length+L.length)%L.length]};
 /* what people outside say. They know the sentence, never the truth; nobody here blames a victim. */
 const TALK={
  yes:['당연한 결과지. 이제야 숨이 쉬어지네.','솔직히 저 증거면 나라도 유죄.','판사님 말이 짧아서 더 무서웠다.','끝까지 자기가 안 했다고 하던데… 그 말이 진짜면 어쩌려고.','방청석 조용해지는 거 봤음? 소름.','가족들 우는 소리가 복도까지 들렸대.','항소하겠지. 여기서 안 끝남.','오늘 뉴스 이걸로 도배되겠다.'],
@@ -44,7 +50,7 @@ const TALK={
 };
 const pool=({crim,side,type,heavy})=>side>0&&side<1?'half':crim?side<=0?'no':['suspend','fine'].includes(type)?'light':['life','death'].includes(type)||heavy?'heavy':'yes':side>0?'civilYes':'civilNo';
 function talk(x,unit){const L=TALK[pool(x)].slice(),out=[];for(let i=0;i<3;i++)out.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return out}
-const api={name,startDay,at,headline,FORKS,pickFork,TALK,pool,talk,right};
+const api={name,startDay,at,headline,FORKS,pickFork,why,WHY,LEAD,TALK,pool,talk,right};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 /* ================= screen ================= */
@@ -71,20 +77,22 @@ function settle(){
  return row;
 }
 const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${l}</small></div>`;
+/* the question of this half-year, or none; settled once, so the page can be closed and opened again */
+function ask(row){const s=season(),t=S.turn;if(s.fork!==undefined)return s.fork;const w=why({...row,stress:t?.st?.stress||0,hp:t?.hp??85,asked:s.asked});s.why=w||null;return s.fork=w?pickFork(s.k,s.last,w).id:null}
 function openSeason(){
- if(!due())return;const s=season(),f=forkNow(),row=settle(),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0;S.half.fork=f.id;save();
+ if(!due())return;const s=season(),row=settle(),f=FORKS.find(f=>f.id===ask(row)),r=S.run,total=S.fates?.length||0,ch=(row.n?S.fates?.slice(-row.n)||[]:[]).filter(f=>f.tone==='bad').length||0,lead=LEAD[s.why];save();
  modal(`${name(row.k)} 결산`,`<i data-juice="season" hidden></i><p class="se-head">${esc(row.line)}</p><div class="se-tiles">${tile(row.right,'가려낸 진실','good')}${tile(row.wrong,'오판',row.wrong?'bad':'')}${tile(r.best,'최고 연속')}</div>
   <div class="cr-step"><b>${esc(root.VerdictRun.stepName(r.step))}</b><div class="cr-bar"><b style="--from:0;--to:${(r.xp/root.VerdictRun.need(r.step)).toFixed(3)}"></b></div></div>
-  <p class="se-sum">판결 <b>${r.n}</b>번, 바뀐 사람 <b>${total}</b>명${ch?` · 잘못된 판결로 삶이 바뀐 사람 <b class="bad">${ch}</b>명`:''}</p><div class="se-fork"><p class="qk-tag se-who">${esc(f.who)}</p><p class="fi-lead">${esc(f.q)}</p><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div></div>`,`<div class="t4-stack"><p class="se-note">이번에 고르면 다음 반년 동안 바꿀 수 없어요</p>${root.VerdictFinale?.leave()||''}</div>`);
+  <p class="se-sum">판결 <b>${r.n}</b>번, 바뀐 사람 <b>${total}</b>명${ch?` · 잘못된 판결로 삶이 바뀐 사람 <b class="bad">${ch}</b>명`:''}</p>${f?`<div class="se-fork">${lead?`<p class="fi-lead">${esc(lead[row.k%lead.length])}</p>`:''}<p class="qk-tag se-who">${esc(f.who)}</p><p class="fi-lead">${esc(f.q)}</p><div class="qk-opts">${f.a.map(([l,e],i)=>`<button class="qk-opt" style="--i:${i}" data-action="seasonPick" data-i="${i}"><span><span>${esc(l)}</span><b>${esc(e)}</b></span></button>`).join('')}</div></div>`:''}`,`<div class="t4-stack">${f?'<p class="se-note">이번에 고르면 다음 반년 동안 바꿀 수 없어요</p>':'<button class="btn primary full" data-action="seasonNext">다음 반년으로 ▶</button>'}${root.VerdictFinale?.leave()||''}</div>`);
 }
-const forkNow=()=>{const s=season();return FORKS.find(f=>f.id===s.fork)||pickFork(s.k,s.last)};
+/* i: which answer, or none when nothing was asked. It leads straight on: what was chosen was already read on the button */
 function pick(i){
- if(!due())return;const s=season(),f=forkNow(),o=f.a[i];if(!o)return;
+ if(!due())return;const s=season(),f=FORKS.find(f=>f.id===s.fork),o=i==null?null:f?.a[i];if(i!=null&&!o||i==null&&f)return;
  S.steadyUsed=Math.min(S.steadyUsed||0,S.powers?.steady||0);   // what the last half-year lent is gone with it
- s.last=[...s.last,f.id].slice(-4);s.mod={...o[2],label:o[0],effect:o[1]};delete s.fork;s.k=at(cal()?.today()||0);s.from=S.run.n;s.count={...S.run.count};
- if(o[2].big)S.bigCase=(S.bigCase||0)+o[2].big;
- root.VerdictDocket?.sync();save();
- modal(name(s.k),`<i data-juice="echo" hidden></i><p class="cr-result">${esc(o[1])}</p>`,foot());
+ if(o){s.last=[...s.last,f.id].slice(-4);s.asked=s.k;s.mod={...o[2],label:o[0],effect:o[1]}}else s.mod={};delete s.fork;delete s.why;s.k=at(cal()?.today()||0);s.from=S.run.n;s.count={...S.run.count};
+ if(o?.[2].big)S.bigCase=(S.bigCase||0)+o[2].big;
+ root.VerdictDocket?.sync();save();ui.modal=null;
+ const b=document.createElement('div');b.innerHTML=nextButton();const e=b.firstElementChild;document.body.append(b);e.click();b.remove();if(o)toast(o[1]);
 }
 /* the next case, chosen here: a big pair first, then what is already on my desk, then the pair on the table */
 function options(){
@@ -107,7 +115,7 @@ const history=()=>{const L=(S.half?.rows||[]).slice().reverse();return L.length?
 
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
- const go={seasonOpen:openSeason,seasonPick:()=>pick(+el.dataset.i),nextCase}[a];if(go){e.preventDefault();go();return}
+ const go={seasonOpen:openSeason,seasonPick:()=>pick(+el.dataset.i),seasonNext:()=>pick(null),nextCase}[a];if(go){e.preventDefault();go();return}
  if(a==='acceptDocket'&&el.closest('#modal-root'))ui.modal=null;
  return before(e)};
 root.VerdictSeason={...api,openSeason,season,due,done,mod,nextButton,foot,outside,strip,history,nextCase,options};

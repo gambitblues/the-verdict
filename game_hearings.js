@@ -297,11 +297,13 @@ shell=function(content){let html=oldShell(content);return html.replace('class="s
 function controls(group,label){
  return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].filter(p=>group!=='gender'||p[0]!=='neutral'||avatarState().ink==='vector').map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+((group==='glasses'?(avatarState().glasses?'yes':'no'):avatarState()[group])===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
 }
+/* before the first day nobody wears a robe */
+function preview(editing){const a=avatarState();return !editing&&a.ink!=='vector'?'<span class="judge-id-portrait pa-photo young judge-preview-image" role="img" aria-label="내 얼굴"><img src="./art/judge/'+(a.gender==='feminine'?'f':'m')+'-u.webp" alt=""></span>':portrait(a,'judge-preview-image')}
 function drawEditor(editing){
- const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+portrait(avatarState(),'judge-preview-image')+'<div><b>나의 판사</b></div></div>'+
- '<div class="judge-name-field"><label for="playerName">판사 이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictMonth?.startCards?.()||'')+(window.VerdictTraits?.cardsHtml?.(S)||''))+
+ const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+preview(editing)+'<div><b>'+(editing?'나':'열여덟 살의 나')+'</b></div></div>'+
+ '<div class="judge-name-field"><label for="playerName">이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictTraits?.cardsHtml?.(S)||''))+
  controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
- modal(editing?'판사 프로필 변경':'나의 판사 만들기',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'법관 커리어 시작하기')+'</button>');
+ modal(editing?'프로필 변경':'나는 누구인가요?',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'2004년 3월로 ▶')+'</button>');
 }
 setup=function(){drawEditor(false)};
 clicker=function(e){
@@ -316,7 +318,7 @@ clicker=function(e){
    document.querySelector('#playerName').value=name;
    save();return;
   }
-  const view=document.querySelector('.judge-preview-image');if(view)view.outerHTML=portrait(avatarState(),'judge-preview-image');
+  const view=document.querySelector('.judge-preview-image');if(view)view.outerHTML=preview(!!document.querySelector('[data-action="judgeSaveEdit"]'));
   document.querySelectorAll('.judge-option[data-key="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.value===v)));
   save();return;
  }

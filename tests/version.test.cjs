@@ -14,7 +14,7 @@ console.log('PASS: version',v);
  const runtime=fs.readFileSync(path.join(root,'game_runtime.js'),'utf8');
  const launcher=runtime.slice(runtime.indexOf('/* source: player_profiles_v20.js */'),runtime.indexOf('/* source: beta_narrative_v15.js */'));
  for(const s of ['data-profile="1"','data-profile="2"','id="profile-import"'])if(launcher.includes(s))throw Error('old entry control: '+s);
- if(!launcher.includes('>이어하기</button>')||!launcher.includes('>새로하기</button>'))throw Error('entry buttons missing');
+ if(!launcher.includes("'이어하기':'고3 봄, 시작하기'")||!launcher.includes('>새로하기</button>'))throw Error('entry buttons missing');
  console.log('PASS: entry has only 이어하기 and 새로하기');
 }
 

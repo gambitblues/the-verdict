@@ -101,7 +101,9 @@ function truthBlock(c,t){const f=t.final?.run;if(!f)return '';const G=GRADE[f.gr
  return `<div class="cr-truth-panel"><h4>그날 실제로 있었던 일</h4><p>${esc(f.truth)}</p><p class="cr-verdictline"><b>${G.name}</b> ${G.line}</p>${missedHtml(f.missed)}</div>`}
 /* the lives this judge has turned, newest first; what the judge does later rewrites the line */
 const fateOf=c=>(S.fates||[]).findLast?.(f=>f.caseId===c.id);
-const fateHtml=c=>{const f=fateOf(c);return f?`<div class="j-face cr-fate ${f.tone}"><span class="cv-portrait">${avatar(f.id)}</span><div><small>이 판결로</small><b>${esc(NPC[f.id]?.name||'')}</b><p>${esc(f.text)}</p></div></div>`:''};
+/* told before the truth is, so it says where they go from here and not whether that is right */
+const onward=x=>x.replace(/^(하지 않은 일로|죄를 짓고도|누명을 벗고) /,'').replace(/^진실이 절반만 밝혀진 채 /,'').replace('하지 않은 일의 ','').replace('억울한 ','').replace('사실대로 말했지만 졌어요','소송에서 졌어요');
+const fateHtml=c=>{const f=fateOf(c);return f?`<div class="j-face cr-fate"><span class="cv-portrait">${avatar(f.id)}</span><div><small>이 판결로</small><b>${esc(NPC[f.id]?.name||'')}</b><p>${esc(onward(f.text))}</p></div></div>`:''};
 const setFate=(c,text,tone)=>{const f=fateOf(c);if(f){f.text=text;f.tone=tone}else S.fates.push({caseId:c.id,id:c.who[0],text,tone})};
 function livesCard(){const L=(S.fates||[]).filter(f=>NPC[f.id]).slice(-6).reverse();if(!L.length)return '';
  return `<section class="cr-card cr-lives"><b>내 판결이 바꾼 사람들</b>${L.map(f=>`<button type="button" data-action="npc" data-id="${esc(f.id)}" class="${f.tone}">${avatar(f.id)}<span><b>${esc(NPC[f.id].name)}</b><small>${esc(f.text)}</small></span></button>`).join('')}</section>`}
@@ -113,10 +115,10 @@ const BELIEF={yes:[h=>`‘${h}’${jo(h,'을','를')} 믿었고, 그 말이 맞�
 function reveal(id){
  const c=CASES.find(x=>x.id===id),t=S.cases[id]?.trial4,f=t?.final?.run;if(!f)return;const G=GRADE[f.grade],e=due();f.seen=true;save();
  const w=t.quick?.why,good='SA'.includes(f.grade);
- modal(t.quick?'선고했습니다':'그날, 실제로는',`${t.quick?`<div class="cr-said"><p class="cr-order">${esc(t.final.sentence||t.final.label)}</p><p class="cr-out">${esc(root.VerdictSeason.outside(id))}</p></div><h4 class="cr-day">그날, 실제로는</h4>`:''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
-    <div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div>${root.VerdictRipple?.lines(c)||''}<p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${fateHtml(c)}
-  ${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올랐어요. 이제 큰 사건을 맡아요.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>
-  ${w?'':missedHtml(f.missed)}${root.VerdictPrecedents?.after(c,t)||''}`,
+/* the one it was about, then what really happened, then where my reading went wrong; the seal, the rank and the market come last (planner, 2026-12-30) */
+ modal(t.quick?'선고했습니다':'그날, 실제로는',`${t.quick?`<div class="cr-said"><p class="cr-order">${esc(t.final.sentence||t.final.label)}</p><p class="cr-out">${esc(root.VerdictSeason.outside(id))}</p></div>`:''}${fateHtml(c)}${t.quick?'<h4 class="cr-day">그날, 실제로는</h4>':''}<i data-juice="grade" data-g="${f.grade}" hidden></i><blockquote class="t4-excerpt t4-reveal-a cr-truth">${brief(f.truth)}</blockquote>
+  <p class="cr-line">${w?BELIEF[w.v][good?0:1](esc(w.h)):G.line}</p>${(x=>x?.tone==='bad'?`<p class="cr-cost">${esc(NPC[x.id]?.name||'')} · ${esc(x.text)}</p>`:'')(fateOf(c))}${w?.tell?`<div class="cr-tell"><small>갈린 곳 · ${esc(w.tell.h)}</small><p>${esc(w.tell.x)}</p></div>`:''}${w?'':missedHtml(f.missed)}
+  <div class="cr-rest"><div class="j-stamped"><span class="j-stamp ${f.grade==='B'||f.grade==='C'?'conditional':f.grade==='F'?'exclude':'use'}" data-c="${G.c}">${G.name}</span></div>${flame(f.streak)}<div class="cr-step"><b>${esc(stepName(f.to.step))}</b>${bar(f.from.p,f.to.p,f.up)}<small>${f.up?`한 단계 올랐어요. 이제 큰 사건을 맡아요.`:`다음은 ‘${esc(stepName(f.to.step+1))}’`}</small></div>${f.stat?`<p class="mo-fx">${root.VerdictMonth.FXhtml(f.stat)}</p>`:''}${root.VerdictRipple?.lines(c)||''}${root.VerdictPrecedents?.after(c,t)||''}</div>`,
   root.VerdictSeason.foot());
 }
 function openPowers(){const L=choices();if(!L.length)return;
