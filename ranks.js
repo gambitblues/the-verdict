@@ -19,7 +19,7 @@ const CUT={judge:[43,63,75],pros:[36,54,69],law:[20,39,55],solo:[10,30,47],corp:
 const mark=(s,k='judge')=>{const c=CUT[k]||CUT.judge;return s>=c[2]?3:s>=c[1]?2:s>=c[0]?1:0};
 const recent=(rk,n=3)=>(rk?.y||[]).slice(-n).map(r=>r[1]);
 /* a word at the promotion: -11 to +11 */
-const word=rk=>{const L=recent(rk);return L.length<2?0:Math.round((L.reduce((a,b)=>a+b,0)/L.length-1.5)*5)};
+const word=rk=>{const L=recent(rk);const v=L.reduce((a,b)=>a+b,0)/L.length-1.5;return L.length<2?0:Math.round(v*(v<-.6?16:5))};   // a poor stretch weighs, an ordinary one hardly
 const fast=(rk,rung)=>{const L=recent(rk);return L.length===3&&L.every(v=>v===3)?rung<=2?2:1:0},left=rk=>{const L=recent(rk,2);return L.length===2&&L.every(v=>v===0)};
 const bonus=(k,m,pay)=>Math.round((BONUS[k]?.[m]||0)*pay/10)*10;
 const SAY={
@@ -68,7 +68,7 @@ const RK=()=>Ds().state().rk??={y:[]},job=()=>WP()?.job()||'judge',now=()=>{cons
 /* once a year, in January, for the year that ended */
 function year(y){const r=RK(),k=job(),c=now(),a=r.at&&r.at.j===k?r.at:{n:0,right:0,wrong:0,j:k};r.at=c;if(!has(k)||!root.VerdictRun.on()||yrs()<1)return null;
  const d=Ds().state(),main=T().st[LOOK[k][0]],s=score({n:c.n-a.n,right:c.right-a.right,wrong:c.wrong-a.wrong,main,disc:(d.discAt??-99)>T().m-12}),m=mark(s,k),b=bonus(k,m,S.salary||0);
- r.y.push([y-1,m,b,k,c.n-a.n,c.right-a.right]);r.y=r.y.slice(-12);if(b){S.cash+=b;root.VerdictBook?.line('pay',b)}if(left(r)&&!(d.frozen>y)&&y-(r.warn||0)>=3){d.frozen=y+1;r.warn=y}
+ r.y.push([y-1,m,b,k,c.n-a.n,c.right-a.right]);r.y=r.y.slice(-12);if(b){S.cash+=b;root.VerdictBook?.line('pay',b)}if(left(r)&&!(d.frozen>y)&&y-(r.warn||0)>=2){d.frozen=y+1;r.warn=y}
  const was=r.y.at(-2)?.[1];/* a page of its own only when there is something to say */
  if(m===3||m===0||was===undefined||Math.abs(was-m)>1){d.q.push(['c','rkrev',y-1]);return m}root.VerdictCircle?.note(`${y-1}년 평가 ${MARK[m]}`);if(typeof toast==='function')toast(`${y-1}년 평가 ${MARK[m]}${b?` · ${k==='solo'?'남은 돈':'성과급'} ${won(b)}`:''}`);return m}
 const row=q=>RK().y.find(r=>r[0]===q[2]),pickSay=r=>{const L=(SAY[r[3]]||SAY.judge)[r[1]];return L[r[0]%L.length]};
@@ -95,7 +95,7 @@ const mineNow=()=>{const d=Ds().state(),o=d.out;return dealOf(job(),o?o.r:d.rank
 const CO_=['{F} 인사 담당 임원이 도시락을 싸 들고 왔습니다. 회사 식당 밥이랍니다. “이 밥을 매일 드실 수 있습니다.”','{F} 대표가 직접 전화했습니다. 소송이 열한 건인데 물어볼 사람이 없답니다. 전화 뒤로 회의실에서 다투는 소리가 들립니다.','{F}에서 온 사람이 계약서 두 장을 놓고 틀린 데를 찾아 달라고 합니다. 하나를 찾자 웃으면서 진짜 용건을 꺼냈습니다.'];
 /* one thing more, and only one: which */
 function wants(){const q=callTop();if(!q||q[5])return;const [,,i,r,,,pk=[],co]=q,kk=co?'corp':'law',has_=dealOf(kk,r,pk),u=x=>hash(Ds().state().seed,'rw',T().m,x),L=DK.filter(x=>!has_.includes(x)&&(x!=='school'||T().k?.child)&&!(x==='car'&&has_.includes('driver'))).sort((a,b)=>u(a)-u(b)).slice(0,4);ui.rkW=L;
- root.modal('무엇을 더 요구할까요?',`${J('order')}<p class="fi-lead">하나만 더 말할 수 있습니다. 큰 것을 부를수록 상대가 일어설 수 있습니다.</p><div class="qk-opts"><button class="qk-opt" data-action="rkWant" data-i="-1"><span><span>연봉을 2할 더</span><b>연봉 ${won(Math.round(payIn(i,r,co)*1.2)*12)}</b></span></button>${L.map((x,n)=>`<button class="qk-opt" style="--i:${n+1}" data-action="rkWant" data-i="${n}"><span><span>${DEAL[x][0]}</span><b>${eff(DEAL[x][2])}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dsNext">제안을 다시 읽는다</button>')}
+ root.modal('무엇을 더 요구할까요?',`${J('order')}<p class="fi-lead">${esc(co||RN().firmShort?.(i)||'상대')} 쪽에서 펜을 들고 기다립니다. 하나만 더 말할 수 있고, 큰 것을 부를수록 일어설 수 있습니다.</p><div class="qk-opts"><button class="qk-opt" data-action="rkWant" data-i="-1"><span><span>연봉을 2할 더</span><b>연봉 ${won(Math.round(payIn(i,r,co)*1.2)*12)}</b></span></button>${L.map((x,n)=>`<button class="qk-opt" style="--i:${n+1}" data-action="rkWant" data-i="${n}"><span><span>${DEAL[x][0]}</span><b>${eff(DEAL[x][2])}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="dsNext">제안을 다시 읽는다</button>')}
 function want(n){const q=callTop();if(!q||q[5])return;const d=Ds().state(),x=n<0?null:ui.rkW?.[n];if(n>=0&&!DEAL[x])return;if(hash(d.seed,'rp',T().m,q[2],n)*100<PUSH(worth(me()),x?DEAL[x][3]:2)){q[5]=1;if(x)q[6]=[...(q[6]||[]),x];else q[8]=1.2;save();return call(q)}
  const nm=q[7]||RN().firmName(q[2]);d.q.shift();const c=Mo().change(T().st,{stress:5,insight:3});save();root.modal('식은 커피',`${J('exclude')}<blockquote class="t4-excerpt t4-reveal-a">${esc(`조건을 하나 더 말하자 상대가 웃으면서 명함을 도로 집었습니다. 이틀 뒤 그 자리에 다른 사람이 들어갔다는 소식을 들었습니다.`)}</blockquote><p class="mo-fx">${Mo().FXhtml(c)}</p>`,`<button class="btn primary full" data-action="${Ds().pending()?'dsNext':'hubGo'}">${Ds().pending()?'계속 ▶':'돌아가기 ▶'}</button>`)}
 const skip_=()=>{Ds().state().q.shift();save();return Ds().next()};
