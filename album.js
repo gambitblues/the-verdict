@@ -3,6 +3,7 @@
  * calms; shown to the near it warms them; shown to everybody it makes a name, and a car or a first-class seat makes people talk.
  * Pictures are drawn in place. Saved in S.turn.al (60 at most). Pure rules first (tests/album.test.cjs) */
 (function(root){'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 /* what a day looks like: [picture, kind, pattern] — first that fits */
 const LOOK=[['wed','love',/결혼|연인이|처음 만난|반지|주년/],['trip','trip',/에 간 날|다녀온|여행/],['home','rich',/계약한|이사|아파트|입주|새 열쇠/],['car','rich',/ 산 날|로또|주식|포르쉐|벤츠/],['baby','fam',/온 날|엄마|동생|살,|아이|조카|명절/],['table','pal',/국밥|백반|삼겹|소고기|스시|다이닝|커피|포장마차|술집|바$|딴 날|우리 집에서|회식|월급|동창|골프|등산|달리기|낚시|요리|사진$|악기|책 읽기/],['court','work',/판결|발령|된 날|기록|재판|징계|의혹|선고|배운 해/],['bed','quiet',/아픈|아팠|병|장례|떠나|헤어진|도장을 찍은/],['walk','quiet',/./]];

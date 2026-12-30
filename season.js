@@ -66,9 +66,12 @@ function nextButton(){
  return `<button class="btn primary full" data-action="${a}">${l}</button>`}
 const foot=()=>`<div class="t4-stack">${nextButton()}<button class="qk-close" data-action="dismiss">잠시 쉬기</button></div>`;
 
+/* a case the whole country watches (fam-) has louder voices; still nobody out there knows the truth */
+const LOUD={yes:['역 대합실 화면 앞에 사람들이 서서 선고를 끝까지 들었답니다.','내일 신문 1면은 정해졌네.','서명 운동에 이름 쓴 보람이 있다.'],light:['이 나라 법이 이것밖에 안 되냐고 다들 난리야.','판사 이름이 검색어 맨 위에 있던데.','법원 게시판이 멈췄대.'],heavy:['법원 앞에서 박수가 나왔대.','앞으로 비슷한 사건은 다 이 판결을 볼 거야.','뉴스 속보 두 줄로 나왔어.'],no:['법원 앞에 천막이 섰대.','온 나라가 유죄라는데 혼자 아니라고 한 거잖아. 겁도 없나 봐.','판결문을 읽고 나니 할 말이 없더라.'],civ:['이제 비슷한 소송이 줄줄이 나오겠지.','퇴근길 라디오에서 이 판결 얘기만 했어.','법원 앞에 방송국 차가 일곱 대나 왔대.']};
 /* one voice from outside the courtroom, on the same page as the truth */
 function outside(id){
  const st=S.cases[id],t=st?.trial4,f=t?.final;if(!f)return '';const z=st.sentenced||{},side=T().sideOf(f.dir),crim=z.kind==='crim';
+ if(/^fam-/.test(id)){const L=LOUD[!crim?'civ':side<=0?'no':(z.months||0)>=120?'heavy':z.type==='prison'||z.type==='life'||z.type==='death'?'yes':'light'];return L[Math.floor(T().unit(t.seed+':loud')*L.length)]}
  return talk({crim,side,type:z.type,heavy:(z.months||0)>=120},i=>T().unit(t.seed+':talk:'+i))[0]}
 function settle(){
  const s=season(),r=S.run,c={};for(const g of 'SABCF')c[g]=(r.count[g]||0)-(s.count[g]||0);

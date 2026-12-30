@@ -5,6 +5,7 @@
  *  SPOT   what goes on in nine places when nobody one knows is there
  * Pure rules first (tests/term.test.cjs). Saved in S.turn.pre: cls (classes), mid, gx (marks of this term), hd (evenings at the books), at (lectures heard), ss (days owed to the summer class) and S.turn.gp = [[t, gpa]] */
 (root=>{'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,U=NODE?require('./uni.js'):root.VerdictUni,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LONG=30,CAP=c=>c.hot?40:60;
 /* seats left after s seconds: a popular one empties in four to nine, another in fourteen to thirty and a bit; a dull one waits for anybody */
