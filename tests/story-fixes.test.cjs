@@ -9,3 +9,9 @@ const items=W.items({evidence:[],witnesses:[],followUps:[{evidence:{title:'장�
 assert.deepEqual(items.map(i=>i.text),['서명 없음']);
 assert.ok(!read('tuition.js').includes('lawN'));
 console.log('PASS: story fixes');
+/* 지우: only for somebody who keeps failing, and the first day reads by who got to law school first */
+global.window??=global;const P=require('../prologue.js'),sc=id=>P.PRE.find(s=>s.id===id);
+assert.ok(!sc('jiwoo_school').when({way:2,ls:14}),'never met, never there');assert.ok(!sc('jiwoo_pass').when({pt:9}),'passed early');
+assert.match(sc('jiwoo_school').t({ls:20}),/선배/);assert.match(sc('jiwoo_school').t({ls:18}),/동기/);assert.match(sc('jiwoo_school').t({ls:16}),/문자/);
+assert.match(sc('spring16').t({}),/새로 들어온 지우/);
+console.log('PASS: jiwoo');
