@@ -15,7 +15,7 @@ const has=k=>!!LOOK[k];
 /* x: {n, right, wrong} of this year · main ability · disc: punished this year */
 function score({n=0,right=0,wrong=0,main=50,disc=false}){return Math.round((n?(right-wrong*1.1)/Math.max(4,n)*52:0)+Math.min(10,n)*2.2+(main-45)*.42-(disc?40:0))}
 /* where the four marks are cut: each work against its own (tests/balance.cjs): one in eight falls short, one in seven is the best */
-const CUT={judge:[43,63,75],pros:[36,54,69],law:[20,39,55],solo:[10,30,47],corp:[20,38,52],pub:[20,38,52]};
+const CUT={judge:[43,63,75],pros:[41,61,75],law:[25,47,63],solo:[14,37,55],corp:[20,38,52],pub:[20,38,52]};
 const mark=(s,k='judge')=>{const c=CUT[k]||CUT.judge;return s>=c[2]?3:s>=c[1]?2:s>=c[0]?1:0};
 const recent=(rk,n=3)=>(rk?.y||[]).slice(-n).map(r=>r[1]);
 /* a word at the promotion: -11 to +11 */

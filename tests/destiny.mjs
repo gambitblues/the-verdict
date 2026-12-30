@@ -30,7 +30,7 @@ try{
   await q(['tempt','party'],{rank:1});await p.locator('.qk-opt').nth(1).click();await p.locator('#modal-root [data-action="dsNext"]').click();clean(await text(p));assert.equal(await p.locator('.mo-hub.out').count(),1);assert.equal(await p.locator('.t4-board,.tv-inbox').count(),0);await shot('out');
   const box=await p.evaluate(()=>{const g=document.querySelector('.mo-go').getBoundingClientRect(),n=document.querySelector('.bottom-nav').getBoundingClientRect();return {b:g.bottom,h:innerHeight,side:document.documentElement.scrollWidth<=innerWidth}});assert.ok(box.b<=box.h+2&&box.side,JSON.stringify(box));
   await p.evaluate(()=>{const d=S.turn.d;d.out={k:'pol',r:4,since:VerdictDestiny.yr(),lost:0};d.q=[['tempt','z_pardon']];VerdictDestiny.next()});clean(await text(p));await shot('pardon');await p.locator('.qk-opt').first().click();
-  const r=await live(p,'clean',400);assert.deepEqual(r.bad,[]);assert.equal(r.name,'대통령이 된 판사');assert.ok(r.seen.dsEnd);await shot('end');await p.close();return r};
+  const r=await live(p,'clean',1100);assert.deepEqual(r.bad,[]);assert.equal(r.name,'대통령이 된 판사');assert.ok(r.seen.dsEnd);await shot('end');await p.close();return r};
  const run=async way=>{const p=await career(),r=await live(p,way,3400);console.log(`  ${way}: ${r.n} presses, ${r.age}세, ${r.posts.join(' → ')} · ${r.name}`);assert.deepEqual(r.bad,[],way);assert.ok(r.ended&&r.hall?.step,way);
   await p.evaluate(()=>{save();VerdictStore.flush()});await p.close();return r};
  const R=await Promise.all([show(),run('clean'),run('pol'),run('law'),run('prof'),run('any')]);

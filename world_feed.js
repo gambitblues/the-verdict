@@ -115,7 +115,7 @@ function mine(c){const st=S.cases[c.id];return !!st&&!st.referred&&!!TP.curOf(c)
 function record(c,t){
  const cur=TP.curOf(c),tell=x=>TP.tell(c,t,x||''),b=TP.briefOf(c),st=S.cases[c.id],f=t?.final,crim=c.kind==='criminal'&&!cur?.decision;
  const person=id=>{const p=NPC[id];if(!p)return '';const age=p.bornYear?year()-p.bornYear:0;return p.name+(age?`(${age}세)`:'')};
- const dm=cur?.demand,demand=crim&&dm!=null?(typeof dm==='object'?`벌금 ${dm.fine}만 원`:(()=>{const mo=Math.round(dm*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'';
+ const dm=TP.quick?.asked?.(c)??cur?.demand,demand=crim&&dm!=null?(typeof dm==='object'?`벌금 ${dm.fine}만 원`:(()=>{const mo=Math.round(dm*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'';
  const says=x=>b?tell(x):'';
  return {name:compactCaseName(c),kind:cur?.decision?'decision':c.kind,accused:person(c.who?.[0])||'피고인',plaintiff:person(c.who?.[0])||'원고',
   charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim?(n=>`${n>=1e4?Math.floor(n/1e4)+'억 ':''}${n%1e4||n<1e4?(n%1e4).toLocaleString('ko-KR')+'만 ':''}원`)(Number(cur.claim.amount)):'',

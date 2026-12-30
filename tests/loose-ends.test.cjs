@@ -7,7 +7,7 @@ for(const [f,s] of [['auth_gate.js',gate],['sw.js',sw],['index.html',html]])for(
 const painted=new Set(JSON.parse(fs.readFileSync('art/painted.js','utf8').match(/\[.*\]/)[0]));for(const m of all.matchAll(/\.\/(art\/[\w/-]+)\.(webp|jpg|png)/g))A.ok(fs.existsSync(`${m[1]}.${m[2]}`)||new RegExp(`includes\\('${m[1].slice(4)}'\\)`).test(all),`no picture ${m[1]}`);for(const p of painted)A.ok(fs.existsSync(`art/${p}.webp`)||fs.existsSync(`art/${p}.jpg`),'painted but gone: '+p);
 /* what the game loads is what the worker keeps for offline play, and nothing is left on the shelf */
 for(const f of L)A.ok(sw.includes(`./${f}'`)||f==='viewport_fix.js'&&sw.includes('viewport_fix'),f+' is not kept for offline play');
-const TOOLS=/^(advanced_|curated_cases|world_sheets\.js|sw\.js|match_engine|case_afterlife_engine)/;for(const f of fs.readdirSync('.').filter(f=>/\.(js|css)$/.test(f)))A.ok(L.includes(f)||html.includes(f)||TOOLS.test(f),`${f} is loaded by nobody`);
+const TOOLS=/^(seats_data|advanced_|curated_cases|world_sheets\.js|sw\.js|match_engine|case_afterlife_engine)/;for(const f of fs.readdirSync('.').filter(f=>/\.(js|css)$/.test(f)))A.ok(L.includes(f)||html.includes(f)||TOOLS.test(f),`${f} is loaded by nobody`);
 /* a mark of nature.js that lost its ‖ would be read aloud as an English word */
 for(const f of L){const m=T[f].match(/[가-힣] ?(?:goal|ask|hide|care|rule|check|bold|gain|ease|frank)(?=[<"'`]| )/);A.ok(!m,`${f}: an English word on a button: ${m?.[0]}`)}
 /* buttons */

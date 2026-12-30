@@ -14,9 +14,9 @@ const TOTAL=51742;
 /* rungs. need: years on the rung below. base: the chance before anything is counted. w: how much a reason weighs there. top: never surer than this */
 const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:12,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:0,w:.36,top:19},{n:'대법관',s:'supreme',need:3,base:-2,w:.27,top:11,hear:1},{n:'대법원장',s:'chief',need:3,base:-1,w:.25,top:10,hear:1}];
 /* v16 every road a life in law can take. The key is what S.turn.d.out.k holds; a judge has no out */
-const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:38,w:1,top:88},{n:'차장검사',s:'pros',need:4,base:14,w:.6,top:45},{n:'검사장',s:'pros',need:4,base:0,w:.36,top:15},{n:'검찰총장',s:'pros',need:3,base:-2,w:.3,top:10,hear:1}],
- law:[{n:'로펌 변호사',s:'law'},{n:'로펌 시니어 변호사',s:'law',need:4,base:50,w:.9,top:92},{n:'파트너 변호사',s:'law',need:4,base:26,w:.9,top:80},{n:'지분 파트너 변호사',s:'law',need:4,base:14,w:.6,top:50},{n:'로펌 대표변호사',s:'law',need:4,base:3,w:.45,top:28}],
- solo:[{n:'개업 변호사',s:'law'},{n:'이름난 변호사',s:'law',need:3,base:16,w:1,top:80},{n:'작은 로펌 대표',s:'law',need:4,base:12,w:.7,top:55},{n:'변호사협회장',s:'law',need:5,base:0,w:.36,top:13}],
+const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:38,w:1,top:88},{n:'차장검사',s:'pros',need:4,base:14,w:.6,top:45},{n:'검사장',s:'pros',need:4,base:-3,w:.33,top:9},{n:'검찰총장',s:'pros',need:3,base:-2,w:.3,top:10,hear:1}],
+ law:[{n:'로펌 변호사',s:'law'},{n:'로펌 시니어 변호사',s:'law',need:4,base:50,w:.9,top:92},{n:'파트너 변호사',s:'law',need:4,base:26,w:.9,top:80},{n:'지분 파트너 변호사',s:'law',need:4,base:14,w:.6,top:50},{n:'로펌 대표변호사',s:'law',need:4,base:0,w:.45,top:13}],
+ solo:[{n:'개업 변호사',s:'law'},{n:'이름난 변호사',s:'law',need:3,base:16,w:1,top:80},{n:'작은 로펌 대표',s:'law',need:4,base:12,w:.7,top:55},{n:'변호사협회장',s:'law',need:5,base:0,w:.36,top:12}],
  pub:[{n:'국선전담변호사',s:'law'},{n:'공익법률센터장',s:'law',need:6,base:22,w:.8,top:70}],
  corp:[{n:'사내변호사',s:'law'},{n:'법무팀장',s:'law',need:4,base:28,w:.8,top:80},{n:'법무실장',s:'law',need:5,base:10,w:.6,top:45},{n:'최고법률책임자',s:'law',need:4,base:2,w:.4,top:22}],
  prof:[{n:'로스쿨 교수',s:'etc'},{n:'로스쿨 원장',s:'etc',need:4,base:12,w:.6,top:50}],
@@ -79,6 +79,19 @@ const SEED={
 };
 /* the same kind of thing in the ground, but told as what this person really did. key: the temptation and which answer, or another file's own word */
 const TOLD={
+ 'p2_tabs:0':["밤새 맞춘 증거 번호", "그때 울던 후배가 부장검사가 됐습니다. 새로 온 검사들에게 증거 목록 묶는 법을 가르치면서 홀수는 내가, 짝수는 자기가 맞춘 밤 얘기를 합니다."],
+ 'p2_seat:0':["9초 만에 끊은 전화", "의원실 통화 기록이 국정조사에 나왔습니다. 다른 사람들은 몇 분씩 통화했는데 내 줄에는 9초라고 적혀 있었습니다."],
+ 'p2_sum:0':["먼저 고친 추징금", "그때 변호인이 책을 냈습니다. 검사가 자기 계산이 틀렸다고 먼저 알려 온 일을 두 쪽에 걸쳐 썼습니다. 이름은 가렸는데 다들 압니다."],
+ 'p2_pears:0':["돌려보낸 배 상자", "운전기사가 회사를 그만두고 신문에 편지를 보냈습니다. “그날 배 상자를 다시 싣고 오면서 처음으로 웃었습니다.”"],
+ 'p2_pears:2':["배 여섯 알 밑의 봉투", "배 상자를 싣고 온 운전기사가 배달 날짜와 관사 호수를 정확히 말했습니다. 봉투에 든 수표 번호도 적어 뒀답니다. 아침 일곱 시에 우리 집 초인종이 울렸습니다."],
+ 'p2_friends:2':["친구에게 알려 준 새벽", "군청 사건 재판에서 변호인이 물었습니다. “압수수색 날 사진기자는 어떻게 먼저 와 있었습니까?” 친구가 받은 상 소감에 답이 있었습니다. “검사 친구 덕분입니다.”"],
+ 'w2_interpreter:0':["달을 그린 상담자", "무료 상담을 받았던 사람이 방송에 나와 버스 정류장까지 사과하러 온 변호사 얘기를 했습니다. 이튿날 상담 예약이 스무 건 들어왔습니다."],
+ 'w2_shares:2':["의견서와 바꾼 주식", "친구 회사가 상장한 뒤 투자자들이 소송을 냈습니다. 문제없다는 의견을 쓴 변호사가 액면가로 2천 주를 받았다는 사실이 첫 재판에서 나왔습니다."],
+ 'w2_gown:0':["새벽 네 시의 증인 역할", "그날 증인 역할을 해 준 후배가 이름난 변호사가 됐습니다. 큰 사건 의뢰인을 내게 보내며 “저를 가르친 분”이라고 소개했습니다."],
+ 'w2_deadline:0':["하루 잘못 센 마감", "그때 의뢰인이 동네 사람들에게 말했습니다. “그 변호사는 자기가 틀린 걸 먼저 말해.” 같은 동네에서 다섯 명이 찾아왔습니다."],
+ 'w2_gift:0':["돌려보낸 상품권", "상대 회사가 수사를 받았습니다. 수령증 묶음에서 서명 대신 ‘돌려보냄’이라고 적힌 종이는 내 것뿐이었습니다. 신문에 그 종이 사진이 실렸습니다."],
+ 'p2_bottle:2':["병에 새긴 내 이름", "감사관이 부장의 책장에서 양주병을 꺼냈습니다. 맨 앞에 내 이름이 새겨져 있었습니다."],
+ 'w2_stock:2':["기록을 보고 산 열 주", "거래소가 신약 발표 전에 주식을 산 사람들을 조사했습니다. 열 주뿐이지만 법원 무선 인터넷으로 산 사람은 둘이었고 그중 하나가 나였습니다."],
  'gf:pub':['받아 둔 선물','백화점 판매 기록에서 내가 받은 물건의 번호가 나왔습니다. 산 사람은 그때 내 앞에 일이 걸려 있던 쪽입니다. 수사관이 물건을 봉투에 담아 가져갔습니다.'],
  'gf:law':['상대에게 받은 물건','다른 일로 압수된 장부에 물건 이름과 내 이름이 나란히 적혀 있었습니다. 맡은 일을 두고 물건을 받은 게 드러났습니다. 물건은 증거로 가져갔습니다.'],
  'ai:blame':['직원 탓으로 돌린 서류','그때 휴가 중이던 직원이 회사를 그만두면서 휴가 신청서 사본을 공개했습니다. AI가 지어낸 내용이 담긴 서류를 내고 직원 실수라고 한 사람이 나라는 사실이 알려졌습니다.'],
@@ -438,7 +451,7 @@ function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Mat
  if(x.old)add('새 도구를 안 쓴다는 소문',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
  return o.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))}
 function odds(x,rung=rungOf(x.d)+1){const T=track(x.d)[rung];if(!T)return null;const why=reasons(x,rung),w=T.w,top=Ti()?.topOf(x,rung,x.d.out?.k,T.top)??T.top,miss=(x.d.out||x.d).miss||0;/* v17.2 (planner, 2026-12-30: "시간만 지나면 반드시 성공하는것만 아니면 … 노력을 하면 당연히 올라가야겠지만 … 너무 스트레스는 주지말고"): passed over after a good year is remembered in my favour, after a poor one it is not */
- if(miss&&!T.vote){const good=(Rk().recent(x.d.rk,1)[0]??1)>=2;/* the narrow seats: next year somebody younger is on the list, however good I was */why.push(T.top<=30?['새 후보들이 나옴',-Math.min(18,miss*3,T.top)/w]:good?['지난번에 아깝게 떨어짐',Math.min(12,miss*4)/w]:['후배들이 먼저 승진함',-Math.min(12,miss*3)/w])}const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,top)}}
+ if(miss&&!T.vote){const good=(Rk().recent(x.d.rk,1)[0]??1)>=2;/* the narrow seats: next year somebody younger is on the list, however good I was */why.push(T.top<=30?['새 후보들이 나옴',-Math.min(18,miss*3,x.d.out?99:T.top)/w]:good?['지난번에 아깝게 떨어짐',Math.min(12,miss*4)/w]:['후배들이 먼저 승진함',-Math.min(12,miss*3)/w])}const L=why.map(([l,v])=>[l,Math.round(v*w)]).filter(r=>r[1]);return {rung,to:T,why:L,p:cap(T.base+L.reduce((a,r)=>a+r[1],0),1,top)}}
 /* may the next rung be decided this year */
 function due(x){const d=x.d,T=track(d)[rungOf(d)+1];if(!T)return false;if(d.frozen>x.year)return false;const sat=x.year-(d.out?d.out.since:d.since);if(sat<(T.need||0)-(T.need?Rk().fast(d.rk,rungOf(d)+1):0))return false;if(T.vote===4)return general(x.year);if(T.vote===5)return presidential(x.year);return true}
 /* what a hearing digs up: everything still in the ground, more often than not */
@@ -458,7 +471,8 @@ function forecast(x,runs=400){const hit={},end=Math.max(1,x.last-x.year);for(let
  return Object.fromEntries(GOALS.map(([k])=>[k,(hit[k]||0)/runs*100]))}
 /* a hundred who put the robe on the same year, by the real numbers */
 const cohort=(seed,years)=>Array.from({length:99},(_,i)=>{const go=hash(seed,'c',i),left=1-(1-LEAVE)**years,q=hash(seed,'q',i);if(go<left)return hash(seed,'o',i)<.05&&years>6?'member':'law';return q<.006&&years>=20?'supreme':q<.05&&years>=16?'head':q<.24&&years>=9?'high':years>=5&&q<.24+(years-4)*.12?'lead':'judge'});
-const meets=(t,x)=>{const o=x.d.out,k=o?.k,pres=k==='pol'&&o.r===4;return (!o?t.s==='judge':pres?t.s==='pres':t.s===k||t.s==='any'||!!t.out||t.s==='law'&&k==='solo')&&(!t.ex||!!x.d.left)&&(!t.if||t.if({...x,...x.st,y:x.year-(x.y0||2012),rank:x.d.rank,r:o?.r||0}))};
+TEMPT.push(...(typeof module!=='undefined'&&module.exports?require('./tempt_more.js'):root.VerdictTemptMore)||[]);
+const meets=(t,x)=>{const o=x.d.out,k=o?.k,pres=k==='pol'&&o.r===4;return (!o?t.s==='judge':pres?t.s==='pres':t.s===k||t.s==='any'||!!t.out||(t.to?t.to.includes(k):t.s==='law'&&k==='solo'))&&(!t.ex||!!x.d.left)&&(!t.if||t.if({...x,...x.st,y:x.year-(x.y0||2012),rank:x.d.rank,r:o?.r||0}))};
 function tempt(x){const L=TEMPT.filter(t=>meets(t,x)&&!x.d.done.includes(t.id));if(x.d.out?.r===4&&x.d.out.k==='pol')return L[0]||null;if(L.length)return L[Math.floor(hash(x.d.seed,'t',x.d.done.length)*L.length)];const old=TEMPT.filter(t=>meets(t,x)&&!x.d.done.slice(-6).includes(t.id));return old.sort((a,b)=>x.d.done.lastIndexOf(a.id)-x.d.done.lastIndexOf(b.id))[0]||null}   // the one longest forgotten
 /* months between two knocks at the door: often at first, then as a year goes */
 const gapOf=(m,out)=>out?(m<30?6:8):m<30?4:m<240?7:6;
@@ -473,7 +487,7 @@ const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 /* v17.2 a tower has five floors now: an older save stands on the same one as before */
 const state=()=>{const d=T().d??=blank(Math.floor(Math.random()*1e9),yr());if(!d.lv){if(d.out?.k==='law')d.out.r=[0,2,4][d.out.r]??d.out.r;d.lv=1}return d};
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictTies?.forX()||{}),...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,old:root.VerdictWave?.is()==='o',known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('p3')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictTies?.forX()||{}),...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,old:root.VerdictWave?.is()==='o',known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('rise')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
@@ -482,7 +496,7 @@ const RANKED=['law','etc','pros','judge','head','member','cons','supreme','chief
 function reach(){const d=state(),s=track(d)[rungOf(d)].s;if(RANKED.indexOf(s)>RANKED.indexOf(d.peak)){d.peak=s}const v=RANKED.indexOf(s)*10+rungOf(d);if(v>=(d.best||0)){d.best=v;d.bestName=postOf(d)}S.post=postOf(d)}
 /* a new month: what has come up, what is decided, who is at the door. One thing after another, kept in d.q */
 function tick(){const t=T();if(!t||t.pre||S.ended||!root.VerdictRun.on())return;root.VerdictCircle?.month();root.VerdictWorkPlay?.month();const d=state(),x=xNow();reach();
- if(x.year>d.y){d.y=x.year;root.VerdictRanks?.year(x.year);const b=bloom(d,x.year,u);if(b){b.up=x.year;d.q.push(['bloom',keyOf(b)])}const over=d.out?.k==='pol'&&d.out.r===4&&x.year-d.out.since>=5||d.out?.k==='cons'&&x.year-(d.out.join??d.out.since)>=6;if(over)d.q.push(['term']);else if(due(x))d.q.push(['odds'])}
+ if(x.year>d.y){d.y=x.year;root.VerdictRanks?.year(x.year);const b=bloom(d,x.year,u);if(b){b.up=x.year;d.q.push(['bloom',keyOf(b)])}const over=d.out?.k==='pol'&&d.out.r===4&&x.year-d.out.since>=5||d.out?.k==='cons'&&x.year-(d.out.join??d.out.since)>=6||d.out?.k==='pros'&&d.out.r===4&&x.year-d.out.since>=2||!d.out&&d.rank===5&&x.year-d.since>=6;if(over)d.q.push(['term']);else if(due(x))d.q.push(['odds'])}
  const gap=gapOf(t.m-(t.m0||0),d.out);if(t.m-d.at>=gap&&!d.q.some(q=>q[0]==='tempt')&&t.m>=2){const c=tempt(x);if(c&&!d.q.some(q=>q[0]==='term')){d.q.push(['tempt',c.id]);d.at=t.m}}}
 const pending=()=>!S.ended&&!T()?.pre&&!!T()?.d?.q.length;
 const NAME={bloom:'다시 불거진 옛일',odds:'인사 발표',tempt:'누가 부탁해요',hear:'인사청문회',term:'임기 마지막 날'};
@@ -505,7 +519,7 @@ const rungOfGo=k=>{if(k!=='corp')return 0;const o=out();return o?.k==='corp'?Mat
 const was=()=>{const d=state();if(!d.out)d.left={rank:d.rank,year:yr()}};
 function leave(k,r=0,first,firm){const d=state();if(!first)was();d.out={k,r,since:yr(),join:yr(),lost:0,...(k==='law'&&firm!=null?{firm}:{}),...(k==='corp'?{co:firm||company('go')}:{})};settle();
  if(typeof news==='function')news(first?`새 얼굴, ${S.name}`:`${S.name} 새 출발`,`${P(postOf(d).replace('정치 신인','정치'),'로')} ${first?'첫 출근을 했다':'자리를 옮겼다'}.`,'법률신문')}
-function settle(){const d=state();if(T().wk){const a=T().wk.cur?.a;if(a){S.cash-=a;root.VerdictBook?.line('case',-a);root.VerdictCircle?.owe?.();toast(`하던 사건을 넘기고 착수금 ${a.toLocaleString()}만 원을 돌려줬어요`)}delete T().wk.cur}if(T().gr?.vow&&/^(clean|right)$/.test(T().gr.vow.id))T().gr.vow=null;/* what was counted by verdicts begins anew; the rest of a promise goes along */d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c');if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
+function settle(){const d=state();if(T().wk){const a=T().wk.cur?.a;if(a){S.cash-=a;root.VerdictBook?.line('case',-a);root.VerdictCircle?.owe?.();toast(`하던 사건을 넘기고 착수금 ${a.toLocaleString()}만 원을 돌려줬어요`)}delete T().wk.cur}if(T().gr?.vow&&/^(clean|right)$/.test(T().gr.vow.id))T().gr.vow=null;/* what was counted by verdicts begins anew; the rest of a promise goes along */d.q=d.q.filter(q=>q[0]==='bloom'||q[0]==='c'&&!/^hs(?!end)/.test(q[1]||''));/* what waited on the desk of a high chair stays with the chair */if(T().done)delete T().done.desk;if(d.out)for(const c of openCases())S.cases[c.id].referred=true;root.VerdictWorkPlay?.wage();S.half=undefined;reach()}
 /* from one job to another, or to the bench: years at work count as years of a career */
 function change(k,r=0,first,firm){const d=state();if(k!=='judge')return leave(k,r,first,firm);const y=yr();d.out=null;d.rank=DOORS.find(o=>o.k==='judge').r({d});d.since=y-Math.min(5,Math.max(0,y-(2012+Math.floor(((T().m0||0)+2)/12))));d.back=y;settle();root.VerdictDocket?.sync();
  if(typeof news==='function')news(`${S.name}, 경력 판사 임용`,`직접 판결을 내리는 판사가 됐다.`,'법률신문')}
@@ -548,7 +562,7 @@ function answer(v){const d=state(),q=d.q[0];if(q?.[0]!=='hear'||q[2]>=q[1].lengt
  modal('인사청문회',`${J(caught?'exclude':'echo')}${quote(v==='own'?'잘못을 인정하자 회의장이 조용해졌습니다. 의원이 종이를 내려놓으며 “다음 질문 하겠습니다”라고 했습니다.':caught?'기억나지 않는다고 하자 화면에 날짜와 내 얼굴이 선명한 사진이 떴습니다. 의원이 “이래도 기억이 안 나십니까?”라고 물었습니다.':'기억나지 않는다고 하자 의원이 한참 나를 바라보다가 질문 시간이 끝나 더 묻지 못했습니다. 셔츠 등이 땀으로 젖어 있었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,go())}
 function voted(){const d=state(),q=d.q[0];if(q?.[0]!=='hear'||q[2]<q[1].length)return;const p=cap(90-q[3],8,92),ok=u('vote',yr())*100<p;shift();if(ok)return win();const ch=Mo().change(T().st,{fame:-6,stress:14});d.frozen=yr()+2;d.moved=1;save();
  modal('부결',`${J('flip')}<p class="qk-tag bad">부결</p>${quote('표결에서 반대표가 더 많아 임명이 무산됐습니다. 차에 타자 기사님이 라디오를 껐고 집에 갈 때까지 둘 다 말이 없었습니다.')}<p class="mo-fx">${Mo().FXhtml(ch)}</p>`,stack())}
-function showTerm(){const c=out()?.k==='cons';modal('임기 마지막 날',`${J('season')}<div class="fi-self">${avatar('self',S.style)}</div>${quote(c?'6년 임기를 마치자 연구관이 그동안 내가 쓴 결정문을 묶어 건넸습니다. 다른 재판관들과 의견이 갈렸을 때 내 의견이 채택되지 않은 결정문 묶음이 더 두꺼웠습니다.':'다섯 해 임기를 마치고 관저를 나서다 뒤를 돌아봤습니다. 다음 사람의 차가 들어오고 있었습니다.')}`,c?`${btn('dsTerm','내 사무실을 연다 ▶','data-k="solo"')}<button class="qk-close" data-action="dsTerm" data-k="prof">학교로 간다</button>`:btn('dsEnd','집으로 간다 ▶'))}
+function showTerm(){const o_=out(),c=o_?.k!=='pol',said=o_?.k==='pros'?'2년 임기를 마치고 청사 계단을 내려왔습니다. 정문을 지키던 직원이 처음으로 거수경례 대신 손을 흔들었습니다.':!o_?'6년 임기를 마치고 법복을 접었습니다. 소매에 볼펜 자국이 하나 남아 있었습니다. 첫 재판 날 묻은 것입니다.':null;modal('임기 마지막 날',`${J('season')}<div class="fi-self">${avatar('self',S.style)}</div>${quote(said?said:c?'6년 임기를 마치자 연구관이 그동안 내가 쓴 결정문을 묶어 건넸습니다. 다른 재판관들과 의견이 갈렸을 때 내 의견이 채택되지 않은 결정문 묶음이 더 두꺼웠습니다.':'다섯 해 임기를 마치고 관저를 나서다 뒤를 돌아봤습니다. 다음 사람의 차가 들어오고 있었습니다.')}`,c?`${btn('dsTerm','내 사무실을 연다 ▶','data-k="solo"')}<button class="qk-close" data-action="dsTerm" data-k="prof">학교로 간다</button>`:btn('dsEnd','집으로 간다 ▶'))}
 /* ---- 51,742 people */
 function life(){const d=state(),x=xNow(),me=track(d)[rungOf(d)].s,f=forecast(x),was=d.seen||{},o=odds(x),on=due({...x,year:x.year+1}),mx=Math.log10(40000),c=cohort(d.seed,Math.max(0,x.year-(x.y0||2012))),cnt=k=>c.filter(v=>k.includes(v)).length;d.seen=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,+v.toFixed(2)]));d.moved=0;save();
  const pc=(v,k)=>k==='fall'?v>=30?'위태로워요':v>=10?'조심해야 해요':'괜찮아요':v>=50?'이대로면 닿아요':v>=15?'해볼 만해요':v>=3?'아직 멀어요':'지금은 꿈같아요',mine=d.out?KEY[d.out.k]:'r',goals=GOALS.filter(([k])=>k==='fall'||k[0]===mine&&+k[1]>rungOf(d)||(!d.out&&/^(l4|p1|p4)$/.test(k))||(d.out&&d.out.k!=='pol'&&/^(p1|p4)$/.test(k)));
