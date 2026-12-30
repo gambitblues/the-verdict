@@ -258,7 +258,7 @@ function ensure(c,st){
  };
  t.witnesses.forEach(w=>{w.askedIds=[];w.opened=[]});
  t.cards=dressCards(c,t,skilled(c,t,opponentCards(t,1),1));t.filingMigration=true;
- st.trial4=t;
+ t.room=1;/* begun after v18: who sits across counts (bench.js) */st.trial4=t;
  S.trial4History=[...history,{archetypeId:rolled.archetypeId,truth:rolled.truth,firstFlaw:rolled.firstFlaw}].slice(-60);
  save();
  return t;
@@ -1174,7 +1174,7 @@ const unitOf=a=>a.unit||'년';
 const fineUnit=max=>max>=3000?100:max>=1000?50:10;   // 100만 / 50만 / 10만 원 steps
 /* What has to be decided after the verdict itself, and the reference range shown to the player. */
 /* who sits across from me in this case, and what that one asks for (bench.js). An old save keeps what was asked */
-const roomOf=c=>window.VerdictBench&&S.turn?.d?.seed!=null&&S.cases[c.id]?.trial4?.room!==0?window.VerdictBench.room(S.turn.d.seed,c.id,isCriminal(c)&&!isDecision(c)):null;
+const roomOf=c=>window.VerdictBench&&S.turn?.d?.seed!=null&&(!S.cases[c.id]?.trial4||S.cases[c.id].trial4.room===1)?window.VerdictBench.room(S.turn.d.seed,c.id,isCriminal(c)&&!isDecision(c)):null;
 const askedOf=c=>{const d=curOf(c)?.demand,k=window.VerdictBench?.asksFor(roomOf(c)?.a)??1,ch=curOf(c)?.charge;return d==null||k===1?d:typeof d==='object'?{fine:Math.max(50,Math.round(d.fine*k/50)*50)}:Math.max(ch?.min||.5,Math.min(ch?.max||50,Math.round(d*k*2)/2))};
 function sentenceSpec(c,dir){
  const side=T.sideOf(dir),partial=side===0.5;
