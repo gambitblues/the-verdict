@@ -28,7 +28,7 @@ const DOORS=[
  {k:'judge',n:'경력 판사로 지원한다',from:['law','solo','pub','corp','pros','prof'],yrs:x=>x.need,r:x=>x.d?.left?Math.min(1,x.d.left.rank):0,p:x=>30+(x.st.law-50)*1.1+x.rate*22+(x.st.heart-45)*.3-(x.d.marks?.disc||0)*30-(x.age>50?20:0),say:'법원이 경력을 심사해요. 판사가 되면 직접 판결을 내려요'},
  {k:'pros',n:'경력 검사로 지원한다',from:['law','solo','pub','corp'],yrs:()=>2,p:x=>38+(x.st.law-50)*.8+(x.st.insight-45)*.8-(x.d.marks?.disc||0)*30-(x.age>45?25:0),say:'경찰 수사 기록을 보고 사건을 재판에 넘길지 정해요'},
  {k:'law',n:'대형 로펌으로 옮긴다',from:['judge','pros','solo','pub','corp','prof'],yrs:()=>0,p:x=>34+(x.st.law-45)*.9+(x.st.fame-15)*.7+(x.job==='judge'||x.job==='pros'?22:0),r:x=>x.rank>=1&&(x.job==='judge'||x.job==='pros')?1:0,say:'월급이 제일 많고 퇴근이 제일 늦어요'},
- {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons','pol'],yrs:()=>0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'의뢰인을 직접 고르고 맡은 일에 따라 수입이 달라져요'},
+ {k:'solo',n:'사무실을 연다',from:['judge','pros','law','pub','corp','prof','cons','pol'],yrs:x=>x.green?x.yrs+1:0,p:()=>100,r:x=>x.st.fame>=50||x.job==='cons'?1:0,say:'의뢰인을 직접 고르고 맡은 일에 따라 수입이 달라져요'},
  {k:'pub',n:'국선전담변호사가 된다',from:['law','solo','corp','judge','pros','prof'],yrs:()=>0,p:x=>58+(x.st.heart-40)*1.1,say:'변호사를 선임할 돈이 없는 피고인을 변호해요'},
  {k:'corp',n:'회사 법무팀에 들어간다',from:['law','solo','pub','judge','pros','pol'],yrs:()=>2,p:x=>46+(x.st.law-48)*.7+(x.st.insight-45)*.5,r:x=>x.yrs>=12?1:0,say:'저녁에 퇴근하고 휴가도 쓸 수 있어요. 회사 일만 맡아요'},
  {k:'prof',n:'로스쿨 교수가 된다',from:['judge','pros','law','solo','pub','corp','cons','pol'],yrs:()=>8,p:x=>12+(x.st.law-60)*1.2+(x.st.fame-20)*.3,say:'학생들에게 법을 가르치고 논문을 써요'},

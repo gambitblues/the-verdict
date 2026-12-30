@@ -12,6 +12,10 @@ console.log('PASS: story fixes');
 /* 지우: only for somebody who keeps failing, and the first day reads by who got to law school first */
 global.window??=global;const P=require('../prologue.js'),sc=id=>P.PRE.find(s=>s.id===id);
 assert.ok(!sc('jiwoo_school').when({way:2,ls:14}),'never met, never there');assert.ok(!sc('jiwoo_pass').when({pt:9}),'passed early');
-assert.match(sc('jiwoo_school').t({ls:20}),/선배/);assert.match(sc('jiwoo_school').t({ls:18}),/동기/);assert.match(sc('jiwoo_school').t({ls:16}),/문자/);
+assert.match(sc('jiwoo_school').t({ls:22}),/선배/);assert.match(sc('jiwoo_school').t({ls:20}),/동기/);assert.match(sc('jiwoo_school').t({ls:18}),/문자/);
 assert.match(sc('spring16').t({}),/새로 들어온 지우/);
 console.log('PASS: jiwoo');
+/* history: law school begins the March after it is applied for, and the latest entry still has a number for its bar exam */
+assert.equal(sc('spring16').a[2][2].f_ls,18);assert.equal(sc('spring26').a[0][2].f_ls,28);assert.ok(!sc('bar').t({way:2,ls:28,f:{}}).includes('undefined'));
+assert.equal(require('../destiny.js').DOORS.find(o=>o.k==='solo').yrs({green:true,yrs:0}),1);
+console.log('PASS: history');
