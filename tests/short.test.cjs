@@ -17,3 +17,5 @@ const dark=((w.homicide||0)+(w.sexual||0)+(w.violence||0))/all;console.log(JSON.
 /* four years of a busy desk before one is seen again */
 const L=[...ids],seen=[];let back=0;for(let i=0;i<100;i++){const x=W.pickFile(L,seen,7,i,id=>HEAT[R.find(r=>r[0]===id)[2]]||1);if(seen.includes(x))back++;seen.push(x)}A.equal(back,0,'nothing twice in the first hundred');
 console.log(`short tests passed · ${R.length} cases`);
+/* a child who was hurt is never drawn as a grown-up: ages in the table are of people the game can draw */
+{const F=require('fs').readdirSync(__dirname+'/../shorts').filter(f=>/^[a-z]\.js$/.test(f));for(const f of F)for(const r of require('../shorts/'+f)){const o=r[9]||{};for(const k of ['g','h'])if(o[k]&&o[k][0]<18)throw Error(r[0]+' '+k+' is a child: use kid:1 and the age of who brings them up')}}
