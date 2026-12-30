@@ -117,7 +117,7 @@ function sync(){if(pre())return;const t=turn(),m=ym(cal()?.today()||0);if(m>t.m)
 function roll(m){const t=turn(),sick=hpOf(t)<=15,hard=(t.st.stress>=90||sick)&&!hab('iron');t.m=m;t.jm??=DS()?.out()||t.d?.left?0:Math.max(0,m-(t.m0||0)-1);if(!DS()?.out())t.jm++;/* months on the bench */GR()?.vowMark?.();D().wear(t.st,(t.acc??={}),t.did,age(),{fame:hab('guard')});t.did=[];t.done={};t.st.stress=clamp(t.st.stress+(hard?-30:3));if(hard){t.scar=(t.scar||0)+1;t.hp=Math.min(maxOf(t),Math.max(45,hpOf(t)));t.st.body=Math.max(10,t.st.body-2);S.cash-=150;t.fell=sick?2:1}fresh(hard?.5:1)}
 function nextMonth(){
  if(pre())return nextTerm();
- if(S.ended)return root.VerdictFinale.open();if(DS()?.pending())return DS().next();const t=turn();cal().advanceTo(dayOf(t.m+1));sync();check();DS()?.tick();save();
+ if(S.ended)return root.VerdictFinale.open();/* v19 the long story does not wait behind everybody else: a month on the desk, and it opens by itself */{const t=turn(),s=tale();if(s){if(t.tw?.[0]!==s.id)t.tw=[s.id,t.m];else if(t.m>t.tw[1])return openTale()}}if(DS()?.pending())return DS().next();const t=turn();cal().advanceTo(dayOf(t.m+1));sync();check();DS()?.tick();save();
  if(S.ended)return root.VerdictFinale.open();
  if(t.fell||t.cold&&Math.random()<.5)root.VerdictBond?.sick();const up_=DS()?.pending()?'dsNext':'hubGo';
  if(t.fell){delete t.fell;save();return modal('쓰러졌습니다','<i data-juice="flip" hidden></i><p class="cr-result">쓰러졌다가 응급실에서 눈을 떴습니다. 의사가 링거를 가리키며 말합니다. “판사님, 이번에는 꼭 쉬셔야 합니다.”</p><p class="small">이번 달은 절반을 누워서 보내요. 병원비로 150만 원이 나갔어요. 쓰러질 때마다 회복할 수 있는 건강의 최대치가 조금씩 낮아져요.</p>',btn(up_,up_==='dsNext'?'누가 문을 엽니다 ▶':'집무실로 ▶'))}
@@ -135,7 +135,7 @@ const stats=s=>`<div class="mo-stats" role="button" tabindex="0" data-action="st
 const age_=()=>age(),face=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age_(),b=a<33?'-w':a<45?0:a<57?1:2;return `./art/judge/${g}${b}.webp`};
 /* v19 which long story this life has (saga.js); the reservoir's own scenes at school belong to the reservoir */
 const SG=()=>root.VerdictSaga,ICE=['lecture','reservoir','intern','tour','leak'];
-const tale=()=>pre()?.hs?null:pre()?(SG()?.due()||PR().next(pre().t,SG()?.other()?[...turn().tale,...ICE]:turn().tale,ctx())):(DS()?.out()&&WP()?.never()&&PR().jobNext(turn().m-(turn().m0||0),turn().tale,ctx()))||(SG()?.other()?SG().due():ST().next(turn().m-(turn().m0||0),turn().tale,ctx(),!!DS()?.out()));
+const tale=()=>pre()?.hs?null:pre()?(SG()?.due()||PR().next(pre().t,SG()?.other()?[...turn().tale,...ICE]:turn().tale,ctx())):(SG()?.other()&&SG().due())||(DS()?.out()&&WP()?.never()&&PR().jobNext(turn().m-(turn().m0||0),turn().tale,ctx()))||(SG()?.other()?SG().due():ST().next(turn().m-(turn().m0||0),turn().tale,ctx(),!!DS()?.out()));
 const BG={judge:'courtroom.jpg',pros:'place/prosecutor.webp',law:'place/lawfirm.webp',solo:'place/smalloffice.webp',pub:'place/publicoffice.webp',corp:'place/corporate.webp',prof:'place/professor.webp',pol:(self.VERDICT_ART||[]).includes('place/assembly')?'place/assembly.webp':'tile-public.jpg',cons:'place/constitution.webp'},faceOut=()=>{const g=S.judgeAvatar?.gender==='feminine'?'f':'m',a=age_();return `./art/judge/${a<45?g+'-w':g+(a<60?1:2)}.webp`},halfK=()=>DS()?.out()?'o'+Math.floor(turn().m/6):S.half?.k??0;
 /* a headline without the place and the date of the case */
 const TP_plain=x=>String(x).replace(/ · [^·]*\(\d{4}\.\d{1,2}\.\d{1,2}\)/,'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)/,'').replace(/ · 최종 선고$/,', 선고');
