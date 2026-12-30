@@ -1,19 +1,26 @@
 /* v16.11 the kind of student I was (planner, 2026-12-30: "고등-대학생활을 어떻게 보내냐에 따라 성격이나 추후 업무해석효과, 투자판단효과, 연락오는 유형 등등이 어느정도 가이드가 잡혔으면해").
  *  Five kinds of student. What I did with my evenings (deeds) and how I answered (the kinds of nature.js) add up from the last year of school to the last
  *  paper of the university; the strongest is who I am, the second goes along at half strength. A guide, not a fate: nothing is shut to anybody.
+ *  The page only ever says the name; what it does is never explained and runs behind (planner: "뒤에서 돌아야해").
+ *            on a case                         in a firm            
+ *   desk     a paper read one line further     the books
+ *   people   who is hiding something           the head of it
+ *   street   the paper still to be asked for   the thing itself
+ *   eye      a paper that came the wrong way   which trade moves
+ *   front    the accused answers more often    new firms come by themselves
  *  WORK   what this eye sees first on a case · MONEY  what it reads well in a firm · LIKE  who calls
  * Pure rules first (tests/youth.test.cjs). Saved in S.turn.yo = {c:{kind: deeds}, k:[first,second], b: from the start of school} */
 (root=>{'use strict';
 const TYPE={
- desk:{n:'책상을 지킨 학생',s:'책상형',w:'서류를 남들보다 한 줄 더 읽어내요',m:'장부와 계약서에서 이상한 곳을 잘 찾아요',c:'판사, 변호사, 선생님처럼 공부로 만난 사람들',
+ desk:{n:'책상을 지킨 학생',
   t:'도서관 자리표에 내 이름이 제일 많이 적혀 있었습니다. 조교가 마지막 날 그 자리표를 떼어 내게 줬습니다.'},
- people:{n:'친구를 챙긴 학생',s:'사람형',w:'증인이 말을 숨기는지 먼저 알아봐요',m:'대표를 만나 보면 어떤 사람인지 잘 알아요',c:'시장 상인, 이웃, 오래된 친구처럼 정이 많은 사람들',
+ people:{n:'친구를 챙긴 학생',
   t:'졸업식 날 사진을 찍자는 사람이 너무 많아 점심을 못 먹었습니다. 휴대폰 사진이 백 장을 넘었습니다.'},
- street:{n:'몸으로 부딪친 학생',s:'현장형',w:'어떤 자료를 더 받아야 하는지 먼저 떠올라요',m:'물건을 직접 써 보고 될 회사를 잘 골라요',c:'형사, 구조대원, 기사님처럼 밖에서 일하는 사람들',
+ street:{n:'몸으로 부딪친 학생',
   t:'아르바이트한 가게 사장님 세 분이 졸업식에 왔습니다. 한 분은 유니폼을 액자에 넣어 왔습니다.'},
- eye:{n:'꼼꼼히 들여다본 학생',s:'눈썰미형',w:'나온 과정이 수상한 자료를 열기 전에 알아봐요',m:'신문을 읽고 어느 업종이 움직일지 일찍 알아봐요',c:'분석관, 기자, 의사처럼 따져 보는 일을 하는 사람들',
+ eye:{n:'꼼꼼히 들여다본 학생',
   t:'4년 동안 신문에서 오려 둔 기사가 상자 두 개였습니다. 후배가 그 상자를 달라고 해서 하나만 줬습니다.'},
- front:{n:'앞에 나선 학생',s:'앞장형',w:'피고인이 내 질문에는 입을 잘 열어요',m:'새 회사들이 먼저 찾아와요',c:'배우, 가수, 회사 대표처럼 이름이 알려진 사람들',
+ front:{n:'앞에 나선 학생',
   t:'과 사무실 벽에 붙은 행사 사진 열두 장 가운데 아홉 장에 내가 있습니다. 전부 마이크를 들고 있습니다.'}};
 const KEYS=Object.keys(TYPE);
 /* how an answer counts */
@@ -41,11 +48,11 @@ const deed=(k,n=1)=>{if(!young()||!DEED[k])return;const c=(T().yo??={c:{}}).c;fo
 const now=()=>Y()?.k||(young()?kinds(Y()?.c,T().na):null);
 /* one line on every report card, so the way there can still be changed */
 const line=()=>{const k=now();return k?`<p class="cr-result">지금까지는 <b>${TYPE[k[0]].n}</b>이에요.</p>`:''};
-const rows=k=>`<ul class="yo-list"><li><small>재판에서</small><b>${TYPE[k[0]].w}</b></li><li><small>투자할 때</small><b>${TYPE[k[0]].m}</b></li><li><small>연락 오는 사람</small><b>${TYPE[k[0]].c}</b></li></ul><p class="small">${TYPE[k[1]].s} 같은 면도 조금 있어요.</p>`;
-const panel=()=>{const k=now();return k?`<h4>학창 시절</h4><p class="way-is"><b>${TYPE[k[0]].n}</b></p>${Y()?.k?rows(k):'<p class="small">졸업할 때까지 어떻게 지내느냐에 따라 바뀔 수 있어요.</p>'}`:''};
+const panel=()=>{const k=now();return k?`<h4>학창 시절</h4><p class="way-is"><b>${TYPE[k[0]].n}</b></p>`:''};
 /* the day after the last paper */
-function pop(){const t=T(),p=t?.pre;if(!p||p.hs||Y()?.k||!t.yo||root.VerdictPrologue.phase(p.t,t.f)==='univ')return false;const k=kinds(t.yo.c,t.na);if(!k){t.yo=null;return false}t.yo.k=k;save();
- modal('대학 4년을 마치며',`<i data-juice="season" hidden></i><p class="qk-tag">나는 이런 학생이었습니다</p><p class="se-head">${esc(TYPE[k[0]].n)}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(TYPE[k[0]].t)}</blockquote>${rows(k)}`,'<button class="btn primary full" data-action="yoGo">학교를 나선다 ▶</button>');return true}
-const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='yoGo'||!T()?.pre)return before(e);e.preventDefault();ui.modal=null;root.VerdictMonth.arrive()};
-root.VerdictYouth={...api,deed,now,line,panel,pop,w:k=>weight(k,Y()),like:id=>near(id,Y()),suits:way=>suit(way,Y()),looks:way=>look(way,Y())};
+const waits=()=>{const t=T(),p=t?.pre;return !!p&&!p.hs&&!!t.yo&&!t.yo.k&&root.VerdictPrologue.phase(p.t,t.f)!=='univ'};
+function pop(){const t=T();if(!waits())return false;const k=kinds(t.yo.c,t.na);if(!k){t.yo=null;return false}t.yo.k=k;save();
+ modal('대학 4년을 마치며',`<i data-juice="season" hidden></i><p class="qk-tag">나는 이런 학생이었습니다</p><p class="se-head">${esc(TYPE[k[0]].n)}</p><blockquote class="t4-excerpt t4-reveal-a">${esc(TYPE[k[0]].t)}</blockquote>`,'<button class="btn primary full" data-action="yoGo">학교를 나선다 ▶</button>');return true}
+const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='yoGo'||!T()?.pre)return before(e);e.preventDefault();ui.modal=null;if(!pop())root.VerdictMonth.arrive()};
+root.VerdictYouth={...api,deed,now,line,panel,pop,waits,w:k=>weight(k,Y()),like:id=>near(id,Y()),suits:way=>suit(way,Y()),looks:way=>look(way,Y())};
 })(typeof window!=='undefined'?window:globalThis);

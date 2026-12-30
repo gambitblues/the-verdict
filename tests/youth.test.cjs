@@ -1,7 +1,7 @@
 /* v16.11 how one was as a student goes on: five kinds, each reachable, none decided before it is lived. Run: node tests/youth.test.cjs */
 const A=require('node:assert/strict'),Y=require('../youth.js'),N=require('../nature.js'),C=require('../circle.js'),F=require('../folk.js'),D=require('../uni.js');
 for(const k of N.KINDS)A.ok(Y.WAY[k],k);for(const m of [...Object.values(Y.WAY),...Object.values(Y.DEED)])for(const k in m)A.ok(Y.KEYS.includes(k),k);
-for(const k of Y.KEYS){const t=Y.TYPE[k];for(const x of ['n','s','w','m','c','t'])A.ok(t[x]&&!/[{}—]|undefined/.test(t[x]),k+x);for(const id of Y.LIKE[k])A.ok(C.PEOPLE[id],id)}
+for(const k of Y.KEYS){const t=Y.TYPE[k];for(const x of ['n','t'])A.ok(t[x]&&!/[{}—]|undefined/.test(t[x]),k+x);for(const id of Y.LIKE[k])A.ok(C.PEOPLE[id],id)}
 for(const id in C.PEOPLE)if(!/^(duchan|haerin|junseo|yuri|taeung|daeun|gipyo|saebom|seoha)$/.test(id)&&!Y.KEYS.some(k=>Y.LIKE[k].includes(id)))console.log('nobody calls',id);
 /* who lives one way becomes that; who did nothing is nobody yet */
 const add=(c,k,n)=>{for(const x in Y.DEED[k])c[x]=(c[x]||0)+Y.DEED[k][x]*n;return c};A.equal(Y.kinds({},{}),null);

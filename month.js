@@ -273,7 +273,7 @@ function homePre(){const t=turn(),s=t.st,q=pre(),f=t.f,ta=tale(),g=S.judgeAvatar
 function nextTerm(){const t=turn(),q=pre();if(tale())return openTale();if(needReg())return openReg();if(root.VerdictTerm.press())return;if(t.f.job&&!t.f.door)t.f.door=[,'pub','pros','law','solo'][t.f.job];   // a save from before v16, already at work
  if(PR().isLast(q.t,t.f))return t.f.door==='judge'?robe():t.f.door?putOn():WP().door();
  const paid=PR().phase(q.t,t.f)==='work';q.t++;root.VerdictTerm.clear();t.done={};t.won=(t.won||0)+(paid?45:0);root.VerdictGear?.term();ui.reg=null;const hard=t.st.stress>=90||hpOf(t)<=15,did=t.did;D().wear(t.st,(t.acc??={}),t.did,20,{},.5);t.did=[];t.st.stress=clamp(t.st.stress+(hard?-30:6));if(hard)t.hp=Math.max(45,hpOf(t));fresh(hard?.5:1);save();
- if(hard)return modal('일주일을 앓았습니다','<i data-juice="flip" hidden></i><p class="cr-result">눈을 뜨니 머리맡에 재하와 하늘이가 각각 끓여 온 죽 두 그릇이 있었습니다. 두 그릇 다 죽이 탔습니다.</p>',btn(tale()?'taleOpen':'hubGo','일어난다 ▶'));
+ if(hard)return modal('일주일을 앓았습니다','<i data-juice="flip" hidden></i><p class="cr-result">눈을 뜨니 머리맡에 재하와 하늘이가 각각 끓여 온 죽 두 그릇이 있었습니다. 두 그릇 다 죽이 탔습니다.</p>',btn(root.VerdictYouth?.waits()?'yoGo':tale()?'taleOpen':'hubGo','일어난다 ▶'));
  const bye=root.VerdictLove?.term(did);save();if(bye)return;if(root.VerdictYouth?.pop())return;arrive()}
 /* what waits at the door of a new term, one thing at a time */
 function arrive(){if(GR()?.weakDue()&&GR().pop())return;if(root.VerdictHomeDebt?.pop()||root.VerdictMates?.pop()||root.VerdictParents?.pop()||root.VerdictCrisis?.pop()||root.VerdictGear?.pop()||GR()?.pop())return;if(root.VerdictWager?.pop())return;if(tale())return openTale();if(needReg())return openReg();hub()}
