@@ -7,7 +7,7 @@
 (root=>{
 'use strict';
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
-const WANT={did:'p',didnt:'d'};
+const Bn=()=>NODE?require('./bench.js'):root.VerdictBench,WANT={did:'p',didnt:'d'};
 /* does this record show what really happened? */
 const shows=(x,t)=>!!x?.tell&&(t==='reason'||x.side===WANT[t]);
 /* what a record is worth to the side s that puts it forward */
@@ -16,13 +16,14 @@ const sum=(L,t,s,half)=>L.reduce((a,x)=>a+val(x,t,s,half),0),told=(L,t)=>L.filte
 /* ---- the prosecutor. v charge|less|drop, part: the third truth is something less, rep: the record given in answer, stop: the charge taken back.
  * g: S A right · T right, thin reasons · B near · C half · L right but not proved · F wrong. court: 1 guilty · .5 of less · -1 not guilty · null never asked */
 /* two records that show it are asked for, however few were looked at */
-function charge({v,t,part,use,rep,stop,fit=0}){const L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),need=2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
+/* j: who judges (bench.js). To one a witness is worth half a paper, to another more than one; without a judge every record counts one */
+function charge({v,t,part,use,rep,stop,fit=0,j}){const B=j==null?null:Bn(),L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),heavy=B?B.total(j,L.filter(x=>shows(x,t))):n,need=B?B.need(j):2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
  if(v==='drop')return {g:t==='did'?'F':half?'C':n>=2?'S':n?'A':'T',court:null};
  /* a charge suspended says they did it and lets them go: right for a small thing, by somebody who may be let off once, and shown by the records */
  if(v==='defer')return {g:free?'F':n<1?'B':fit<0?n>1?'S':'A':fit>0?'F':half?'A':'B',court:null};
  if(stop)return {g:free?'B':half?'C':'F',court:null,stop:1};
  if(free)return {g:t==='reason'&&v==='less'?'C':'F',court:-1};
- if(n<need)return {g:'L',court:-1};const best=first>=need?'S':'A';
+ if(heavy<need)return {g:'L',court:-1};const best=first>=2?'S':'A';
  if(half)return v==='less'?{g:best,court:.5}:{g:'C',court:.5};
  return v==='less'?{g:'B',court:.5}:{g:best,court:1}}
 /* ---- the lawyer. goal win|part|deal, s: my side, late: the aim was changed in court */
@@ -48,7 +49,7 @@ const ASKS=[['가볍게 요청한다‖care',.6],['기준대로 요청한다‖r
 const asks=(c,demand,half)=>{const u=usual(c,demand),L=ASKS.map(([l,k])=>({l,z:scale(u,half?k*.6:k,c,half)}));for(let i=1;i<3;i++){const a=L[i-1].z,b=L[i].z;if(b.fine&&b.fine<=a.fine)b.fine=a.fine+50;if(b.m&&b.m<=a.m)b.m=a.m+6}return L};
 const words=z=>z.fine?`벌금 ${z.fine.toLocaleString()}만 원`:`징역 ${months(z.m)}`;
 /* what the court gives, whoever asked: by the case and by the two things */
-const given=(c,demand,half,fit)=>{const z=scale(usual(c,demand),(half?.6:1)*(fit<0?.65:fit>0?1.4:.95),c,half);if(z.m&&z.m<=36&&fit<=0)z.susp=fit<0?2:3;return z};
+const given=(c,demand,half,fit,hand=1)=>{const z=scale(usual(c,demand),(half?.6:1)*(fit<0?.65:fit>0?1.4:.95)*hand,c,half);if(z.m&&z.m<=36&&fit<=0)z.susp=fit<0?2:3;return z};
 /* against what was asked: 1 I asked for too much, -1 too little, 0 about right */
 const against=(ask,z)=>{const r=(ask.fine||ask.m)/(z.fine||z.m);return r>1.3?1:r<.77?-1:0};
 const said=z=>z.susp?`징역 ${months(z.m)}, 집행유예 ${z.susp}년`:words(z);
