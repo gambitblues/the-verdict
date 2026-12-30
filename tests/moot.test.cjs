@@ -15,5 +15,7 @@ const hard=(p,guilty)=>p.r==='d'?guilty?0:1:guilty?1:0;
 const reads=run('r',{look:L=>L,say:(seen,p,u)=>seen.includes(1)||seen.includes(3)?hard(p,p.g):hard(p,false),use:s=>[s.includes(1)?1:s.includes(3)?3:s[0],s.find(x=>x===0)??s.find(x=>x===3&&s.includes(1))??s.find(x=>x!==1)].filter((x,i,a)=>a.indexOf(x)===i).concat(s).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2)}),
  sure=run('s',{look:L=>[...L].sort((a,b)=>(b===4||b===2)-(a===4||a===2)),say:(s,p)=>hard(p,true),use:s=>s.includes(2)&&s.includes(4)?[2,4]:s.slice(0,2)}),guess=run('g',{look:L=>L,say:(s,p,u)=>u<.5?1:0,use:s=>s.slice(0,2)});
 A.ok(reads[0]>.9,'who reads '+reads);A.ok(sure[0]<.55,'who believes the loud one '+sure);A.ok(guess[0]<.6&&guess[0]>.3,'who guesses '+guess);A.ok(reads[1]>.5&&reads[1]>guess[1]*2);
+/* a mark of its own: the four ways an evening ends stand in order, and a better one opens the door a little more */
+A.ok(M.MARK.s[0]>M.MARK.a[0]&&M.MARK.a[0]>M.MARK.f[0]&&M.MARK.f[0]>M.MARK.x[0]);A.equal(M.markOf(['s','s','a','x']),3.38);A.equal(M.markOf([]),null);A.ok(M.suits({mseat:'j',moot:{g:['s','s']}},'judge')>M.suits({mseat:'j',moot:{g:['f','x']}},'judge'));
 A.equal(M.best({j:[3,1],p:[3,3],d:[2,1]}),'p');A.equal(M.suits({mseat:'d'},'pub'),5);A.equal(M.suits({mseat:'d'},'judge'),0);
 console.log(`moot tests passed · 16 records · ${orders.size} orders · right: reads ${Math.round(reads[0]*100)}% believes ${Math.round(sure[0]*100)}% guesses ${Math.round(guess[0]*100)}%`);

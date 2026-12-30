@@ -26,9 +26,11 @@ function judged({r,g,say,use,seen}){const knew=seen.includes(1),bad=knew?'f':'x'
 const textOf=(x,g,k='x')=>Array.isArray(x[k])?x[k][g?0:1]:x[k];
 /* the chair that went best: by share, then by the number right */
 const best=m=>['j','p','d'].map(r=>[r,...(m?.[r]||[0,0])]).sort((a,b)=>b[2]/(b[1]||1)-a[2]/(a[1]||1)||b[2]-a[2])[0][0];
-const SEAT={j:'판사',p:'검사',d:'변호사'},SUIT={j:['judge'],p:['pros'],d:['law','pub','solo']},suits=(f,k)=>f?.mseat&&SUIT[f.mseat].includes(k)?5:0;
+const SEAT={j:'판사',p:'검사',d:'변호사'},SUIT={j:['judge'],p:['pros'],d:['law','pub','solo']},suits=(f,k)=>f?.mseat&&SUIT[f.mseat].includes(k)?(m=>m==null?5:m>=4?7:m>=3?5:m>=2?3:1)(markOf(f.moot?.g)):0;
+/* the practice has a mark of its own (planner, 2026-12-30: "실습학점이 따로 나오면 좋겠다 재판결과에 따라"): right by the right records, right, wrong, and wrong with the telling record never opened */
+const MARK={s:[4.5,'A+'],a:[3.5,'B+'],f:[2,'C'],x:[1,'D']},markOf=L=>L?.length?Math.round(L.reduce((a,k)=>a+MARK[k][0],0)/L.length*100)/100:null;
 const GAIN={s:{law:6,insight:5},a:{law:4,insight:3},f:{law:2,insight:3,stress:4},x:{insight:3,stress:3}};
-const api={roles,cases,truths,plan,GIVEN,LOOKS,strong,judged,textOf,best,SEAT,suits,GAIN,D,hash};
+const api={MARK,markOf,roles,cases,truths,plan,GIVEN,LOOKS,strong,judged,textOf,best,SEAT,suits,GAIN,D,hash};
 if(NODE){module.exports=api;return}
 /* ================= the room ================= */
 const T=()=>S.turn,Q=()=>T()?.pre,PR=()=>root.VerdictPrologue,W=()=>root.VerdictTerm,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`;
@@ -60,15 +62,17 @@ function use(i){const m=Q().mc;if(!waits()||!m||m.say!=null||!m.seen.includes(i)
 /* what the room decided, in one line */
 const HEAD={j:{1:'유죄를 선고했습니다',0:'무죄를 선고했습니다'},p:{1:'재판에 넘겼습니다',0:'재판에 넘기지 않았습니다'},d:{1:'무죄라고 다퉜습니다',0:'잘못을 인정했습니다'}};
 const MORE={tried:['{A|은} 무죄 판결을 받았습니다. 거기까지 여섯 달이 걸렸고 그사이 일자리를 잃었습니다.','bad'],lost:['법원은 증거가 모자란다며 {A}에게 무죄를 선고했습니다. {A|은} 웃으며 나갔습니다.','bad']};
-function pick(k){const m=Q().mc;if(!waits()||!m||m.say!=null||m.use.length!==2||left()>0)return;m.say=k===0?1:0;const r=judged(m),f=T().f,o=f.moot??={n:0,ok:0};o.n++;(o[m.r]??=[0,0])[0]++;if(r.ok){o.ok++;o[m.r][1]++}m.k=r.k;m.ok=r.ok?1:0;m.fate=r.fate;m.fx=null;
+function pick(k){const m=Q().mc;if(!waits()||!m||m.say!=null||m.use.length!==2||left()>0)return;m.say=k===0?1:0;const r=judged(m),f=T().f,o=f.moot??={n:0,ok:0};o.n++;(o[m.r]??=[0,0])[0]++;if(r.ok){o.ok++;o[m.r][1]++}(o.g??=[]).push(r.k);m.k=r.k;m.ok=r.ok?1:0;m.fate=r.fate;m.fx=null;
  const g={...GAIN[r.k]};if(m.r==='d')g.heart=r.ok?4:2;if(m.r==='j'&&r.ok)g.fame=1;m.fx=W().give(g,root.VerdictUni.RATE.life);root.VerdictYouth?.deed(m.r==='j'?'study':m.r==='p'?'look':'friend',2);if(at()===7)f.mseat=best(o);save();shut()}
 function shut(){const m=Q().mc,c=kase(),o=T().f.moot,e=D.END[m.r][m.k],F=D.FATE[m.fate]||MORE[m.fate],fin=m.i===7;
  modal(HEAD[m.r][m.say],`${J(m.ok?'verdict':'flip')}<p class="fi-lead">${esc(e[0])}</p><div class="j-face cr-fate ${F[1]}"><span class="cv-portrait"><img src="./art/people/${faceA()}.webp" alt=""></span><div><b>${esc(names(c).A)}</b><p>${esc(say(F[0]))}</p></div></div>
  <h4 class="cr-day">봉투를 열었습니다</h4><blockquote class="t4-excerpt t4-reveal-a cr-truth">${esc(say(m.g?c.g:c.n))}</blockquote>
  <h4>갈린 곳</h4><div class="mc-two">${[0,1].map(i=>`<div class="${m.seen.includes(i)?'':'no'}"><b>${esc(say(c.c[i].t))}</b><p>${esc(say(textOf(c.c[i],m.g)))}</p>${m.seen.includes(i)?'':'<small>확인하지 않은 기록</small>'}</div>`).join('')}</div><p class="mc-k">${esc(say(c.k[m.g?0:1]))}</p>
  <h4>내가 고른 기록</h4><ul class="mc-why">${m.use.map(i=>`<li><b>${esc(say(c.c[i].t))}</b><span>${esc(say(textOf(c.c[i],m.g,'y')))}</span></li>`).join('')}</ul>
- ${who(PROF,'정무영','형법 교수')}<p class="fi-lead">${esc(e[1])}</p>${fin?`<p class="cr-result">${esc(D.LAST[T().f.mseat][0])} ${esc(D.LAST[T().f.mseat][1])}</p>`:''}<p class="mc-score">재하와 겨룬 실습 ${o.n}번 가운데 ${o.ok}번 이겼어요</p>${m.fx||''}`,btn('mcOver','학교로 돌아간다 ▶'))}
+ ${who(PROF,'정무영','형법 교수')}<p class="fi-lead">${esc(e[1])}</p>${fin?`<p class="cr-result">${esc(D.LAST[T().f.mseat][0])} ${esc(D.LAST[T().f.mseat][1])}</p>`:''}<div class="mc-mark"><span><small>이번 실습</small><b>${MARK[m.k][1]}</b></span>${o.g?.length>1?`<span><small>지금까지 실습 학점</small><b>${markOf(o.g).toFixed(2)}</b></span>`:''}</div><p class="mc-score">재하와 겨룬 실습 ${o.n}번 가운데 ${o.ok}번 이겼어요</p>${m.fx||''}`,btn('mcOver','학교로 돌아간다 ▶'))}
 function over(){const m=Q()?.mc;if(!m||m.say==null)return;m.over=1;delete m.fx;save();root.VerdictMonth.hub()}
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action||'';if(!/^mc[A-Z]/.test(a)||el.disabled||!Q()||Q().hs)return before(e);e.preventDefault();const i=+(el.dataset.i??0);({mcGo:open,mcDraw:draw,mcLook:()=>look(i),mcEnd:decide,mcUse:()=>use(i),mcSay:()=>pick(i),mcOver:over})[a]?.()};
-root.VerdictMoot={...api,waits,open,state:()=>Q()?.mc||null,bonus:k=>suits(T()?.f,k)};
+/* one line under the report of the term */
+const line=()=>{const m=Q()?.mc,o=T()?.f?.moot;return m?.k?`<div class="mc-mark row"><span><small>형사 실습 · ${SEAT[m.r]}</small><b>${MARK[m.k][1]}</b></span><span><small>실습 학점</small><b>${markOf(o?.g||[m.k]).toFixed(2)}</b></span></div>`:''};
+root.VerdictMoot={...api,waits,line,open,state:()=>Q()?.mc||null,bonus:k=>suits(T()?.f,k)};
 })(typeof window!=='undefined'?window:globalThis);

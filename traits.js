@@ -1,4 +1,4 @@
-/* THE VERDICT v13.0 — 판사의 특성 4개와 판사 성향 5종(시작 카드)
+/* THE VERDICT v13.0 — 판사의 특성 4개와 타고난 성향 5종(시작 카드)
  *   신망 = S.professional · 여론 = S.publicity · 인맥 = 관계 상위 5명 평균(파생) · 청렴 = S.integrity(숨김, 새로 추가)
  * 특성은 결과를 정하지 않고 "일어날 확률"만 조금 기울인다. 판결 점수에는 닿지 않는다.
  * 설계: docs/TRAITS_START_CARDS_PLAN.md (Codex 독립 심사 반영). 모든 함수는 state를 받아서 테스트할 수 있다.
@@ -23,7 +23,7 @@ function network(s){
 function ensure(s){if(!s)return s;s.integrity=integrity(s);return s}
 function addIntegrity(s,delta){ensure(s);s.integrity=clamp(s.integrity+delta,0,100);return s.integrity}
 
-/* ---------- 판사 성향(v12.6): 시작 때 1장, 적용 뒤에는 바꾸지 않는다. 적용 전·옛 저장은 아무 영향이 없다 ---------- */
+/* ---------- 타고난 성향(v12.6): 시작 때 1장, 적용 뒤에는 바꾸지 않는다. 적용 전·옛 저장은 아무 영향이 없다 ---------- */
 const temperById=id=>TEMPERS.find(t=>t.id===id)||null;
 const temperOf=s=>s?.temper&&s.temper.applied?temperById(s.temper.picked):null;
 const knob=(s,name,d)=>{const v=Number(temperOf(s)?.knobs?.[name]);return Number.isFinite(v)?v:d};
@@ -93,7 +93,7 @@ function temperHtml(s){
   const on=t.picked===c.id;
   return '<button type="button" class="start-card temper-card'+(on?' selected':'')+'" data-action="temperPick" data-id="'+esc(c.id)+'" aria-pressed="'+on+'"><b>'+esc(c.title)+'</b><span>'+esc(c.line)+'</span><em>'+words(c).map(esc).join(' · ')+'</em></button>';
  }).join('');
- return '<div class="start-cards"><div class="onboard-choice-head"><strong>판사 성향</strong><small>다섯 가지 중 하나 · 재판 분위기가 달라져요 · 시작 때만 고를 수 있어요</small></div><div class="start-card-list">'+items+'</div></div>';
+ return '<div class="start-cards"><div class="onboard-choice-head"><strong>타고난 성향</strong><small>다섯 가지 중 하나 · 재판 분위기가 달라져요 · 시작 때만 고를 수 있어요</small></div><div class="start-card-list">'+items+'</div></div>';
 }
 const cardsHtml=temperHtml;
 
