@@ -120,7 +120,7 @@ function play(c,t){
  if(s.illegal)opts=`<p class="qk-ask">법을 어기고 몰래 얻은 자료예요. 이 자료를 증거로 쓸까요?</p>${window.VerdictPrecedents?.illegal()||''}<button class="qk-opt" data-action="qkIllegal" data-v="use"><b>증거로 쓴다</b><span>진실을 밝히는 데 쓴다</span></button><button class="qk-opt" data-action="qkIllegal" data-v="exclude"><b>증거에서 뺀다</b><span>불법으로 얻은 자료라 쓰지 않는다</span></button>`;
  else if(s.n>=s.max||!s.offer.length)opts='<button class="btn primary full qk-go" data-action="qkJudge">판결한다 ▶</button>';
  else opts=s.offer.map((o,i)=>optOf(o,i,'qkPick')).join('');
- modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<small>${s.n>=s.max?'다 봤어요':`${s.max-s.n}번 남음`}</small></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>${!s.illegal&&s.n<s.max&&window.VerdictMonth?window.VerdictMonth.abilities(t):''}`,'<button class="qk-close" data-action="qkLeave">잠시 멈추기</button>');
+ modal(plain(c.name),`${l?.j?`<i data-juice="${l.j}" hidden></i>`:''}<div class="qk-top">${pips(s)}<small>${s.n>=s.max?'다 봤어요':`${s.max-s.n}번 남음`}</small></div>${scale(c,t,s.from)}${said}<div class="qk-opts">${opts}</div>${!s.illegal&&s.n<s.max&&window.VerdictMonth?window.VerdictMonth.abilities(t):''}`,`<div class="qk-foot2">${!s.illegal&&notes(c,t).length>1?'<button class="qk-close" data-action="qkReview">본 기록 견주기</button>':''}<button class="qk-close" data-action="qkLeave">잠시 멈추기</button></div>`);
 }
 /* the notes that may still be believed: what the judgment itself could cite. A silence, a word taken back, a paper thrown out are not among them.
  * A trial begun before v16.2 (or in the full courtroom) has no notes: they are written up from its record */
@@ -134,6 +134,10 @@ function judge(c,t){
  const pick=N.length>1,ok=!pick||N.some(x=>x.k===s.belief);
  modal('어떤 판결을 내릴까요?',`<i data-juice="order" hidden></i>${scale(c,t)}${pick?`<p class="qk-ask">무엇이 가장 믿을 만했나요?</p><div class="qk-notes" role="radiogroup" aria-label="가장 믿은 것">${N.map(x=>`<button type="button" role="radio" aria-checked="${s.belief===x.k}" data-action="qkBelieve" data-k="${esc(x.k)}"><b>${esc(cut(x.h,26))}</b><span>${x.w?'“':''}${esc(x.x)}${x.w?'”':''}</span></button>`).join('')}</div>`:''}${window.VerdictPrecedents?.card(c)||''}<div class="qk-opts qk-verdicts">${c.verdicts.map((o,i)=>`<button class="qk-opt big" style="--i:${i}" data-action="qkVerdict" data-id="${esc(o.id)}" ${ok?'':'disabled data-why="가장 믿을 만한 내용을 먼저 하나 고르세요."'}><span><b>${esc(Q().label(o))}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="qkBack">기록 다시 보기</button>');
 }
+/* everything looked at so far, whole, two at a time beside each other (planner, 2026-12-30). What was thrown out or taken back is not among it */
+function whole(c,t,k){const it=TP().citables(c,t).find(i=>i.key===k);if(!it)return null;if(k[0]==='e'){const e=t.evidence.find(e=>'e:'+e.id===k);return {o:it.from||'',x:it.part?it.text.split(' · '):Q().rows(c,t,e)}}const h=t.heard[+k.slice(2)];return {o:'',x:['“'+String(TP().heardText(c,t,h)).replace(/["“]([^"”]*)["”]/g,'‘$1’')+'”']}}
+function review(c,t){const s=t.quick,N=notes(c,t).filter((x,i,L)=>L.findIndex(y=>y.k===x.k)===i),open=s.rv??=N.slice(-2).map(x=>x.k),L=N.map(x=>[x,whole(c,t,x.k)]).filter(x=>x[1]),up=L.filter(([x])=>open.includes(x.k)).sort((a,b)=>open.indexOf(a[0].k)-open.indexOf(b[0].k));
+ modal('기록 견주어 보기',`<i data-juice="evidence" hidden></i>${up.length?`<div class="qk-two">${up.map(([x,w])=>`<article><b>${esc(x.h)}</b>${w.o?`<small>${esc(w.o)}</small>`:''}${w.x.map(l=>`<p>${esc(l)}</p>`).join('')}</article>`).join('')}</div>`:'<p class="small">아래에서 기록을 골라 펼쳐 보세요.</p>'}<h4>본 기록 ${L.length}개</h4><div class="qk-tabs">${L.map(([x])=>`<button type="button" data-action="qkOpen" data-k="${esc(x.k)}" aria-pressed="${open.includes(x.k)}">${esc(cut(x.h,24))}</button>`).join('')}</div>`,`<button class="btn primary full" data-action="${s.n>=s.max||!s.offer?.length?'qkJudge':'qkPlay'}">${s.n>=s.max||!s.offer?.length?'판결하러 간다 ▶':'돌아가기 ▶'}</button>`)}
 /* was the thing that was believed true? yes · weak (it proves nothing either way) · no. With it, the paper or the words that did tell */
 function belief(c,t){
  const s=t.quick,N=notes(c,t),x=N.find(v=>v.k===s?.belief)||(N.length===1?N[0]:null);if(!x)return null;const tr=t.truth,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),differs=o=>o&&typeof o==='object'&&tr in o&&Object.entries(o).some(([k,v])=>k!==tr&&!same(v,o[tr])),cur0=TP().curOf(c);
@@ -172,7 +176,7 @@ function deliver(c,st,t,v){
  while(t.daysDone<t.minDays){t.daysDone++;if(t.daysDone<t.minDays)t.day++}
  t.cards=[];Object.assign(Q().state(c),v);ui.modal=null;TP().confirm();
  if(!st.verdict)return judge(c,t);
- t.qLeft=0;delete t.quick.sent;delete t.quick.offer;save();ui.modal=null;window.VerdictRun.reveal(c.id);
+ t.qLeft=0;delete t.quick.sent;delete t.quick.offer;delete t.quick.rv;save();ui.modal=null;window.VerdictRun.reveal(c.id);
 }
 
 /* ---------- going on from wherever the trial stands ---------- */
@@ -209,7 +213,9 @@ clicker=function(e){
   if(a==='qkPick'){const o=s.offer?.[+el.dataset.i];if(!o||s.n>=s.max)return;s.from=weigh(c,t).tilt;const r=perform(c,t,o);if(!r){s.offer=draw(c,t).filter(v=>v.id!==o.id);save();return play(c,t)}return step(c,st,t,r)}
   if(a==='qkIllegal'){const e2=t.evidence.find(v=>v.id===s.illegal);s.from=weigh(c,t).tilt;delete s.illegal;if(!e2)return play(c,t);Q().decide(c,t,e2,el.dataset.v==='use'?'use':'exclude');return step(c,st,t,el.dataset.v==='use'?jot(t,'e:'+e2.id,{...show(c,t,e2),note:'나중에 문제가 될 수 있어요',j:'evidence'}):{doc:e2.title,text:'이 자료를 증거에서 빼고 판단합니다.',side:'n',j:'order'})}
   if(a==='qkAbil'){if(s.illegal||s.n>=s.max)return;s.from=weigh(c,t).tilt;const r=ability(c,t,el.dataset.k);if(r)step(c,st,t,r);return}
-  if(a==='qkBack'){s.offer??=[];return play(c,t)}
+  if(a==='qkBack'||a==='qkReview'){s.offer??=[];if(!notes(c,t).length)return play(c,t);delete s.rv;return review(c,t)}
+  if(a==='qkPlay')return play(c,t);
+  if(a==='qkOpen'){const L=s.rv??=[],k=el.dataset.k,i=L.indexOf(k);i>=0?L.splice(i,1):s.rv=[...L,k].slice(-2);save();return review(c,t)}
   if(a==='qkBelieve'){s.belief=el.dataset.k;save();const y=document.querySelector('#modal-root .modal')?.scrollTop||0;judge(c,t);const m=document.querySelector('#modal-root .modal');if(m)m.scrollTop=y;return}
   if(a==='qkJudge'){if(window.VerdictRipple?.eve(c))return;return judge(c,t)}
   if(a==='qkVerdict'){const L=sentences(c,el.dataset.id);if(L.length>1)return sentenceScreen(c,t,L);if(L.length)return deliver(c,st,t,L[0].v);Q().setOption(c,el.dataset.id);return deliver(c,st,t,Q().state(c))}

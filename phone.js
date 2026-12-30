@@ -4,7 +4,7 @@
  *          this game (wager.js NEXT) and small things nobody knows yet (SOC). The papers about my own trials stay on a page of their own (world_feed.js).
  *  톡      one talk for each person, with everything said kept in it. Somebody writes first every other month or so; I may write first. 얼굴 보자 leads to the meeting there already was.
  *  사진첩  album.js, and the days of my youth
- * Saved in S.turn.ph = {at the month worked up to, l:{id:[[month, who 1 me 0 them 2 a day, text]…]}, w:{id: which line waits for an answer}, n:{id: unread}, u: lines used, a:{id: month I last asked}, k: month of the last warmth, sn: month the news was last read}.
+ * Saved in S.turn.ph = {at the month worked up to, l:{id:[[month, who 1 me 0 them 2 a day, text]…]}, w:{id: which line waits for an answer}, n:{id: unread}, u: lines used, a:{id: month I last asked}, k: month of the last warmth, wm:{id: the same for each}, sn: month the news was last read}.
  * The hidden truth of a case, chances and effects are never written here. */
 (root=>{
 'use strict';
@@ -59,8 +59,9 @@ function sync(){const t=T();if(!t||S.ended||!S.name)return;/* the page is drawn 
  for(const id of Object.keys(p.l))if(!L.some(x=>x[0]===id)&&p.l[id].at(-1)[0]<n-60){delete p.l[id];delete p.w[id];delete p.n[id]}
  save();if(last&&!ui.modal&&ui.tab!=='tablet')toast(`${last[1]}: ${p.l[last[0]].at(-1)[2].slice(0,22)}${p.l[last[0]].at(-1)[2].length>22?'…':''}`)}
 const waits=id=>{const w=P().w[id];return !w?null:w[0]==='n'?D.FACT[w[1]]?.[6]?.[1]:D.TALK[w[1]]?.[4]};
-/* a kind word is worth something once a month */
-function warm(id,v){const p=P(),t=T(),k=who(id)?.[3];if(p.k===now())return;p.k=now();if(pre()&&t.hm&&Mt()?.MATE[id])t.hm.v[id]=Math.min(100,(t.hm.v[id]||0)+v);else if(!pre()&&k==='l')root.VerdictLove?.warm(v);else if(!pre()&&t.k?.met[id])Ci().bump(t.k,id,v,t.m);else if(k==='m'||k==='d')Pa()?.nudge(0,0,v)}
+/* a kind word is worth something once a month for each of them, the first of the month a little more; and whoever was answered has heard from me, whatever it was worth */
+function warm(id,v){const p=P(),t=T(),k=who(id)?.[3],n=now(),W_=p.wm??={},friend=!pre()&&t.k?.met[id];if(k==='l'&&!pre()&&t.l?.id===id)t.l.tx=t.m;if(k==='m'&&t.kn?.mom)t.kn.mom.last=t.m;if(W_[id]===n){if(friend)Ci().bump(t.k,id,0,t.m);return}W_[id]=n;if(p.k===n)v=1;p.k=n;
+ if(pre()&&t.hm&&Mt()?.MATE[id])t.hm.v[id]=Math.min(100,(t.hm.v[id]||0)+v);else if(!pre()&&k==='l')root.VerdictLove?.warm(v);else if(friend)Ci().bump(t.k,id,v,t.m);else if(k==='m'||k==='d')Pa()?.nudge(0,0,v)}
 function reply(id,i){const p=P(),R=waits(id)?.[i];if(!R)return;add(id,1,R[0]);add(id,0,R[1]);delete p.w[id];warm(id,2);save();show(id)}
 const canAsk=id=>P().a[id]!==now()&&P().w[id]==null;
 function ask(id,i){const p=P(),x=who(id);if(!x||!canAsk(id))return;const N=news()[0],k=(p.c=(p.c||0)+1),one=L=>L[Math.floor(hash(seed(),'how',id,k)*L.length)];

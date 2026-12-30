@@ -92,11 +92,11 @@ function holiday(){const q=Q(),h=U.HOL(q.t);if(q.ss){const s=U.SUMMER[q.t%2];ret
  const v=U.VAC[K()]||U.VAC[0],cheap=Math.min(...CA().TRIPS.map(x=>x[2])),poor=(T().won||0)<cheap;modal(h,`${J('season')}<p class="fi-lead">${esc(v.q)}‖이번 방학은 어떻게 보낼까요?</p><div class="qk-opts">${v.a.map((o,i)=>opt('tmVac',i,o[0],o[1])).join('')}${opt('tmTrip',3,'모은 돈으로 여행을 간다‖ask',poor?`${cheap}만 원이 있어야 해요`:`모은 돈 ${T().won||0}만 원`,poor?'disabled':'')}</div>`,'<span hidden></span>')}
 function rested(i){const q=Q(),ss=q.ss,o=ss?U.SUMMER[q.t%2][i+1]:(U.VAC[K()]||U.VAC[0]).a[i];if(!univ()||!o||!q.fin||q.vac!=null)return;q.vac=i;const [txt,fx]=ss?[o[1],o[2]]:[o[2],o[3]],f=give(fx,U.RATE.life);Yo()?.deed(mind(o),2);save();modal(U.HOL(q.t),`${J('echo')}${quote(txt)}${f}`,btn('monthNext','다음 학기 ▶'))}
 /* the button at the foot of the page: what the term still holds, in its order */
-const due=()=>{if(!univ()||Q().reg!==Q().t)return null;const q=Q();return !q.mid?'중간고사':!q.fin&&q.plan==null?'남은 학기 계획':!q.fin&&q.ev==null&&ev()?ev().n:!q.fin?'기말고사':q.vac==null&&K()<7?U.HOL(q.t):null};
-const press=()=>{const d=due();if(!d)return false;const q=Q();!q.mid?exam(0):!q.fin&&q.plan==null?plan():!q.fin&&q.ev==null&&ev()?event():!q.fin?exam(1):holiday();return true};
+const due=()=>{if(!univ()||Q().reg!==Q().t)return null;const q=Q();return !q.mid&&root.VerdictMoot?.waits()?'형사 실습':!q.mid?'중간고사':!q.fin&&q.plan==null?'남은 학기 계획':!q.fin&&q.ev==null&&ev()?ev().n:!q.fin?'기말고사':q.vac==null&&K()<7?U.HOL(q.t):null};
+const press=()=>{const d=due();if(!d)return false;const q=Q();!q.mid&&root.VerdictMoot?.waits()?root.VerdictMoot.open():!q.mid?exam(0):!q.fin&&q.plan==null?plan():!q.fin&&q.ev==null&&ev()?event():!q.fin?exam(1):holiday();return true};
 /* how much of the half-year has gone: March and April before the mid-term, May and June after it, then the holidays */
 const into=()=>{const q=Q(),t=T(),c=(t.cal||[]).length,f=c/Math.max(1,c+t.ap);return q.vac!=null?.99:q.fin?.67:(q.plan!=null?.334:0)+(f>=.5?.167:0)};
-function clear(){const q=Q();if(!q)return;for(const k of ['mid','fin','miss','plan','ev','vac','ss','ah'])delete q[k];q.hd=0;q.at=0}
+function clear(){const q=Q();if(!q)return;for(const k of ['mc','mid','fin','miss','plan','ev','vac','ss','ah'])delete q[k];q.hd=0;q.at=0}
 /* ---- places where nobody waits, and the lecture itself */
 const spotOf=(name,t,i)=>{const L=SPOT[name];return L?L[(t+i)%L.length]:null};
 /* each class I registered for once before the mid-term and once after. A course that was heard to the end before gives what any lecture gives */
