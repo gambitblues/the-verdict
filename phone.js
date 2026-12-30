@@ -34,7 +34,7 @@ const T=()=>S.turn,pre=()=>!!T()?.pre,high=()=>!!T()?.pre?.hs,Mk=()=>root.Verdic
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HSM=[3,5,6,7,9,10,11];
 /* the month it is, wherever in life */
-const now=()=>{const t=T();if(!t)return ym(2012,3);if(t.pre?.hs)return ym(2004,HSM[t.pre.hs.i]||3);if(t.pre){const m=root.VerdictMonth.today().match(/(\d+)년 (\d+)월/);return ym(+m[1],+m[2])}return ym(2012,3)+t.m};
+const now=()=>{const t=T();if(!t)return ym(2012,3);if(t.pre?.hs)return ym(2004+(t.pre.hs.re||0),HSM[t.pre.hs.i]||3);if(t.pre){const m=root.VerdictMonth.today().match(/(\d+)년 (\d+)월/);return ym(+m[1],+m[2])}return ym(2012,3)+t.m};
 const P=()=>{const t=T(),p=t.ph??={at:now()-1,l:{},w:{},n:{},u:[],a:{}};return p};
 const seed=()=>P().seed??=T().pre?.seed??T().d?.seed??Math.floor(Math.random()*1e9);
 const age=()=>yearOf(now())-1986,CAMP=['jaeha','haneul'];
@@ -51,7 +51,7 @@ const who=id=>people().find(p=>p[0]===id)||null;
 const KEEP=40,add=(id,me,x,n=now())=>{const p=P(),l=p.l[id]??=[];if(l.at(-1)?.[0]!==n)l.push([n,2,label(n)]);l.push([n,me,x]);if(l.length>KEEP)p.l[id]=l.slice(-KEEP)};
 const econ=y=>root.VerdictBourse?.headline?.(y)||null,opts=()=>({seed:seed(),bet:T().g?.seed,seen:T().g?.seen||[],now:now(),econ});
 /* the months that went by since the last look: somebody may have written */
-function sync(){const t=T();if(!t||S.ended||!S.name)return;const p=P(),n=now();if(p.at>=n)return;const from=Math.max(p.at+1,n-3);p.at=n;const L=people();if(!L.length)return;let last=null;
+function sync(){const t=T();if(!t||S.ended||!S.name)return;if(T().ph&&T().ph.at>now())T().ph=null;/* the last year at school begins a moment after the page does */const p=P(),n=now();if(p.at>=n)return;const from=Math.max(p.at+1,n-3);p.at=n;const L=people();if(!L.length)return;let last=null;
  for(let m=from;m<=n;m++){if(hash(seed(),'msg',m)>(pre()?.62:.55))continue;const free=L.filter(x=>p.w[x[0]]==null);if(!free.length)continue;
   const f=newsAt(m,opts()).find(x=>x.say),F=free.filter(x=>x[3]==='f');if(f&&F.length&&hash(seed(),'nw',m)<.75){const x=F[Math.floor(hash(seed(),'nf',m)*F.length)];add(x[0],0,f.say[0],m);p.w[x[0]]=['n',D.FACT.findIndex(y=>y[6]===f.say)];p.n[x[0]]=1;last=x;continue}
   const weight={l:3,m:2,d:1,f:1.6,p:.7},pick=free.map(x=>[hash(seed(),'who',m,x[0])**(1/weight[x[3]]),x]).sort((a,b)=>b[0]-a[0]);

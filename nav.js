@@ -57,7 +57,7 @@ const hint=()=>{try{if(!('ontouchstart' in root)||localStorage.getItem('court_sw
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
  if(a==='tab'&&el.closest('.bottom-nav'))hint();
  /* a window opened from one of these pages closes onto the page, not back at the court */
- if(a==='hubGo'&&ui.modal&&['shop','invest','people'].includes(ui.tab)&&!root.VerdictDestiny?.pending?.()){e.preventDefault();ui.modal=null;render();return}
+ if(a==='hubGo'&&ui.modal&&['shop','invest','people','tablet'].includes(ui.tab)&&!root.VerdictDestiny?.pending?.()){e.preventDefault();ui.modal=null;render();return}
  return before(e)};
 root.VerdictNav={...api,page,go,free};
 })(typeof window!=='undefined'?window:globalThis);
