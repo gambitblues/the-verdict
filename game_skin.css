@@ -755,3 +755,6 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 .hs-unis .hs-ahead{margin:-2px 0 8px;font-size:13.5px;line-height:1.5;color:var(--a-muted)}
 @media (prefers-reduced-motion:reduce){.ts-row summary::after{transition:none}}
 .iv-scene{display:block;width:100%;height:124px;margin:0 0 12px;border-radius:14px;object-fit:cover;object-position:50% 60%}
+
+/* the kind of student I was: three lines, what it means for later (youth.js) */
+.yo-list{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.yo-list li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:#f3ead6}.yo-list small{color:var(--a-muted);font-size:12px}.yo-list b{font-size:15px;line-height:1.5;word-break:keep-all}
