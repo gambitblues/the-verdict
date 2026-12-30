@@ -375,8 +375,13 @@
 }
 
 /* 상단 4칸 황동 명패 셀 */
+/* each plate takes the room its words need, the rest is shared (tests/home-fit.mjs) */
 .mo-top {
-  gap: 7px;
+  display: flex;
+  gap: 6px;
+}
+.mo-top > * {
+  flex: 1 1 auto;
 }
 .mo-top > * {
   min-height: 50px;
