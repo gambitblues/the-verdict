@@ -173,7 +173,7 @@ const near=()=>Object.keys(K().met).filter(id=>!K().gone[id]&&!P(id)[2].startsWi
 
 /* ================= the month ================= */
 function month(m){if(!on())return;const f=F(),k=K(),r=m-(T().m0||0),Q=Ds().state().q;f.sus=cap(f.sus-.7,0,100);if(f.due&&r>=f.due.m){const x=f.due;delete f.due;S.cash-=x.n;root.VerdictBook?.line?.('etc',-x.n);Ci().owe();if(P(x.id)&&!k.gone[x.id])tie(x.id,6);Ci().note(`${nm(x.id)}에게 빌린 돈을 갚은 날`);toast(`${nm(x.id)}에게 빌린 ${won(x.n)}을 갚았어요`)}for(const x of f.out.filter(x=>x.m<=m&&!x.up)){x.up=1;push('fkout',x)}f.out=f.out.filter(x=>!x.up);if(Q.filter(q=>q[0]==='c').length>1||Q.some(q=>/^fk/.test(q[1])))return;
- for(const id in f.b){const b=f.b[id],s=FOLK[id];if(!s||k.gone[id]||(k.v[id]||0)<18)continue;if(b.s===1&&m-b.at>=s.two[0])return push('fktwo',id);if(b.s===2&&m-b.at>=s.three[0]&&id==='gyutae'&&!b.g&&Ds().out?.()){b.s=3;continue}if(b.s===2&&m-b.at>=s.three[0])return push('fkthree',id)}
+ for(const id in f.b){const b=f.b[id],s=FOLK[id];if(!s||k.gone[id]||(k.v[id]||0)<18)continue;if(b.s===1&&m-b.at>=s.two[0])return push('fktwo',id);if(b.s===2&&m-b.at>=s.three[0]&&id==='gyutae'&&!b.g&&Ds().out?.())b.g=1;if(b.s===2&&m-b.at>=s.three[0])return push('fkthree',id)}
  const net=Mk().net();if(f.net&&r%24===0){const up=net-f.net;f.net=net;if(up>(S.salary||340)*36&&up>f.net*.4&&near().length&&m-(f.brAt??-99)>=48){f.brAt=m;return push('fkbrag',up)}}else f.net??=net;
  if(f.sus>=32&&m-(f.prAt??-99)>=48&&hash(seed(),'pb',m)<f.sus/700){f.prAt=m;return push('fkprobe')}
  if(!out_()&&f.sec<3&&r>=22&&m-(f.secAt??-99)>=70&&(S.run?.n||0)>0&&hash(seed(),'sc',m)<.05){f.secAt=m;f.sec++;return push('fksecret',Math.floor(hash(seed(),'sw')*4+f.sec)%4)}

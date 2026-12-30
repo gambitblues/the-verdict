@@ -152,7 +152,7 @@ const STORY=[
      ['끝까지 두겠습니다‖goal','끝까지 두고 보니 내가 한 집 차이로 졌습니다. 강무진은 돌을 쓸어 담으며 “어디서 잘못 뒀는지 보이나? 난 아까부터 보였네.” 하고는 어느 돌인지 알려 주지 않았습니다.',{heart:4,insight:5,stress:-4}],
      ['먼저 은결이를 데려오겠습니다‖care',f=>near(f)?'내가 데려온 은결이가 의자에 앉자 강무진은 이마가 바둑판에 닿도록 고개를 숙였습니다. 은결이는 용서한다는 말도, 못 하겠다는 말도 하지 않았습니다.':'은결이는 나와 함께 병원 앞까지 왔다가 유리문에 비친 자기 얼굴을 보고 돌아갔습니다. “저 표정으로는 못 들어가요.”',{heart:7,stress:6,f_child:1}]]},
  {id:'funeral',at:260,title:'눈 오는 장례식',who:['강무진','전 대법관',P.chief],
-  t:f=>`강무진의 장례식장에서 유족이 내게 봉투를 건넵니다. 안에는 떨리는 글씨로 이렇게 적혀 있습니다. ‘${f.won?'자네가 그 서류를 냈을 때 나는 화가 났네. 그런데 그날 밤 처음으로 잠을 푹 잤어.':'8번 감정서는 내 금고에 있네. 자네가 물어봐 주길 기다렸네.'}’‖편지를 읽고 무엇부터 할까요?`,
+  t:f=>`강무진의 장례식장에서 유족이 내게 봉투를 건넵니다. 안에는 떨리는 글씨로 이렇게 적혀 있습니다. ‘${f.won?f.path===3?'자네가 그 의견서를 서랍에 넣은 걸 알고 있었네. 늦게라도 진실이 밝혀져 그날 밤 처음으로 잠을 푹 잤어.':'자네가 그 서류를 냈을 때 나는 화가 났네. 그런데 그날 밤 처음으로 잠을 푹 잤어.':'8번 감정서는 내 금고에 있네. 자네가 물어봐 주길 기다렸네.'}’‖편지를 읽고 무엇부터 할까요?`,
   a:[['말없이 영정 앞에 향을 피운다‖hide','향을 피우고 나서도 강무진을 용서할지는 정하지 않기로 했습니다. 장례식장 밖에는 계속 눈이 내렸습니다.',{heart:4,stress:-6}],
      [f=>f.won?'은결이에게 편지를 보여 준다‖bold':'강무진의 금고를 연다‖bold',f=>f.won?dead(f)?'은결이는 편지를 두 번 읽고 돌려줬습니다. “직접 읽어 드리고 올게요.” 오병수의 산소로 가는 길에 눈이 그쳤습니다.':'은결이는 편지를 두 번 읽고 돌려줬습니다. “직접 읽어 드릴게요.” 오병수는 이제 아흔이 다 됐습니다.':'금고 속 노란 봉투에서 8번 감정서를 찾아 뒤늦게 제출했습니다. 석 달 뒤 신문 한구석에 ‘오병수, 무죄’라는 기사가 실리자 은결이가 가위로 오렸습니다.',{fame:5,stress:-4,f_won:1}],
      ['유족도 읽어 보시라고 돌려드린다‖care','가족이 읽어야 할 편지라며 봉투를 돌려주자 유족이 고개를 저었습니다. “꼭 판사님께 드리라고 하셨어요. 세 번이나요.”',{heart:6,stress:5}]]},
@@ -213,7 +213,7 @@ const next=(m,done,f={},out=false)=>STORY.find(s=>!done.includes(s.id)&&m>=when(
 const SET=['path','lover','job','way','why','said','late','pass','ls'];   // these are what they are; the rest add up
 const flags=(f,fx)=>{for(const [k,v] of Object.entries(fx))if(k.startsWith('f_')){const n=k.slice(2);f[n]=SET.includes(n)?v:(f[n]||0)+v}return f};
 /* where the child is, for the last look back */
-const childNow=(f,done)=>done.includes('last')?(f.law?'내가 쓰던 방에서 판사로 일해요':'화원을 하며 가끔 화분을 보내와요'):done.includes('rule')?(f.law?'판사가 됐어요. 사람들 말을 듣고 꼭 한 번 더 물어봐요':'화원을 하며 가끔 화분을 보내와요'):done.includes('court')?(f.law?'검사가 됐어요':'집행유예를 마치고 다시 시작했어요'):done.includes('choice18')?(f.law?'법대에 다녀요':'소식이 끊겼어요'):done.includes('corridor')?'아직도 복도에 있던 그 의자를 기억해요':'';
+const childNow=(f,done)=>done.includes('last')?(f.law?'내가 쓰던 방에서 판사로 일해요':'화원을 하며 가끔 화분을 보내와요'):done.includes('rule')?(f.law?'판사가 됐어요. 사람들 말을 듣고 꼭 한 번 더 물어봐요':'화원을 하며 가끔 화분을 보내와요'):done.includes('court')?(f.law?'검사가 됐어요':'그 재판 뒤에 다시 시작했어요'):done.includes('park')?(f.law?'검사로 일해요':'화원을 해요'):done.includes('choice18')?(f.law?'법대에 다녀요':'소식이 끊겼어요'):done.includes('corridor')?'아직도 복도에 있던 그 의자를 기억해요':'';
 const api={STORY,val,next,when,caseYear,flags,childNow};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictStory=api;
 })(typeof window!=='undefined'?window:globalThis);

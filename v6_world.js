@@ -69,7 +69,7 @@ function makeBench(kind){
  const id=freshNPC(role,Math.max(1,S.caseSerial||1),'law'),p=NPC[id];
  const age={assoc:[29,33],clerk:[26,30],officer:[38,55]}[kind];
  p.bornYear=year()-(age[0]+Math.floor(rand()*(age[1]-age[0]+1)));p.ageAtStart=year()-p.bornYear;
- p.role=role;p.career=role;p.socialStatus='법조계';p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});
+ p.role=role;p.career=role;p.socialStatus='법조계';p.jobHistory=[{year:year(),job:role,reason:'재판부에 합류'}];p.name=VerdictNames.make({gender:p.gender,bornYear:p.bornYear,rand,people:NPC});
  if(kind!=='officer')p.degree=rand()<0.3?'석사':'학사';p.educationField='법학';
  S.relations[id]??=45;
  remember(id,'재판부',`${S.name||'재판장'} 재판부의 ${role}로 함께 일하기 시작함`,null);
