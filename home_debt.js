@@ -14,7 +14,7 @@ const strain=n=>[Math.min(5,n/1000*3.2),Math.min(3.5,n/1000*2)],GROWN=1.4,RATE=.
 const DONE='은행에서 받은 ‘완납’ 종이를 엄마에게 드렸습니다. 엄마가 그 종이를 분식집 벽에 붙였습니다.';
 /* {n title, who, t, o [[label‖kind, answer, effects, {k all·part·no·lost, cost 만원, pay off, dad, mom, v how near}]]} */
 const SC={
-night:{n:'새벽 두 시의 택시',who:'dad',t:'새벽 두 시에 학교 앞을 나오는데 아는 택시가 서 있습니다. 아빠가 운전석에서 빵을 먹고 있습니다. 내 과외비로 빌린 돈 때문에 밤에도 운전한답니다.‖아빠에게 뭐라고 할까요?',o:[
+night:{n:'새벽 두 시의 택시',who:'dad',t:'새벽 두 시에 학교 앞을 나오는데 아는 택시가 서 있습니다. 아빠가 운전석에서 빵을 먹고 있습니다. 내 학비로 빌린 돈 때문에 밤에도 운전한답니다.‖아빠에게 뭐라고 할까요?',o:[
  ['저 태우고 집에 가요‖care','아빠가 빈 차 등을 껐습니다. 집까지 오는 40분 동안 세 번 하품했습니다. 그날은 더 안 나갔습니다.',{heart:5,stress:3},{dad:4,v:5}],
  ['알바비를 보탤게요‖goal','봉투에 20만 원을 넣어 드렸습니다. 아빠는 안 받겠다고 하다가 조수석 서랍에 넣었습니다. 빚이 그만큼 줄었습니다.',{heart:3,stress:2},{cost:20,pay:20,v:4}],
  ['못 본 척하고 돌아간다‖hide','건너편 길로 돌아 집에 왔습니다. 새벽 네 시에 현관문 열리는 소리가 들렸습니다.',{stress:8},{dad:-3}]]},
@@ -22,11 +22,11 @@ light:{n:'열한 시의 분식집',who:'mom',t:'막차에서 내리니 엄마 �
  ['앞치마를 두르고 같이 치운다‖care','둘이 하니 30분 만에 끝났습니다. 엄마가 남은 김밥을 싸 줬습니다. 집에 오는 길에 다 먹었습니다.',{heart:4,body:1,stress:3},{mom:4,v:6}],
  ['장학금을 받아 볼게요‖goal','다음 학기에 장학금 60만 원을 받아 빚을 갚았습니다. 엄마는 장학 증서를 금고 안쪽에 붙였습니다.',{law:3,stress:9},{pay:60,v:4}],
  ['얼마가 모자란지 묻는다‖ask','7만 원이었습니다. 엄마는 그 돈 때문에 날마다 두 시간씩 더 열어 뒀습니다. 그날 처음으로 엄마 가게 장부를 봤습니다.',{insight:5,stress:4},{}]]},
-vow:{n:'첫 월급날',who:'mom',t:'첫 월급을 받은 날 엄마가 전화했습니다. “고3 때 네가 갚는다고 한 거 기억나?” 엄마는 농담이라며 웃습니다. 과외비로 빌린 돈은 아직 {D} 남아 있습니다.‖엄마에게 뭐라고 할까요?',o:[
+vow:{n:'첫 월급날',who:'mom',t:'첫 월급을 받은 날 엄마가 전화했습니다. “고3 때 네가 갚는다고 한 거 기억나?” 엄마는 농담이라며 웃습니다. 학비로 빌린 돈은 아직 {D} 남아 있습니다.‖엄마에게 뭐라고 할까요?',o:[
  ['그럼요, 지금 다 갚을게요‖goal',DONE,{heart:8,stress:-10},{k:'all',v:15}],
  ['달마다 나눠서 갚을게요‖check','두 해 동안 달마다 보내기로 했습니다. 엄마는 그 돈이 들어올 때마다 전화를 합니다. 할 말은 늘 “밥은 먹었니”입니다.',{heart:4,stress:2},{k:'part',v:8}],
  ['조금만 더 기다려 주세요‖frank','엄마는 괜찮다고 했습니다. 전화를 끊기 전에 이번 달 이자가 얼마인지 말하려다 말았습니다.',{stress:9},{k:'no',v:-8}]]},
-ask:{n:'부모님의 빚',who:'mom',t:'엄마 가게 서랍에서 오래된 대출 종이를 봤습니다. 고3 때 내 과외비로 빌린 돈이 아직 {D} 남아 있습니다. 엄마가 황급히 서랍을 닫습니다.‖이 빚을 어떻게 할까요?',o:[
+ask:{n:'부모님의 빚',who:'mom',t:'엄마 가게 서랍에서 오래된 대출 종이를 봤습니다. 내 학비로 빌린 돈이 아직 {D} 남아 있습니다. 엄마가 황급히 서랍을 닫습니다.‖이 빚을 어떻게 할까요?',o:[
  ['지금 다 갚는다‖goal',DONE,{heart:6,stress:-8},{k:'all',v:12}],
  ['달마다 나눠 갚는다‖check','두 해 동안 달마다 보내기로 했습니다. 엄마는 그 돈이 들어올 때마다 전화를 합니다.',{heart:3,stress:2},{k:'part',v:7}],
  ['모르는 척한다‖hide','엄마는 아무 말도 하지 않았습니다. 그 뒤로 가게 문 닫는 시간이 한 시간 늦어졌습니다.',{stress:8,heart:-3},{k:'no',v:-3}]]},
@@ -42,7 +42,7 @@ paid:{n:'메뉴판보다 큰 종이',who:'mom',t:'엄마 가게에 들렀더니 
  ['제 과외비예요‖frank','단골이 얼마였냐고 물었고 엄마가 대신 대답했습니다. 두 배로 부풀려서 말했습니다.',{heart:6,stress:-6},{v:4}],
  ['우리 엄마가 버틴 거예요‖care','엄마가 갑자기 어묵 국물을 저었습니다. 단골은 그날 순대를 하나 더 시켰습니다.',{heart:8,stress:-4},{v:6}],
  ['저거 이제 떼면 안 돼요?‖ease','다음에 가 보니 종이가 코팅돼 있었습니다. 못도 네 군데 박혀 있었습니다.',{stress:-11},{v:3}]]},
-lost:{n:'동생의 말',who:'sib',t:'명절 저녁에 동생이 그릇을 세게 내려놓습니다. “엄마 가게 팔 때 왜 가만히 있었어? 과외비로 빌린 돈이었잖아.{V}” 식탁이 조용해집니다.‖동생에게 뭐라고 할까요?',o:[
+lost:{n:'동생의 말',who:'sib',t:'명절 저녁에 동생이 그릇을 세게 내려놓습니다. “엄마 가게 팔 때 왜 가만히 있었어? 학비로 빌린 돈이었잖아.{V}” 식탁이 조용해집니다.‖동생에게 뭐라고 할까요?',o:[
  ['미안하다고 한다‖frank','동생은 대답하지 않았습니다. 집에 갈 때 보니 내 가방에 반찬통이 하나 더 들어 있었습니다.',{heart:6,stress:6},{v:5}],
  ['지금이라도 넓은 가게를 얻어 드린다‖goal','한 달 뒤 큰길에 문이 달린 가게를 얻었습니다. 첫 손님은 동생이었습니다. 엄마는 돈을 안 받았습니다.',{heart:9,stress:-8},{cost:1500,mom:12,v:18}],
  ['그때는 나도 어려웠다고 한다‖hide','동생이 알았다고 했습니다. 그해에는 집에서 전화가 두 번 왔습니다. 둘 다 엄마가 걸었습니다.',{stress:10,heart:-3},{v:-4}]]},
@@ -78,14 +78,14 @@ function term(){const m=T()?.hm;if(!m||!pre()||T().pre.hs||!(m.debt>0))return;m.
 function pop(){const t=T(),m=t?.hm;if(!m||!pre()||t.pre.hs||m.at===t.pre.t)return false;const n=t.pre.t,h=m.hd||{},id=!h.night&&m.debt>=250&&n>=2&&n<10&&Pa()?.dadHere()?'night':!h.light&&m.debt>=450&&n>=4&&n<12?'light':null;if(!id)return false;m.at=n;save();scene(id);return true}
 function month(){const t=T(),m=t?.hm;if(!m||pre()||S.ended)return;if(m.debt>0&&!m.loan){m.loan={n:Math.round(m.debt*GROWN),m:t.m};m.had=1;m.debt=0}
  /* what I borrowed myself before the first pay: nine years for the tuition, five for the first home together (prologue.js) */
- if(!m.own){m.own=[];if(t.f.tuition)m.own.push([9,108]);if(t.f.nest)m.own.push([35,60])}
- for(const o of m.own)if(o[1]>0){o[1]--;S.cash-=o[0];Bk()?.line?.('loan',-o[0]);if(!o[1])Ci()?.note(o[0]===9?'학자금 대출을 다 갚은 날':'첫 집 대출을 다 갚은 날')}if(m.own.some(o=>o[1]>0))Ci()?.owe?.();
+ if(!m.own){m.own=[];const tu=root.VerdictTuition?root.VerdictTuition.owed():t.f.tuition?[9,108]:null;if(tu)m.own.push([...tu,'tu']);if(t.f.nest)m.own.push([35,60])}
+ for(const o of m.own)if(o[1]>0){o[1]--;S.cash-=o[0];Bk()?.line?.('loan',-o[0]);if(!o[1])Ci()?.note(o[2]==='tu'||o[0]===9?'학자금 대출을 다 갚은 날':'첫 집 대출을 다 갚은 날')}if(m.own.some(o=>o[1]>0))Ci()?.owe?.();
  const L=m.loan;if(L&&!L.end&&!L.pay&&t.k?.momGone)L.end='gone';if(L&&!L.end){const was=!!L.pay,a=step(L,t.m);if(a){S.cash-=a;Bk()?.line?.('give',-a);Ci()?.owe?.()}else{const [d,o]=strain(L.n/GROWN);Pa()?.nudge?.(-d/6,-o/6,0)}if(was&&L.end){Ci()?.note('부모님 빚을 다 갚은 날');Pa()?.nudge?.(3,3,8);toast('부모님 빚을 다 갚았어요. 엄마가 ‘완납’ 종이 사진을 보냈어요')}}
  const q=Ds().state().q;if(q.some(q=>/^hd/.test(q[1])))return;const c=t.k?.child,id=due({r:rel(),m:t.m,L,vow:m.vow,hd:m.hd,had:m.had,mom:!t.k?.momGone,kid:c?(t.m-(c.m??t.m))/12:0});if(id)q.push(['c','hd',id])}
 function show(q){const id=q[1]==='mtdebt'?(hm().loan?hm().vow?'vow':'ask':null):q[2];if(!SC[id]||/^(vow|ask|shop)$/.test(id)&&!left()){Ds().state().q.shift();save();return Ds().next()}scene(id)}
 /* paying of my own will, from the page of my parents */
 const tile=()=>{const n=left(),L=T()?.hm?.loan;return n>0?L?.pay?{d:`달마다 ${won(L.pay[0])} · ${L.pay[1]}달 남음`,off:1}:{d:`${won(n)} 남음`}:null};
-function back(){const n=left(),has=pre()?T().won||0:Math.max(0,Math.floor(S.cash));if(!n||T().hm.loan?.pay)return;const A=[...new Set([n,Math.round(n/2),Math.round(n/5)])].filter(x=>x>0);ui.hdA=A;modal('부모님 빚 갚기',`${J('order')}<p class="fi-lead">고3 때 내 과외비로 빌린 돈이 ${won(n)} 남아 있습니다. 다 갚을 때까지 두 분이 늦게까지 일하십니다.</p><p class="qk-q">얼마를 갚을까요?</p><div class="qk-opts">${A.map((a,i)=>`<button class="qk-opt" style="--i:${i}" data-action="hdBackOk" data-i="${i}" ${has<a?pre()?'disabled data-why="모은 돈이 모자라요."':Mk().short(a):''}><span><span>${['전부','절반만','조금만'][i]}</span><b>${won(a)}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="paOpen">그만둔다</button>')}
+function back(){const n=left(),has=pre()?T().won||0:Math.max(0,Math.floor(S.cash));if(!n||T().hm.loan?.pay)return;const A=[...new Set([n,Math.round(n/2),Math.round(n/5)])].filter(x=>x>0);ui.hdA=A;modal('부모님 빚 갚기',`${J('order')}<p class="fi-lead">내 학비로 빌린 돈이 ${won(n)} 남아 있습니다. 다 갚을 때까지 두 분이 늦게까지 일하십니다.</p><p class="qk-q">얼마를 갚을까요?</p><div class="qk-opts">${A.map((a,i)=>`<button class="qk-opt" style="--i:${i}" data-action="hdBackOk" data-i="${i}" ${has<a?pre()?'disabled data-why="모은 돈이 모자라요."':Mk().short(a):''}><span><span>${['전부','절반만','조금만'][i]}</span><b>${won(a)}</b></span></button>`).join('')}</div>`,'<button class="qk-close" data-action="paOpen">그만둔다</button>')}
 function backOk(i){const a=ui.hdA?.[i],m=T().hm,n=left();if(!a||a>n||(pre()?T().won||0:Math.floor(S.cash))<a)return;if(pre()){T().won-=a;m.debt=Math.max(0,m.debt-a)}else{S.cash-=a;Bk()?.line?.('give',-a);if(a>=n)settle(m.loan,'all',T().m);else m.loan.n-=a}const all=a>=n;Pa()?.nudge?.(all?4:1,all?4:1,all?12:4);const d=Mo().change(T().st,{heart:all?5:2,stress:all?-8:-2},pre()?.5:undefined);if(!pre()&&all)Ci()?.note('부모님 빚을 다 갚은 날');save();
  modal('부모님 빚 갚기',`${J(all?'verdict':'echo')}<blockquote class="t4-excerpt t4-reveal-a">${all?DONE:'엄마가 장부를 꺼내 오늘 날짜와 금액을 적었습니다. 남은 돈 옆에는 작은 별을 그렸습니다.'}</blockquote>${Object.keys(d).length?`<p class="mo-fx">${Mo().FXhtml(d)}</p>`:''}`,'<button class="btn primary full" data-action="paOpen">부모님 화면으로 ▶</button>')}
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),f={hdPick:pick,hdBack:back,hdBackOk:backOk}[el?.dataset.action];if(!f||el.disabled||!T()||S.ended)return before(e);e.preventDefault();f(+(el.dataset.i??0))};

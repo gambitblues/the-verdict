@@ -23,11 +23,10 @@ function invest(){if(high())return empty('투자','고등학생은 아직 투자
  ${card('mkGo',street('firm'),'투자 모임',b.firm,'data-k="firm"')}${pre()?'':`${card('mkGo',street('estate'),'부동산',b.home,'data-k="estate"')}${card('mkGo',street('bank'),'은행',b.bank,'data-k="bank"')}${W?card('bzBoard',street('firm').replace('firm','gear'),'내 회사',W.has()?'지금 회사가 어떤지 봐요':'일하면서 회사를 차릴 수 있어요'):''}${card('bookMoney',img('tile-financial.jpg'),'가계부','월급에서 얼마가 나가는지 봐요')}`}</div></section>`}
 /* before the first job there is no court and no tablet: the same two places hold what there is */
 const youngPeople=()=>`<section class="nv-page">${head('인맥','지금까지 가까워진 사람들이에요')}<div class="nv-list">${high()?'':card('paOpen',img(`people/${root.VerdictParents?.faces()[0]?.[0]||'f2-7'}.webp`),'부모님','전화하고, 건강을 챙겨 드려요')}${high()?'':card('bookOpen',img('ic-people.jpg'),'인물 도감','학교에서 만난 사람과 지나온 이야기')}</div>${root.VerdictMates?.list()||'<p class="small">아직 가까운 친구가 없어요. 동네에서 사람들을 만나 보세요.</p>'}</section>`;
-const youngTablet=()=>`<section class="nv-page">${head('태블릿','업무용 태블릿은 첫 출근 날 받아요')}<div class="nv-list">${card('saveHub',img('ic-tablet.jpg'),'설정','저장을 확인하고 새 게임을 시작해요')}</div></section>`;
+/* the tablet is phone.js, at school as at work */
 /* the people of a judge: the ones near to me first, then the map of the court */
-const near=()=>`<div class="nv-list two">${card('knOpen',img('ic-people.jpg'),'내 사람들','가족 · 연인 · 친구 · 동료')}${root.VerdictParents?.any()?card('paOpen',img(`people/${root.VerdictParents.faces().at(-1)?.[0]||'f2-7'}.webp`),esc(root.VerdictParents.nameOf().replace('우리 ','')),'전화 · 용돈 · 건강'):''}</div>`;
+const near=()=>`<div class="nv-list two">${card('tablet',img('ic-msg.jpg'),'톡','먼저 연락하고 답장해요','data-sub="messages"')}${card('knOpen',img('ic-people.jpg'),'내 사람들','가족 · 연인 · 친구 · 동료')}${root.VerdictParents?.any()?card('paOpen',img(`people/${root.VerdictParents.faces().at(-1)?.[0]||'f2-7'}.webp`),esc(root.VerdictParents.nameOf().replace('우리 ','')),'전화 · 용돈 · 건강'):''}</div>`;
 const priorPeople=people;people=function(){return pre()?youngPeople():(T()&&!S.ended?near():'')+priorPeople.apply(this,arguments)};
-const priorTablet=tablet;tablet=function(){return pre()&&!ui.nvSet?youngTablet():priorTablet.apply(this,arguments)};
 const page=tab=>!T()||S.ended?empty(tab==='shop'?'쇼핑':'투자','지금은 갈 수 없어요.'):tab==='shop'?shop():invest();
 const priorRender=render;render=function(){priorRender.apply(this,arguments);document.body.classList.toggle('young',!!S?.name&&pre())};
 /* ---- to and fro */
@@ -56,8 +55,7 @@ addEventListener('touchcancel',()=>{s=null;flat()},{passive:true});
 addEventListener('touchend',e=>{const a=s,k=held;s=null;if(!a||!free())return flat();const t=e.changedTouches[0],dx=t.clientX-a.x,dir=dirOf(dx,t.clientY-a.y,performance.now()-a.at)||(k&&Math.abs(dx)>innerWidth*.34?k.dir:null);if(!dir||(dir==='left'||dir==='right')&&!a.side||dir==='up'&&!a.end||dir==='down'&&!a.top)return flat();const to=goes(ui.tab,dir);if(to)go(to,dir);else flat()},{passive:true});
 const hint=()=>{try{if(!('ontouchstart' in root)||localStorage.getItem('court_swipe'))return;localStorage.setItem('court_swipe','1');setTimeout(()=>toast('화면을 옆이나 위아래로 밀어도 메뉴를 옮길 수 있어요'),500)}catch{}};
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
- if(a==='tab'&&el.closest('.bottom-nav')){ui.nvSet=false;hint()}
- if(a==='saveHub'&&pre())ui.nvSet=true;
+ if(a==='tab'&&el.closest('.bottom-nav'))hint();
  /* a window opened from one of these pages closes onto the page, not back at the court */
  if(a==='hubGo'&&ui.modal&&['shop','invest','people'].includes(ui.tab)&&!root.VerdictDestiny?.pending?.()){e.preventDefault();ui.modal=null;render();return}
  return before(e)};

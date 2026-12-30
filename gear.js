@@ -50,5 +50,5 @@ function pop(){if(!pre())return false;const d=G().done,t=pre().t;if(t<2||t%3!==1
 function fail(i){const x=FAIL.find(f=>f.k===ui.gdF),o=x?.o[i];if(!o)return;ui.gdF=null;Mk().pay(o[1]);const d=Mo().change(T().st,o[2],.16);save();modal(x.t,`${J('echo')}<blockquote class="t4-excerpt t4-reveal-a">${esc(o[3])}</blockquote><p class="mo-fx">${Mo().FXhtml(d)}</p><p class="small">${GEAR[x.k][0]}${(GEAR[x.k][0].charCodeAt(GEAR[x.k][0].length-1)-44032)%28?'은':'는'} 거리의 전자상가에서 살 수 있어요.</p>`,'<button class="btn primary full" data-action="hubGo">돌아가기 ▶</button>')}
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,i=+(el?.dataset.i??0);if(!/^gd/.test(a||'')||el.disabled||!T()||S.ended)return before(e);e.preventDefault();({gdOpen:open,gdBuy:()=>buy(el.dataset.k,i),gdFail:()=>fail(i)})[a]?.()};
-root.VerdictGear={...api,open,term,pop,rest,help:fx=>T()?.gd?apply(fx,boost(T().gd.g,now())):fx,has:k=>alive(T()?.gd?.g?.[k],now()),home:()=>T()?HOUSE[homeOf(seed())][0]:''};
+root.VerdictGear={...api,homeNow:()=>homeOf(seed()),open,term,pop,rest,help:fx=>T()?.gd?apply(fx,boost(T().gd.g,now())):fx,has:k=>alive(T()?.gd?.g?.[k],now()),home:()=>T()?HOUSE[homeOf(seed())][0]:''};
 })(typeof window!=='undefined'?window:globalThis);

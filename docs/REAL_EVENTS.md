@@ -93,3 +93,58 @@
 
 ## 기관 이름
 - 2026-10-02 검찰청 폐지, 공소청 출범(v16.5.5, `work_play.js` `named()`): 뉴시스 2026-12-24 https://www.newsis.com/view/NISX20261224_0003923600 · 법률신문 https://www.lawtimes.co.kr/news/articleView.html?idxno=225903
+
+## 태블릿 뉴스 (phone_data.js FACT)
+
+기사 문장은 게임에서 새로 썼다. 실존 인물 이름은 쓰지 않는다. 2026-12-31에 검색으로 확인했다. 스포츠와 선거 소식은 위 내기 표(PAST)에서 가져온다. 2027년부터는 지어낸 소식이다.
+
+| 때 | 제목 | 출처 |
+|---|---|---|
+| 2004.4 | KTX가 달리기 시작했다 | https://m.seoul.co.kr/news/2010/04/01/20100401017005 |
+| 2004.5 | 헌법재판소, 대통령 탄핵 기각 | https://www.lawtimes.co.kr/news/13386 |
+| 2004.8 | 아테네올림픽, 금메달 아홉 개 | https://jjan.kr/article/20040830130376 |
+| 2004.10 | “서울이 수도” 헌법재판소 결정 | https://www.lawtimes.co.kr/news/14549 |
+| 2005.2 | 호주제, 헌법에 맞지 않는다 | https://theme.archives.go.kr/next/koreaOfRecord/abolishPatri.do |
+| 2007.7 | 코스피 2000 첫 돌파 | https://www.etnews.com/201209110635 |
+| 2007.12 | 태안 앞바다에 기름 유출 | https://www.sidae.com/article/2025120516174532244 |
+| 2008.1 | 호적 대신 가족관계등록부 | https://www.scourt.go.kr/portal/gongbo/PeoplePopupView.work?gubun=12&seqNum=3372 |
+| 2008.2 | 숭례문이 불탔다 | https://en.wikipedia.org/wiki/2008_Namdaemun_fire |
+| 2008.2 | 국민이 참여한 첫 재판 | https://www.france24.com/en/20080212-south-korea-holds-first-ever-trial-jury-south-korea |
+| 2008.9 | 리먼 브러더스 파산 | https://www.history.com/this-day-in-history/september-15/lehman-brothers-collapses |
+| 2008.10 | 코스피 1000 붕괴 | https://www.newsis.com/view/NISX20210107_0001297551 |
+| 2009.3 | 로스쿨 25곳 문 열다 | https://www.lawtimes.co.kr/news/articleView.html?idxno=179659 |
+| 2009.6 | 5만 원짜리 지폐 나왔다 | https://www.imaeil.com/page/view/2009062209233134870 |
+| 2009.11 | 아이폰, 한국에 들어왔다 | https://m.etnews.com/201209110631 |
+| 2011.3 | 일본 동북쪽에 규모 9.0 지진 | https://history.com/this-day-in-history/fukushima-nuclear-disaster-japan |
+| 2011.8 | 미국 신용등급이 처음으로 떨어졌다 | https://biz.newdaily.co.kr/site/data/html/2011/08/06/2011080610007.html |
+| 2012.7 | 세종시 출범 | https://weekly.khan.co.kr/article/201509221012381 |
+| 2015.2 | 간통죄 62년 만에 사라졌다 | https://www.lawtimes.co.kr/news/91356 |
+| 2015.5 | 메르스 첫 환자 | https://m.seoul.co.kr/news/2015/11/25/20151125800056 |
+| 2015.12 | 메르스 끝났다 | https://newspim.com/news/view/20151223000152 |
+| 2016.6 | 영국, 유럽연합을 떠나기로 | https://www.koreatimes.co.kr/southkorea/20160624/article-73427f66-ffaf-11ef-b492-02eed468a967 |
+| 2016.9 | 청탁금지법 시작 | https://m.seoul.co.kr/news/society/2016/09/09/20160909500020 |
+| 2017.3 | 헌법재판소, 대통령 파면 | https://www.khan.co.kr/article/201703101130001/amp |
+| 2017.12 | 가상화폐 하나가 2천만 원 | https://economist.co.kr/2017/12/10/company/domesticCompany/319167.html |
+| 2017.12 | 사법시험, 역사 속으로 | https://theme.archives.go.kr/next/koreaOfRecord/JudicialExam.do |
+| 2018.7 | 일주일에 52시간까지만 | https://www.newsis.com/view/NISX20180622_0000343204 |
+| 2019.4 | 낙태죄, 헌법에 맞지 않는다 | https://www.khan.co.kr/article/201904112153015 |
+| 2019.7 | 직장 내 괴롭힘 금지법 시작 | https://www.ajunews.com/view/20190716210522367 |
+| 2020.1 | 코로나19 국내 첫 환자 | https://www.newsis.com/view/NISX20210324_0001381326 |
+| 2020.3 | 코로나19, 전 세계 대유행 | https://www.newsis.com/view/NISX20210324_0001381326 |
+| 2021.1 | 코스피 3000 처음 넘었다 | https://www.khan.co.kr/article/202510270901001 |
+| 2021.2 | 백신 접종 시작 | https://www.seoul.co.kr/news/society/2021/02/26/20210226500034 |
+| 2021.10 | 스토킹, 이제 징역형까지 | https://www.law.go.kr/LSW/lsInfoP.do?lsId=014070&ancYnChk=0 |
+| 2022.2 | 러시아, 우크라이나 침공 | https://mobile.newsis.com/view.html?ar_id=NISX20230224_0002205201 |
+| 2022.11 | 사람처럼 답하는 인공지능 공개 | https://time.com/6253615/chatgpt-fastest-growing/ |
+| 2023.3 | 실리콘밸리은행, 이틀 만에 문 닫아 | https://www.newsis.com/view/NISX20230313_0002224547 |
+| 2023.6 | 오늘부터 한두 살 어려집니다 | https://m.korea.kr/news/policyNewsView.do?newsId=148909874 |
+| 2025.4 | 헌법재판소, 두 번째 대통령 파면 | https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=206921 |
+| 2025.10 | 코스피 4000 시대 | https://www.khan.co.kr/article/202510271730001/amp |
+| 2026.10 | 검찰청 문 닫고 공소청 열었다 | https://www.newsis.com/view/NISX20261224_0003923600 |
+
+## 앞날의 주식 시장 (stocks.js REAL, econ.js CR)
+
+2027년부터의 시장은 실제 1989~2025년(37년)의 한 해 한 해를 3~6년씩 묶어 섞어 만든다. 같은 해의 한국과 미국을 함께 옮긴다. 실제 앞날을 맞히는 숫자가 아니다.
+
+- 코스피 연말 종가 1988~2025: https://en.wikipedia.org/wiki/KOSPI , https://www.quantifiedstrategies.com/kospi-annual-returns/ . 2014~2023년 종가는 한 곳에서만 확인했다.
+- S&P 500 연간 가격 수익률 1989~2025: https://www.slickcharts.com/sp500/returns/details

@@ -37,4 +37,7 @@ for(const f of [...SK.NAMED,...SK.YOUNG]){A.ok(SK.LEAN[f[4]],f[0]);A.doesNotMatc
 for(const s of [1,3])for(const g of X.born(s)){let dead=0;for(let m=0;m<480;m++){const y=2012+m/12;if(y<g.y)continue;const v=M.worth(g.id,y,s);if(v<=0)dead=1;else A.ok(!dead,'back from the dead '+g.id+' '+y)}}
 /* in America a dearer dollar is more won, for every trade */
 for(const k of Object.keys(SK.US_MAKE)){const w=B.watch(k,true).find(x=>x[0]==='fx');A.ok(!w||w[1]>0,k)}
+/* v16.12 the years to come move the way real years did (planner: "움직임이 실제처럼 움직여야하니 40년인데"): made of 37 real years, bad ones among them, and no two lives alike */
+{A.equal(SK.REAL.kr.length,38);A.equal(SK.REAL.us.length,37);const all=[],deep=[],ways=new Set();for(let s=1;s<=30;s++){let v=1,top=1,d=0;const w=[];for(let y=2028;y<=2051;y++){const r=X.wind(y,s,false).all;all.push(r);w.push(Math.round(r*20));v*=1+r;top=Math.max(top,v);d=Math.min(d,v/top-1)}deep.push(d);ways.add(w.join())}
+ all.sort((a,b)=>a-b);deep.sort((a,b)=>a-b);const q=(L,p)=>L[Math.floor(L.length*p)],down=all.filter(r=>r<0).length/all.length;A.equal(ways.size,30);A.ok(down>.3&&down<.55,'years that fell '+down);A.ok(q(all,.05)<-.25&&q(all,.95)>.35,'a year can be bad or grand '+q(all,.05)+' '+q(all,.95));A.ok(q(deep,.5)<-.35&&q(deep,.5)>-.85,'the deepest fall of a life '+q(deep,.5))}
 console.log(`bourse tests passed · ${SK.NAMED.length+SK.YOUNG.length} new names · ${words.length} lines`);
