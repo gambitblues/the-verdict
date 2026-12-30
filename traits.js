@@ -93,7 +93,7 @@ function temperHtml(s){
   const on=t.picked===c.id;
   return '<button type="button" class="start-card temper-card'+(on?' selected':'')+'" data-action="temperPick" data-id="'+esc(c.id)+'" aria-pressed="'+on+'"><b>'+esc(c.title)+'</b><span>'+esc(c.line)+'</span><em>'+words(c).map(esc).join(' · ')+'</em></button>';
  }).join('');
- return '<details class="start-cards"'+(document.querySelector('.start-cards')?.open?' open':'')+'><summary><strong>타고난 성향</strong><small>안 골라도 돼요</small></summary><div class="start-card-list">'+items+'</div></details>';
+ return '<details class="start-cards"'+(typeof document!=='undefined'&&document.querySelector('.start-cards')?.open?' open':'')+'><summary><strong>타고난 성향</strong><small>안 골라도 돼요</small></summary><div class="start-card-list">'+items+'</div></details>';
 }
 const cardsHtml=temperHtml;
 
