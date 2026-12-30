@@ -1,0 +1,38 @@
+/* v16.17 the trial from the prosecutor's and the lawyer's chair: over every case there is, whoever reads does better than whoever guesses or always presses the same button,
+ * every choice has a truth in which it is right, and every ending has its words. Run: node tests/counsel.test.cjs */
+const A=require('node:assert/strict'),fs=require('fs'),W=require('../work.js'),C=require('../counsel.js'),Sh=require('../short.js');
+global.window=global;global.localStorage={getItem:()=>null};require('../curated_cases.js');require('../world_sheets.js');global.S={casePacks:[]};const V=window.VerdictCurated;
+const all=[...V.ids.map(i=>V.cases[i]),...JSON.parse(fs.readFileSync('case-data/short.json')).map(Sh.toCur)],crim=all.filter(c=>c.charge&&!c.decision),H=W.hash;
+/* the record of every case can carry both chairs */
+for(const c of all)for(const t of ['did','didnt','reason']){const T=W.table(c,t,'s'),L=[...T.open,...T.more];A.ok(C.told(L,t)>=2,c.id+t);A.ok(T.open.length>=2&&T.more.length>=2,c.id+' something to choose');for(let i=0;i<T.more.length;i++)A.ok(C.told([...T.open,T.more[i]],t)>=1,c.id+t+' never hopeless')}
+/* play a file: how good are the eyes (1 reads every record right, 0 tosses a coin) */
+const partOf=c=>c.short?c.partial:!!c.partial,see=(x,t,eye,u)=>u<eye?C.shows(x,t):u*7%1<.5;
+function pros(c,sd,how){const t=W.truthOf(c.id,sd),T=W.table(c,t,sd),r=(...k)=>H(sd,c.id,...k),got=T.more.slice().sort((a,b)=>r('g',a.k)-r('g',b.k)).slice(0,T.small?1:2),seen=[...T.open,...got],eye=how.eye??0;
+ const good=seen.filter(x=>see(x,t,eye,r('e',x.k))),rest=seen.filter(x=>!good.includes(x)),use=[...good,...rest].slice(0,2),lean=good.reduce((a,x)=>a+(x.side==='p'?1:x.side==='d'?-1:0),0),mid=good.some(x=>x.side==='n');
+ const v=how.v||(eye&&good.length?lean>0&&!(mid&&lean<2)?'charge':lean<0?'drop':'less':['charge','less','drop'][Math.floor(r('v')*3)]),left=seen.filter(x=>!use.includes(x)).sort((a,b)=>C.shows(b,t)*eye-C.shows(a,t)*eye);
+ const m=C.move({all:[...T.open,...T.more],seen,use,t,o:'d',seed:sd}),stop=eye>.5&&v!=='drop'&&m.fresh&&m.x.tell&&m.x.side==='d';return C.charge({v,t,part:partOf(c),use,rep:left[0],stop,can:C.told(seen,t)})}
+const rate=(how,n=6)=>{const o={};let k=0;for(const c of crim)for(let s=0;s<n;s++){const g=pros(c,'p'+s,how).g;o[g]=(o[g]||0)+1;k++}const f=x=>(o[x]||0)/k;return {ok:f('S')+f('A')+f('T'),F:f('F'),L:f('L'),o}};
+const reads=rate({eye:.9}),half=rate({eye:.5}),guess=rate({}),jail=rate({v:'charge'}),drop=rate({v:'drop'}),less=rate({v:'less'}),f=x=>Math.round(x*100)+'%';
+console.log(`prosecutor right: reads ${f(reads.ok)} · half ${f(half.ok)} · guesses ${f(guess.ok)} · always charges ${f(jail.ok)} · always drops ${f(drop.ok)} · always less ${f(less.ok)} · not proved when guessing ${f(guess.L)}`);
+A.ok(reads.ok>.7,'reads '+reads.ok);A.ok(half.ok>guess.ok+.08&&reads.ok>half.ok+.08);for(const x of [guess,jail,drop,less])A.ok(x.ok<reads.ok-.2,JSON.stringify(x));A.ok(guess.L>.04,'the guilty walk out when nothing is shown');
+/* the lawyer */
+function law(c,sd,how){const t=W.truthOf(c.id,sd),s=c.charge&&!c.decision?'d':H(sd,'sd')<.5?'p':'d',T=W.table(c,t,sd),r=(...k)=>H(sd,c.id,...k),got=T.more.slice().sort((a,b)=>r('g',a.k)-r('g',b.k)).slice(0,1),seen=[...T.open,...got],eye=how.eye??0;
+ const L=seen.slice().sort((a,b)=>(see(b,t,eye,r('e',b.k))?C.val(b,t,s):0)-(see(a,t,eye,r('e',a.k))?C.val(a,t,s):0)||r('o',a.k)-r('o',b.k)),use=L.slice(0,2),own=eye>.5&&seen.some(x=>C.owns(x,t,s)),clean=s==='d'?t==='didnt':t==='did',goal=how.goal||(own?t==='reason'?'part':'deal':eye>.5?'win':['win','part','deal'][Math.floor(r('v')*3)]);
+ const p=C.chance({goal,t,s,seen,use,rep:L[2],law:55,effort:'same',tilt:W.tilt(seen)}),ok=r('w')*100<p,crimeDeal=goal!=='win'&&c.charge&&!c.decision&&t==='didnt';return {ok:ok&&!crimeDeal,pay:ok?goal==='win'?1:goal==='part'?.7:.5:0,p,clean}}
+const lr=(how,n=5)=>{let k=0,ok=0,pay=0,fr=0,fn=0;for(const c of all)for(let s=0;s<n;s++){const x=law(c,'l'+s,how);k++;ok+=x.ok;pay+=x.pay;if(x.clean){fn++;fr+=x.ok}}return {ok:ok/k,pay:pay/k,clean:fr/fn}};
+const R=lr({eye:.9}),G=lr({}),W1=lr({goal:'win'}),D1=lr({goal:'deal'}),P1=lr({goal:'part'});
+console.log(`lawyer right: reads ${f(R.ok)} (the clean client ${f(R.clean)}, pay ${R.pay.toFixed(2)}) · guesses ${f(G.ok)} (${f(G.clean)}, ${G.pay.toFixed(2)}) · always fights ${f(W1.ok)} (${W1.pay.toFixed(2)}) · always settles ${f(D1.ok)} (${D1.pay.toFixed(2)}) · always a part ${f(P1.ok)}`);
+A.ok(R.ok>.62&&R.ok<.9,'reads '+R.ok);for(const x of [G,W1,D1,P1])A.ok(R.ok>x.ok+.07,JSON.stringify([R,x]));A.ok(R.clean>D1.clean+.15,'a client who did nothing is saved by fighting');A.ok(R.pay>D1.pay+.08&&R.pay>G.pay+.1);
+/* the client owns up only to the right record, and never when there is nothing to own */
+{let own=0,n=0;for(const c of crim)for(const x of W.items(c,'didnt'))A.ok(!C.owns(x,'didnt','d'));for(const c of crim)for(const x of W.items(c,'did')){n++;own+=C.owns(x,'did','d')}A.ok(own/n>.4&&own/n<.9,'the record matters '+own/n)}
+/* every way the paper can go */
+const x=(side,tell,weak)=>({k:side+tell,side,tell,weak}),P=x('p',true),D=x('d',true),B=x('p',false,true),N=x('n',true);
+A.equal(C.charge({v:'charge',t:'did',use:[P,B]}).g,'L','one record never tells');A.deepEqual(C.charge({v:'charge',t:'did',use:[P,B],rep:P}),{g:'A',court:1});A.equal(C.charge({v:'charge',t:'did',use:[P,P]}).g,'S');A.equal(C.charge({v:'charge',t:'did',use:[B,B]}).g,'L');A.equal(C.charge({v:'charge',t:'didnt',use:[B,B]}).g,'F');A.equal(C.charge({v:'charge',t:'didnt',use:[B,B],stop:1}).g,'B');A.equal(C.charge({v:'charge',t:'did',use:[P,P],stop:1}).g,'F');A.equal(C.charge({v:'less',t:'reason',part:true,use:[N,B],rep:N}).g,'A');A.equal(C.charge({v:'less',t:'reason',part:true,use:[B,B]}).g,'L');A.equal(C.charge({v:'drop',t:'didnt',use:[D,B]}).g,'A');A.equal(C.charge({v:'drop',t:'didnt',use:[B,B]}).g,'T');A.equal(C.charge({v:'drop',t:'did',use:[P,P]}).g,'F');
+/* what is asked for: three sums that differ, inside the law, and the court's own */
+let sums=0;for(const c of crim)for(const h of [false,true]){const L=C.asks(c.charge,c.demand,h);A.equal(L.length,3);for(const o of L){A.ok(o.z.fine>=50||o.z.m>=6&&o.z.m<=(c.charge.max||30)*12,c.id+JSON.stringify(o));if(!h&&o.z.m)A.ok(o.z.m>=(c.charge.min||0)*12,c.id)}if(new Set(L.map(o=>C.words(o.z))).size===3)sums++;for(const fit of [-1,0,1]){const z=C.given(c.charge,c.demand,h,fit);A.ok(!/undefined|NaN/.test(C.said(z)+C.after(z)));if(z.susp)A.ok(z.m<=36)}}A.ok(sums/crim.length/2>.75,'three different sums '+sums/crim.length/2);
+/* asking what the two things call for is about what the court gives */{let hit=0,n=0,off=0;for(const c of crim)for(const h of [false,true])for(const fit of [-1,0,1]){const L=C.asks(c.charge,c.demand,h),z=C.given(c.charge,c.demand,h,fit);n++;if(C.against(L[fit+1].z,z)===0)hit++;if(L.some(o=>C.against(o.z,z)!==0))off++}A.ok(hit/n>.93,'asked right '+hit/n);A.ok(off/n>.8,'and it can be wrong '+off/n)}
+const fits={};for(let i=0;i<900;i++){const c=C.circ(i);A.notEqual(c.L[0],c.L[1]);fits[c.fit]=(fits[c.fit]||0)+1}for(const k of [-1,0,1])A.ok(fits[k]>140,JSON.stringify(fits));
+/* words */
+const words=JSON.stringify([C.CIRC,C.CLIENT,C.LOST,C.STOP,C.THIN,C.ASKED,C.PART,C.GOAL,C.MOVE.doc('x'),C.MOVE.say('목격자'),C.MOVE.old('x'),C.MOVE.doubt('x')]);A.ok(!/undefined|아내|남편|오빠|누나|언니|확률|—|확인됐|나타났|에 대한|를 통해|로 인해/.test(words));A.match(C.MOVE.say('목격자'),/목격자가/);A.match(C.MOVE.say('이웃 주민'),/주민이/);
+for(const L of [C.GOAL.d.crim,C.GOAL.d.civil,C.GOAL.p.civil]){A.equal(new Set(L.map(l=>l[1].split('‖')[1])).size,3);for(const l of L)A.ok(l[1].split('‖')[0].length<=22,l[1])}
+console.log(`counsel tests passed · ${crim.length} criminal · ${all.length} files`);
