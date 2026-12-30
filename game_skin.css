@@ -758,3 +758,6 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 
 /* what the corridor says about a promotion, in place of a number (destiny.js talk) */
 .modal .ds-goal .ds-talk{margin:0;color:#f0c869;font-size:14px;font-weight:700;text-align:right;word-break:keep-all}
+
+/* what I bought, on the first page of the money tab (bourse.js widget) */
+.iv-mine{margin:var(--space-3) 0;padding:14px;border:1px solid #dccfae;border-radius:16px;background:#fffdf6}.iv-mine header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 12px;margin-bottom:10px}.iv-mine h3{margin:0;font-size:16px}.iv-mine h3 small{color:var(--a-muted);font-size:13px;font-weight:400}.iv-mine header p{display:grid;justify-items:end;margin:0;font-variant-numeric:tabular-nums}.iv-mine header b{font-size:19px}.iv-mine header em{font-size:13px;font-style:normal;font-weight:700}.iv-mine em.up{color:#b8322a}.iv-mine em.dn{color:#2c5db8}
