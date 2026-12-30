@@ -880,7 +880,7 @@ function partyOf(c,t){const P=curOf(c)?.party;if(!P)return null;const id=c.who?.
 function askParty(c,t,qid){
  const P=partyOf(c,t);if(!P||t.qLeft<=0)return '';const q=P.q.find(x=>x.id===qid);if(!q||t.party.asked.includes(qid))return '';
  t.qLeft--;t.party.asked.push(qid);
- const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE*(window.VerdictBench?.DEF[roomOf(c)?.d]?.[1]??1)*(1-.8*(window.VerdictYouth?.w('front')||0));   /* somebody who always spoke up is spoken to (youth.js) */
+ const crim=isCriminal(c),silent=crim&&T.unit(t.seed+':party:'+qid)<PARTY_SILENCE*(window.VerdictBench?.hush(roomOf(c)?.d)??1)*(1-.8*(window.VerdictYouth?.w('front')||0));   /* somebody who always spoke up is spoken to (youth.js) */
  const key=t.truth in q.a?t.truth:'reason',text=silent?'그 질문에는 답하지 않겠습니다.':tell(c,t,q.a[key]),side=silent?'n':(q.side?.[key]||'n');
  t.heard.push({w:'party',q:'party:'+qid,side,issue:q.issue,day:t.day,text,label:silent?`${P.role} 진술 거부`:`${P.role} 진술`,party:true,silent});
  const nm=NPC[t.party.id]?.name||P.role;
@@ -1174,8 +1174,8 @@ const unitOf=a=>a.unit||'년';
 const fineUnit=max=>max>=3000?100:max>=1000?50:10;   // 100만 / 50만 / 10만 원 steps
 /* What has to be decided after the verdict itself, and the reference range shown to the player. */
 /* who sits across from me in this case, and what that one asks for (bench.js). An old save keeps what was asked */
-const roomOf=c=>window.VerdictBench&&S.turn?.d?.seed!=null&&(!S.cases[c.id]?.trial4||S.cases[c.id].trial4.room===1)?window.VerdictBench.room(S.turn.d.seed,c.id,isCriminal(c)&&!isDecision(c)):null;
-const askedOf=c=>{const d=curOf(c)?.demand,k=window.VerdictBench?.asksFor(roomOf(c)?.a)??1,ch=curOf(c)?.charge;return d==null||k===1?d:typeof d==='object'?{fine:Math.max(50,Math.round(d.fine*k/50)*50)}:Math.max(ch?.min||.5,Math.min(ch?.max||50,Math.round(d*k*2)/2))};
+const roomOf=c=>{const B=window.VerdictBench;if(!B||S.cases[c.id]?.trial4&&S.cases[c.id].trial4.room!==1)return null;const crim=isCriminal(c)&&!isDecision(c),of=(id,role)=>NPC[id]?B.temper(role,B.natureOf(NPC[id]),id):null,p=of(c.side?.[0],crim?'prosecutor':'lawyer'),d=of(c.side?.[1],'lawyer');return p||d?{crim,p,d}:null};
+const askedOf=c=>{const d=curOf(c)?.demand,k=window.VerdictBench?.asksFor(roomOf(c)?.crim?roomOf(c).p:null)??1,ch=curOf(c)?.charge;return d==null||k===1?d:typeof d==='object'?{fine:Math.max(50,Math.round(d.fine*k/50)*50)}:Math.max(ch?.min||.5,Math.min(ch?.max||50,Math.round(d*k*2)/2))};
 function sentenceSpec(c,dir){
  const side=T.sideOf(dir),partial=side===0.5;
  if(side<=0||isDecision(c))return null;

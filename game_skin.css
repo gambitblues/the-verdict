@@ -842,5 +842,5 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 .hs-log{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hs-log li{display:grid;gap:1px;padding:8px 12px;border-radius:12px;background:#f1e8d6;color:#2a2114}.hs-log small{font-size:12px;color:#6a5a3c}.hs-log span{font-size:13px;color:#4a3d28}
 /* v18 who judges, who stands across (bench.js) */
 .wk-bench{display:grid;gap:6px;margin:10px 0}.wk-bench div{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:#1c2a44;color:#fff8e8}.wk-bench img{width:40px;height:40px;border-radius:10px;object-fit:cover}.wk-bench p{margin:0;font-size:13px;line-height:1.4}.wk-bench small{font-size:12px;color:#d6c9a8;margin-right:6px}.wk-bench b{margin-right:6px}
-.qk-room{margin:6px 0 0;font-size:13px;line-height:1.4;color:#4a3d28}
+.qk-room{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:13px;line-height:1.4;color:#4a3d28}
 #modal-root .seat-bars b,#modal-root .wk-bench b{color:#fff8e8}#modal-root .seat-bars small{color:#e9dcbc}#modal-root .wk-bench p{color:#fff8e8}#modal-root .wk-bench small{color:#d6c9a8}

@@ -17,7 +17,7 @@ const sum=(L,t,s,half)=>L.reduce((a,x)=>a+val(x,t,s,half),0),told=(L,t)=>L.filte
  * g: S A right · T right, thin reasons · B near · C half · L right but not proved · F wrong. court: 1 guilty · .5 of less · -1 not guilty · null never asked */
 /* two records that show it are asked for, however few were looked at */
 /* j: who judges (bench.js). To one a witness is worth half a paper, to another more than one; without a judge every record counts one */
-function charge({v,t,part,use,rep,stop,fit=0,j,all,firm}){const B=j==null?null:Bn(),L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),heavy=B?B.total(j,L.filter(x=>shows(x,t))):n,need=B?B.need(j,(all||L).filter(x=>shows(x,t)),firm):2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
+function charge({v,t,part,use,rep,stop,fit=0,j,all,firm,o,me}){const B=j==null?null:Bn(),L=[...use,...(rep?[rep]:[])],n=told(L,t),first=told(use,t),heavy=B?B.total(j,L.filter(x=>shows(x,t)),o):n,need=B?B.need(j,(all||L).filter(x=>shows(x,t)),firm,o,me):2,half=t==='reason'&&part,free=t==='didnt'||t==='reason'&&!part;
  if(v==='drop')return {g:t==='did'?'F':half?'C':n>=2?'S':n?'A':'T',court:null};
  /* a charge suspended says they did it and lets them go: right for a small thing, by somebody who may be let off once, and shown by the records */
  if(v==='defer')return {g:free?'F':n<1?'B':fit<0?n>1?'S':'A':fit>0?'F':half?'A':'B',court:null};

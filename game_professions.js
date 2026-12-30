@@ -43,12 +43,15 @@ function generate(role){
  p.legalCareer.trialSkill=expCap(25+p.proficiency*.72+rand()*19);
  p.legalCareer.evidenceSkill=expCap(28+p.proficiency*.65+rand()*22);
  p.legalCareer.demand=expCap(25+rand()*65);
- return id;
+ lawful(p);return id;
 }
+/* v18 nobody sits on the bench with a school diploma and a year at a shop counter: made for the law, so schooled for it (people_facts.js) */
+function lawful(p){const role=p?.legalCareer?.role,job=role==='judge'?'판사':role==='prosecutor'?'검사':'변호사';if(!role||!window.VerdictFacts)return;if(p.pin?.deg&&/졸$|고교|전문/.test(p.degree||''))delete p.pin.deg;window.VerdictFacts.fit(p,year(),{job});for(const h of p.jobHistory||[])if(!/판사|검사|변호사|법원|검찰|재판연구원/.test(h.job))h.job=job}
 function pool(role){const w=world();return w.people.filter(id=>NPC[id]?.legalCareer?.role===role&&NPC[id]?.alive!==false)}
-window.VerdictProfessions={generate:role=>generate(role),pool:role=>pool(role),skill:id=>NPC[id]?.legalCareer};
+window.VerdictProfessions={lawful,generate:role=>generate(role),pool:role=>pool(role),skill:id=>NPC[id]?.legalCareer};
 function ensurePopulation(n){
  const active=Math.max(1,n||1),targets={judge:Math.max(0,Math.ceil(active*.6)-1),prosecutor:active,lawyer:active*2};
+ for(const id of world().people){const p=NPC[id];if(p?.legalCareer&&(/초졸|중졸|고졸|전문학사/.test(p.degree||'')||p.jobHistory?.some(h=>!/판사|검사|변호사|법원|검찰|재판연구원/.test(h.job))))lawful(p)}
  for(const [role,target]of Object.entries(targets)){let list=pool(role);for(let i=list.length;i<target;i++)generate(role)}
  return targets;
 }
