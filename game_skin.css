@@ -820,3 +820,6 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 .qk-voice+.qk-q,.wk-own+.qk-q{margin-top:16px}
 /* v17 where one is born (birth.js) */
 .bo-map{position:relative;margin:0 0 14px;border-radius:14px;overflow:hidden;background:#18243a}.bo-map .mk-korea{max-height:300px}.bo-pin{position:absolute;width:18px;height:18px;margin:-18px 0 0 -9px;border:3px solid #fff;border-radius:50% 50% 50% 0;background:#d9452f;transform:rotate(-45deg);box-shadow:0 0 0 6px rgba(217,69,47,.28)}.bo-two{display:flex;gap:10px;margin:0 0 12px}.bo-two .cv-portrait{width:72px;height:72px;border-radius:14px;overflow:hidden}.bo-two img{width:100%;height:100%;object-fit:cover}
+/* v17.1 what a good thing goes on doing (perks.js) */
+.mk-row em.mk-perk,.mk-glass em.mk-perk{display:block;margin-top:3px;font-style:normal;font-size:12.5px;line-height:1.45;font-weight:700;color:#1d6b3f}.mk-glass em.mk-perk{color:#9fe3b6}
+.mk-gain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;padding:12px;border-radius:14px;background:#e4f1e6}.mk-gain small{flex-basis:100%;color:#2c4a36;font-size:12.5px}.mk-gain b{padding:5px 10px;border-radius:99px;background:#1d6b3f;color:#fff;font-size:13px}
