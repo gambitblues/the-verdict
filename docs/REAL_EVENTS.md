@@ -92,7 +92,6 @@
 - 잘못한 일(뇌물, 오보, 불법)은 실제 이름에 붙이지 않는다. 투자 회사와 코인은 가명이다.
 
 ## 기관 이름
-- 2026-10-02 검찰청 폐지, 공소청 출범(v16.5.5, `work_play.js` `named()`): 뉴시스 2026-12-24 https://www.newsis.com/view/NISX20261224_0003923600 · 법률신문 https://www.lawtimes.co.kr/news/articleView.html?idxno=225903
 
 ## 태블릿 뉴스 (phone_data.js FACT)
 
@@ -140,7 +139,6 @@
 | 2023.6 | 오늘부터 한두 살 어려집니다 | https://m.korea.kr/news/policyNewsView.do?newsId=148909874 |
 | 2025.4 | 헌법재판소, 두 번째 대통령 파면 | https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=206921 |
 | 2025.10 | 코스피 4000 시대 | https://www.khan.co.kr/article/202510271730001/amp |
-| 2026.10 | 검찰청 문 닫고 공소청 열었다 | https://www.newsis.com/view/NISX20261224_0003923600 |
 
 ## 앞날의 주식 시장 (stocks.js REAL, econ.js CR)
 

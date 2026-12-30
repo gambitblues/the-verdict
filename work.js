@@ -13,8 +13,6 @@ const NODE=typeof module!=='undefined'&&module.exports,cap=(v,a,b)=>Math.max(a,M
 const JOB={judge:['판사','판사','집무실','재판하러 가기'],pros:['검사','검사','검사실','사건 기록 보기'],law:['로펌 변호사','변호사','로펌','맡은 사건 보기'],solo:['개업 변호사','변호사','내 사무실','의뢰인 만나기'],pub:['국선전담변호사','변호사','국선 사무실','새로 맡은 사건 보기'],
  corp:['사내변호사','변호사','법무팀','회의 들어가기'],prof:['로스쿨 교수','교수','연구실','강의하러 가기'],pol:['정치인','의원','사무실','현장에 나가기'],cons:['헌법재판관','재판관','헌법재판소','결정문 쓰기']};
 const FILES=['pros','law','solo','pub'],isFile=k=>FILES.includes(k);
-/* from 2 October 2026 the prosecution office is gone: the 공소청 only decides on charges and asks others to look again */
-const reform=(y,mon=12)=>y>2026||y===2026&&mon>=10;
 
 /* ================= pay: 만 원 a month in hand, in the money of 2012 (docs/REAL_EVENTS.md '보수') ================= */
 const WAGE=y=>Math.pow(1.02,cap(y,2009,2060)-2012);
@@ -61,7 +59,7 @@ const table=(cur,t,seed)=>{const L=items(cur,t),docs=L.filter(x=>x.kind==='doc')
  return {open,small,more:L.filter(x=>!open.includes(x)).sort((a,b)=>hash(seed,a.k)-hash(seed,b.k))}};
 const tilt=L=>{let p=0,d=0;for(const x of L){const w=x.weak?.5:1;if(x.side==='p')p+=w;else if(x.side==='d')d+=w}return (p-d)/(p+d+1.5)};
 /* what a prosecutor may do with a file; what comes of it is in counsel.js */
-const CHARGE=[['charge','재판에 넘긴다‖bold'],['less','더 가벼운 죄로 넘긴다‖check'],['drop','재판에 넘기지 않는다‖rule']];
+const CHARGE=[['charge','재판에 넘긴다‖bold'],['less','더 가벼운 죄로 넘긴다‖check'],['defer','기소유예로 한 번 봐준다‖care'],['drop','재판에 넘기지 않는다‖rule']];
 /* how much of myself goes into it */
 const EFFORT=[['best','최선을 다한다‖goal',3,14,{stress:9,law:3}],['same','하던 대로 한다‖ease',2,0,{stress:4,law:1}],['lazy','적당히 한다',1,-17,{stress:-1}]];
 /* what a client brings, 만 원 of 2012: up front, and again when it is won */
@@ -157,7 +155,7 @@ cons:[
  ['결정을 하루 앞두고 집 앞에 찬성하는 사람들과 반대하는 사람들이 천막을 하나씩 쳤습니다. 양쪽 다 내 이름을 외칩니다.‖집 앞 시위에 어떻게 대처할까요?',['양쪽에 따뜻한 물을 보낸다‖care','따뜻한 물을 보냈더니 양쪽에서 보온병 두 개를 깨끗이 씻어 돌려줬습니다. 물을 보낸 일은 내 결정에 영향을 주지 않았습니다.',{heart:5,stress:-2}],['며칠 다른 곳에서 지낸다‖hide','호텔로 옮겨 조용한 방에서 결정문을 마지막으로 고쳤습니다. 방이 조용하니 집 앞에서 들은 구호가 더 또렷이 떠올랐습니다.',{law:5,stress:3}],['평소처럼 걸어서 출근한다‖rule','아침마다 평소와 같은 길로 걸어 출근했더니 마지막 날에는 양쪽 사람들이 길을 터 줬습니다.',{body:2,insight:3,stress:4}]],
  ['헌법재판소에서 연구관이 같은 문제를 다룬 외국 결정문 마흔 개를 정리해 왔습니다. 마흔 나라가 내린 결정이 제각각입니다.‖우리 결정을 내리기 전에 뭘 해 볼까요?',['우리 판례와 가장 다른 걸 읽는다‖check','우리와 가장 다른 결정을 내린 나라의 이유를 살펴보니 우리나라가 지금까지 이렇게 판단해 온 이유도 알 수 있었습니다.',{law:6,insight:4}],['연구관에게 의견을 묻는다‖ask','의견을 묻자 연구관이 “제 의견을 물어보신 분은 처음입니다”라고 했습니다. 마흔한 번째로 들은 연구관의 의견이 가장 좋았습니다.',{heart:5,insight:4}],['우리 헌법만 다시 읽는다‖rule','외국 결정문을 덮고 우리 헌법을 소리 내어 다 읽는 데 25분이 걸렸습니다. 헌법 11조에서 답을 찾았습니다.',{law:7}]]
 ]};
-const api={JOB,FILES,isFile,reform,WAGE,PAY,payOf,punish,FIRST,firstP,needYears,byT,items,truthOf,table,tilt,CHARGE,EFFORT,fee,pickFile,blank,DESK,hash,cap};
+const api={JOB,FILES,isFile,WAGE,PAY,payOf,punish,FIRST,firstP,needYears,byT,items,truthOf,table,tilt,CHARGE,EFFORT,fee,pickFile,blank,DESK,hash,cap};
 if(NODE){module.exports=api;return}
 root.VerdictWork=api;   // the screens are in work_play.js
 })(typeof window!=='undefined'?window:globalThis);

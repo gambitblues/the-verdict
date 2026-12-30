@@ -12,8 +12,8 @@ A.ok(knows.near>.75);A.ok(any.near<knows.near-.2);A.ok(curt.cold>.5);A.ok(kind.n
 {const all=[0,1,2,3].map(i=>({k:'k'+i,g:i>1})),r={};for(const k of kinds){let ok=0;for(let s=0;s<1500;s++)ok+=M.leans({all,shows:x=>x.g,kind:k,seed:'s'+s}).g;r[k]=ok/1500}console.log('leaned on the right record',r);A.ok(r.slow>r.sure+.3&&r.pal>r.rush+.25);for(const k of kinds)A.ok(r[k]>.3&&r[k]<.95)}
 /* clients: each temper about as often, one way of three opens each, all three ways are right for somebody, the innocent have nothing to open */
 const T=Object.keys(M.TEMPER),c={};for(let i=0;i<5000;i++){const t=M.temper(7,i);c[t]=(c[t]||0)+1}for(const t of T)A.ok(c[t]>820&&c[t]<1180,t+c[t]);A.equal(new Set(T.map(t=>M.TEMPER[t].fit)).size,3);
-for(const t of T)for(const how of [0,1,2])for(const right of [true,false]){A.equal(M.opens({t,how,hides:false,right}),0);const o=M.opens({t,how,hides:true,right});A.equal(o,how===1?right?M.TEMPER[t].fit===1?2:1:0:M.TEMPER[t].fit===how?2:0)}
+for(const t of T)for(const how of [0,1,2])for(const right of [true,false]){A.equal(M.opens({t,how,hides:false,right}),0);const o=M.opens({t,how,hides:true,right});A.equal(o,how===1?right?M.TEMPER[t].fit===1?2:1:0:M.TEMPER[t].fit===how?2:0);if(how!==1)A.equal(M.opens({t,how,hides:true,right,luck:.1}),0,'silence proves nothing')}
 /* words */
 const all=JSON.stringify([M.SAY,M.WAY,M.LEAN('x'),M.GIFT,M.COLD,M.END,M.TEMPER,M.TALK,M.REPLY,M.PLACE,M.SEND]);A.ok(!/undefined|아내|남편|오빠|누나|언니|확률|—|확인됐|나타났|에 대한|를 통해|로 인해/.test(all));for(const k of kinds){A.ok(M.SAY[k].length>=6);for(const w of M.WAY)A.ok(w[1][k])}
-for(const L of [M.WAY.map(w=>w[0]),M.TALK.map(w=>w[0])]){A.equal(new Set(L.map(x=>x.split('‖')[1])).size,3);for(const x of L)A.ok(x.split('‖')[0].length<=22)}for(const g of 'SATBCLF')for(const v of ['charge','less','drop','stop'])A.ok(M.END[M.endOf(g,v)],g+v);
+for(const L of [M.WAY.map(w=>w[0]),M.TALK.map(w=>w[0])]){A.equal(new Set(L.map(x=>x.split('‖')[1])).size,3);for(const x of L)A.ok(x.split('‖')[0].length<=22)}for(const g of 'SATBCLF')for(const v of ['charge','less','drop','stop','defer'])A.ok(M.END[M.endOf(g,v)],g+v);
 console.log('meet tests passed');

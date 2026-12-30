@@ -18,7 +18,7 @@ const KIND={sure:{eye:.45,likes:[6,-5,-7]},slow:{eye:.88,likes:[1,7,-5]},rush:{e
 const who=(seed,n,r,pal)=>{const L=Object.keys(DET).filter(k=>r>=DET[k][3]&&r<=DET[k][4]&&(k!=='sechan'||pal)),w=k=>k==='sechan'?.8:k==='bong'&&r>200?.5:1;let u=hash(seed,'det',n)*L.reduce((a,k)=>a+w(k),0);for(const k of L)if((u-=w(k))<0)return k;return L[0]};
 const START=50,step=(v,d)=>cap((v??START)+d,0,100),mood=v=>v>=66?'near':v<=32?'cold':'plain';
 /* after the case. g is the grade of counsel.js: they remember whether I stood by their work */
-const outcome=(kind,g,v)=>g==='S'||g==='A'?v==='drop'?{sure:-5,slow:3,rush:-2,green:2,pal:2}[kind]:6:g==='T'?-2:g==='L'?-3:g==='F'?v==='drop'||v==='stop'?-8:-2:g==='B'?-2:0;
+const outcome=(kind,g,v)=>g==='S'||g==='A'?v==='drop'||v==='defer'?{sure:-5,slow:3,rush:-2,green:2,pal:2}[kind]:6:g==='T'?-2:g==='L'?-3:g==='F'?v!=='charge'&&v!=='less'?-8:-2:g==='B'?-2:0;
 /* which record they leaned on: one that shows it as often as their eye is good, otherwise one that only seems to */
 const leans=({all,shows,kind,seed})=>{const good=all.filter(shows),bad=all.filter(x=>!shows(x)),L=hash(seed,'eye')<KIND[kind].eye?good.length?good:bad:bad.length?bad:good;return L[Math.floor(hash(seed,'ln')*L.length)]};
 /* the first word, by kind; the friend and the careful one do not say what they do not know */
@@ -41,7 +41,7 @@ const END={
  wrong:['형사가 한참 말이 없다가 물었습니다. “우리 둘 다 틀린 거네요?”','형사가 사건 번호를 수첩에 적었습니다. 틀린 사건만 적는 쪽이라고 했습니다.'],
  half:['형사가 결정문을 두 번 읽고 말했습니다. “반은 알겠는데 반은 모르겠네요.”','형사가 말했습니다. “그럼 우리가 반만 맞은 겁니까.”'],
  loose:['형사가 문을 세게 닫고 나갔습니다. 두 주 동안 그 형사는 사건을 가져오지 않았습니다.','형사가 말했습니다. “그 사람 또 할 겁니다. 그때 다시 오겠습니다.”']};
-const endOf=(g,v)=>{const off=v==='drop'||v==='stop';return g==='F'?off?'loose':'wrong':g==='C'?'half':off?'dropped':'SA'.includes(g)?'win':'lost'};
+const endOf=(g,v)=>{const off=v==='drop'||v==='stop'||v==='defer';return g==='F'?off?'loose':'wrong':g==='C'?'half':off?'dropped':'SA'.includes(g)?'win':'lost'};
 /* ================= clients ================= */
 /* temper: [how they sit down, how they are, the way that opens them: 0 comfort · 1 a record · 2 silence] */
 const TEMPER={
@@ -53,7 +53,8 @@ const TEMPER={
 const temper=(seed,n)=>Object.keys(TEMPER)[Math.floor(hash(seed,'tp',n)*5)];
 const TALK=[['괜찮다고 안심시킨다‖care'],['기록을 내밀며 묻는다‖check'],['말없이 기다린다‖ask']];
 /* 2 the whole of it · 1 there is something not said yet · 0 the same story again. hides: the story is not what happened. right: the record in hand shows it */
-const opens=({t,how,hides,right})=>{if(!hides)return 0;const fit=TEMPER[t].fit===how;return how===1?right?fit?2:1:0:fit?2:0},warm=(t,how)=>TEMPER[t].fit===how;
+/* luck: even the right way does not open everybody, so silence proves nothing */
+const opens=({t,how,hides,right,luck=1})=>{if(!hides)return 0;const fit=TEMPER[t].fit===how;return how===1?right?fit?2:1:0:fit&&luck>=.25?2:0},warm=(t,how)=>TEMPER[t].fit===how;
 const REPLY={
  full:[['괜찮다고 두 번 말하자 의뢰인이 참던 숨을 길게 내쉬었습니다. 그러고는 말했습니다.','“변호사는 의뢰인 말을 밖에 못 합니다.” 그 말을 듣고 의뢰인이 어깨를 내렸습니다.'],['의뢰인이 기록을 끝까지 읽고 종이를 뒤집어 놓았습니다. 물을 한 잔 달라고 했습니다.','의뢰인이 두 번째 줄에서 멈췄습니다. 더 읽지 않고 말을 꺼냈습니다.'],['오 분쯤 아무 말도 하지 않았습니다. 의뢰인이 먼저 입을 열었습니다.','화난 말이 다 떨어지자 의뢰인이 조용해졌습니다. 그다음에 나온 말은 달랐습니다.']],
  half:['의뢰인이 기록을 보고 말을 멈췄습니다. “그건… 다음에 말씀드리면 안 될까요?”','의뢰인의 대답이 반 박자 늦었습니다. 아직 말하지 않은 것이 있어 보입니다.'],
