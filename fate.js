@@ -4,6 +4,7 @@
  *   WIN  what comes after a fortune, by any road (a first prize, a firm sold): five chapters over seven years, and another life if one wants it
  * Read by what the household is worth (market.js net), not by where the money came from. Saved in S.turn.tn. Pure rules first (tests/fate.test.cjs). */
 (function(root){'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* [id, first year, last year, [who, what they are, face], title, what is said, even chance, times, months, how it went, how it did not] */
 const BIG=[
@@ -57,7 +58,7 @@ const WIN=[
    ['반년 동안 쉬면서 여행한다‖ease','배낭 하나로 열한 나라를 다녔습니다. 넉 달째에는 재판 기록이 그리워졌습니다. 다섯 달째에 비행기표를 샀습니다.',{stress:-32,body:5,insight:4,law:-3},{won:-14,f:'roam'}],
    ['국선변호사가 되어 변호만 한다‖goal','명함이 바뀌었습니다. 월급은 줄었지만 이제 사건을 돈으로 고를 일이 없습니다. 첫 의뢰인이 물었습니다. “변호사님은 왜 이런 일을 하세요?”',{heart:8,stress:-6},{go:'pub',f:'pub'}]]],
  ['두 해 뒤',f=>f.found?'재단에서 첫해에 도운 사람들이 모였습니다. 스물세 명입니다. 사회자가 갑자기 나에게 한마디 해 달라고 합니다.‖뭐라고 말할까요?':f.pub?'내가 변호한 사람이 무죄를 받았습니다. 법원 앞에서 그 사람이 귤 한 봉지를 건넵니다. 변호사비 대신이랍니다.‖귤을 받을까요?':f.roam?'여행에서 만난 사람이 한국에 왔습니다. 섬에서 배를 놓쳤을 때 재워 준 사람입니다. 우리 집을 한참 둘러봅니다.‖어디에 데려갈까요?':'점심시간에 새로 온 직원이 묻습니다. “돈이 그렇게 많으시다면서 왜 계속 나오세요?” 다들 숟가락을 멈춥니다.‖뭐라고 답할까요?',
-  [[f=>f.found?'이름을 한 명씩 부른다‖care':f.pub?'하나만 까서 나눠 먹는다‖care':f.roam?'엄마 분식집이 있던 골목에 간다‖care':'여기 밥이 맛있어서요‖ease',f=>f.found?'스물세 명의 이름을 외워 갔습니다. 열아홉 번째에서 막히자 그 사람이 스스로 이름을 말했습니다. 다들 박수를 쳤습니다.':f.pub?'법원 계단에 앉아 귤을 나눠 먹었습니다. 그 사람은 껍질을 주머니에 넣어 갔습니다. 쓰레기통이 바로 옆에 있었는데도요.':f.roam?'골목에서 떡볶이를 먹던 그 사람이 물었습니다. “이렇게 맛있는데 왜 그 섬까지 왔어요?”':'다들 웃었고 식당 아주머니가 반찬을 하나 더 줬습니다. 그날부터 직원들이 내 앞자리에 앉습니다.',{heart:7,stress:-10},{}],
+  [[f=>f.found?'이름을 한 명씩 부른다‖care':f.pub?'하나만 까서 나눠 먹는다‖care':f.roam?'엄마 분식집이 있던 골목에 간다‖care':'여기 밥이 맛있어서요‖ease',f=>f.found?'스물세 명의 이름을 외워 갔습니다. 열아홉 번째에서 막히자 그 사람이 스스로 이름을 말했습니다. 다들 박수를 쳤습니다.':f.pub?'법원 계단에 앉아 귤을 나눠 먹었습니다. 그 사람은 껍질을 주머니에 넣어 갔습니다. 쓰레기통이 바로 옆에 있었는데도요.':f.roam?'골목에서 떡\u2060볶이를 먹던 그 사람이 물었습니다. “이렇게 맛있는데 왜 그 섬까지 왔어요?”':'다들 웃었고 식당 아주머니가 반찬을 하나 더 줬습니다. 그날부터 직원들이 내 앞자리에 앉습니다.',{heart:7,stress:-10},{}],
    [f=>f.found?'짧게 고맙다고만 한다‖ease':f.pub?'받을 수 없다고 설명한다‖rule':f.roam?'우리 집에서 재워 준다‖goal':'일하는 게 좋아서요‖frank',f=>f.found?'“와 주셔서 고맙습니다.” 그 말이 전부였는데 맨 뒤에서 누가 울었습니다.':f.pub?'규정을 설명하자 그 사람이 고개를 끄덕이고 귤을 경비 아저씨에게 줬습니다. 아저씨가 나에게 하나를 줬습니다.':f.roam?'빌려준 이불을 갚는 데 두 해가 걸렸습니다. 그 사람은 침대를 두고 마루에서 잤습니다. 그게 편하답니다.':'말하고 나니 정말 그랬습니다. 직원이 자기는 아직 잘 모르겠다고 했습니다. 나도 그 나이에는 그랬습니다.',{insight:5,law:2,stress:-7},{}],
    [f=>f.found?'내가 돈을 번 얘기를 사실대로 한다‖frank':f.pub?'귤값을 내고 산다‖gain':f.roam?'제일 비싼 식당에 간다‖gain':'집에 있으면 심심해서요‖hide',f=>f.found?'운이 좋았다고 말했습니다. 여러분은 운이 나빴을 뿐이라고도 했습니다. 다음 날 신문에 그 말이 실렸습니다.':f.pub?'귤 한 봉지 값으로 오천 원을 냈습니다. 그 사람은 거스름돈 이천 원을 끝까지 돌려줬습니다.':f.roam?'그 사람은 포크를 네 개나 보고 웃었습니다. 나오는 길에 둘이 컵라면을 먹었습니다.':'그 말에 다들 웃었습니다. 저녁에 집에 가 보니 정말 심심했습니다.',{fame:5,heart:3,stress:-6},{}]]],
  ['그 돈은 어디로 갔을까',f=>`큰돈이 생긴 지 여섯 해가 지났습니다. ${f.kept?'통장에는 아직 그때보다 큰 숫자가 찍혀 있습니다.':'통장에 남은 돈은 그때의 절반도 안 됩니다.'} 책장을 정리하다가 그해에 쓴 수첩이 나왔습니다. 첫 장에 ‘변하지 말자’라고 적혀 있습니다.‖수첩을 어떻게 할까요?`,

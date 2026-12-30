@@ -2,6 +2,7 @@
  * v5.7.0 build with tests/fixtures/make-v5-fixture.mjs). Runs twice: plain JSON and Z1-compressed main save.
  * Checks: load → resume the trial in progress → verdict → reload → read the old record, while NPC IDs, relations,
  * family links, past news and the finished verdict stay unchanged, and the second player slot survives. */
+import {SHORT} from './lib/counts.mjs';
 import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import {courtUI} from './lib/court-ui.mjs';
@@ -48,7 +49,7 @@ try{
   for(const t of old.news.map(n=>n.title))assert.ok(now.news.includes(t),mode+': past news "'+t+'" lost');
   assert.ok(now.journal>=old.journal.length,mode+': career journal shrank');
   assert.ok(now.packs.includes('v6-new-30'),mode+': v6 case pack not installed into the old save');
-  assert.equal(now.pool,227,mode+': expected the 60 written and 167 short cases after migration');
+  assert.equal(now.pool,60+SHORT,mode+': expected the 60 written and the short cases after migration');
   // the finished verdict and its judgment are untouched
   const fin=await page.evaluate(id=>({v:S.cases[id].verdict,order:S.cases[id].trial4?.final?.judgment?.order,skill:S.cases[id].trial4?.final?.skill}),finished);
   assert.equal(fin.v,old.cases[finished].verdict,mode+': finished verdict changed');

@@ -5,6 +5,7 @@
  *  power to the next judge. Rules are pure (tests/finale.test.cjs). Saved in S.finale = {fixed, name, line, word, at}. */
 (root=>{
 'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const MIN=8;
 /* what the world calls this judge — from what was actually done, the most telling thing first */
 const LAWS=['law','solo','pub','corp'];

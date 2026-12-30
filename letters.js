@@ -4,6 +4,7 @@
  * it is asked a month early, gets only what the player has seen, never the judge's name, and what has once been read never changes.
  * Pure words first (tests/letters.test.cjs). Saved in S.turn.le and S.finale.book */
 (function(root){'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 /* {M} a day we had · {Y} its year · {O} an older one */
 const T1={
@@ -37,7 +38,7 @@ const HEAD=['스물여섯 이전','첫 법정','사람들','흔들린 날들','�
 const CLASS=[['shake',/징계|의혹|빚|헤어진|이별|이혼|도장을 찍은|아픈|아팠|병실|쓰러|법원에 간|비밀/],['folk',/./]];
 function book(x){const L=x.lines||[],of=k=>L.filter(l=>(CLASS.find(c=>c[1].test(l[1]))[0])===k),f=of('folk'),s=of('shake'),q=(l,n)=>l.slice(0,n).map(([y,t],k,a)=>{t=t.replace(/\.$/,'').replace(/: /,', ');return k?`${a[k-1][0]===y?'같은 해':`${y}년`}에는 ‘${t}’.`:`${y}년 수첩에 ‘${t}’${josa(t,'이라고/라고')} 적혀 있다.`}).join(' '),mid=Math.floor(f.length/2);
  return [
-  [HEAD[0],`분식집 위층에서 자랐다. 아빠는 택시를 몰았고 엄마는 순대를 썰었다. 방청석에서 본 재판은 누구 말도 제대로 듣지 않고 4분 만에 끝났다. 내가 판사가 되면 끝까지 듣겠다고 다짐했다.${x.late?' 남들보다 오래 걸렸다. 떨어진 날마다 엄마는 떡볶이를 맵게 했다.':' 시험에 붙던 날 엄마는 가게 문을 닫았다.'}`],
+  [HEAD[0],`분식집 위층에서 자랐다. 아빠는 택시를 몰았고 엄마는 가게를 지켰다. 방청석에서 본 재판은 누구 말도 제대로 듣지 않고 4분 만에 끝났다. 내가 판사가 되면 끝까지 듣겠다고 다짐했다.${x.late?' 남들보다 오래 걸렸다. 떨어진 날마다 엄마는 내 몫의 떡볶이를 더 챙겼다.':' 시험에 붙던 날 엄마는 가게 문을 닫았다.'}`],
   [x.never?'첫 명함':HEAD[1],`${x.never==='pros'?'처음으로 결정을 내리고 생각보다 작은 도장을 찍었다. 화장실에 가서 한동안 물을 틀어 놓고 서 있었다.':x.never?'첫 의뢰인에게 건넨 명함은 생각보다 얇았다. 의뢰인이 돌아간 뒤 화장실에 가서 한동안 물을 틀어 놓고 서 있었다.':'첫 선고를 할 때 입은 법복은 생각보다 무거웠다. 선고를 마치고 화장실에 가서 한동안 물을 틀어 놓고 서 있었다.'}${f.length?` ${q(f,2)}`:''} 그렇게 ${x.years}년 동안 ${x.never||x.all>x.n?`사건 ${x.all??x.n}건을 맡았다`:`${x.n}번을 선고했다`}. 이름은 다 기억하지 못해도 얼굴은 기억한다.`],
   [HEAD[2],`${f.length>2?`${q(f.slice(mid),3)} 적어 둔 날은 이것보다 많다.`:'혼자인 날이 많았다. 밥도 혼자 먹었고 퇴근도 혼자 했다. 그래도 아침이면 책상에 커피가 놓여 있었다. 누가 두고 갔는지는 끝내 묻지 않았다.'}${x.people?.length?` ${x.people.slice(0,3).join(', ')}. 이 사람들이 없었다면 이 책을 쓰지 못했을 것이다.`:''}`],
   [HEAD[3],s.length?`${q(s,3)} 남의 인생을 바꿀 결정은 내리면서 정작 내 일은 결정하지 못할 때가 많았다. 그럴 때는 사건 기록을 덮고 저수지까지 걸었다.`:'큰 실수를 한 적은 없지만 실수할 뻔한 적은 셀 수 없이 많다. 선고 전날 밤이면 부엌에 서서 식은 밥으로 저녁을 때웠다.'],

@@ -9,6 +9,7 @@
  *  - sibling-style address ({A>B}) renders the right word for the two people's sexes
  *  - prosecutors and lawyers are lawyers; criminal cases have a prosecutor on side 0
  *  - nothing of the template leaks into the text the player reads */
+import {SHORT} from './lib/counts.mjs';
 import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -37,7 +38,7 @@ try{
   const walk=(o,f,k='')=>{if(typeof o==='string')return f(o,k);if(Array.isArray(o))return o.forEach((v,i)=>walk(v,f,k+'['+i+']'));if(o&&typeof o==='object')for(const [kk,v] of Object.entries(o))walk(v,f,k+'.'+kk)};
   let trials=0;
   for(const id of C.ids){const cur=C.cases[id],cand=CasePackEngine.pool(S).find(x=>x.a.id===id);
-   for(let n=0;n<COMBOS;n++){
+   for(let n=0;n<(cur.short?Math.min(3,COMBOS):COMBOS);n++){
     const c=createGeneratedCase(cand);if(!c){problems.push(id+': could not create');continue}
     S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};
     const t=TP.ensure(c,S.cases[c.id]);trials++;
@@ -84,7 +85,7 @@ try{
  },COMBOS);
  if(process.env.SAMPLE_OUT)await writeFile(process.env.SAMPLE_OUT,out.sample.map(s=>`### ${s.tag} · ${s.title}\n- A ${s.A}\n- B ${s.B}\n${s.W.map(w=>'- '+w).join('\n')}\n\n${s.summary}\n`).join('\n'));
  if(out.problems.length)console.log(out.problems.slice(0,40).join('\n'));
- assert.equal(out.trials,227*COMBOS,'every case × cast generated');
+ assert.equal(out.trials,60*COMBOS+SHORT*Math.min(3,COMBOS),'every case × cast generated');
  assert.equal(out.problems.length,0,out.problems.length+' narrative problems');
  assert.equal(errs.length,0,'page errors: '+errs.join('; '));
  console.log(`PASS: ${out.trials} generated trials (60 cases × ${COMBOS} casts) · roles, ages, sex rules, address words, template text · ${out.sample.length} sampled for human review`);

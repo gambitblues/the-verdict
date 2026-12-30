@@ -4,9 +4,10 @@
  *  FAIL   the evenings when a thing is missed
  * 만 원 of the year itself. Pure rules first (tests/gear.test.cjs). Saved in S.turn.gd */
 (function(root){'use strict';
+const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const hash=(...a)=>{let h=2166136261;for(const c of a.join(':'))h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296};
 const HOUSE=[['빠듯한 집','분식집에 손님이 적어요. 집에서 용돈보다 반찬을 더 자주 보내 줘요',3],['그럭저럭 사는 집','분식집 손님이 적을 땐 택시 수입으로, 택시 손님이 적을 땐 분식집 수입으로 생활해요',11],['줄 서는 분식집','방송에 한 번 나온 뒤로 줄이 안 줄어요',30]];
-const homeOf=seed=>{const u=hash(seed,'home');return u<.4?0:u<.83?1:2};
+const homeOf=seed=>{if(root?.VerdictBirth?.state?.())return root.VerdictBirth.tier();const u=hash(seed,'home');return u<.4?0:u<.83?1:2};
 /* what comes this half year; now and then something more */
 const allow=(seed,t)=>{const h=homeOf(seed),u=hash(seed,'al',t);return {h,n:HOUSE[h][2]+(u<.16?[10,20,50][h]:0),more:u<.16}};
 /* id: [name, ability (stress = it rests one), what it does, picture, first year, [second-hand, new, best] as [만 원, share]] */

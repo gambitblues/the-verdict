@@ -1,5 +1,6 @@
 /* v14.1 the light trial, the way a player meets it — and every case in the game played through it.
  * Run: node tests/quick-trial.mjs   (SHOT=dir W=390 H=844) */
+import {SHORT} from './lib/counts.mjs';
 import {chromium} from 'playwright';import http from 'node:http';import {readFile} from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';
 const base=process.cwd(),O=process.env.SHOT||'',mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'};
 const srv=http.createServer(async(q,r)=>{const f=path.join(base,decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end()}});await new Promise(o=>srv.listen(0,'127.0.0.1',o));
@@ -66,5 +67,5 @@ try{const [w,...parts]=await Promise.all([walk(),...[0,1,2].map(k=>sweep(k,3))])
  console.log(`  ${sum('cases')} cases · ${(sum('taps')/sum('cases')).toFixed(1)} taps · ${Math.round(sum('chars')/sum('cases'))} letters each · picks ${JSON.stringify(mix('kinds'))} · random judge ${JSON.stringify(mix('grades'))}`);
  console.log('  believed: reader '+JSON.stringify(wise.reduce((o,x)=>{for(const [a,v] of Object.entries(x.stat.why||{}))o[a]=(o[a]||0)+v;return o},{}))+' · guesser '+JSON.stringify(parts.reduce((o,x)=>{for(const [a,v] of Object.entries(x.stat.why||{}))o[a]=(o[a]||0)+v;return o},{})));
  assert.deepEqual(wise.flatMap(x=>x.bad),[]);/* 240 trials: the share of wrong verdicts moves by three or four points from run to run, so it is held to a ratio, and the share of right ones to a wide margin */assert.ok(gw.right>=gr.right+.3&&gw.wrong<=gr.wrong*2/3,'reading the record beats guessing');
- assert.deepEqual(bad,[],bad.slice(0,8).join('\n'));assert.equal(sum('long'),0);assert.equal(sum('cases'),271,'every case there is, in one kind of trial');assert.deepEqual(errs,[]);console.log(`PASS: the light trial (${w} taps from the first card to the truth), every case plays to a verdict`)
+ assert.deepEqual(bad,[],bad.slice(0,8).join('\n'));assert.equal(sum('long'),0);assert.equal(sum('cases'),104+SHORT,'every case there is, in one kind of trial');assert.deepEqual(errs,[]);console.log(`PASS: the light trial (${w} taps from the first card to the truth), every case plays to a verdict`)
 }catch(e){console.error(String(e.message).slice(0,2500),errs.slice(0,3));process.exitCode=1}finally{await b.close();srv.close()}

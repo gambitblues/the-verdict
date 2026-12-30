@@ -14,7 +14,7 @@ const LOOK={judge:['court','법원'],pros:['pros','검찰'],law:['firm',''],solo
 function face([m,job,r,firm,area,field,co],name,firmName){const [look,mark]=LOOK[job]||LOOK.law,c=COURT[area]||COURT.seoul,h=HIGH[area]||HIGH.seoul,fam=String(name||'').trim();let org='',title='',unit='';
  if(job==='judge'){org=r>=4?'대법원':r===2?`${h}고등법원`:`${c}지방법원`;title=['판사','부장판사','판사','법원장','대법관','대법원장'][r]||'판사'}
  else if(job==='pros'){org=r>=4?'대검찰청':`${c}지방검찰청`;title=['검사','부장검사','차장검사','검사장','검찰총장'][r]||'검사'}
- else if(job==='law'){org=firmName||'대형 로펌';title=['변호사','파트너 변호사','대표변호사'][r]||'변호사';unit=field}
+ else if(job==='law'){org=firmName||'대형 로펌';title=['변호사','시니어 변호사','파트너 변호사','지분 파트너 변호사','대표변호사'][r]||'변호사';unit=field}
  else if(job==='solo'){org=r===3?'대한변호사협회':r===2?`${fam} 합동법률사무소`:`${fam} 법률사무소`;title=['변호사','변호사','대표변호사','협회장'][r]||'변호사';unit=r===3?'':field}
  else if(job==='pub'){org=r?'공익법률센터':`${c}지방법원`;title=r?'센터장 · 변호사':'국선전담변호사'}
  else if(job==='corp'){org=co?`${co} 법무실`:'사내 법무실';title=['사내변호사','법무팀장','법무실장','최고법률책임자'][r]||'사내변호사';unit=field}

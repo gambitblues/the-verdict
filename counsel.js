@@ -68,7 +68,17 @@ const ASKED={low:'판\u2060사가 준 벌은 내가 요청한 것보다 무거�
 /* a part of it admitted, or a part of the claim given up. p: the one who asked · x: an application, where nothing is paid */
 const PART={p:{ok:['법원은 서류로 확인되는 만큼만 인정했습니다. 의뢰인이 숫자를 두 번 세더니 말했습니다. “이만큼이면 됐어요.”','판\u2060사가 확실한 부분만 받아들였습니다. 의뢰인은 나머지를 포기하겠다고 직접 서명했습니다.'],no:['확실하다고 여긴 부분까지 인정받지 못했습니다. 의뢰인이 “처음부터 다 달라고 할걸” 하고 말했습니다.','줄여서 청구했는데도 증거가 모자란다는 말을 들었습니다. 의뢰인이 서류 봉투를 거꾸로 들고 나갔습니다.']},x:{ok:['법원이 조건을 두 가지 달아 결정했습니다. 양쪽 다 바라던 것의 절반쯤을 얻었습니다.'],no:['조건을 붙이자는 말은 받아들여지지 않았습니다. 법원은 상대편 말대로 결정했습니다.']},ok:['법원은 우리가 인정한 부분만 책임을 물었습니다. 의뢰인이 판결문을 접어 안주머니에 넣었습니다. “그건 제가 한 거니까요.”','판\u2060사가 우리 말대로 둘로 나눠 판단했습니다. 의뢰인은 고개를 끄덕이고 먼저 악수를 청했습니다.'],no:['일부만 인정하겠다고 했지만 법원은 나머지도 믿어 주지 않았습니다. 의뢰인이 “다 인정한 셈이 됐네요” 하고 말했습니다.','판\u2060사는 어디까지가 맞는 말인지 알 수 없다고 했습니다. 나눠서 다툰 것이 오히려 불리했습니다.']};
 const GOAL={x:{p:[['win','신청을 받아들이게 한다‖bold'],['part','조건이 붙어도 받아들이게 한다‖check'],['deal','서로 양보해 합의한다‖ease']],d:[['win','신청을 막는다‖bold'],['part','조건을 붙이자고 한다‖check'],['deal','서로 양보해 합의한다‖ease']]},d:{crim:[['win','하지 않았다고 끝까지 다툰다‖bold'],['part','한 부분만 인정하고 나머지를 다툰다‖check'],['deal','인정하고 벌을 줄여 달라고 한다‖frank']],civil:[['win','청구를 모두 막는다‖bold'],['part','일부만 책임지겠다고 한다‖check'],['deal','서로 양보해 합의한다‖ease']]},p:{civil:[['win','청구한 것을 모두 받는다‖bold'],['part','확실한 것만 받는다‖check'],['deal','서로 양보해 합의한다‖ease']]}};
+/* ---- cases the whole country knows (shorts/i.js, ids fam-): what people say of whoever sits in which chair (planner: "변호를 포기할수도 그렇지만 대중들의 찬사를 받던지, 검사는 소임을다해 형량을 높일수도있고"). Nobody out there knows the truth */
+const known=id=>/^fam-/.test(id||'');
+const CROWD={
+ take:['이 사건을 맡았다는 기사가 나가자 전화가 마흔 통 왔습니다. 서른여덟 통은 왜 그런 사람을 변호하느냐는 전화였습니다.','사무실 문에 누가 종이를 붙이고 갔습니다. ‘그 돈이 좋습니까.’','엄마 가게에 온 손님이 뉴스를 보다가 물었답니다. “저 변호사, 이 집 애 아니에요?”'],
+ quit:['‘변호인 사임’이라는 자막이 하루 종일 나왔습니다. 잘했다는 댓글이 이천 개 달렸습니다. 의뢰인에게서는 전화가 한 번 왔습니다.','길에서 처음 보는 사람이 손을 잡았습니다. “잘하셨어요.” 의뢰인에게는 이틀 뒤 국선변호사가 배정됐습니다.'],
+ left:['의뢰인이 서류를 도로 받아 가방에 넣었습니다. “그럴 줄 알았어요.” 그 말을 하고 웃었습니다.','받은 돈을 돌려주고 서류를 상자에 담았습니다. 상자는 다음 변호사에게 갔습니다.'],
+ saved:['몇 달 뒤 신문이 1면에 짧은 사과문을 실었습니다. 끝까지 그 사람 옆에 있던 변호사로 내 이름이 같이 나왔습니다.','종이를 붙였던 문에 이번에는 귤이 한 봉지 걸려 있었습니다.'],
+ freed:['법원 앞에 사람들이 모였습니다. 뒷문으로 나왔습니다. 다음 날 아침 뉴스에 내 얼굴이 먼저 나왔습니다.','아이 학교 앞에서 누가 수군거렸다고 합니다. 법정에서 한 말은 모두 법대로였습니다.'],
+ hard:['내가 요청한 벌이 그날 저녁 뉴스의 첫 줄이었습니다. 신고한 쪽이 법정 밖에서 처음으로 앉아서 물을 마셨습니다.','시장 사람들이 검사 이름을 외웠다고 엄마가 전했습니다.'],
+ missed:['사람들은 증거가 아니라 내 이름을 기억했습니다. 사무실 전화선을 사흘 동안 뽑아 뒀습니다.','‘놓친 검사’라는 말이 기사 제목에 붙었습니다. 기사는 끝까지 읽었습니다.']};
 const pick=(L,...k)=>L[Math.floor(hash(...k)*L.length)];
-const api={shows,val,sum,told,charge,chance,lied,owns,move,CIRC,circ,months,usual,scale,asks,words,given,against,said,after,MOVE,LOST,STOP,DEFER,minor,THIN,ASKED,PART,GOAL,pick,jo};
+const api={shows,val,sum,told,charge,chance,lied,owns,move,CIRC,circ,months,usual,scale,asks,words,given,against,said,after,MOVE,LOST,STOP,DEFER,minor,THIN,ASKED,PART,GOAL,known,CROWD,pick,jo};
 if(NODE)module.exports=api;else root.VerdictCounsel=api;
 })(typeof window!=='undefined'?window:globalThis);

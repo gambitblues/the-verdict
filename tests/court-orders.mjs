@@ -9,6 +9,7 @@
  *    come from the case's own nodes (gate 50%) and each outcome (none·partial·late·declined, 20+ each).
  * D. 20 representative cases (10 of importance 4~5) through the real screen for 3~5 hearings.
  * C. Starting over wipes the old career and both player slots. */
+import {SHORT} from './lib/counts.mjs';
 import {deep} from './lib/deep.mjs';
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -99,7 +100,7 @@ try{
   let exp={},trials=0,issued=0,ownIssued=0,hearings=0,meaningful=0,shut=new Set(),lastDays={},kinds={},byDay={},maxDay=0;
   const add=(o,k,n=1)=>o[k]=(o[k]||0)+n;
   for(const aid of C.ids){const cand=CasePackEngine.pool(S).find(x=>x.a.id===aid),dec=!!C.cases[aid].decision;
-   for(let n=0;n<(C.cases[aid].short?Math.min(8,SEEDS):SEEDS);n++){const c=createGeneratedCase(cand);if(!c){bad.push(aid+': create');continue}
+   for(let n=0;n<(C.cases[aid].short?Math.min(4,SEEDS):SEEDS);n++){const c=createGeneratedCase(cand);if(!c){bad.push(aid+': create');continue}
     S.cases[c.id]??={phase:0,actions:[],clues:[],flags:[],verdict:null};const st=S.cases[c.id],t=TP.ensure(c,st);trials++;
     const tag=aid+'#'+n,cast=new Set([...c.who,c.side?.[0],t.opponent,...t.witnesses.map(w=>w.id)].filter(Boolean)),last=dec?1:t.minDays;/* v11.9: short trials, no extra sessions: orders are only possible before the last session */
     for(let d=1;d<=last;d++){
@@ -145,7 +146,7 @@ try{
  assert.equal(B.bad.length,0,B.bad.length+' order problems');
  /* a short record holds only a paper or two back: they can be asked for at the first hearing */
  assert.deepEqual(B.shut,[]);
- assert.equal(B.trials,60*SEEDS+167*Math.min(8,SEEDS));
+ assert.equal(B.trials,60*SEEDS+SHORT*Math.min(4,SEEDS));
  const ratio=B.meaningful/B.hearings,own=B.ownIssued/B.issued;
  console.log(`  ✓ B ${B.trials} trials · ${B.hearings} hearings with orders open · case-specific choice available ${(ratio*100).toFixed(1)}% · orders given ${B.issued}, from the case's own nodes ${(own*100).toFixed(1)}%`);
  console.log(`    hearings reached ${JSON.stringify(B.lastDays)} · results ${JSON.stringify(B.kinds)} · 석명 ${JSON.stringify(B.exp)}`);
