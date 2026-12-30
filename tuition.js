@@ -2,7 +2,7 @@
  *  feeOf   the bill of a term: a national or city university asks for a little more than half of a private one; it rises 5% a year until 2009 and stands still after that. The game's guess, not a real table
  *  prize   the scholarship of last term's marks is taken off the next bill; at a law school a poor family pays half
  *  WAYS    parents (what they cannot pay they borrow, home_debt.js: it shows in their health, and there is an end to what a family can borrow) · a student loan (nine years, from the first pay) · my own money
- * Asked every March; in September it goes the same way again if it can. Saved in S.turn.f: tu {t paid, w way} · sl the loan so far · sch the scholarship of last term. */
+ * Asked every March; in September it goes the same way again if it can. Saved in S.turn.f: tu {t paid, w way} · sl the loan so far · prize the scholarship of last term (f.sch is the number of the school, high.js). */
 (root=>{
 'use strict';
 const NODE=typeof module!=='undefined'&&module.exports;
@@ -24,18 +24,18 @@ const phase=()=>PR().phase(q().t,T().f),law=()=>phase()==='school',home=()=>root
 const school=()=>{const f=T().f;return law()?RN().UNI[RN().lawSchool(f,f.sat||7,S.judgeAvatar?.gender==='feminine')]?.[0]:RN().UNI[RN().schoolOf(f)]?.[0]};
 /* the bill the story of that spring already speaks of (prologue.js fee) is settled there */
 const told=()=>!law()&&q().t===2+PR().sh(T().f);
-const bill=()=>{const f=T().f,full=feeOf(school(),year(),law()),n=cut(full,f.sch,law(),home());return {full,n,add:borrow(n,home(),law())}};
+const bill=()=>{const f=T().f,full=feeOf(school(),year(),law()),n=cut(full,f.prize,law(),home());return {full,n,add:borrow(n,home(),law())}};
 const room=()=>{const h=T().hm;return HD().room(h?.debt||0,home(),T().f.re)};
 const can={home:b=>b.add<=room(),loan:()=>true,own:b=>(T().won||0)>=b.n};
 const LOW={home:b=>`${won(b.n)}을 부모님이 냈어요`,loan:b=>`${won(b.n)}을 학자금 대출로 냈어요`,own:b=>`${won(b.n)}을 모은 돈으로 냈어요`};
-function pay(w,b){const t=T(),f=t.f;f.sl??=0;if(w==='home'){const h=root.VerdictMates.state();h.debt=(h.debt||0)+b.add}else if(w==='loan')f.sl+=b.n;else if(w==='own')t.won-=b.n;f.tu={t:q().t,w};f.sch=0;save()}
+function pay(w,b){const t=T(),f=t.f;f.sl??=0;if(w==='home'){const h=root.VerdictMates.state();h.debt=(h.debt||0)+b.add}else if(w==='loan')f.sl+=b.n;else if(w==='own')t.won-=b.n;f.tu={t:q().t,w};f.prize=0;save()}
 /* true when the bill has to be looked at now */
 function due(){const p=q();if(!p||p.hs||S.ended||!['univ','school'].includes(phase()))return false;const f=T().f;if(f.tu?.t===p.t)return false;const b=bill(),w=f.tu?.w;
- if(told()){f.sl??=0;f.tu={t:p.t,w:w||'home'};f.sch=0;save();return false}
- if(b.n<=0){f.sl??=0;f.tu={t:p.t,w:w||'home'};f.sch=0;save();toast('이번 학기 등록금은 장학금으로 다 냈어요');return false}
+ if(told()){f.sl??=0;f.tu={t:p.t,w:w||'home'};f.prize=0;save();return false}
+ if(b.n<=0){f.sl??=0;f.tu={t:p.t,w:w||'home'};f.prize=0;save();toast('이번 학기 등록금은 장학금으로 다 냈어요');return false}
  if(p.t%2&&w&&can[w](b)){pay(w,b);toast('등록금 '+LOW[w](b));return false}return true}
 function open(){const b=bill(),f=T().f,t=q().t-(law()?0:PR().sh(f)),L=law()?SEE.law:t%2&&f.tu?SEE.again:SEE.univ,k=law()?(f.lawN=f.lawN||0):Math.floor(t/2),off=b.full-b.n,noHome=!can.home(b);
- const o=[['home','부모님께 부탁드린다‖care',noHome?'집에서 더는 못 빌려요':b.add?`집이 ${won(b.add)}을 빌려요`:'두 분이 내 주세요',noHome?'부모님이 빌릴 수 있는 돈을 다 빌렸어요.':''],['loan','학자금 대출을 받는다‖goal',`취직하면 달마다 ${monthly((f.sl||0)+b.n)}만 원씩 ${YEARS}년`,''],['own','모은 돈으로 낸다‖bold',`모은 돈 ${won(T().won||0)}`,can.own(b)?'':'모은 돈이 모자라요.']];
+ const o=[['home','부모님께 부탁드린다‖care',noHome?'집에서 더는 못 빌려요':b.add?`집이 ${won(b.add)}을 빌려요`:root.VerdictParents?.dadHere?.()===false?'엄마가 내 주세요':'두 분이 내 주세요',noHome?'부모님이 빌릴 수 있는 돈을 다 빌렸어요.':''],['loan','학자금 대출을 받는다‖goal',`취직하면 달마다 ${monthly((f.sl||0)+b.n)}만 원씩 ${YEARS}년`,''],['own','모은 돈으로 낸다‖bold',`모은 돈 ${won(T().won||0)}`,can.own(b)?'':'모은 돈이 모자라요.']];
  modal('등록금 고지서',`<i data-juice="order" hidden></i><p class="fi-lead">${L[Math.min(L.length-1,k)]}</p><div class="tu-bill"><div><span>${school()||''} ${law()?'로스쿨':'법학과'}</span><b>${won(b.full)}</b></div>${off?`<div class="off"><span>장학금</span><b>−${won(off)}</b></div>`:''}<div class="sum"><span>낼 돈</span><b>${won(b.n)}</b></div></div><p class="qk-q">이번 등록금을 어떻게 낼까요?</p><div class="qk-opts">${o.map(([w,l,d,no],i)=>`<button class="qk-opt" style="--i:${i}" data-action="tuPay" data-k="${w}" ${no?`disabled data-why="${no}"`:''}><span><span>${l}</span><b>${d}</b></span></button>`).join('')}</div>`,'<span hidden></span>')}
 const FX={home:{stress:3},loan:{stress:4},own:{heart:1,stress:-2}};
 function choose(w){const p=q(),b=p&&bill();if(!b||T().f.tu?.t===p.t||!can[w]?.(b))return;if(law())T().f.lawN=(T().f.lawN||0)+1;pay(w,b);root.VerdictMonth.change(T().st,{...FX[w]},.5);save();toast('등록금 '+LOW[w](b));root.VerdictMonth.openReg()}

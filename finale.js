@@ -37,7 +37,7 @@ const NAMES=[
 ];
 const nameFor=x=>{const [id,name,line]=NAMES.find(v=>v[3](x));return {id,name,line}};
 const WORDS=['한 번 더 물어볼걸.','판결문보다 법정에서 만난 사람들의 얼굴이 더 오래 기억에 남는다.','억울하다는 말을 흘려듣지 마세요.','모르겠으면 모르겠다고 썼어야 했다.','그래도 끝까지 들었다.','사람들이 피해를 본 뒤에야 법이 바뀌곤 했다.','내가 잘못 판결한 사건은 그때 재판받은 사람들의 이름까지 다 기억한다.','집에 가서 자고 싶다. 40년째 그랬다.'];
-const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/틀린 적/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
+const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/잘못 판결/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
 /* a wrong verdict that can still be put right: someone paying for what they did not do, or not believed */
 const canMend=f=>f?.tone==='bad'&&/하지 않은 일|사실대로/.test(f.text);
 const mended=t=>/책임을 떠안/.test(t)?['냈던 돈을 돌려받았어요','제 말이 맞았다고 인정한 이 문서를 받으려고 여태 버텼습니다.']:/사실대로/.test(t)?['다시 열린 재판에서 이겼어요','오래 걸렸네요. 이제야 제가 거짓말을 하지 않았다는 게 밝혀졌어요.']:['재심에서 누명을 벗었어요','이제 제 이름을 검색해도 괜찮겠네요.'];
