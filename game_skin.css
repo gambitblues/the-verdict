@@ -844,3 +844,9 @@ button[aria-pressed=true] .way{color:#ffe3a3}
 .wk-bench{display:grid;gap:6px;margin:10px 0}.wk-bench div{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:#1c2a44;color:#fff8e8}.wk-bench img{width:40px;height:40px;border-radius:10px;object-fit:cover}.wk-bench p{margin:0;font-size:13px;line-height:1.4}.wk-bench small{font-size:12px;color:#d6c9a8;margin-right:6px}.wk-bench b{margin-right:6px}
 .qk-room{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:13px;line-height:1.4;color:#4a3d28}
 #modal-root .seat-bars b,#modal-root .wk-bench b{color:#fff8e8}#modal-root .seat-bars small{color:#e9dcbc}#modal-root .wk-bench p{color:#fff8e8}#modal-root .wk-bench small{color:#d6c9a8}
+/* v19 one long story to a life (saga.js) */
+.sg-act{display:grid;gap:6px;justify-items:center;text-align:center;padding:30px 16px;margin:0 0 14px;border-radius:16px;background:linear-gradient(160deg,#1c2a44,#0f1828);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}#modal-root .sg-act small{color:#e3bd6c;font-size:14px;letter-spacing:.08em}#modal-root .sg-act b{color:#fff8e8;font-size:27px;line-height:1.25;letter-spacing:-.02em}#modal-root .sg-act span{color:#d6c9a8;font-size:13.5px}
+.sg-was{margin:0 0 12px;padding-left:20px;display:grid;gap:4px;font-size:15px;line-height:1.5}.sg-ask{margin:0;font-size:17px;font-weight:700;line-height:1.5;text-align:center}
+.sg-hook{margin:12px 0 0;padding:10px 12px;border-left:3px solid #b8322a;background:#f3e8cd;border-radius:0 10px 10px 0;font-size:15px;line-height:1.5;color:#3a2f1c}
+.mo-news.hook small{color:#ffd98a}
+.sg-so{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#ece3cd;font-size:14px;line-height:1.5;color:#3a2f1c}.sg-so small{margin-right:8px;font-size:12.5px;font-weight:700;color:#8a2c22}
