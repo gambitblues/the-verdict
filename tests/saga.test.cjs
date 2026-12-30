@@ -1,0 +1,25 @@
+/* v19 one long story to a life: every story opens, grows, turns over and ends; it can be told in any of the three rooms; what was chosen long ago is remembered; every end is reached by somebody and none by nearly everybody.
+ * Run: node tests/saga.test.cjs */
+const A=require('node:assert/strict'),fs=require('fs'),X=require('../saga.js');global.window=global;for(const k of X.NEW)if(fs.existsSync(`saga_${k}.js`))require(`../saga_${k}.js`);const D=window.VerdictSagaData,KIND=new Set('goal ask hide care rule check bold gain ease frank'.split(' ')),ST=require('../story.js');
+const BAD=/undefined|NaN|\{|\}|(?<![가-힣])아내(?![요었려기])|남편|오빠|(?<![가-힣])누나|언니|며느리|사위(?!원)|그녀|엄마|아빠|확률|—|확인됐|나타났|에 대한|를 통해|을 통해|판사님|검사님|변호사님|분식집|떡볶이|[a-zA-Z]{3,}|[\u4e00-\u9fff\u3040-\u30ff\u0400-\u04ff]/,own=/분식집|떡볶이|택시/;
+A.deepEqual(Object.keys(D).sort(),[...X.NEW].sort());const names=new Set();
+const lint=(w,x)=>{const m=String(x).match(BAD);A.ok(!m,w+' “'+(m&&String(x).slice(Math.max(0,m.index-14),m.index+14))+'”')};
+for(const k of X.NEW){const d=D[k],B=d.B;A.ok(d.title&&d.title.length<=14&&d.ask.length<=44,k);A.equal(B.filter(b=>b.act===0).length,4,k);A.ok(B.length>=33,k+B.length);const main=B.filter(b=>b.act);for(let i=1;i<main.length;i++)A.ok(main[i].at>main[i-1].at,k+main[i].id);A.deepEqual(new Set(main.map(b=>b.act)),new Set([1,2,3,4]),k);
+ for(const c of Object.values(d.cast)){lint(k,c[0]+c[1]);A.ok(!names.has(c[0]),'twice '+c[0]);names.add(c[0])}
+ const ids=new Set(),sets=new Set(B.flatMap(b=>[b.a,...Object.values(b.by||{}).map(x=>x.a),...(b.alt||[]).map(x=>x.a)].filter(Boolean).flat().flatMap(c=>c[4]?[].concat(c[4]):[]))),cond=c=>{if(c==='else')return;const m=/^!?flag:(.+)$/.exec(c);if(m)A.ok(sets.has(m[1]),k+' nobody sets '+m[1]);else A.match(c,/^(truth|bond|dark)(>=|<=)-?\d+$/,k)};
+ let by=0,alt=0;for(const b of B){A.ok(!ids.has(b.id),b.id);ids.add(b.id);A.ok(b.title.length<=14,b.title);lint(b.id,b.title+b.who[0]+b.who[1]+b.hook);A.ok(b.hook.length>=8&&b.hook.length<=44,b.id+' hook '+b.hook.length);A.ok(b.who[2]==null||d.cast[b.who[2]],b.id+' '+b.who[2]);
+  const T=[[b.t,b.a],...Object.values(b.by||{}).map(x=>[x.t,x.a]),...(b.alt||[]).map(x=>[x.t,x.a])];for(const [t,a] of T){if(t){lint(b.id,t);A.match(t,/‖.+\?$/,b.id+' asks: '+t.slice(-30));A.ok(t.length<=265,b.id+' '+t.length)}if(a){A.equal(a.length,3,b.id);A.equal(new Set(a.map(c=>c[0].split('‖')[1])).size,3,b.id+' kinds');for(const c of a){A.ok(KIND.has(c[0].split('‖')[1]),b.id+c[0]);A.ok(c[0].split('‖')[0].length<=24,c[0]);lint(b.id,c[0].split('‖')[0]+' '+c[1]);A.ok(c[1].length<=215,b.id+c[1].length);for(const q in c[2])A.ok(['law','insight','heart','body','fame','stress'].includes(q)&&Math.abs(c[2][q])<=10,b.id+q)}}}
+  if(b.by&&Object.keys(b.by).length===3)by++;for(const x of b.alt||[]){alt++;cond(x.if)}}
+ A.ok(by>=10,k+' told in three rooms '+by);A.ok(alt>=8,k+' remembers '+alt);
+ A.equal(d.E.length,5,k);A.equal(d.E.at(-1).if,'else',k);for(const e of d.E){cond(e.if);lint(k+e.end,e.name+e.text+e.later);A.ok(e.name.length<=16&&e.text.length<=340,k+e.end)}
+ /* lives: somebody who chooses by chance, somebody who always digs, somebody who stays close, somebody who crosses lines */
+ const got={};for(const how of ['any','truth','bond','dark'])for(let s=0;s<300;s++){const g=X.blank(k),done=[],job=['judge','pros','law'][s%3];for(const b of B){const x=X.face(b,job,g),i=how==='any'||X.hash(s,b.id,'w')<.25?Math.floor(X.hash(s,b.id)*3):[0,1,2].sort((p,q)=>(x.a[q][3]?.[how]||0)-(x.a[p][3]?.[how]||0))[0];X.take(g,x.a[i])}const e=X.ending(d,g).end;(got[e]??={any:0,truth:0,bond:0,dark:0})[how]++}
+ const any=d.E.map(e=>got[e.end]?.any||0),tot=d.E.map(e=>Object.values(got[e.end]||{}).reduce((a,b)=>a+b,0));console.log(k,d.title,'· 장면',B.length,'· 세 방',by,'· 기억',alt,'· 끝(아무렇게나)',any.map(v=>Math.round(v/3)+'%').join(' '),'· 모두',tot.join(' '));A.ok(tot.every(v=>v>=12),k+' an end nobody reaches '+tot);A.ok(Math.max(...any)/300<.72,k+' nearly everybody ends alike '+any)}
+/* always something open, and closer together where it turns */
+for(const k of X.NEW){const m=D[k].B.filter(b=>b.act),gap=a=>{const L=m.filter(b=>b.act===a);return (L.at(-1).at-L[0].at)/(L.length-1)};A.ok(gap(3)<gap(2)&&gap(2)<gap(4),k+' the turn is the tightest '+[1,2,3,4].map(gap).map(x=>x.toFixed(1)))}
+A.equal(Object.keys(ST.HOOK).length,ST.STORY.length);for(const s of ST.STORY){A.ok(ST.HOOK[s.id],s.id);lint(s.id,ST.HOOK[s.id])}
+/* another story the next time, until all six are told */
+{let seen=[];for(let i=0;i<6;i++){const id=X.choose(seen,i*77+3);A.ok(!seen.includes(id));seen.push(id)}A.equal(new Set(seen).size,6);A.equal(X.choose(seen,5),seen[0]);const c={};for(let i=0;i<600;i++){const x=X.choose(['ice'],i);c[x]=(c[x]||0)+1}A.ok(Object.values(c).every(v=>v>70),JSON.stringify(c))}
+/* a short career still hears the end */
+A.ok(X.when(455,300)<=300);A.equal(X.when(33,300),33);
+console.log('saga tests passed ·',X.NEW.length,'stories ·',X.NEW.reduce((a,k)=>a+D[k].B.length,0),'scenes ·',X.NEW.reduce((a,k)=>a+D[k].E.length,0),'ends');

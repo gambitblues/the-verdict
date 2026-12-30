@@ -446,7 +446,8 @@ function choose(i){const t=R(),q=Ds().state().q[0];if(!/^ar/.test(q?.[1]||''))re
  const c=t.cur,a=c&&byId(c.id),o=a&&c.s<2&&(c.s?a.b:a.a)[2+i];if(!o)return;const ok=!o[1]||hash(seed(),'aro',c.id,c.s,i,T().m)<oddsOf(T().st,o);Ds().state().q.shift();if(!o[1]&&o[2]){const n=price(o[2]);S.cash-=n;root.VerdictBook?.line?.('etc',-n);Ci()?.owe?.()}
  if(c.s===1)c.p=i;c.v=step(c.v,c.s,o,ok);c.at=T().m+a.g[c.s];c.s++;const d=Mo().change(T().st,!o[1]?{stress:4}:ok?{[o[1]]:4,stress:3}:{[o[1]]:-3,stress:9},.25);save();
  modal(a.n,`${J(ok?'echo':'flip')}${o[1]?`<p class="qk-tag ${ok?'good':'bad'}">${ok?'잘됐어요':'잘 안됐어요'}</p>`:''}${quote(words(!o[1]?o[3]:ok?o[3]:o[4]))}${FX(d)}`,next())}
+const nameNow=()=>T().ar?.cur?byId(T().ar.cur.id)?.n||null:null;
 const title=q=>q[1]==='arback'?ECHO.find(e=>e[0]===q[2])?.[1]||'오래전 일':byId(R().cur?.id)?.n||'소식',sub=q=>q[1]==='arback'?'오래전 일':FIELD[byId(R().cur?.id)?.d]||'인생';
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]');if(el?.dataset.action!=='arPick'||el.disabled||!T()||S.ended)return before(e);e.preventDefault();choose(+el.dataset.i)};
-root.VerdictArcs={...api,month,show,title,sub,state:()=>S.turn?.ar||null,has:k=>S.turn?.ar?.mk?.[k]!=null};
+root.VerdictArcs={...api,nameNow,month,show,title,sub,state:()=>S.turn?.ar||null,has:k=>S.turn?.ar?.mk?.[k]!=null};
 })(typeof window!=='undefined'?window:globalThis);
