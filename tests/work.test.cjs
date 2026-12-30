@@ -25,9 +25,6 @@ A.ok(told/look>.72,'the whole record leans to the truth: '+(told/look).toFixed(2
 const cnt={};for(let i=0;i<3000;i++)cnt[W.truthOf('c'+i%60,i)]=(cnt[W.truthOf('c'+i%60,i)]||0)+1;A.ok(cnt.did/3000>.38&&cnt.did/3000<.5&&cnt.didnt/3000>.26,JSON.stringify(cnt));
 /* the same file never comes twice while others wait */
 {const ids=V.ids.slice(0,40),seen=[];for(let i=0;i<32;i++){const k=W.pickFile(ids,seen,7,i);A.ok(!seen.includes(k));seen.push(k)}}
-/* the lawyer: work, law and the paper move the chance; the prosecutor: the truth grades the answer */
-const L=[{side:'d'},{side:'p',weak:true},{side:'p'}],w=o=>W.winP({L,mine:'d',method:'hit',effort:'same',law:50,...o});A.ok(w({effort:'best'})>w({})&&w({})>w({effort:'lazy'})+10);A.ok(w({law:80})>w({law:40})+8);A.ok(w({mine:'d',L:[{side:'d'},{side:'d'}]})>w({mine:'p',L:[{side:'d'},{side:'d'}]})+20);A.ok(w({deal:true})>w({effort:'lazy'}));for(let i=0;i<200;i++){const p=w({law:i%100,effort:['best','same','lazy'][i%3]});A.ok(p>=4&&p<=95)}
-for(const [v] of W.CHARGE)for(const t of ['did','didnt','reason'])for(const b of [true,false])A.match(W.judged(v,t,b),/^[ABCF]$/);A.equal(W.judged('charge','didnt'),'F');A.equal(W.judged('drop','did'),'F');A.equal(W.judged('less','reason',true),'A');
 A.ok(W.fee('solo',5,60,.5).a>W.fee('solo',3,10,.5).a);A.deepEqual(W.fee('pub',5,60,.5),{a:0,b:0});
 /* the small things: three ways, plain words, nothing said twice */
 const seen=new Set();for(const [k,L] of Object.entries(W.DESK)){A.ok(W.JOB[k]&&L.length>=4,k);for(const [t,...o] of L){A.equal(o.length,3);for(const [l,r,fx] of o){for(const z of [t,l,r])A.ok(z&&!/[{}]|undefined|—/.test(z),z);A.ok(!seen.has(r),r);seen.add(r);A.ok(Object.keys(fx).every(k=>k in M.STAT||k==='stress'),JSON.stringify(fx))}}}

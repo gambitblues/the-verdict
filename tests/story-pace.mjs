@@ -23,7 +23,7 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
       const say=m.innerText;if(say!==window.SAID){window.SAID=say;const f=S.turn.f,k=S.turn.k||{},w=S.turn.l,yr=2012+(S.turn.m+2)/12,no=(c,r)=>{const h=say.match(r);if(h)WRONG.push(c+' ('+Math.floor(yr)+') '+say.slice(Math.max(0,h.index-40),h.index+50).replace(/\s+/g,' '))};
         const live=who=>new RegExp(who+'(가|는|에게|한테)[^.]{0,30}(말했|말합|물었|묻습|전화했|전화를 (걸|했)|왔습|웃었|웃습|보냈|울었|기다립)');
         if(k.momGone&&!/수첩|그때|예전|사진첩|돌아가/.test(say))no('엄마',live('엄마'));if(!window.VerdictParents?.dadHere()&&!/수첩|그때|예전|사진첩|돌아가/.test(say))no('아빠',live('아빠'));
-        if(yr>=2026.75)no('검찰청',/검찰청/);if(!f.married&&!w?.wed)no('결혼 안 함',/우리도 아이를 키워 볼까/);if(yr>=2036)no('옛 물건',/새 프로그램이 3초/);no('빈칸',/undefined|NaN|\{[A-Z]/)}const o=live('.qk-opt,.wg-odds button',m),lead=(m.querySelector('.fi-lead')?.innerText||'').trim(),a=o[0]?.dataset.action||'';
+        no('공소청',/공소청|중대범죄수사청/);if(!f.married&&!w?.wed)no('결혼 안 함',/우리도 아이를 키워 볼까/);if(yr>=2036)no('옛 물건',/새 프로그램이 3초/);no('빈칸',/undefined|NaN|\{[A-Z]/)}const o=live('.qk-opt,.wg-odds button',m),lead=(m.querySelector('.fi-lead')?.innerText||'').trim(),a=o[0]?.dataset.action||'';
       if(o.length&&lead&&!(LOG.at(-1)?.[0]===S.turn.m&&LOG.at(-1)[3]===lead.slice(0,60)))LOG.push([S.turn.m,a,m.querySelector('h2')?.innerText||'',lead.slice(0,60),m.querySelectorAll('.qk-opt,.wg-odds button').length]);
       let e;if(o.length){e=a==='lvEndYes'?o.at(-1):o[Math.floor(R()*o.length)];if(a==='dsPick'&&who.yes===0){e=o.find(q=>!/사표|법복을 벗/.test(q.innerText))||e}if(/lvIntro|lvAsk/.test(a)&&!who.love)e=o.at(-1)}
       else e=live('.btn.primary',m)[0]||live('.btn,.qk-close,button',m)[0];if(!e)return {stuck:m.innerText.slice(0,160)};e.click();continue}
