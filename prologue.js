@@ -25,7 +25,7 @@ const phase=(t,f)=>{if(t<8+sh(f))return 'univ';const w=way(f);return !w?'exam':t
 const lastOf=f=>{const w=way(f);return w?w.end-1:99},isLast=(t,f)=>t>=lastOf(f);
 const atOf=(s,f)=>typeof s.at==='function'?s.at(f):s.at<14?s.at+sh(f):s.at,A=f=>way(f)?.a??99;
 const RN=typeof module!=='undefined'&&module.exports?require('./real_names.js'):root.VerdictReal,ofWoman=()=>typeof S!=='undefined'&&S.judgeAvatar?.gender==='feminine',schoolOf=f=>RN.UNI[RN.schoolOf(f)]?.[0]||'',lsOf=f=>RN.uni(RN.lawSchool(f,f?.sat||7,ofWoman()));
-const PLACE={univ:'법학과',exam:'신림동 고시촌',school:'로스쿨',inst:'사법연수원',wait:'연수원 입소를 기다리며',new:'새내기 변호사',work:'변호사'};
+const PLACE={univ:'법학과',exam:'신림동 고시촌',school:'로스쿨',inst:'사법연수원',wait:'연수원 대기',new:'새내기 변호사',work:'변호사'};
 /* somebody from school is still the one: nobody else takes that place without a word */
 const taken=()=>typeof S!=='undefined'&&S.turn?.hm?.f?.st==='on';
 const place=(t,f)=>(t<8+sh(f)&&f.uni!==undefined?schoolOf(f)+' 법학과':phase(t,f)==='school'?lsOf(f)+' 로스쿨':PLACE[phase(t,f)])+(t<8+sh(f)?` ${Math.floor((t-sh(f))/2)+1}학년`:'');
