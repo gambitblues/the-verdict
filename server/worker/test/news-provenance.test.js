@@ -36,5 +36,7 @@ test('news and community feeds link through the existing court navigation',()=>{
  assert.ok(runtime.includes('S.news.map(n=>'));
  assert.ok(runtime.includes("S.news.filter(x=>!['법률신문','법조일보'].includes(x.category))"));
  assert.ok(runtime.includes('data-action="openCase"'));
- assert.ok(runtime.includes("case'openCase':ui.caseId=el.dataset.id;changeTab('court')"));
+ const open=runtime.match(/case'openCase':(.*?)case'/s)?.[1]||'';
+ assert.match(open,/ui\.caseId=el\.dataset\.id;changeTab\('court'\)/);
+ assert.match(open,/!S\.cases\[el\.dataset\.id\]\?\.verdict&&\(S\.ended\|\|/,'after the bench is left only finished cases open');
 });
