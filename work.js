@@ -19,7 +19,7 @@ const WAGE=y=>Math.pow(1.02,cap(y,2009,2060)-2012);
 const PAY={
  judge:(r,n)=>Math.max([0,0,0,0,860,1000][r]||0,340+8*Math.min(n,29)+[0,20,40,60,0,0][r]),
  pros:(r,n)=>Math.max(r===4?900:0,340+8*Math.min(n,29)+[0,20,45,80,0][r]),
- law:(r,n)=>r===2?2200:r===1?1150+12*Math.min(n,20):640+30*Math.min(n,8),
+ law:(r,n)=>[640+30*Math.min(n,8),840+20*Math.min(n,12),1150+12*Math.min(n,20),1520+14*Math.min(n,24),2300][r],
  solo:(r,n)=>[240,380,520,640][r]+4*Math.min(n,25),
  pub:(r,n)=>[520,560][r]+4*Math.min(n,20),
  corp:(r,n)=>[480+18*Math.min(n,14),900,1500,2800][r],

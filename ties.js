@@ -36,7 +36,7 @@ function pull(x,rung,k){const f=x.f||{},u=tierOf(f),o=[],add=(l,v)=>{if(Math.rou
  if(b.push)add('선배가 밀어 줌',Math.min(14,b.push*7));if(b.far&&!k&&rung===1)add('먼 곳 근무를 자원함',9);if(b.rise&&!k&&rung>=3)add(u>=2?'숨은 실력자라는 평':'모교의 자랑',Math.min(6,b.rise*3));if(b.fall)add('동문들이 등을 돌림',-b.fall*7);
  return o}
 /* the last door in the court opens only so wide, however good the record: those who recommend know whom they know. A record nobody can pass over widens it */
-const TOP=[3,4,7,11],topOf=(x,rung,k,top)=>{const u=tierOf(x.f);if(k||rung!==4||u===null)return top;return TOP[u]+(u<=1&&x.n>=40&&x.right/x.n>=.7&&x.st.fame>=55?2:0)};
+const TOP=[3,4,7,12],topOf=(x,rung,k,top)=>{const u=tierOf(x.f);if(k||rung!==4||u===null)return top;return TOP[u]+(u<=1&&x.n>=40&&x.right/x.n>=.7&&x.st.fame>=55?2:0)};
 /* a new job: the school is asked about on the first page of the form */
 const DOOR={law:[-10,-4,4,12],pros:[-3,-1,3,5],corp:[-5,-1,4,7],prof:[-7,-3,2,9],cons:[-4,-2,1,3],judge:[-4,-1,2,5]};
 const door=(x,k)=>{const u=tierOf(x.f),t=x.first?.k==='law'?firmTier(x.first.firm):null;return (u===null||!DOOR[k]?0:DOOR[k][u]*fade(x.yrs))+(t===3&&(k==='law'||k==='corp')?7:0)};

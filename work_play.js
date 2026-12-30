@@ -223,5 +223,5 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
 const score=()=>{const x=tally();return [isLaw()?'이긴 사건':'맞게 결정',`${x.right} / ${x.n}`]};
 /* a short case left open on a judge's desk before v16.2 goes back to the docket, to be heard as a trial */
 const old=()=>{const w=S.turn?.wk;if(w?.cur&&!T().pre&&job()==='judge'){const id=w.cur.id;delete w.cur;w.seen=(w.seen||[]).filter(x=>x!==id)}};
-root.VerdictWorkPlay={bar,old,offer:(k,r=0)=>W.payOf(k,r,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
+root.VerdictWorkPlay={firmPay,bar,old,offer:(k,r=0)=>W.payOf(k,r,yrs(),yr()),score,job,rung,never,wage,fine,tally,month,begin,door,doors,start,cost,deskOpen,file,tr,state:()=>K(),seen:()=>S.turn?.wk?.seen||[],card:()=>W.JOB[job()]};
 })(typeof window!=='undefined'?window:globalThis);
