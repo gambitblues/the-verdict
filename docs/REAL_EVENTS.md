@@ -148,3 +148,10 @@
 
 - 코스피 연말 종가 1988~2025: https://en.wikipedia.org/wiki/KOSPI , https://www.quantifiedstrategies.com/kospi-annual-returns/ . 2014~2023년 종가는 한 곳에서만 확인했다.
 - S&P 500 연간 가격 수익률 1989~2025: https://www.slickcharts.com/sp500/returns/details
+
+## 금값 (market.js goldbar)
+
+2005~2011년은 연평균 국제 금값(달러) × 연평균 원/달러 환율을 2011년 = 1로 바꾼 값이다. 445·604·697·872·973·1,225·1,571달러 × 1,024·956·929·1,103·1,276·1,156·1,108원.
+
+- 금값: https://goldmarketdaily.com/tools/gold-price-history/ , https://tradeliga.com/en/guides/gold-price-history
+- 환율: https://cashlogy.kr/exchange-rate , 2010·2011년은 한국은행 보도자료 http://www.korcham.net/FileWebKorcham/EconInfo/201201271315/a12012609.pdf

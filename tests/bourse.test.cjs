@@ -40,4 +40,8 @@ for(const k of Object.keys(SK.US_MAKE)){const w=B.watch(k,true).find(x=>x[0]==='
 /* v16.12 the years to come move the way real years did (planner: "움직임이 실제처럼 움직여야하니 40년인데"): made of 37 real years, bad ones among them, and no two lives alike */
 {A.equal(SK.REAL.kr.length,38);A.equal(SK.REAL.us.length,37);const all=[],deep=[],ways=new Set();for(let s=1;s<=30;s++){let v=1,top=1,d=0;const w=[];for(let y=2028;y<=2051;y++){const r=X.wind(y,s,false).all;all.push(r);w.push(Math.round(r*20));v*=1+r;top=Math.max(top,v);d=Math.min(d,v/top-1)}deep.push(d);ways.add(w.join())}
  all.sort((a,b)=>a-b);deep.sort((a,b)=>a-b);const q=(L,p)=>L[Math.floor(L.length*p)],down=all.filter(r=>r<0).length/all.length;A.equal(ways.size,30);A.ok(down>.3&&down<.55,'years that fell '+down);A.ok(q(all,.05)<-.25&&q(all,.95)>.35,'a year can be bad or grand '+q(all,.05)+' '+q(all,.95));A.ok(q(deep,.5)<-.35&&q(deep,.5)>-.85,'the deepest fall of a life '+q(deep,.5))}
+/* gold can be bought from the first spring, it went up about fourfold to 2011 as it did, and what was bought later kept its worth */
+{A.ok(M.list(2005.3,3).some(f=>f[0]==='goldbar'));const g=y=>M.worth('goldbar',y,3);A.ok(g(2011)/g(2005.02)>3.3&&g(2011)/g(2005.02)<4.2,'gold '+g(2005.02));A.ok(Math.abs(g(2011)-1)<.02&&Math.abs(g(2020)-1.25)<.03)}
+/* the first sentence says what a firm does, short enough for two lines */
+{for(const y of [2008,2020,2040])for(const f of M.list(y,3)){const d=f[3].split('. ')[0];A.ok(d.length>=5&&d.length<=40,f[1]+': '+d)}}
 console.log(`bourse tests passed · ${SK.NAMED.length+SK.YOUNG.length} new names · ${words.length} lines`);
