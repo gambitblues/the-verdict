@@ -1178,9 +1178,9 @@ function sentenceSpec(c,dir){
  if(side<=0||isDecision(c))return null;
  if(isCriminal(c)){
   const ch=chargeOf(c);if(!ch)return null;const pen=penaltyOf(ch);
-  const dm=curOf(c).demand,k=partial?0.6:1;
+  const tm=window.VerdictSeats?.times(curOf(c).charge?.crime||curOf(c).charge?.name||'')||1,dm0=curOf(c).demand,dm=typeof dm0==='number'&&tm!==1?Math.max(ch.min||0,Math.min(ch.max,Math.round(dm0*tm*2)/2)):dm0,k=partial?0.6:1;   // a law I wrote myself (seats.js)
   if(typeof dm==='object'&&dm.fine){const f=dm.fine*k;return {mode:'crim',ch,pen,demand:dm,ref:{kind:'fine',lo:Math.round(f*0.8/10)*10,hi:Math.round(f*1.2/10)*10}}}
-  const real=window.VerdictPrecedents?.rangeOf?.(c,partial);if(real)return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:real.lo,hi:real.hi,label:real.label}};   // the courts' own table (precedents.js)
+  const real=window.VerdictPrecedents?.rangeOf?.(c,partial);if(real)return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:Math.min(ch.max*12,Math.round(real.lo*tm)),hi:Math.min(ch.max*12,Math.round(real.hi*tm)),label:real.label}};   // the courts' own table (precedents.js)
   const d=Math.round(dm*12*k),lo=Math.max(Math.round(ch.min*12),Math.round(d*0.8)),hi=Math.min(ch.max*12,Math.round(d*1.2));
   return {mode:'crim',ch,pen,demand:dm,ref:{kind:'months',lo:Math.min(lo,hi),hi}};
  }

@@ -11,7 +11,7 @@ let last=0;for(const w of [18,30,45,60,80]){let s=0;for(let i=0;i<200;i++){const
 for(const [n,why,e] of Object.values(R.DEAL)){A.ok(n&&why.length<=30&&Object.keys(e).length)}
 /* who is called */
 const st=(law,fame)=>({law,fame,insight:50,heart:50,body:50}),x=(job,rung,yrs,law,fame,marks=[2,2,2])=>({job,rung,yrs,st:st(law,fame),marks});
-A.ok(R.calls(x('judge',0,6,58,30)));A.ok(R.calls(x('pros',1,14,60,35)));A.ok(!R.calls(x('solo',0,4,42,20,[0,1,1])),'nobody calls a small office nobody knows');A.ok(R.calls(x('solo',1,9,66,52,[3,3,2])));A.ok(!R.calls(x('judge',0,1,70,50)),'not in the first year');
+A.ok(R.calls(x('judge',0,6,58,30)));A.ok(!R.calls(x('judge',0,3,70,45)),'not a new judge');A.ok(R.calls(x('pros',1,14,60,35)));A.ok(!R.calls(x('solo',0,4,42,20,[0,1,1])),'nobody calls a small office nobody knows');A.ok(R.calls(x('solo',1,9,66,52,[3,3,2])));A.ok(!R.calls(x('judge',0,1,70,50)),'not in the first year');
 A.equal(R.floor({job:'judge',rung:1,yrs:14,w:40}),2);A.equal(R.floor({job:'judge',rung:3,yrs:24,w:60}),3);A.equal(R.floor({job:'solo',rung:0,yrs:2,w:20}),0);
 const bad=/undefined|아내|남편|오빠|누나|언니|확률|—|확인됐|나타났|에 대한|를 통해|로 인해/;for(const L of [...Object.values(R.SAY).flat(2),...Object.values(R.HOWS).flat()])A.ok(!bad.test(L),L);
 /* an old save in a tower of three floors stands where it stood */
