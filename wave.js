@@ -55,7 +55,7 @@ const BAD=[['세상에 없는 판결','상대편이 내가 낸 서류에서 실�
 const badOf=q=>BAD[((q[2]||1)-1)%BAD.length];
 const gap=(seed,n)=>6+Math.floor(hash(seed,'bg',n)*4);
 const style=ai=>{if(!ai)return null;const L=[['u',ai.u||0],['o',ai.o||0],['m',ai.m||0]].sort((a,b)=>b[1]-a[1]);return L[0][1]>=3&&L[0][1]>L[1][1]?L[0][0]:null};
-const STYLE={u:['기계를 부리는 사람','일을 한 번 덜 해도 돼요. 가끔 확인하지 못한 실수가 발견돼요'],o:['손으로 쓰는 사람','사람들이 더 믿고, 이길 확률이 조금 높아요. 승진은 조금 늦어요'],m:['만드는 사람','회사를 차리면 처음부터 더 유리한 조건으로 시작해요']};
+const STYLE={u:['기계를 부리는 사람','일을 한 번 덜 해도 돼요. 가끔 확인하지 못한 실수가 발견돼요'],o:['손으로 쓰는 사람','사람들이 더 믿고, 재판에서 조금 유리해요. 승진은 조금 늦어요'],m:['만드는 사람','회사를 차리면 처음부터 더 유리한 조건으로 시작해요']};
 const api={BAD,WAVE,BIZ,EVENT,holder,pass,start,gap,style,STYLE,hash};
 if(NODE){module.exports=api;return}
 const T=()=>S.turn,Mk=()=>root.VerdictMarket,Mo=()=>root.VerdictMonth,Ds=()=>root.VerdictDestiny,WP=()=>root.VerdictWorkPlay,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,7 +80,7 @@ function show(q){const k=q[1],b=Z();
  if(k==='aiday'){const w=WAVE[q[2]];return modal(w[1],`${J('witness')}${face(w[2])}<p class="fi-lead">${esc(w[3])}</p><div class="qk-opts">${w.slice(4).map((o,i)=>opt('aiPick',i,o[1])).join('')}</div>`,'<span hidden></span>')}
  if(k==='aibad'){return modal(badOf(q)[0],`${J('flip')}<p class="fi-lead">${esc(badOf(q)[1])}</p><div class="qk-opts">${opt('aiBad',0,'내가 확인하지 않았다고 말한다‖frank')}${opt('aiBad',1,'직원 실수라고 한다‖hide')}${opt('aiBad',2,'지금까지 낸 서류를 다 확인한다‖check')}</div>`,'<span hidden></span>')}
  if(!b){drop();save();return Ds().next()}
- if(k==='bzday'){const e=EVENT[q[2]];return modal(e[0],`${J('witness')}<p class="qk-tag">${esc(BIZ[b.k][0])}</p><p class="fi-lead">${esc(e[1])}</p><div class="qk-opts">${e.slice(2).map((o,i)=>opt('bzPick',i,o[0],[o[6]?`잘될 확률 ${Math.round(o[6][0]*100)}%`:'',o[4]>0?won(cost(b,o))+(/^은행/.test(o[0])?'을 빌려요 · 2년 동안 갚아요':' 들어요'):''].filter(Boolean).join(' · '))).join('')}</div>`,'<span hidden></span>')}
+ if(k==='bzday'){const e=EVENT[q[2]];return modal(e[0],`${J('witness')}<p class="qk-tag">${esc(BIZ[b.k][0])}</p><p class="fi-lead">${esc(e[1])}</p><div class="qk-opts">${e.slice(2).map((o,i)=>opt('bzPick',i,o[0],[o[4]>0?won(cost(b,o))+(/^은행/.test(o[0])?'을 빌려요 · 2년 동안 갚아요':' 들어요'):''].filter(Boolean).join(' · '))).join('')}</div>`,'<span hidden></span>')}
  unq();const v=(k==='bzbust'?b.v:b.v*.8)-(b.debt||0);S.cash+=v;root.VerdictBook?.line('biz',v);T().bz=null;save();
  if(k==='bzleave')return modal('겸직 신고서',`${J('order')}${quote('공무원은 회사를 소유할 수 없어 회사를 팔고 열쇠를 넘겼습니다. 새 주인이 간판은 그대로 두겠다고 했습니다.')}<p class="cr-result">${v<0?`회사 빚을 다 갚으려고 ${won(-v)}을 더 냈습니다.`:`${won(v)}을 받고 넘겼습니다.`}</p>${FX({stress:4})}`,go());
  root.VerdictCircle?.note(`${BIZ[b.k][0]} 문을 닫은 날`);modal('불 꺼진 사무실',`${J('exclude')}${quote('마지막 날 직원들과 책상을 닦았습니다. 중고로 넘기는 책상인데도 다들 열심히 닦았습니다. 간판은 내가 떼어 왔습니다.')}<p class="cr-result">넣은 돈 ${won(b.a)} 가운데 ${won(Math.max(0,v))}이 남았습니다.${v<0?` 회사가 못 갚은 빚 ${won(-v)}은 대표인 내가 갚았습니다.`:''}</p>${FX({stress:16,heart:4,insight:5})}`,go())}

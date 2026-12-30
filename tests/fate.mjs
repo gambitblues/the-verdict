@@ -10,7 +10,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
  await p.evaluate(()=>{S.run={n:14,xp:20,step:4,streak:2,best:4,last:['A'],count:{S:4,A:6,B:2,C:1,F:1}};S.fates=[];VerdictMonth.turn();S.turn.tale=VerdictStory.STORY.map(s=>s.id);S.turn.d=VerdictDestiny.blank(77,2012);S.turn.d.at=999;S.turn.m=250;VerdictCircle.month();S.turn.d.q=[];ui.modal=null});
  /* every offer, every answer, both ends */
  const ids=await p.evaluate(()=>VerdictFate.BIG.map(b=>b[0]));for(const [j,id] of ids.entries()){
-  await st();await open('tnbig',id);await look(/확률 \d+%[\s\S]*거의 다 잃어요/);if(!j)await shot('big');const i=j%4===2?0:j%4,has=await p.locator(`#modal-root [data-i="${i}"]`).count();await pick(has?i:1);
+  await st();await open('tnbig',id);await look(/배가 돼요[\s\S]*거의 다 잃어요/);if(!j)await shot('big');const i=j%4===2?0:j%4,has=await p.locator(`#modal-root [data-i="${i}"]`).count();await pick(has?i:1);
   const g=await p.evaluate(()=>[S.turn.tn.on,S.cash]);if(i===3)assert.equal(g[0],null);else{assert.ok(g[0].a>0);assert.ok(Math.abs(g[1]-(20000-g[0].a))<=1,'what went in left the purse');
    for(const ok of [1,0]){await p.evaluate(ok=>{S.turn.tn.on??=window.ON;window.ON={...S.turn.tn.on};S.turn.tn.on.p=ok?1:0;window.C=S.cash},ok);await open('tnend');await look(/됐습니다/);if(!j)await shot('end'+ok);const d=await p.evaluate(()=>S.cash-(S.turn.k.debt||0)-window.C);assert.ok(ok?d>g[0].a:d<g[0].a*.2,`${id} ${ok} ${d}`)}}}
  /* the house as well: a debt is what is left */

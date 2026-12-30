@@ -12,7 +12,7 @@ try{await Promise.all([[390,844],[884,740]].map(async([w,h])=>{const p=await b.n
  const ids=await p.evaluate(()=>{VerdictArcs.month(S.turn.m);return VerdictArcs.ARCS.map(a=>a.id)});
  for(const [j,id] of ids.entries()){
   const at=(s,v)=>p.evaluate(([id,s,v])=>{S.turn.ar.cur={id,s,v,at:0}},[id,s,v]);
-  await at(0,0);await open('ar');await look(/\?[\s\S]*확률 \d+%/);if(j%8===0)await shot('start'+j);await p.locator(`#modal-root [data-action="arPick"][data-i="${j%3}"]`).click();await look(/잘됐어요|잘 안됐어요/);assert.equal(await p.evaluate(()=>S.turn.ar.cur.s),1);
+  await at(0,0);await open('ar');await look(/\?/);if(j%8===0)await shot('start'+j);await p.locator(`#modal-root [data-action="arPick"][data-i="${j%3}"]`).click();await look(/잘됐어요|잘 안됐어요/);assert.equal(await p.evaluate(()=>S.turn.ar.cur.s),1);
   for(const v of [0,1]){await at(1,v);await open('ar');await look(/\?/);if(j%8===0&&v)await shot('turn'+j)}
   await p.locator(`#modal-root [data-action="arPick"][data-i="${(j+w)%3}"]`).click();await look();assert.equal(await p.evaluate(()=>S.turn.ar.cur.s),2);
   for(const v of [0,1,2]){await at(2,v);await open('ar');await look();if(j%8===0)await shot(`end${j}-${v}`);assert.equal(await p.evaluate(()=>S.turn.ar.cur),null)}}
