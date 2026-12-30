@@ -29,7 +29,8 @@ try{
  await page.locator('[data-action="start"]').last().click();
  await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true,{timeout:30000});
  await page.waitForFunction(()=>(S.generatedCases||[]).length>0,null,{timeout:30000});await U.settle();
- await newCase('v6-homicide-cold-storage');await page.locator('.t4-tabs').waitFor();
+ /* there are no clerks at a court before April 2012 (v16.13) */
+ await page.evaluate(()=>{S.week=8});await newCase('v6-homicide-cold-storage');await page.locator('.t4-tabs').waitFor();
 
  // not yet: no clerk card before the minimum hearings
  await page.evaluate(()=>{ui.t4tab='verdict';render()});

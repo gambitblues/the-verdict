@@ -37,7 +37,7 @@ const NAMES=[
 ];
 const nameFor=x=>{const [id,name,line]=NAMES.find(v=>v[3](x));return {id,name,line}};
 const WORDS=['한 번 더 물어볼걸.','판결문보다 법정에서 만난 사람들의 얼굴이 더 오래 기억에 남는다.','억울하다는 말을 흘려듣지 마세요.','모르겠으면 모르겠다고 썼어야 했다.','그래도 끝까지 들었다.','사람들이 피해를 본 뒤에야 법이 바뀌곤 했다.','내가 잘못 판결한 사건은 그때 재판받은 사람들의 이름까지 다 기억한다.','집에 가서 자고 싶다. 40년째 그랬다.'];
-const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/틀린 적/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
+const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/잘못 판결/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
 /* a wrong verdict that can still be put right: someone paying for what they did not do, or not believed */
 const canMend=f=>f?.tone==='bad'&&/하지 않은 일|사실대로/.test(f.text);
 const mended=t=>/책임을 떠안/.test(t)?['냈던 돈을 돌려받았어요','제 말이 맞았다고 인정한 이 문서를 받으려고 여태 버텼습니다.']:/사실대로/.test(t)?['다시 열린 재판에서 이겼어요','오래 걸렸네요. 이제야 제가 거짓말을 하지 않았다는 게 밝혀졌어요.']:['재심에서 누명을 벗었어요','이제 제 이름을 검색해도 괜찮겠네요.'];
@@ -56,19 +56,19 @@ const lives=()=>(S.fates||[]).filter(f=>NPC[f.id]);
 function facts(){
  const c=S.run.count||{},cr=Object.values(S.cases).filter(s=>s?.verdict&&s.sentenced?.kind==='crim');
  const w=S.turn?.wk,B=Object.values(w?.by||{});const nv=!(S.run?.n>0);/* a verdict is a verdict: a case lost as a lawyer is not one. Who never sat on a bench is told by the cases of the desk */
- return {n:nv?w?.n||0:S.run.n,right:nv?w?.ok||0:(c.S||0)+(c.A||0),wrong:nv?B.reduce((a,b)=>a+b.bad,0):c.F||0,best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
+ return {all:nv?w?.n||0:S.run.n+(w?.n||0)-(w?.by?.judge?.n||0),n:nv?w?.n||0:S.run.n,right:nv?w?.ok||0:(c.S||0)+(c.A||0),wrong:nv?B.reduce((a,b)=>a+b.bad,0):c.F||0,best:Math.max(S.run.best||0,w?.best||0),never:!!S.turn?.d?.out&&!S.turn.d.left,crim:cr.length,freed:cr.filter(s=>s.sentenced.side<=0).length,
   gifts:(S.echoes||[]).filter(e=>e.pick==='gift').length,fixed:Object.values(S.cases).filter(s=>s?.corrected).length+(w?.mend||0),peak:S.turn?.d?.peak,fell:S.turn?.d?.fell,left:S.turn?.d?.out?.k,top:S.turn?.d?.bestName,years:Math.max(1,yearsServed()),age:Math.min(75,age())}}
-const off=()=>!!S.turn?.d?.out,me=()=>off()?root.VerdictWork.JOB[S.turn.d.out.k][1]:'판사',cnt=n=>off()?`사건 ${n}건`:`판결 ${n}번`;
+const off=()=>!!S.turn?.d?.out,me=()=>off()?root.VerdictWork.JOB[S.turn.d.out.k][1]:'판사',cnt=n=>off()?`사건 ${n}건`:`판결 ${n}번`,whole=f=>f.all>f.n?`사건 ${f.all}건`:cnt(f.n);
 const may=()=>!S.ended&&(S.run?.n||0)+(S.turn?.wk?.n||0)-(S.turn?.wk?.by?.judge?.n||0)>=MIN;
 const leave=()=>may()?'<button class="qk-close" data-action="retireAsk">법복을 벗는다</button>':'';
 function ask(){const n=openCases().filter(c=>c.generated).length;
- modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} ${me()}, ${age()}세. ${cnt(facts().n)}.</p><p>${off()?'지금 일을 그만두면 다시 일할 수 없어요.':'지금 퇴임하면 다시 법정에 설 수 없어요.'}${n?` 맡고 있는 재판 ${n}건은 다른 재판부가 맡아요.`:''}</p>`,
+ modal('여기서 그만둘까요?',`<p class="fi-lead">${esc(S.name)} ${me()}, ${age()}세. ${whole(facts())}.</p><p>${off()?'지금 일을 그만두면 다시 일할 수 없어요.':'지금 퇴임하면 다시 법정에 설 수 없어요.'}${n?` 맡고 있는 재판 ${n}건은 다른 재판부가 맡아요.`:''}</p>`,
   `<div class="t4-stack"><button class="btn primary full" data-action="dismiss">아직 할 일이 남았다</button><button class="btn outline full" data-action="retireGo">${off()?'그만둔다':'법복을 벗는다'}</button></div>`)}
 /* force: a term that is over ends the career however few the cases */
 function retire(force){
  if(S.ended||!force&&!may())return;S.ended=true;const f=facts();
- if(typeof log==='function')log('은퇴',`${age()}세`,`${cnt(f.n)}을 남기고 일을 그만뒀다.`);
- news(`${S.name} ${me()} 은퇴`,off()?`${f.years}년 동안 사건 ${f.n}건을 맡았다.`:`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법률신문');open()}
+ if(typeof log==='function')log('은퇴',`${age()}세`,`${whole(f)}을 남기고 일을 그만뒀다.`);
+ news(`${S.name} ${me()} 은퇴`,off()||f.all>f.n?`${f.years}년 동안 사건 ${f.all}건을 맡았다.`:`${f.years}년 동안 판결 ${f.n}건을 선고했다.`,'법률신문');open()}
 /* wherever the player left off */
 function open(){
  if(!S.ended||!root.VerdictRun.on()){ui.modal=null;render();return}
@@ -92,10 +92,10 @@ const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${
 const byJob=()=>{const c=S.run?.count||{},J=root.VerdictWork?.JOB||{},L=[...(S.run?.n?[['재판장',S.run.n,(c.S||0)+(c.A||0),'맞게 봤다']]:[]),...Object.entries(S.turn?.wk?.by||{}).filter(([k,b])=>k!=='judge'&&b.n&&J[k]).map(([k,b])=>[J[k][1],b.n,b.ok,['law','solo','pub','corp'].includes(k)?'이겼다':'맞게 봤다'])];return L.length<2?'':`<ul class="fi-jobs">${L.map(([n,a,b,w])=>`<li><b>${esc(n)}</b><span>${a}건 가운데 ${b}건 ${w}</span></li>`).join('')}</ul>`};
 function farewell(){
  const x=facts();try{root.VerdictLetter?.prepare()}catch(e){console.warn('book',e)}
- modal(off()?'일을 그만두는 날':'법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>${cnt(x.n)}.</p><div class="se-tiles">${tile(x.right,x.never&&LAWS.includes(x.left)?'이긴 사건':'가려낸 진실','good')}${tile(x.wrong,x.never&&LAWS.includes(x.left)?'진 사건':'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div>${byJob()}${root.VerdictGrowth?.grown()||''}<p class="se-sum">${x.top?`가장 높은 직책 · ${esc(x.top)}<br>`:''}${x.never?'':`${esc(R().stepName(S.run.step||1))} · `}${x.age}세</p>${(L=>L.length?`<h4>사진첩에서</h4><ol class="mo-past">${L.slice(-6).map(([y,t])=>`<li><small>${y}년</small><b>${esc(t)}</b></li>`).join('')}</ol>`:'')(root.VerdictCircle?.photos()||[])}`,next('finalePeople','그 사람들은 지금 ▶'))}
+ modal(off()?'일을 그만두는 날':'법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>${whole(x)}.</p><div class="se-tiles">${tile(x.right,x.never&&LAWS.includes(x.left)?'이긴 사건':'가려낸 진실','good')}${tile(x.wrong,x.never&&LAWS.includes(x.left)?'진 사건':'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div>${byJob()}${root.VerdictGrowth?.grown()||''}<p class="se-sum">${x.top?`가장 높은 직책 · ${esc(x.top)}<br>`:''}${x.never?'':`${esc(R().stepName(S.run.step||1))} · `}${x.age}세</p>${(L=>L.length?`<h4>사진첩에서</h4><ol class="mo-past">${L.slice(-6).map(([y,t])=>`<li><small>${y}년</small><b>${esc(t)}</b></li>`).join('')}</ol>`:'')(root.VerdictCircle?.photos()||[])}`,next('finalePeople','그 사람들은 지금 ▶'))}
 function people(){
  const L=lives(),fx=L.find(f=>f.caseId===S.finale.fixed),bad=L.filter(f=>f.tone==='bad'&&f!==fx).slice(-3),good=L.filter(f=>f.tone!=='bad'&&f!==fx).slice(-3-(3-bad.length)-(fx?0:1)),show=[fx,...good,...bad].filter(Boolean).slice(0,6);
- modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${root.VerdictStory&&S.turn?.tale?.length&&root.VerdictStory.childNow(S.turn.f,S.turn.tale)?`<div class="good"><img class="avatar" src="./art/people/f1-4.webp" alt=""><span><b>서은결</b><small>${esc(root.VerdictStory.childNow(S.turn.f,S.turn.tale))}</small></span></div>`:''}${(c=>c?`<div class="good"><i class="ci-kid">${esc(c.name[0])}</i><span><b>${esc(c.name)}</b><small>${esc(c.text)}</small></span></div>`:'')(root.VerdictCircle?.family())}${(l=>l?`<div class="${l.good?'good':'bad'}"><img class="avatar" src="./art/people/${l.img}.webp" alt=""><span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictLove?.last())}${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
+ modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${root.VerdictStory&&S.turn?.tale?.length&&root.VerdictStory.childNow(S.turn.f,S.turn.tale)?`<div class="good"><img class="avatar" src="./art/people/f1-4.webp" alt=""><span><b>서은결</b><small>${esc(root.VerdictStory.childNow(S.turn.f,S.turn.tale))}</small></span></div>`:''}${(c=>c?`<div class="good"><i class="ci-kid">${esc(c.name[0])}</i><span><b>${esc(c.name)}</b><small>${esc(c.text)}</small></span></div>`:'')(root.VerdictCircle?.family())}${(l=>l?`<div class="${l.good?'good':'bad'}">${l.img?`<img class="avatar" src="./art/people/${l.img}.webp" alt="">`:`<i class="ci-kid">${esc(l.name[0])}</i>`}<span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictLove?.last())}${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
 function named(){
  const s=S.finale,v=nameFor(facts());s.name=v.name;s.line=v.line;save();
  modal('세상이 붙인 이름',`<i data-juice="decide" hidden></i><div class="fi-self">${avatar('self',S.style)}</div><div class="j-stamped"><span class="j-stamp exclude fi-stamp" data-c="red">${esc(v.name)}</span></div><p class="cr-line">${esc(S.name)}</p><p class="fi-lead fi-center">${esc(v.line)}</p>`,next('finaleWord'))}

@@ -1856,6 +1856,7 @@ function clerkLaw(c){
 }
 function clerkCard(c,t){
  const cl=clerkOf(),open=ui.clerk?.case===c.id?ui.clerk:null;
+ if(!cl&&window.VerdictV6&&typeof year==='function'&&year()===2012&&(S.week||0)<6)return '';
  const view=open?.view==='gaps'?`<ul class="t4-clerk-list">${(clerkGaps(c,t).map(x=>`<li>${esc(x)}</li>`).join(''))||'<li>확인하지 않고 남은 자료는 없습니다.</li>'}</ul>`
   :open?.view==='law'?`<ul class="t4-clerk-list">${clerkLaw(c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const btn=(v,l)=>`<button class="t4-chip ${open?.view===v?'on':''}" data-action="t4clerk" data-v="${v}">${l}</button>`;
