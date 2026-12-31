@@ -22,7 +22,7 @@ const when=(at,end=480)=>at<=33?at:33+(at-33)*Math.min(1,(end-33)/447);
 const actAt=at=>at<=33?1:at<=140?2:at<=240?3:4;
 const next=(D,done,m,end,g)=>D.B.find(b=>b.act>0&&!done.includes(b.id)&&fits(b,g)&&m>=when(b.at,end))||null;
 const early=(D,done,n,g)=>D.B.find(b=>b.act===0&&b.pre<=n&&!done.includes(b.id)&&fits(b,g))||null;
-const take=(g,c)=>{const v=c[3]||{};for(const k of ['truth','bond','dark'])g.v[k]+=v[k]||0;if(c[4])for(const f of [].concat(c[4]))g.fl[f]=1;return g};
+const take=(g,c)=>{const v=c[3]||{};for(const k of ['truth','bond','dark'])g.v[k]+=v[k]||0;if(c[4])for(const f of [].concat(c[4]))if(f)g.fl[f]=1;return g};
 const ending=(D,g)=>{const e=D.E.find(e=>holds(e.if,g))||D.E.at(-1),v=(e.alt||[]).find(x=>holds(x.if,g));return v?{...e,...v}:e};
 /* a story this device has not told yet; when all are told, the one told longest ago */
 const choose=(seen,seed)=>{const L=IDS.filter(x=>!seen.includes(x));return L.length?L[Math.floor(hash('saga',seed)*L.length)]:seen[0]};
@@ -52,8 +52,8 @@ function open(){const s=T().pre?.hs?first():due();if(!s)return Mo().hub();if(s.s
  modal(x.title,`${J('witness')}<p class="qk-tag mo-tale">${esc(d.title)}</p>${f?`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${f}.webp" alt=""></span><div><b>${esc(x.who[0])}</b><small>${esc(x.who[1])}</small></div></div>`:''}${g.so?`<p class="sg-so"><small>지금까지</small>${esc(g.so)}</p>`:''}<p class="fi-lead">${esc(x.t)}</p><div class="qk-opts">${x.a.map((c,i)=>`<button class="qk-opt" style="--i:${i}" data-action="sgPick" data-i="${i}"><span><span>${esc(c[0])}</span></span></button>`).join('')}</div>`,'<span hidden></span>')}
 /* a story counts as told once its first page is turned */
 const tell=id=>{const m=mem();if(m.ids.at(-1)!==id){m.ids=[...m.ids.filter(x=>x!==id),id];keep(m)}};
-function pick(i){const t=T(),s=t.pre?.hs?first():due(),b=s?.saga,g=state();if(!b)return;const fc=face(b,job(),g),c=fc.a[i];if(!c)return;if(b==='end')return end();t.tale.push(s.id);tell(g.id);(t.book??=[]).push([s.id,i,t.pre?-1-(t.pre.t||0):t.m,root.VerdictNature?.plain(c[0])??c[0]]);take(g,c);g.hook=fc.hook;g.so=c[5]||fc.so;root.VerdictLog?.add('pick',`sg:${g.id}:${b.id}`,[].concat(c[4]||i)[0]);ui.sgThen=null;const x=Mo().change(t.st,c[2]||{});let last=false;if(b===D().B.at(-1)){const e=ending(D(),g);g.end=e.end;delete g.hook;last=true;root.VerdictCircle?.note(`${D().title}, ${e.name}`)}save();
- modal(fc.title,`${J('echo')}<blockquote class="t4-excerpt t4-reveal-a">${esc(c[1])}</blockquote>${Object.keys(x||{}).length?`<p class="mo-fx">${Mo().FXhtml(x)}</p>`:''}${last?'':`<p class="sg-hook">${esc(fc.hook)}</p>`}`,last?btn('sgEnd','마지막 장면 ▶'):btn('hubGo','돌아가기 ▶'))}
+function pick(i){const t=T(),s=t.pre?.hs?first():due(),b=s?.saga,g=state();if(!b)return;const fc=face(b,job(),g),c=fc.a[i];if(!c)return;if(b==='end')return end();t.tale.push(s.id);tell(g.id);(t.book??=[]).push([s.id,i,t.pre?-1-(t.pre.t||0):t.m,root.VerdictNature?.plain(c[0])??c[0]]);take(g,c);g.hook=c[6]||fc.hook;g.so=c[5]||fc.so;root.VerdictLog?.add('pick',`sg:${g.id}:${b.id}`,[].concat(c[4]||i)[0]);ui.sgThen=null;const x=Mo().change(t.st,c[2]||{});let last=false;if(b===D().B.at(-1)){const e=ending(D(),g);g.end=e.end;delete g.hook;last=true;root.VerdictCircle?.note(`${D().title}, ${e.name}`)}save();
+ modal(fc.title,`${J('echo')}<blockquote class="t4-excerpt t4-reveal-a">${esc(c[1])}</blockquote>${Object.keys(x||{}).length?`<p class="mo-fx">${Mo().FXhtml(x)}</p>`:''}${last?'':`<p class="sg-hook">${esc(g.hook)}</p>`}`,last?btn('sgEnd','마지막 장면 ▶'):btn('hubGo','돌아가기 ▶'))}
 /* the reservoir keeps its ends in story.js */
 const iceEnd=g=>{const f=T().f,E=ST().END,e=E.find(x=>x.end===g.end);return e&&{...e,text:ST().val(e.text,f)}};
 function finish(e){const g=state();if(g?.id!=='ice'||!e||g.end)return false;g.end=e.end;delete g.hook;root.VerdictCircle?.note(`얼음 아래, ${e.name}`);save();return true}
