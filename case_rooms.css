@@ -28,3 +28,11 @@
 .ol-rec summary::-webkit-details-marker{display:none}
 .ol-rec summary img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
 .ol-rec summary b{display:block;font-size:15px}.ol-rec summary small{color:#5d5e5f;font-size:13px}
+/* v1.6.1 the people on the home picture stand side by side: one below the other they ran over the line at the bottom (planner, with a picture, 2026-12-31) */
+#app .mo-scene>.mo-left{grid-template-columns:repeat(2,46px);justify-content:start}
+#app .mo-hub.pre>.mo-scene>.mo-left{grid-template-columns:none;grid-auto-flow:column}
+/* no room between the date and the line: they are on the campus as well (viewport_fix.js) */
+#app .mo-hub.pre>.mo-scene.low>.mo-left{display:none}
+#app .mo-scene>.mo-left>button{overflow:visible;border-radius:50%}
+#app .mo-scene>.mo-left>button img{display:block;border-radius:50%}
+#app .mo-hub:not(.pre)>.mo-scene.short>.mo-left{grid-template-columns:none;grid-auto-flow:column}#app .mo-hub:not(.pre)>.mo-scene.short>.mo-left>button:nth-child(n+4){display:none}
