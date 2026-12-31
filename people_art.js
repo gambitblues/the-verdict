@@ -17,7 +17,7 @@ function ageOf(p={}){
  if(p.bornYear&&typeof year==='function')return Math.max(0,year()-p.bornYear);
  return p.age!=null&&Number.isFinite(+p.age)?+p.age:45;
 }
-const CIVILIAN_COUNTS={f1:18,f2:27,f3:18,m1:18,m2:27,m3:18};
+const CIVILIAN_COUNTS={f1:18,f2:35,f3:18,m1:18,m2:35,m3:18};
 /* professions have few faces each, so the age painted in them counts: those within ten years come first */
 const WORK={law:{m:['l-m',[30,38,40,45,65,34,41,52,38,57,31]],f:['l-f',[29,33,47,36,63,41,53,30]]},
  police:{m:['s-',{2:38,8:50,9:28}],f:['s-',{3:34,10:45,11:27}]},doctor:{m:['s-',{0:44,4:35,5:58}],f:['s-',{1:37,6:52,7:31}]}};

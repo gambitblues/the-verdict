@@ -89,7 +89,7 @@ const T=()=>S.turn,K=()=>S.turn?.k,Mk=()=>root.VerdictMarket,Mo=()=>root.Verdict
 const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));
 const on=()=>!!T()&&!T().pre&&!!K()&&!S.ended,G=()=>T().gf??={seen:[],back:[],last:{},wed:[]},mon=()=>T().m,seed=()=>Ds().state().seed??1,job=()=>root.VerdictWorkPlay?.job?.()||'judge',P=id=>Ci().PEOPLE[id],goods=id=>Mk().goods(id),year=()=>Mk().year();
 const J=k=>`<i data-juice="${k}" hidden></i>`,{esc,quote,btn,quiet,opt}=Mk().port,FX=d=>`<p class="mo-fx">${Mo().FXhtml(d)}</p>`,change=fx=>Mo().change(T().st,fx||{},.09),won=n=>Mk().won(n),price=g=>Mk().price(g[1],g[3],year());
-const face=(src,n,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${src}.webp" alt=""></span><div><b>${esc(n)}</b><small>${esc(s)}</small></div></div>`,show_=g=>`<div class="mk-show sm">${Mk().pic(g[5],g[6])}</div>`;
+const face=(src,n,s)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${src}.webp" alt=""></span><div><b>${esc(n)}</b><small>${esc(s)}</small></div></div>`,show_=g=>`<div class="mk-show sm">${Mk().pic(g[5],g[6],g[0])}</div>`;
 const say=(t,n,g)=>{const N=g?Mk().called(g,year()):'';return Ci().fill(g?t.replace(/\{G\|([^}]+)\}/g,(_,p)=>N+josa(N,p)).replace(/\{G\}/g,N):t,n)};
 const loved=()=>{const l=Lv()?.state();return l&&l.id?l:null},nameOf=id=>id==='mom'?'엄마':id==='dad'?'아빠':id==='sib'?'동생':P(id)?.[0]||PR().LOVE[id]?.[0]||'',src=id=>id==='mom'?(mon()-(T().m0||0)>140?'f3-3':'f2-7'):id==='dad'?Pa()?.faces().find(f=>f[1]==='아빠')?.[0]||'m2-11':id==='sib'?'m1-4':P(id)?.[2]||PR().lface(id);
 const roleOf=id=>id==='mom'||id==='dad'||id==='sib'?'가족':loved()?.id===id?loved().wed?'같이 사는 사람':'만나는 사람':Ci().job(id);
@@ -102,7 +102,7 @@ function choose(id){const g=goods(id);if(!g||!on())return;ui.gfK=id;const L=list
 function give(w){const g=goods(ui.gfK),c=g&&price(g);if(!g||!list().includes(w)||Mk().have()<c)return;const x=G(),soon=mon()-(x.last[w]??-99)<6,n=nameOf(w);
  if(OFFICIAL.includes(w)&&g[3]>5&&year()>=LIMIT&&loved()?.id!==w){tie(w,2);save();return modal(n,`${J('exclude')}${face(src(w),n,roleOf(w))}${quote(say(THANKS.no[Math.floor(hash(seed(),'gn',w,mon())*2)],n,g))}`,btn('mkTab','다른 걸 본다 ▶',`data-k="${g[1]}"`))}
  x.last[w]=mon();S.cash-=c;root.VerdictBook?.line('love',-c);
- if(loved()?.id===w)return Lv().gift(g[1],c,g[2],Mk().pic(g[5],g[6]),g[8]);
+ if(loved()?.id===w)return Lv().gift(g[1],c,g[2],Mk().pic(g[5],g[6],g[0]),g[8]);
  const fit=P(w)?Mk().fit(g[8],TASTE[P(w)[3]]):1,v=nearer(g[3],fit,soon),pool=THANKS[w]||THANKS[P(w)?.[3]]||THANKS.warm;tie(w,v);if(w==='mom'||w==='dad')Pa()?.nudge(w==='dad'?2:0,w==='mom'?2:0,2);if(P(w)&&g[3]>=60)root.VerdictFolk?.fav(w,1,`${g[2]} 선물`);
  if(!soon&&w!=='mom'&&w!=='dad'&&x.back.length<6)x.back.push([w,mon()+4+Math.floor(hash(seed(),'gb',w,mon())*6),g[3]]);const d=change({heart:3,stress:-5});Ci().note(`${n}에게 ${g[2]}${Ci().jo(g[2],'을')} 준 날`);save();
  modal(n,`${J('order')}${face(src(w),n,roleOf(w))}${quote(say(pool[(x.g=(x.g||0)+1)%pool.length],n,g))}${FX(d)}<p class="ca-up">${esc(near(n,v))}</p>`,`<div class="t4-stack">${btn('mkTab','더 둘러본다 ▶',`data-k="${g[1]}"`)}${quiet('knOpen','내 사람들')}</div>`)}

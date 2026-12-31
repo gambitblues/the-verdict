@@ -1,6 +1,13 @@
-# 새로 필요한 그림
+# 그림 연결 현황
 
-물건과 집을 늘리면서(2026-12-31) 디자인 브랜치 `feature/verdict-atelier`의 `art/catalog`에 아직 없는 그림이다. 지금은 코드로 그린 간단한 그림이 나온다. 파일 이름은 `<id>.webp`.
+상품 172점은 일반 상품 64점, 술 24종, 생활용품 12종의 세 등급, 수집품 48점으로 구성된다. 여행지 24곳은 `art/trip`, 사무실 16곳은 `art/office`에 저장한다.
+
+- 일반 상품과 술은 `art/catalog/<id>.webp`, 생활용품은 `art/item/<id>-<0~2>.webp`, 수집품은 `art/item/<id>.webp`를 사용한다.
+- 아파트, 오피스텔, 빌라는 `art/residence`의 개별 그림 204장을 쓴다. 추가 주거 129곳은 `art/catalog/home-<종류>.webp` 6장을 유형별로 공유한다.
+- 기존 세 종류 건물은 `art/building`의 개별 그림 30장을 쓴다. 추가 건물 48채는 `art/catalog/bld-<3~7>.webp` 5장을 유형별로 공유한다.
+- 그림 변경 후 `python tests/add-art.py`로 오프라인 목록을 갱신하고 `node tests/edition-art.test.cjs`로 누락과 중복을 확인한다.
+
+아래 표는 추가된 상품과 주거·건물의 유형을 정리한 것이다.
 
 ## 가방 (7)
 
@@ -109,5 +116,3 @@
 | bld-5 | 카페 건물 |
 | bld-6 | 호텔 |
 | bld-7 | 물류창고 |
-
-디자인을 합칠 때: 그림이 없는 물건은 지금 그림이 나오게 해야 한다(`atelier.js` product가 없는 파일을 부르면 빈칸이 된다).

@@ -3,7 +3,7 @@
  *  roll      a number that changed while one was away counts up or down to its new value, with ▲▼ beside it (change blindness)
  *  why       a button that cannot be pressed says why instead of keeping quiet (data-why first)
  *  undo      a small bar at the foot with 되돌리기; the thing is already done (optimistic), and undone if asked in time
- *  net       one line when the connection goes, one when it comes back
+ *  net       handled by atelier.js
  *  reader    a window has a name and takes the focus, gives it back to what opened it, and what lies under it cannot be reached; the menu says where one is
  * All of it is still when the phone asks for less motion or 효과 is off; the words and the undo stay. */
 (()=>{'use strict';
@@ -31,8 +31,6 @@ addEventListener('pointerup',e=>{const b=document.elementFromPoint(e.clientX,e.c
 /* ---- done already, and undone if asked */
 let bar=null,timer=0;
 function undo(text,back){bar?.remove();clearTimeout(timer);bar=document.createElement('div');bar.className='po-undo';bar.setAttribute('role','status');const s=document.createElement('span'),b=document.createElement('button');s.textContent=text;b.type='button';b.textContent='되돌리기';bar.append(s,b);document.body.append(bar);const end=()=>{clearTimeout(timer);bar?.remove();bar=null};b.addEventListener('click',e=>{e.stopPropagation();end();back()});timer=setTimeout(end,5000);return end}
-/* ---- the line to the world */
-addEventListener('offline',()=>typeof toast==='function'&&toast('인터넷이 끊겼어요. 게임은 이 기기에 계속 저장돼요.'));addEventListener('online',()=>typeof toast==='function'&&toast('인터넷이 다시 연결됐어요.'));
 /* ---- for somebody who listens, or uses keys. The page is drawn anew each time, so the button in hand is found again by its name */
 const nameOf=e=>{const b=e?.closest?.('[data-action]');return b?'[data-action="'+b.dataset.action+'"]'+['k','i','d','id','tab','slot','opt'].filter(k=>b.dataset[k]!==undefined).map(k=>`[data-${k}="${CSS.escape(b.dataset[k])}"]`).join(''):''};
 let held='',opener='',shown='',say=null;

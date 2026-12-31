@@ -82,7 +82,7 @@ function month(m){const t=T();if(!t||t.pre||S.ended)return;const near=t.d&&((t.d
  if(h.k==='cons'&&h.done.length%2===1&&h.vl!==h.done.length){const V=data().VOTES.filter(v=>!h.vt.includes(v[0]));if(V.length){h.vl=h.done.length;h.at=m;push('hsvote',V[Math.floor(hash(seed(),'vt',h.vt.length)*V.length)][0]);return}}
  const id=pick(data().SCENES[h.k],h.k,seed()+h.from,h.done,r,left(h),h.done.length);if(!id)return;h.done.push(id);h.at=m;push('hs',id)}
 /* ---- pages */
-const NF={m1:18,m2:27,m3:18,f1:18,f2:27,f3:18};let used=null;
+const NF={m1:18,m2:35,m3:18,f1:18,f2:35,f3:18};let used=null;
 const faceFor=(id,g,a)=>{used??=new Set(['m2-11','m3-6','f2-7','f3-3','m1-4',...Object.values(Ci().PEOPLE).map(p=>p[2])]);const k=g+a;let n=Math.floor(hash('sf',id)*NF[k]);for(let i=0;i<NF[k]&&used.has(`${k}-${n}`);i++)n=(n+1)%NF[k];return `${k}-${n}`};
 const face=(id,w)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${faceFor(id,w[2]==='m'?'m':'f',cap(+w[3]||2,1,3))}.webp" alt=""></span><div><b>${esc(w[0])}</b><small>${esc(w[1])}</small></div></div>`;
 const bars=(h,ch={})=>`<div class="seat-bars">${Object.entries(SEAT[h.k].m).map(([x,L])=>`<div class="${h.m[x]<34?'low':h.m[x]>=67?'high':''}"><p><b>${L[0]}</b>${ch[x]?`<em class="${ch[x]>0?'up':'down'}">${ch[x]>0?'▲':'▼'}</em>`:''}<small>${word(h.k,x,h.m[x])}</small></p><i style="--v:${h.m[x]}%"></i></div>`).join('')}</div>`;
