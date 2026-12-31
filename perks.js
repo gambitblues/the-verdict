@@ -8,12 +8,16 @@
 'use strict';
 const P={
  casio:{ease:.05},seiko:{ease:.1},tag:{ease:.15,calm:1},iwc:{ease:.2,calm:1},rolex:{ease:.25,calm:1,turn:1},patek:{ease:.3,calm:2,turn:2},
+ swatch:{ease:.08},applew:{ease:.1,hp:.5},tissot:{ease:.12},hamilton:{ease:.15},cartier:{ease:.18,calm:1},omega:{ease:.22,calm:1},royal:{ease:.28,calm:2,turn:1},
+ eco:{grow:{law:.01,insight:.01}},north:{grow:{law:.03,insight:.03}},coach:{grow:{law:.06,insight:.05}},tumi:{grow:{law:.06,insight:.06}},prada:{grow:{law:.08,insight:.08}},bottega:{grow:{law:.13,insight:.13}},hermes:{grow:{law:.18,insight:.18,fame:.1}},
  jansport:{grow:{law:.02,insight:.02}},porter:{grow:{law:.04,insight:.04}},porterb:{grow:{law:.05,insight:.05}},gucci:{grow:{law:.07,insight:.07}},lvback:{grow:{law:.09,insight:.09}},lvbrief:{grow:{law:.11,insight:.11}},chanel:{grow:{law:.16,insight:.16,fame:.05}},
+ ray:{road:1,calm:1},k5:{road:1,calm:1,hp:.5,grow:{heart:.03}},cooper:{road:1,calm:2,hp:.5,grow:{fame:.02}},grandeur:{road:1,calm:2,hp:1},carnival:{road:1,calm:2,hp:.5,grow:{heart:.08}},ev6:{road:1,calm:2,hp:1,grow:{fame:.03}},model3:{road:1,calm:2,hp:1,grow:{insight:.04}},g80:{road:2,calm:2,hp:1},xc60:{road:2,calm:2,hp:1,grow:{heart:.04}},gv80:{road:2,calm:3,hp:1,grow:{heart:.06}},defender:{road:2,calm:3,hp:1.5,grow:{heart:.08}},cayenne:{road:2,calm:4,hp:1,grow:{heart:.1}},roma:{road:2,calm:4,hp:1.5,turn:1,grow:{fame:.2}},cullinan:{road:2,calm:6,hp:3,turn:1,grow:{fame:.15,heart:.12}},
  casper:{road:1,calm:1},avante:{road:1,calm:1,hp:.5},santafe:{road:1,calm:1,hp:.5,grow:{heart:.05}},accord:{road:1,calm:2,hp:.5},crv:{road:1,calm:2,hp:.5,grow:{heart:.06}},ioniq:{road:1,calm:2,hp:1},
  five:{road:2,calm:2,hp:1},e:{road:2,calm:3,hp:1},x5:{road:2,calm:3,hp:1,grow:{heart:.1}},taycan:{road:2,calm:3,hp:1,grow:{fame:.1}},s:{road:2,calm:4,hp:2},p911:{road:2,calm:4,hp:1,grow:{fame:.15}},
  urus:{road:2,calm:4,hp:1.5,turn:1,grow:{heart:.12,fame:.1}},bentley:{road:2,calm:5,hp:2,turn:1,grow:{fame:.15}},ghost:{road:2,calm:6,hp:3,turn:1,grow:{fame:.15,heart:.05}},lambo:{road:2,calm:6,hp:2,turn:2,grow:{fame:.25}},
+ k14:{grow:{heart:.04},warm:.3},pearl:{grow:{heart:.05},warm:.35},love:{grow:{heart:.08},warm:.6},winston:{grow:{heart:.13},warm:1.1},
  silver:{grow:{heart:.03},warm:.2},gold:{grow:{heart:.06},warm:.4},dia:{grow:{heart:.1},warm:.8}};
-const NUM=['ease','calm','hp','road','warm'],kindOf=id=>/^(casio|seiko|tag|iwc|rolex|patek)$/.test(id)?'watch':/^(jansport|porter|porterb|gucci|lvback|lvbrief|chanel)$/.test(id)?'bag':/^(silver|gold|dia)$/.test(id)?'ring':'car';
+const NUM=['ease','calm','hp','road','warm'],kindOf=id=>/^(casio|seiko|tag|iwc|rolex|patek|swatch|applew|tissot|hamilton|cartier|omega|royal)$/.test(id)?'watch':/^(jansport|porter|porterb|gucci|lvback|lvbrief|chanel|eco|north|coach|tumi|prada|bottega|hermes)$/.test(id)?'bag':/^(silver|gold|dia|k14|pearl|love|winston)$/.test(id)?'ring':'car';
 /* everything that is owned, together: inside a kind the best of each use, across kinds they add up */
 function sum(ids,more=[]){const by={};for(const [id,p] of [...(ids||[]).map(i=>[i,P[i]]),...more]){if(!p)continue;const o=by[P[id]?kindOf(id):id==='car'||id==='driver'?'car':id]??={grow:{}};for(const k of [...NUM,'turn'])if(p[k])o[k]=Math.max(o[k]||0,p[k]);for(const k in p.grow||{})o.grow[k]=Math.max(o.grow[k]||0,p.grow[k])}
  const r={turn:0,ease:0,calm:0,hp:0,road:0,warm:0,grow:{}};for(const o of Object.values(by)){for(const k of [...NUM,'turn'])r[k]+=o[k]||0;for(const k in o.grow)r.grow[k]=(r.grow[k]||0)+o.grow[k]}return r}

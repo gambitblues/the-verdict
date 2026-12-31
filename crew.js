@@ -41,7 +41,7 @@ const ME=()=>({judge:'판사님',pros:'검사님',prof:'교수님',pol:'의원�
 const fill=(x,p,o,Y)=>String(x).replace(/\{([NO])(?:\|([^}]+))?\}/g,(_,w,j)=>{const n=(w==='O'?o:p)?.nm||'그 사람';return j?jo(n,j):n}).replace(/\{me\}/g,ME()).replace(/\{Y\}/g,Y??'');
 const free=()=>{const v=vacant(job(),rung(),size(),C().p);return v},room=()=>{const v=free();return typeof v==='number'?v:v.length},has=()=>{const s=seats(job(),rung(),size());return typeof s==='number'?s>0:s.length>0};
 const faceBox=(p,sub)=>`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${p.f}.webp" alt=""></span><div><b>${esc(p.nm)}</b><small>${esc(sub)}</small></div></div>`;
-const NF={m1:18,m2:27,m3:18,f1:18,f2:27,f3:18},COPS=()=>new Set(Object.values(root.VerdictMeet?.DET||{}).map(d=>d[1]));
+const NF={m1:18,m2:35,m3:18,f1:18,f2:35,f3:18},COPS=()=>new Set(Object.values(root.VerdictMeet?.DET||{}).map(d=>d[1]));
 function faceFor(x,n,i,taken){const g=(x.sx==='여'?'f':'m')+(x.age<37?1:x.age<56?2:3);for(let j=0;j<40;j++){const f=`${g}-${Math.floor(hash(seed(),'cwf',n,i,j)*NF[g])}`;if(!taken.has(f)){taken.add(f);return f}}return g+'-0'}
 function round(role,again){const c=C(),r=c.r;if(r&&r.role===role&&!again&&T().m-r.m<4)return r;const n=++c.n,taken=new Set([...COPS(),...c.p.map(p=>p.f),...c.g.slice(-12).map(p=>p.f),...Object.values(root.VerdictCircle?.PEOPLE||{}).map(p=>p[2])]);
  c.r={role,m:T().m,n,L:applicants(seed(),n,role,OWN.includes(role)).map((x,i)=>({...x,f:faceFor(x,n,i,taken),nm:VerdictNames.make({gender:x.sx,bornYear:Math.floor(yr())-x.age,seed:`${seed()}:cw:${n}:${i}`})}))};save();return c.r}

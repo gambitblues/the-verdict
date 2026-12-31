@@ -7,7 +7,7 @@ vm.runInNewContext(read('people_art.js'),ctx);
 const A=ctx.VerdictPeopleArt;
 const dir=require('node:path').join(__dirname,'..','art','people');
 const shipped=fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&!f.startsWith('h-')).map(f=>'./art/people/'+f);
-assert.equal(shipped.length,169);
+assert.equal(shipped.length,185);
 const emitted=new Set();
 for(const gender of ['남','여']){
  for(const age of [0,16,17,35,36,55,56,80]){
@@ -25,7 +25,7 @@ const file=(id,p={})=>A.src(id,{gender:'남',...p}).split('/').pop();
 for(const [age,band] of [[17,1],[35,1],[36,2],[55,2],[56,3]]){
  for(const [gender,sex] of [['남','m'],['여','f']]){
   const picks=new Set(Array.from({length:500},(_,i)=>file('person_'+i,{age,gender})));
-  const length={f1:18,f2:27,f3:18,m1:18,m2:27,m3:18}[sex+band];
+  const length={f1:18,f2:35,f3:18,m1:18,m2:35,m3:18}[sex+band];
   assert.deepEqual(picks,new Set(Array.from({length},(_,i)=>sex+band+'-'+i+'.webp')));
  }
 }
@@ -62,4 +62,4 @@ const img={dataset:{person:'a'},parentElement:{className:'avatar pa-photo'}};
 A.fallback(img);
 assert.match(img.parentElement.outerHTML,/avatar pa-vector.*<svg/);
 assert.equal(img.onerror,null);
-console.log('PASS 169 shipped paths, portrait routing, age, gender, seeds, trial cast, judge and SVG fallback');
+console.log('PASS 185 shipped paths, portrait routing, age, gender, seeds, trial cast, judge and SVG fallback');

@@ -61,7 +61,7 @@ const sitting=(seed,k,y)=>chain(seed,k).filter(p=>p.from<=y&&p.to>y);
 function assign(seed,k,n,y,place=0){const L=sitting(seed,k,y),near=L.filter(p=>p.seat%4===(Math.floor((y-2000)/3)+place)%4),M=near.length>3&&hash(seed,k,'nr',n)<.72?near:L;return M[Math.floor(hash(seed,k,'as',n)*M.length)]?.id||null}
 const of=(seed,id)=>{const p=person(seed,id);return p&&{...temper(p.role,p.n,p.ex||p.id),pid:p.id,p}};
 /* a face for a whole working life */
-const faceOf=(p,seed,skip,NF={m1:18,m2:27,m3:18,f1:18,f2:27,f3:18})=>{const key=p.ex||p.id,mid=(p.ex?p.from:(p.from+p.to)/2)-p.born,g=(p.sex==='여'?'f':'m')+(mid<37?1:mid<53?2:3);if(hash(seed,key,'lf')<.22&&mid<56){const w=p.sex==='여';return `l-${w?'f':'m'}${Math.floor(hash(seed,key,'ln')*(w?8:11))}`}let i=Math.floor(hash(seed,key,'fc')*NF[g]);while(skip?.has(`${g}-${i}`))i=(i+1)%NF[g];return `${g}-${i}`};
+const faceOf=(p,seed,skip,NF={m1:18,m2:35,m3:18,f1:18,f2:35,f3:18})=>{const key=p.ex||p.id,mid=(p.ex?p.from:(p.from+p.to)/2)-p.born,g=(p.sex==='여'?'f':'m')+(mid<37?1:mid<53?2:3);if(hash(seed,key,'lf')<.22&&mid<56){const w=p.sex==='여';return `l-${w?'f':'m'}${Math.floor(hash(seed,key,'ln')*(w?8:11))}`}let i=Math.floor(hash(seed,key,'fc')*NF[g]);while(skip?.has(`${g}-${i}`))i=(i+1)%NF[g];return `${g}-${i}`};
 const api={natureOf,temper,say,quirk,kindOf,isSay,weigh,total,need,fits,FIT,lean,hand,asksFor,why,hush,more,SEATS,chain,person,sitting,assign,of,faceOf,SAY,HAND,ASK,OPEN,SHUT,STYLE,QUIRK,hash};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictBench=api;
 })(typeof window!=='undefined'?window:globalThis);

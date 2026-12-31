@@ -3,7 +3,7 @@
  *  roll      a number that changed while one was away counts up or down to its new value, with ▲▼ beside it (change blindness)
  *  why       a button that cannot be pressed says why instead of keeping quiet (data-why first)
  *  undo      a small bar at the foot with 되돌리기; the thing is already done (optimistic), and undone if asked in time
- *  net       one line when the connection goes, one when it comes back
+ *  net       handled by atelier.js
  *  reader    a window has a name and takes the focus, gives it back to what opened it, and what lies under it cannot be reached; the menu says where one is
  * All of it is still when the phone asks for less motion or 효과 is off; the words and the undo stay. */
 (()=>{'use strict';
@@ -19,7 +19,7 @@ function opened(){const m=$('#modal-root .modal'),h=m?.querySelector('h2')?.text
 let was=null,rolling=0;const num=s=>{const m=String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
 function numbers(){const hub=$('.mo-hub:not(.high)');if(!hub||$('#modal-root .modal')||typeof S==='undefined')return;const key=S.name+'|'+!!S.turn?.pre,cells=[...hub.querySelectorAll('.mo-stats>div>b')],now=cells.map(c=>num(c.textContent));
  if(was&&was.key===key&&was.now.length===now.length){let any=0;cells.forEach((c,i)=>{const d=now[i]-was.now[i];if(!d)return;any=1;const bad=(i===cells.length-1)===(d>0),t=document.createElement('em');t.className='po-d '+(bad?'dn':'up');t.textContent=(d>0?'▲':'▼')+Math.abs(d);t.setAttribute('aria-hidden','true');c.parentElement.append(t);setTimeout(()=>t.remove(),2600);if(fx())roll(c,was.now[i],now[i])});if(any)rolling++}
- const purse=hub.querySelector('[data-action="bookMoney"]'),cash=Math.round(S.cash||0);if(purse&&was&&was.key===key&&Math.abs(cash-was.cash)>=1){const d=cash-was.cash,t=document.createElement('em');t.className='po-d '+(d<0?'dn':'up');t.textContent=(d>0?'+':'−')+(Math.abs(d)>=9950?(Math.abs(d)/1e4).toFixed(1)+'억':Math.abs(d).toLocaleString()+'만');t.setAttribute('aria-hidden','true');purse.append(t);setTimeout(()=>t.remove(),2600)}
+ const purse=hub.querySelector('[data-action="bookMoney"]'),cash=Math.round(S.cash||0);if(purse&&was&&was.key===key&&Math.abs(cash-was.cash)>=1){const d=cash-was.cash,t=document.createElement('em');t.className='po-d '+(d<0?'dn':'up');t.textContent=(d>0?'+':'−')+(n=>n>=1e4?Math.floor(n/1e4).toLocaleString()+'억'+(n%1e4?' '+(n%1e4).toLocaleString()+'만':''):n.toLocaleString()+'만')(Math.round(Math.abs(d)));t.setAttribute('aria-hidden','true');purse.append(t);setTimeout(()=>t.remove(),2600)}
  /* a new month: the page of the calendar turns */
  if(was&&was.key===key&&was.m!==S.turn?.m&&fx()){hub.classList.add('j-page');setTimeout(()=>hub.classList.remove('j-page'),500)}
  was={key,now,cash,m:S.turn?.m}}
@@ -31,8 +31,6 @@ addEventListener('pointerup',e=>{const b=document.elementFromPoint(e.clientX,e.c
 /* ---- done already, and undone if asked */
 let bar=null,timer=0;
 function undo(text,back){bar?.remove();clearTimeout(timer);bar=document.createElement('div');bar.className='po-undo';bar.setAttribute('role','status');const s=document.createElement('span'),b=document.createElement('button');s.textContent=text;b.type='button';b.textContent='되돌리기';bar.append(s,b);document.body.append(bar);const end=()=>{clearTimeout(timer);bar?.remove();bar=null};b.addEventListener('click',e=>{e.stopPropagation();end();back()});timer=setTimeout(end,5000);return end}
-/* ---- the line to the world */
-addEventListener('offline',()=>typeof toast==='function'&&toast('인터넷이 끊겼어요. 게임은 이 기기에 계속 저장돼요.'));addEventListener('online',()=>typeof toast==='function'&&toast('인터넷이 다시 연결됐어요.'));
 /* ---- for somebody who listens, or uses keys. The page is drawn anew each time, so the button in hand is found again by its name */
 const nameOf=e=>{const b=e?.closest?.('[data-action]');return b?'[data-action="'+b.dataset.action+'"]'+['k','i','d','id','tab','slot','opt'].filter(k=>b.dataset[k]!==undefined).map(k=>`[data-${k}="${CSS.escape(b.dataset[k])}"]`).join(''):''};
 let held='',opener='',shown='',say=null;

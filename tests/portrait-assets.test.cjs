@@ -4,11 +4,11 @@ const assert=require('node:assert/strict');
 const dir=path.join(__dirname,'..','art','people'),expected=[];
 const add=(prefix,n)=>{for(let i=0;i<n;i++)expected.push(prefix+i+'.webp')};
 for(const sex of ['f','m']){
- for(const band of [1,2,3])add(sex+band+'-',{f1:18,f2:27,f3:18,m1:18,m2:27,m3:18}[sex+band]);
+ for(const band of [1,2,3])add(sex+band+'-',{f1:18,f2:35,f3:18,m1:18,m2:35,m3:18}[sex+band]);
  add('j-'+sex,3);add('l-'+sex,sex==='m'?11:8);add('c-'+sex,3);
 }
 add('s-',12);
-assert.equal(expected.length,169);
+assert.equal(expected.length,185);
 assert.deepEqual(fs.readdirSync(dir).filter(f=>f.endsWith('.webp')&&!f.startsWith('h-')).sort(),expected.sort());
 const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
 const precache=vm.runInNewContext(sw+'\nPORTRAITS',{self:{addEventListener(){}}});
@@ -27,4 +27,4 @@ function dimensions(buf){
 }
 for(const file of expected)assert.deepEqual(dimensions(fs.readFileSync(path.join(dir,file))),[320,320],file);
 for(const f of ['f-u','f-w','f0','f1','f2','m-u','m-w','m0','m1','m2'])assert.deepEqual(dimensions(fs.readFileSync(path.join(dir,'..','judge',f+'.webp'))),[400,400],f);
-console.log('PASS 169 precached 320×320 faces, ten of the player');
+console.log('PASS 185 precached 320×320 faces, ten of the player');
