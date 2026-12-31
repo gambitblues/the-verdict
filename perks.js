@@ -28,7 +28,8 @@ function words(e){const L=[];if(e.turn)L.push(`한 달에 ${e.turn}번 더`);if(
  const g=Object.entries(e.grow||{}),by={};for(const [k,v] of g)(by[pc(v)]??=[]).push(NAME[k]);for(const [v,n] of Object.entries(by).sort((a,b)=>b[0]-a[0]))L.push(`${n.join('·')} +${v}%`);if(e.warm)L.push('연인과 더 가깝게');return L}
 const api={P,kindOf,sum,ease,help,words};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
-const ids=()=>(S.turn?.w?.own||[]).map(o=>o[0]);let key='',cur=null;
+/* the ring that was said yes to is worn, though it is kept with the one who said it (love.js) */
+const ids=()=>[...(S.turn?.w?.own||[]).map(o=>o[0]),...(S.turn?.l?.ring?[S.turn.l.ring]:[])];let key='',cur=null;
 /* the chair's own car and mine do not add up: of a kind the best counts */
 const chair=()=>(root.VerdictRanks?.deal?.()||[]).map(k=>[k,root.VerdictRanks.DEAL[k][2]]);
 const now=()=>{const c=chair(),k=ids().join()+'|'+c.map(x=>x[0]).join();if(k!==key||!cur){key=k;cur=sum(ids(),c)}return cur};

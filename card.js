@@ -33,7 +33,7 @@ const api={COURT,HIGH,LOOK,face,same,TO};
 if(NODE){module.exports=api;return}
 /* ================= the drawer ================= */
 const T=()=>S.turn,Ds=()=>root.VerdictDestiny,Mo=()=>root.VerdictMonth,WP=()=>root.VerdictWorkPlay,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`;
-const on=()=>!!T()&&!T().pre&&!!T().d,N=()=>T().nc??={L:[]};
+const on=()=>!!T()&&!T().pre&&!!T().d,N=()=>{const n=T().nc??={L:[]};n.L??=[];return n};
 const field=()=>root.VerdictCampus?.FIELD[T().major]?.[0]||'';
 const now=()=>{const o=T().d.out;return [T().m,WP()?.job()||'judge',WP()?.rung()||0,o?.k==='law'?o.firm??null:null,T().w?.court||'seoul',field(),...(o?.co?[o.co]:[])]};
 /* print a new one if anything on it has changed. Returns true when it did */
@@ -41,7 +41,7 @@ function print(){if(!on())return false;const L=N().L,c=now();if(same(L.at(-1),c)
 const when=m=>`${2012+Math.floor((m+2)/12)}년 ${(m+2)%12+1}월`;
 /* words on a card are what was printed that day: 판사 stays 판사 whoever I am now */
 const fixed=x=>esc(x).replace(/판사/g,'판\u2060사');
-function html(c=N().L.at(-1),small=false){if(!c)return '';const f=face(c,S.name,c[3]!=null?root.VerdictReal?.firmName(c[3]):'');return `<div class="nc ${f.look} ${small?'small':''}" role="img" aria-label="${esc(`명함. ${f.org} ${f.title} ${S.name}`)}"><i class="nc-mark" aria-hidden="true">${fixed(f.mark||f.org.replace(/^법무법인 /,'').slice(0,1))}</i><span class="nc-org">${fixed(f.org)}</span><span class="nc-name"><b>${esc([...S.name].length<=4?[...S.name].join(' '):S.name)}</b><em>${fixed(f.title)}</em></span><span class="nc-foot">${f.unit?`${esc(f.unit)} 사건 · `:''}${when(c[0])}</span></div>`}
+function html(c,small=false){c??=T()?.nc?.L?.at(-1);if(!c)return '';const f=face(c,S.name,c[3]!=null?root.VerdictReal?.firmName(c[3]):'');return `<div class="nc ${f.look} ${small?'small':''}" role="img" aria-label="${esc(`명함. ${f.org} ${f.title} ${S.name}`)}"><i class="nc-mark" aria-hidden="true">${fixed(f.mark||f.org.replace(/^법무법인 /,'').slice(0,1))}</i><span class="nc-org">${fixed(f.org)}</span><span class="nc-name"><b>${esc([...S.name].length<=4?[...S.name].join(' '):S.name)}</b><em>${fixed(f.title)}</em></span><span class="nc-foot">${f.unit?`${esc(f.unit)} 사건 · `:''}${when(c[0])}</span></div>`}
 /* the page of a new title or a new office shows the new card, and now and then where the first one is */
 function fresh(){if(!on())return '';print();const n=N(),t=TO.find(x=>x[0]===n.to);return `<div class="nc-in">${html()}</div>${t&&n.L.length%3===0&&(t[0]!=='mom'||root.VerdictParents?.momHere())?`<p class="nc-said">${esc(t[4])}</p>`:''}`}
 const list=()=>TO.map((x,i)=>[x,i]).filter(([x])=>x[0]==='mom'?root.VerdictParents?.momHere()!==false:x[0]!=='prof'||!!T().f?.moot);
