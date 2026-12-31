@@ -16,7 +16,7 @@ const roomOf=job=>job==='judge'?'judge':job==='pros'?'pros':['law','solo','pub',
 /* the scene as it stands today: in whose room, and after what */
 /* v20 a road of its own (alt with over:1) says the whole scene anew, rooms and all: what I really said then is what the story goes on from */
 const face=(b,job,g)=>{const r=roomOf(job),L=(b.alt||[]).filter(x=>holds(x.if,g)),v=L.find(x=>x.over);if(v){const o=r&&v.by?.[r]||{};return {t:o.t||v.t||b.t,a:o.a||v.a||b.a,hook:v.hook||b.hook,so:v.so||b.so,title:v.title||b.title,who:v.who||b.who}}
- const o=r&&b.by?.[r]||{},alt=!o.t&&L[0];return {t:alt?alt.t||b.t:o.t||b.t,a:alt?.a||o.a||b.a,hook:b.hook,so:b.so,title:b.title,who:b.who}};
+ const o=r&&b.by?.[r]||{},alt=!o.t&&L[0];return {t:alt?alt.t||b.t:o.t||b.t,a:alt?.a||o.a||b.a,hook:alt?.hook||b.hook,so:alt?.so||b.so,title:alt?.title||b.title,who:b.who}};
 const fits=(b,g)=>!b.if||!g||holds(b.if,g);
 const when=(at,end=480)=>at<=33?at:33+(at-33)*Math.min(1,(end-33)/447);
 const actAt=at=>at<=33?1:at<=140?2:at<=240?3:4;
@@ -26,7 +26,7 @@ const take=(g,c)=>{const v=c[3]||{};for(const k of ['truth','bond','dark'])g.v[k
 const ending=(D,g)=>{const e=D.E.find(e=>holds(e.if,g))||D.E.at(-1),v=(e.alt||[]).find(x=>holds(x.if,g));return v?{...e,...v}:e};
 /* a story this device has not told yet; when all are told, the one told longest ago */
 const choose=(seen,seed)=>{const L=IDS.filter(x=>!seen.includes(x));return L.length?L[Math.floor(hash('saga',seed)*L.length)]:seen[0]};
-const api={IDS,NEW,blank,holds,roomOf,face,when,actAt,next,early,take,ending,choose,hash};
+const api={IDS,NEW,blank,holds,roomOf,face,when,actAt,next,early,take,ending,fits,choose,hash};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 
 /* ================= screen ================= */
@@ -38,9 +38,9 @@ let wait={};const load=id=>id==='ice'||DATA()[id]?Promise.resolve():wait[id]??=n
 /* a life that begins in the last year of school is given a story; a career from before v19 keeps the one it has */
 function state(){const t=T();if(!t)return null;/* the save is made before the school year is: what was given then is not yet a choice */if(!t.sg||!t.sg.ok&&t.sgn&&t.pre?.hs&&!t.tale?.length){const fresh=!!t.pre?.hs&&!!t.sgn&&!t.tale?.length,id=fresh?choose(mem().ids,t.pre.seed||Math.random()):'ice';t.sg=blank(id);if(fresh)t.sg.ok=1}if(t.sg.id!=='ice'&&!DATA()[t.sg.id])load(t.sg.id).then(()=>{if(DATA()[t.sg.id]&&!ui.modal)render()});return t.sg}
 const other=()=>{const g=state();return !!g&&g.id!=='ice'},D=()=>DATA()[state()?.id]||null,job=()=>T().pre?null:root.VerdictWorkPlay?.job()||'judge',done=()=>T().tale||[],key=b=>'sg:'+b.id,ids=()=>done().filter(x=>x.startsWith('sg:')).map(x=>x.slice(3));
-const wrap=b=>b&&{id:key(b),title:b.title,saga:b};
+const wrap=b=>b&&{id:key(b),title:face(b,job(),state()).title,saga:b};
 /* due now: in the working years by the month; at school by the term, one in each of three */
-const due=()=>{const d=D(),t=T();if(!d)return null;if(state().end)return state().read?null:{id:'sg:end',title:'마지막 장면',saga:'end'};if(t.pre){if(t.pre.hs)return null;/* a year lost to the second try is not a year of college */const n=(t.pre.t||0)-(root.VerdictPrologue?.sh(t.f)||0);return wrap(early(d,ids(),n>=9?9:n>=6?4:n>=5?3:n>=4?2:n>=1?1:-1,state()))}/* what was missed at school is over */return wrap(next(d,ids(),t.m-(t.m0||0),t.f._end||480-(t.m0||0)))};
+const due=()=>{const d=D(),t=T();if(!d)return null;if(state().end)return state().read?null:{id:'sg:end',title:'마지막 장면',saga:'end'};if(t.pre){if(t.pre.hs)return null;/* a year lost to the second try is not a year of college */const n=(t.pre.t||0)-(root.VerdictPrologue?.sh(t.f)||0);return wrap(early(d,ids(),n>=9?3:n>=6?2.6:n>=5?2.3:n>=4?2:n>=1?1:-1,state()))}/* what was missed at school is over */return wrap(next(d,ids(),t.m-(t.m0||0),t.f._end||480-(t.m0||0),state()))};
 const first=()=>{const d=D(),h=T().pre?.hs;return h&&d&&(h.i>=1||h.done)&&early(d,ids(),0,state())?wrap(early(d,ids(),0,state())):null};
 const yr=()=>T().pre?null:2012+Math.floor((T().m+2)/12);
 const faceOf=(d,b)=>{const c=d.cast[b.who[2]],g=c?.[3]==='f'?'f':'m',gap=+c?.[2]||0,p=T().pre,age=(p?.hs?18+(p.hs.re||0):p?root.VerdictPrologue.ageAt(p.t):root.VerdictMonth?.years?.()||26)+gap;if(!c)return null;const s=age<13?'c':age<37?1:age<54?2:3,pool=d.F?.[b.who[2]];if(pool)return pool[s==='c'?0:s]||pool[1];return s==='c'?`c-${g}${Math.floor(hash(d.id,b.who[2])*3)}`:`${g}${s}-${Math.floor(hash(d.id,b.who[2])*17)}`};
@@ -52,7 +52,7 @@ function open(){const s=T().pre?.hs?first():due();if(!s)return Mo().hub();if(s.s
  modal(x.title,`${J('witness')}<p class="qk-tag mo-tale">${esc(d.title)}</p>${f?`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${f}.webp" alt=""></span><div><b>${esc(x.who[0])}</b><small>${esc(x.who[1])}</small></div></div>`:''}${g.so?`<p class="sg-so"><small>지금까지</small>${esc(g.so)}</p>`:''}<p class="fi-lead">${esc(x.t)}</p><div class="qk-opts">${x.a.map((c,i)=>`<button class="qk-opt" style="--i:${i}" data-action="sgPick" data-i="${i}"><span><span>${esc(c[0])}</span></span></button>`).join('')}</div>`,'<span hidden></span>')}
 /* a story counts as told once its first page is turned */
 const tell=id=>{const m=mem();if(m.ids.at(-1)!==id){m.ids=[...m.ids.filter(x=>x!==id),id];keep(m)}};
-function pick(i){const t=T(),s=t.pre?.hs?first():due(),b=s?.saga,g=state();if(!b)return;const fc=face(b,job(),g),c=fc.a[i];if(!c)return;if(b==='end')return end();t.tale.push(s.id);tell(g.id);(t.book??=[]).push([s.id,i,t.pre?-1-(t.pre.t||0):t.m,root.VerdictNature?.plain(c[0])??c[0]]);take(g,c);g.hook=fc.hook;g.so=fc.so;root.VerdictLog?.add('pick',`sg:${g.id}:${b.id}`,[].concat(c[4]||i)[0]);ui.sgThen=null;const x=Mo().change(t.st,c[2]||{});let last=false;if(b===D().B.at(-1)){const e=ending(D(),g);g.end=e.end;delete g.hook;last=true;root.VerdictCircle?.note(`${D().title}, ${e.name}`)}save();
+function pick(i){const t=T(),s=t.pre?.hs?first():due(),b=s?.saga,g=state();if(!b)return;const fc=face(b,job(),g),c=fc.a[i];if(!c)return;if(b==='end')return end();t.tale.push(s.id);tell(g.id);(t.book??=[]).push([s.id,i,t.pre?-1-(t.pre.t||0):t.m,root.VerdictNature?.plain(c[0])??c[0]]);take(g,c);g.hook=fc.hook;g.so=c[5]||fc.so;root.VerdictLog?.add('pick',`sg:${g.id}:${b.id}`,[].concat(c[4]||i)[0]);ui.sgThen=null;const x=Mo().change(t.st,c[2]||{});let last=false;if(b===D().B.at(-1)){const e=ending(D(),g);g.end=e.end;delete g.hook;last=true;root.VerdictCircle?.note(`${D().title}, ${e.name}`)}save();
  modal(fc.title,`${J('echo')}<blockquote class="t4-excerpt t4-reveal-a">${esc(c[1])}</blockquote>${Object.keys(x||{}).length?`<p class="mo-fx">${Mo().FXhtml(x)}</p>`:''}${last?'':`<p class="sg-hook">${esc(fc.hook)}</p>`}`,last?btn('sgEnd','마지막 장면 ▶'):btn('hubGo','돌아가기 ▶'))}
 function end(){const g=state(),d=D(),e0=d?.E.find(x=>x.end===g.end),e=e0&&{...e0,...((e0.alt||[]).find(x=>holds(x.if,g))||{})};if(!e)return Mo().hub();if(!g.read){g.read=1;const k=mem();(k.ends[g.id]??=[]).includes(e.end)||k.ends[g.id].push(e.end);keep(k);save()}const m=mem().ends[g.id]||[];modal(d.title,`${J('season')}<div class="sg-act"><small>끝</small><b>${esc(e.name)}</b></div><blockquote class="t4-excerpt t4-reveal-a">${esc(e.text)}</blockquote><p class="small">이 이야기의 끝 ${d.E.length}가지 가운데 ${m.length}가지를 봤어요.</p>`,btn('hubGo','돌아가기 ▶'))}
 /* ---- what is still open tonight: one line at home */
