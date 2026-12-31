@@ -50,12 +50,12 @@ test('student entrances, activity days and asset proportions match the supplied 
  assert.equal(studio.allocation([['현금',0]],String),'')
 });
 test('contrast for studio text pairs is at least 4.5:1',()=>{
- const css=file('atelier.css').toString();
+ const css=file('atelier.css').toString().toLowerCase();
  const lum=h=>h.match(/../g).map(c=>parseInt(c,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  for(const [base,colors] of Object.entries({
-  f5efe3:['172d24','495e52','215439','a13229','21579a'],fffdf8:['172d24','495e52','215439','a13229','21579a'],
-  '1e4634':['f5efe3','e4eee7'],d9a441:['192a20'],'1e352c':['f5f5ef','ccd8d1','b8eacb','a8ceff','ffb6a6'],
-  '294337':['ccd8d1','b8eacb'],'e7eee7':['495e52','215439']
+  f3f3f3:['545556','616263','a13229','21579a'],ffffff:['545556','616263','a13229','21579a'],
+  '545556':['f3f3f3','eeeeee'],dcd1b7:['393a3b'],'303132':['f3f3f3','d8d8d8','f2e7ce','a8ceff','ffb6a6'],
+  '404142':['d8d8d8','f2e7ce'],'eeeeee':['616263','545556']
  })){
   for(const c of colors){assert.ok(css.includes('#'+base)&&css.includes('#'+c));
    const [a,b]=[lum(base),lum(c)].sort((u,v)=>u-v);assert.ok((b+.05)/(a+.05)>=4.5,base+' '+c)

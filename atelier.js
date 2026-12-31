@@ -123,7 +123,7 @@ function district(student,map) {
  <details class="vc-map"><summary>거리 지도로 보기</summary>${map}</details>`
 }
 function allocation(parts,won){
- const colors=['#347c60','#6874a7','#9c5041','#328095','#875991','#876650'];
+ const colors=['#545556','#6874a7','#9c5041','#328095','#875991','#876650'];
  const assets=parts.map(([label,value],i)=>[label,value,colors[i%colors.length]]).filter(a=>a[1]>0);
  const total=assets.reduce((s,a)=>s+a[1],0);
  if(!total)return '';
