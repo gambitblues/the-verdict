@@ -17,3 +17,14 @@
 /* v23.1 more kinds of home and building (homes.js, offices.js) */
 .mk-home .hm-say{display:block;margin:-4px 0 8px;font-size:12.5px;line-height:1.45;color:#5a4e3a}.mk-home>div.n2{grid-template-columns:repeat(2,1fr)}.mk-home>div.n1{grid-template-columns:1fr}
 .of-face.k3{width:88px;background:linear-gradient(#a7684c,#6f3f2c)}.of-face.k4{width:112px;background:linear-gradient(#c3b08c,#8a7552)}.of-face.k4 i{height:12px;background:repeating-linear-gradient(90deg,#f6df9c 0 9px,#6d5a3c 9px 24px)}.of-face.k5{width:120px;background:linear-gradient(#4f7a63,#2c4d3e)}.of-face.k5 i{height:26px;background:repeating-linear-gradient(90deg,#fff0c4 0 30px,#2c4d3e 30px 35px)}.of-face.k6{width:124px;background:linear-gradient(#7a5f8f,#43325a)}.of-face.k6 i{height:10px;background:repeating-linear-gradient(90deg,#ffe3a3 0 8px,#43325a 8px 15px)}.of-face.k7{width:150px;border-radius:4px 4px 2px 2px;background:linear-gradient(#93a0a8,#5d6a73)}.of-face.k7 i{height:12px;background:repeating-linear-gradient(90deg,#c7d0d6 0 38px,#46525b 38px 44px)}
+/* v1.4 open_life.js: why this has come up now, and the record of what was said */
+.ol-why{margin:12px 0 0;padding:10px 12px;border:1px solid #d8d2c4;border-radius:10px;background:#faf8f3;color:#3f4041;font-size:14px;line-height:1.5}
+.ol-why summary,.ol-rec summary{cursor:pointer;min-height:28px}
+.ol-why ul,.ol-rec ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.ol-why small,.ol-rec li small{display:inline-block;min-width:84px;margin-right:6px;color:#5d5e5f;font-size:12.5px;font-variant-numeric:tabular-nums}
+.ol-rec{display:grid;gap:8px;margin:0 0 14px}
+.ol-rec details{padding:10px 12px;border:1px solid #d8d2c4;border-radius:12px;background:#faf8f3;color:#3f4041;font-size:14px;line-height:1.5}
+.ol-rec summary{display:flex;align-items:center;gap:10px;list-style:none}
+.ol-rec summary::-webkit-details-marker{display:none}
+.ol-rec summary img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.ol-rec summary b{display:block;font-size:15px}.ol-rec summary small{color:#5d5e5f;font-size:13px}
