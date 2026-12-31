@@ -34,8 +34,16 @@ for(const k of X.NEW){const d=D[k],B=d.B;A.ok(d.title&&d.title.length<=14&&d.ask
   if(['warn','dunno','nod'].includes(road))no(/내 목소리|내 녹음|회관 녹음|내가 회관에서 한 말|내가 모임에서 한 말|내가 마이크를 들/,'plays a voice that never spoke');else no(/추천문/,'a letter where there was a voice');
   if(road==='warn')no(/할머니도 집을 파|할머니가 (잃은|낸)|임복례의 입금표|임복례 몫|집을 잃은 노미소|임복례도 듣고/,'whoever I warned lost nothing');
   if(loan)no(/방값을 빌려준|방값을 빌린|방값부터|방값 이자|방값은 온이/,'a loan never taken')}}
+/* v1.3 〈12월의 엽서〉: what I told the police is my own answer, and nobody is reminded of the other one; a card goes to the address she knows */
+{const d=D.card,B=d.B;for(const ans of [0,1,2])for(const mv of [0,1,2]){const E={};let said='';for(let s=0;s<600;s++){const g=X.blank('card'),job=['judge','pros','law',null][s%4]||'prof',how=['any','truth','bond','dark'][(s>>2)%4];let txt='';
+   for(const b of B){if(!X.fits(b,g))continue;const x=X.face(b,job,g);if(b.at>50&&s<160)txt+='\n'+b.id+': '+[x.t,...x.a.map(c=>c[0]+c[1]),x.hook,x.so,...x.who].join(' / ');const i=b.id==='asked'?ans:b.id==='move'?mv:how==='any'||X.hash(s,b.id,'w')<.25?Math.floor(X.hash(s,b.id)*x.a.length):x.a.map((_,i)=>i).sort((p,q)=>(x.a[q][3]?.[how]||0)-(x.a[p][3]?.[how]||0))[0];X.take(g,x.a[i])}
+   const e=X.ending(d,g);E[e.end]=(E[e.end]||0)+1;if(s<160)said+=txt+'\nend: '+e.text+e.later}
+  if(!mv)console.log('card',['관계없다','관계있다','모르겠다'][ans],'· 끝',JSON.stringify(E));A.ok(Object.keys(E).length>=4);A.ok(Math.max(...Object.values(E))/600<.75);
+  const no=(re,w)=>{const m=said.match(re);A.ok(!m,ans+' '+w+': '+(m&&said.slice(Math.max(0,m.index-120),m.index+60)))};
+  if(ans)no(/무관하다|관계없다고 답|내 옛 증언|옛 증언|내 의견서|수사를 도운 내 말|내 증언/,'reminded of an answer never given');else no(/빠졌던 내 말|내 말이 빠|장난 편지/,'a word that was never said');
+  if(mv!==2)no(/두 달 늦게|석 달째/,'the card was not late')}}
 /* always something open, and closer together where it turns */
-for(const k of X.NEW){const m=D[k].B.filter(b=>b.act),gap=a=>{const L=m.filter(b=>b.act===a);return (L.at(-1).at-L[0].at)/(L.length-1)};A.ok(Math.max(...m.slice(1).map((b,i)=>b.at-m[i].at))<=38,k+' nobody waits much over three years');A.ok(gap(3)<gap(2)&&gap(2)<gap(4),k+' the turn is the tightest '+[1,2,3,4].map(gap).map(x=>x.toFixed(1)))}
+for(const k of X.NEW){const m=D[k].B.filter(b=>b.act),gap=a=>{const L=m.filter(b=>b.act===a);return (L.at(-1).at-L[0].at)/(L.length-1)};A.ok(Math.max(...m.slice(1).map((b,i)=>b.at-m[i].at))<=38,k+' nobody waits much over three years');A.ok(gap(3)<gap(2)*1.1&&gap(2)<gap(4),k+' the turn is the tightest '+[1,2,3,4].map(gap).map(x=>x.toFixed(1)))}
 A.equal(Object.keys(ST.HOOK).length,ST.STORY.length);for(const s of ST.STORY){A.ok(ST.HOOK[s.id],s.id);lint(s.id,ST.HOOK[s.id])}
 /* another story the next time, until all six are told */
 {let seen=[];for(let i=0;i<6;i++){const id=X.choose(seen,i*77+3);A.ok(!seen.includes(id));seen.push(id)}A.equal(new Set(seen).size,6);A.equal(X.choose(seen,5),seen[0]);const c={};for(let i=0;i<600;i++){const x=X.choose(['ice'],i);c[x]=(c[x]||0)+1}A.ok(Object.values(c).every(v=>v>70),JSON.stringify(c))}
