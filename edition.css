@@ -168,8 +168,12 @@ body .po-undo{background:var(--color-primary);color:white;border:1px solid #fff4
 .modal .mk-firm.town :is(.mk-view,.of-scene){width:64px;height:56px;flex:none;margin:0;object-fit:cover;border-radius:8px}
 
 /* Keep secondary labels legible even when legacy skins specify fractional sizes. */
+#app :is(.hm-fold summary span,.t4-brow .t4-bs,.tv-offer small),
+#modal-root .modal :is(.bk-still small,.iv-lean em),
 #app :is(.eyebrow,.date-pill,.nav-dot,.mo-date span,.mo-left .cw-add,.t4-bt small,.t4-bn small,.mo-hub small,.tale small,.mo-news small,.month-log small),
 #modal-root .modal :is(.mk-purse small,.of-c small,.mk-korea span,.bk-set small,.vz-if small,.bk-top small,.bk-sheet small,.qk-close,.mk-big small){font-size:var(--caption)!important}
+#app :is(.mo-top b,.mo-days button b,.tv-offer b,.tv-offer p.small,.tv-offer .btn),
+#modal-root .modal :is(.of-c button span,.ci-list span),
 #app :is(.pl-first-body button,.mo-news b,.se-strip b,.cr-top b,.t4-bt strong),
 #modal-root .modal :is(.of-c b,.bk-set summary span,.bk-set b,.bk-set button,.bk-set h4){font-size:var(--body)!important}
 #app .t4-bs em{font-size:var(--lead)!important}

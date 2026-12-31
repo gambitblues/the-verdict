@@ -3,10 +3,26 @@ import {chromium} from 'playwright';import http from 'node:http';import {readFil
 const base=process.cwd(),O=process.argv[2],mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png'};
 const server=http.createServer(async(q,r)=>{try{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html')),d=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(d)}catch{r.writeHead(404);r.end()}});await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const b=await chromium.launch(),errs=[];
+async function checkTypeScale(page,screen){
+ const violations=await page.evaluate(()=>{
+  const root=document.querySelector('#modal-root .modal')||document.querySelector('#app');
+  const issues=[];
+  for(const el of root.querySelectorAll('*')){
+   if(!el.getClientRects().length)continue;
+   const text=[...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());
+   if(!text&&!el.matches('input[type=search],input[type=text],select,textarea'))continue;
+   const size=getComputedStyle(el).fontSize;
+   if(!['13px','16px','18px','24px','32px'].includes(size))
+    issues.push([el.tagName,el.className,size,text?.textContent.trim().slice(0,20)]);
+  }
+  return issues;
+ });
+ assert.deepEqual(violations,[],screen+' typography');
+}
 const open=async(w,h,insight=60)=>{const p=await b.newPage({viewport:{width:w,height:h},serviceWorkers:'block',reducedMotion:'reduce'});p.setDefaultTimeout(9000);p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>localStorage.setItem('court_start','judge'));await p.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'networkidle'});await p.locator('#profile-continue').click();await p.locator('#playerName').fill('한결');await p.locator('[data-action="start"]').last().click();await p.waitForFunction(()=>S.legalWorld?.firstFour===true);
  await p.evaluate(i=>{S.run=VerdictRun.fresh();S.run.n=5;VerdictMonth.turn();VerdictDestiny.state();S.cash=60000;S.turn.m=150;S.turn.wseed=11;Object.assign(S.turn.st,{insight:i,heart:i,law:i});S.turn.ap=10;S.turn.d.q=[];VerdictMonth.home()},insight);
  const text=()=>p.evaluate(()=>document.querySelector('#modal-root .modal')?.innerText||''),tap=(a,k)=>p.locator(`#modal-root [data-action="${a}"]${k!==undefined?`[data-k="${k}"]`:''}`).first().click(),
-  look=async re=>{const t=await text();assert.ok(t.length>5&&!/undefined|NaN|\[object|\{[^}]*\}|‖/.test(t),t.slice(0,500));assert.ok(await p.evaluate(()=>{const m=document.querySelector('#modal-root .modal');return m.scrollWidth<=m.clientWidth+1}),'nothing runs off the side');if(re)assert.match(t,re);return t},shot=async n=>{if(O){await p.waitForTimeout(250);await p.screenshot({path:`${O}/${w}-${n}.png`})}};
+  look=async re=>{const t=await text();assert.ok(t.length>5&&!/undefined|NaN|\[object|\{[^}]*\}|‖/.test(t),t.slice(0,500));assert.ok(await p.evaluate(()=>{const m=document.querySelector('#modal-root .modal');return m.scrollWidth<=m.clientWidth+1}),'nothing runs off the side');if(re)assert.match(t,re);return t},shot=async n=>{await checkTypeScale(p,w+'px '+n);if(O){await p.waitForTimeout(250);await p.screenshot({path:`${O}/${w}-${n}.png`})}};
  return {p,text,tap,look,shot,main:()=>p.evaluate(()=>{ui.modal=null;VerdictBourse.open()})}};
 try{
  for(const w of [390,412,884]){
