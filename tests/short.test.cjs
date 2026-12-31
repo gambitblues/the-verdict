@@ -19,3 +19,5 @@ const L=[...ids],seen=[];let back=0;for(let i=0;i<100;i++){const x=W.pickFile(L,
 console.log(`short tests passed · ${R.length} cases`);
 /* a child who was hurt is never drawn as a grown-up: ages in the table are of people the game can draw */
 {const F=require('fs').readdirSync(__dirname+'/../shorts').filter(f=>/^[a-z]\.js$/.test(f));for(const f of F)for(const r of require('../shorts/'+f)){const o=r[9]||{};for(const k of ['g','h'])if(o[k]&&o[k][0]<18)throw Error(r[0]+' '+k+' is a child: use kid:1 and the age of who brings them up')}}
+/* in a civil case there is no 피고인 (docs/CASES.md found forty that said so) */
+for(const r of R)if(r[1][0]!=='c')A.ok(!/피고인/.test(JSON.stringify(r)),r[0]+': 민사·가사에서는 피고라고 쓴다');
