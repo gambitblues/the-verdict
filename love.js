@@ -65,10 +65,10 @@ const stage=v=>v>=70?'결혼 얘기가 나와요':v>=45?'연인':v>=25?'자꾸 �
 const fade=(nat,quiet,wed)=>quiet<1?0:quiet<2?(wed?0:.6)*NAT[nat][2]:(wed?1.7:3.2)*NAT[nat][2]*(quiet>5?1.4:1);
 /* what the judge makes of them: right as often as the eye is good, and never quite certain */
 const readOf=(seed,id,signs,insight,sure)=>{if(sure)return natOf(seed,id);if(signs<(insight>=50?2:3))return null;const ok=hash(seed,'read',id,signs>=5?1:0)<cap(.3+insight*.0072+(signs-2)*.07,.35,.95);if(ok)return natOf(seed,id);const L=Object.keys(NAT).filter(n=>n!==natOf(seed,id));return L[Math.floor(hash(seed,'wrong',id)*L.length)]};
-const RINGS=['silver','gold','dia'];
+const RINGS=['silver','k14','pearl','gold','love','dia','winston'];
 /* what they like to see on somebody (market.js STYLE) */
 const LOOK={seou:'neat',noeul:'plain',haram:'plain',jian:'rich',garam:'neat',sion:'cool',daon:'cool',yeoreum:'plain',doyun:'neat',ideun:'plain'},LOOKS={plain:'수수한 차림을 좋아해요',neat:'단정한 차림을 좋아해요',cool:'멋 부린 차림을 좋아해요',rich:'비싼 걸 알아봐요'};
-const yes=(v,months,ring,nat,deep)=>cap((v-58)/34+(deep?.08:0)+(months>=18?.12:months<9?-.3:0)+(ring==='silver'?(nat==='proud'||nat==='spend'?-.2:.05):ring==='dia'?.12:.08),.02,.95);
+const yes=(v,months,ring,nat,deep)=>cap((v-58)/34+(deep?.08:0)+(months>=18?.12:months<9?-.3:0)+(ring==='silver'||ring==='k14'?(nat==='proud'||nat==='spend'?-.2:.05):ring==='winston'?.13:ring==='dia'?.12:ring==='love'?.1:ring==='pearl'?(nat==='proud'||nat==='spend'?-.06:.07):.08),.02,.95);
 const WEDS=[['가족끼리 마당에서',900,{heart:4},'마당에서 결혼식을 올리는 내내 다들 비가 올까 봐 하늘을 봤습니다. 비는 오지 않았고 엄마는 처음 보는 한복을 입고 오셨습니다.'],['예식장에서 남들처럼',3200,{fame:2},'예식장에서 결혼식이 50분 만에 끝났습니다. 문밖에 다음 신랑 신부가 기다리고 있어서 갈비탕도 못 먹었습니다.'],['호텔에서 크게',9500,{fame:6,stress:4},'하객이 사백 명이었습니다. 모르는 사람과 사진을 백 장 찍었습니다.']];
 /* what lives in the house: two evenings for each nature, 9 and 30 months in. cost = 만 원 */
 const HOUSE={
