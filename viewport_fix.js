@@ -30,7 +30,7 @@
  /* the home fits what is really left between the clock and the menu (planner, 2026-12-31: "스크롤이 조금 생긴다 조정해줘"): sizes in CSS cannot know the notch,
   * the goal card or a second row of buttons, so the picture gives up what is missing, and if that is not enough the plates move closer (.tight in edition.css) */
   /* the four doors on the picture need 196; the pins of the town the same, on the smallest phone they may stand closer */
- function home(){const h=doc.querySelector('.t4-landing>.mo-hub');if(!h)return;h.classList.add('sizing');try{fit(h)}finally{void h.offsetHeight;h.classList.remove('sizing')}}   // nothing may be on its way to another size while it is measured
+ function home(){const h=doc.querySelector('.t4-landing>.mo-hub');if(!h)return;h.classList.add('sizing');try{fit(h);const p=h.querySelector(':scope>.mo-scene');p?.classList.toggle('low',p.offsetHeight<156);p?.classList.toggle('short',p.offsetHeight<206)}finally{void h.offsetHeight;h.classList.remove('sizing')}}   // nothing may be on its way to another size while it is measured
  function fit(hub){
   const nav=doc.querySelector('.bottom-nav');if(!nav)return;
   const pic=hub.querySelector(':scope>.mo-scene,:scope>.hs-town');if(!pic)return;pic.style.removeProperty('height');hub.classList.remove('tight');
