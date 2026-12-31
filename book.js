@@ -191,11 +191,14 @@ function pot(){const b=B();if(!on()||!(b.pot>=1))return;S.cash+=b.pot;log(b,'inv
 /* Compare closed months only. The current month is still accruing expenses. */
 function historyTable(b){
  if(!b.last||b.h.length<2)return '<p class="small">두 달이 지나면 수입과 지출을 비교할 수 있어요.</p>';
+ // Both columns share a scale so equal lengths always mean equal amounts.
+ const peak=Math.max(1,...b.h.flat().map(Math.abs));
+ const bar=n=>`<td class="bk-bar">${eok(n)}<i aria-hidden="true" style="--share:${100*Math.abs(n)/peak}%"></i></td>`;
  const rows=b.h.map(([income,expense],i)=>{
   const net=income-expense,prev=b.h[i-1];
   const diff=prev?net-(prev[0]-prev[1]):null;
   return `<tr><th scope="row">${Mo().label(b.last.m+i-b.h.length+1)}</th>
-   <td>${eok(income)}</td><td>${eok(expense)}</td><td>${eok(net)}</td>
+   ${bar(income)}${bar(expense)}<td>${eok(net)}</td>
    <td class="${diff<0?'loss':''}">${diff===null?'—':(diff>0?'+':'')+eok(diff)}</td></tr>`;
  }).reverse();
  return `<details class="history"><summary>지난 ${rows.length}개월 비교</summary>

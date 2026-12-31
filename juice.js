@@ -138,8 +138,8 @@ document.addEventListener('click',e=>{const t=performance.now(),same=t-tap.at<35
  if(same&&tap.modal!==(ui.modal||null)&&e.target.closest?.('#modal-root')){e.preventDefault();e.stopImmediatePropagation()}
  tap={at:t,modal:same?tap.modal:(ui.modal||null)}},true);
 
-const chip=()=>still?.matches?'':`<button class="t4-chip ${off()?'':'on'}" data-action="fxToggle" aria-pressed="${!off()}">${off()?'☐':'☑'} 화면 효과</button>`;
-const soundChip=()=>`<button class="t4-chip ${mute()?'':'on'}" data-action="soundToggle" aria-pressed="${!mute()}">${mute()?'☐':'☑'} 소리</button>`;
+const chip=()=>still?.matches?'':`<button class="t4-chip ${off()?'':'on'}" data-action="fxToggle" aria-pressed="${!off()}"><span class="fx-switch" aria-hidden="true"></span>화면 효과</button>`;
+const soundChip=()=>`<button class="t4-chip ${mute()?'':'on'}" data-action="soundToggle" aria-pressed="${!mute()}"><span class="fx-switch" aria-hidden="true"></span>소리</button>`;
 const click=clicker;
 clicker=function(e){
  if(e.target.closest('[data-action="soundToggle"]')){e.preventDefault();try{localStorage.setItem('verdict_sound',mute()?'on':'off')}catch{}render();play('stamp');return}

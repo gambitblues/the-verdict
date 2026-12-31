@@ -46,7 +46,11 @@ try{
  // off switch
  await page.evaluate(()=>{ui.modal=null;ui.tabletTab='settings';changeTab('tablet')});await page.locator('[data-action="soundToggle"]').click();assert.equal(await page.evaluate(()=>VerdictJuice.muted()),true,'sound has its own switch');await page.locator('[data-action="fxToggle"]').click();
  assert.equal(await page.evaluate(()=>{VerdictJuice.burst(100,100);VerdictJuice.shake(1);return VerdictJuice.on()||VerdictJuice.stats().running}),false,'off means off');
- assert.match(await page.locator('[data-action="fxToggle"]').innerText(),/☐/);assert.deepEqual(page.errs,[]);
+ for(const action of ['soundToggle','fxToggle']){
+  const control=page.locator('[data-action="'+action+'"]');
+  assert.equal(await control.getAttribute('aria-pressed'),'false');
+  assert.ok(await control.locator('.fx-switch').isVisible());
+ }assert.deepEqual(page.errs,[]);
  const calm=await boot({reducedMotion:'reduce'});assert.equal(await calm.evaluate(()=>{VerdictJuice.shake(1);return VerdictJuice.on()||VerdictJuice.stats().running||!!document.querySelector('.j-in')}),false,'reduced motion: nothing moves');
  assert.deepEqual(calm.errs,[]);console.log('  ✓ double-tap guard, off switch, reduced motion');
  console.log('PASS: game feel');

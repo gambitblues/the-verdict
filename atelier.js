@@ -37,7 +37,9 @@ function quote(rows) {
  <div class="vc-x"><span></span><span></span></div>
  <div class="vc-tools"><button type="button" data-vc="prior" aria-pressed="false">직전 기간 비교</button><button type="button" data-vc="zoom">구간 확대</button><button type="button" data-vc="reset" hidden>원래대로</button></div>
  <small data-vc="explain"></small>
- <details><summary>처음에 투자했다면</summary><label class="vc-sim">가정 금액 <b>100만 원</b><input type="range" min="10" max="1000" step="10" value="100"></label><output></output><small>선택 기간의 지수 기준 · 비용 제외 · 실제 잔액은 그대로예요.</small></details>
+ <details><summary>처음에 투자했다면</summary><div class="vc-sim"><label>가정 금액<input type="range" min="10" max="1000" step="10" value="100"></label>
+ <button type="button" data-step="-1" aria-label="가정 금액 10만 원 줄이기">−</button>
+ <b>100만 원</b><button type="button" data-step="1" aria-label="가정 금액 10만 원 늘리기">+</button></div><output></output><small>선택 기간의 지수 기준 · 비용 제외 · 실제 잔액은 그대로예요.</small></details>
  </section>`
 }
 function plot(box){
@@ -46,7 +48,11 @@ function plot(box){
  const source=JSON.parse(box.dataset.history),q=s=>box.querySelector(s),field=k=>q('[data-vc="'+k+'"]'),canvas=q('.vc-canvas'),guide=q('.vc-guide'),label=q('.vc-label'),compare=field('prior'),zoom=field('zoom'),reset=field('reset'),money=q('input');
  let rows=source,v,idx=0,min,max,range=0,prior=false,select=false,anchor=null;
  function sim(){
-  q('.vc-sim b').textContent=num(+money.value)+'만 원';
+  const amount=num(+money.value)+'만 원';
+  q('.vc-sim b').textContent=amount;
+  money.setAttribute('aria-valuetext',amount);
+  q('[data-step="-1"]').disabled=+money.value<=+money.min;
+  q('[data-step="1"]').disabled=+money.value>=+money.max;
   q('output').textContent='마지막 날 '+num(+money.value*(100+v.delta)/100)+'만 원';
  }
  function at(i) {
@@ -104,6 +110,9 @@ function plot(box){
  compare.onclick=()=>{prior=!prior;draw()};
  zoom.onclick=()=>{select=!select;anchor=null;zoom.setAttribute('aria-pressed',String(select));at(idx)};
  reset.onclick=()=>{rows=source;range=0;draw()};
+ box.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>{
+  money.stepUp(+button.dataset.step);sim()
+ });
  money.oninput=sim;draw()
 }
 
@@ -149,8 +158,11 @@ function filters(trip=false){
  return `<div class="vc-filter">
  <input type="search" aria-label="${trip?'여행지와 명소':'상품명'} 검색" placeholder="${trip?'여행지 · 명소':'상품명'} 검색">
  <select aria-label="정렬"><option value="default">기본 순서</option><option value="asc">낮은 가격순</option><option value="desc">높은 가격순</option></select>
- <label><input type="checkbox"> ${trip?'출발 가능':'현금으로 구매 가능'}</label><small role="status"></small>
- ${trip?'':'<div class="vc-basket"><b>비교함</b><span>상품을 끌어 놓거나 비교를 누르세요.</span><div></div></div>'}
+ <div class="vc-results"><div><label><input type="checkbox"> ${trip?'출발 가능':'현금 구매 가능'}</label><small role="status"></small></div>
+ <div class="vc-layout" role="group" aria-label="보기 방식">
+ <button type="button" data-view="grid" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>격자</button>
+ <button type="button" data-view="list" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z"/></svg>목록</button></div></div>
+ ${trip?'':'<div class="vc-basket"><b>비교함</b><i class="vc-capacity" role="meter" aria-label="비교 상품 수" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">0/3</i><span>상품을 끌어 놓거나 비교를 누르세요.</span><div></div></div>'}
  <p hidden>조건에 맞는 항목이 없어요. <button type="button">필터 지우기</button></p></div>`
 }
 function bindFilter(el) {
@@ -160,6 +172,19 @@ function bindFilter(el) {
  const search=el.querySelector('input'),order=el.querySelector('select'),avail=el.querySelector('[type=checkbox]'),empty=el.querySelector('p');
  const basket=el.querySelector('.vc-basket'),items=new Set();
  rows.forEach((r,i)=>r.style.setProperty("--order",Math.min(6,i)));
+ const preference=basket?'verdict_shop_view':'verdict_trip_view';
+ const modes=el.querySelectorAll('[data-view]');
+ let layout='grid';
+ try{if(localStorage.getItem(preference)==='list')layout='list'}catch{}
+ function showLayout(){
+  list.classList.toggle('vc-list',layout==='list');
+  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===layout)));
+ }
+ modes.forEach(b=>b.onclick=()=>{
+  layout=b.dataset.view;showLayout();filter();
+  try{localStorage.setItem(preference,layout)}catch{}
+ });
+ showLayout();
  const compact=s=>s.toLocaleLowerCase().replace(/\s+/g,'');
  function filter(){
   const key=compact(search.value);
@@ -168,11 +193,11 @@ function bindFilter(el) {
    r.hidden=(avail.checked&&(r.disabled||r.dataset.cash==='no'))||!compact(r.dataset.title||r.textContent).includes(key);
    if(!r.hidden)count++
   }
-  el.querySelector('small').textContent=count+' / '+rows.length+'개';
+  el.querySelector('small').textContent=count+'/'+rows.length+'개';
   empty.hidden=!!count||!rows.length;
   if(!basket){
    rows.forEach(r=>r.classList.remove('vc-feature'));
-   list.querySelector('button:not([hidden])')?.classList.add('vc-feature')
+   if(layout==='grid')list.querySelector('button:not([hidden])')?.classList.add('vc-feature')
   }
  }
  search.oninput=avail.onchange=filter;
@@ -191,6 +216,10 @@ function bindFilter(el) {
   rows.forEach(x=>x.querySelector('[data-compare]').setAttribute('aria-pressed',String(items.has(x))));
   const sum=[...items].reduce((v,x)=>v+Number(x.dataset.cost),0);
   basket.querySelector('span').textContent=items.size?'합계 '+num(sum)+'만 원 · 결제 전':'상품을 끌어 놓거나 비교를 누르세요.';
+  const ring=basket.querySelector('.vc-capacity');
+  ring.textContent=items.size+'/3';
+  ring.setAttribute('aria-valuenow',items.size);
+  ring.style.setProperty('--filled',items.size*120+'deg');
   const chips=basket.querySelector('div');chips.replaceChildren();
   for(const it of items){
    const b=document.createElement('button');b.type='button';b.textContent=it.dataset.title+' · '+num(+it.dataset.cost)+'만 원 ×';
