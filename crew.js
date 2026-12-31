@@ -99,7 +99,7 @@ const now=()=>T()&&!T().pre&&T().cw?whole(T().cw.p||[],T().m):{look:0,turn:0,cal
 const before=clicker;
 clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action,k=el?.dataset.k,i=+(el?.dataset.i??0);if(!/^cw[A-Z]/.test(a||'')||el.disabled||!T()||T().pre)return before(e);e.preventDefault();({cwOpen:board,cwAsk:()=>ask(k),cwLook:()=>look(i),cwCall:()=>call(i),cwTake:()=>take(i),cwMore:()=>{const r=C().r;if(!own()||r?.a===T().m)return;const n=round(k,1);n.a=T().m;save();ask(k)},cwMan:()=>man(i),cwUp:()=>better(i),cwDine:()=>dine(i),cwBye:()=>bye(i),cwOut:()=>out(i),cwDo:()=>act(i)})[a]?.()};
 root.VerdictCrew={...api,month,show,board,now,
- turn:()=>{const v=now().turn,w=Math.floor(v);return w+(hash(seed(),'cwT',T().m)<v-w?1:0)},look:id=>hash(seed(),'cwL',id)<now().look?1:0,mult:()=>1+now().pull,
+ turn:()=>{const v=now().turn;/* nobody here, or no calendar yet */if(!v)return 0;const w=Math.floor(v);return w+(hash(seed(),'cwT',T().m)<v-w?1:0)},look:id=>{const v=now().look;return v&&hash(seed(),'cwL',id)<v?1:0},mult:()=>1+now().pull,
  /* a face at home: the one I have worked with longest, or the empty chair */
  chip:()=>{if(!T()||T().pre||!has()&&!C().p.length)return '';const p=C().p[0],v=room();return p?`<button data-action="cwOpen" aria-label="함께 일하는 사람 ${esc(p.nm)}"><img src="./art/people/${p.f}.webp" alt="">${v?'<em>+</em>':''}</button>`:`<button class="cw-add" data-action="cwOpen">직원</button>`},
  row:()=>!T()||T().pre||!has()&&!C().p.length?'':`<button type="button" class="bk-open" data-action="cwOpen"><small>함께 일하는 사람</small><b>${C().p.length?C().p.map(p=>esc(p.nm)).join(', '):'빈자리가 있어요'} ›</b></button>`,
