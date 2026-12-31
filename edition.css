@@ -353,3 +353,57 @@ body #verdict-entry .cover .vl-link{min-height:44px;padding:0;color:var(--color-
  html:not(.vc-still) #profile-continue:hover svg{translate:4px}
 }
 @keyframes cover-press{from{opacity:0;transform:rotate(-20deg) scale(1.3)}65%{opacity:1;transform:rotate(-13deg) scale(.96)}}
+
+/* Lighting is confined to pictures. Text, indicators and input hit areas stay above it. */
+.scene-quality{display:flex;flex:1 0 100%;align-items:center;justify-content:space-between;gap:8px;
+ font-size:var(--body);font-weight:700;padding:8px 0}
+.scene-quality select{min-height:44px;min-width:128px;border:1px solid var(--line);border-radius:12px;
+ padding:8px 16px;background:var(--paper);color:var(--ink);font:inherit}
+html[data-quality] body .modal-veil{backdrop-filter:blur(var(--scene-blur))}
+html[data-quality=low] body :is(.modal-veil,.bottom-nav,.entry-card,.t4-sheet-veil){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-quality=low] .mo-scene .me{filter:none}
+html[data-quality=low] .cv-stage::before{display:none}
+html[data-light=morning]{--sky:linear-gradient(115deg,#fff0c750,transparent 53%,#81472b13);--exterior:sepia(.09) brightness(1.03)}
+html[data-light=day]{--sky:linear-gradient(140deg,#fffdeb20,transparent 60%);--exterior:none}
+html[data-light=sunset]{--sky:linear-gradient(130deg,#ffc27963,#ac45382b 58%,#39213952);--exterior:sepia(.24) brightness(.92)}
+html[data-light=night]{--sky:radial-gradient(ellipse at 14% 55%,#ffcc783d,transparent 39%),linear-gradient(160deg,#10234c99,#16162d59);--exterior:brightness(.74) saturate(.78)}
+.cover-art{overflow:hidden;isolation:isolate}
+.cover-art::before,.scene-air{content:"";position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--sky)}
+.cover-art::before{box-shadow:inset 0 -16px 48px #32251a1a}
+html[data-light=night] .cover-art{background-image:url(./art/judges-study-night.webp)}
+html[data-light=night] .cover-art::before{background:none}
+html[data-light=night] .mo-scene img.bg{filter:brightness(.58) saturate(.75)}
+html[data-light] :is(.mk-view,.of-scene,.bk-view:not(:has(.scene-air)) .vc-trip){filter:var(--exterior)}
+.scene-air[data-season=spring]{--fleck:#ffe5ec;--tint:#ed829219}
+.scene-air[data-season=summer]{--fleck:#fff7b9;--tint:#f9dc5d10}
+.scene-air[data-season=autumn]{--fleck:#f2b061;--tint:#f7922f21}
+.scene-air[data-season=winter]{--fleck:white;--tint:#c1deef30}
+.scene-air{background-color:var(--tint)}
+html[data-texture] :is(.cv-paper,.j-stamped,.mk-show){
+ background-image:repeating-linear-gradient(12deg,#81684308 0 1px,transparent 1px 4px),repeating-linear-gradient(99deg,#fff2 0 1px,transparent 1px 7px)}
+html[data-texture] :is(.mk-view,.of-scene,.cv-paper,.vc-product,.gr-pic){
+ box-shadow:0 1px 2px #2821161c,0 5px 12px #28211612}
+html[data-texture] .cv-evidence{box-shadow:0 3px 8px #33261a19}
+html[data-texture] .j-stamp{text-shadow:.5px .5px 0 #69281938;box-shadow:inset 0 0 3px #7e322322}
+html[data-texture] .mo-scene .me{filter:drop-shadow(-1px 0 1px #ffdda05e) drop-shadow(0 5px 9px #21171166)}
+html[data-reflections] .cv-paper{box-shadow:0 1px 2px #30241620,0 4px 8px #30241618,0 14px 24px #3024161a}
+html[data-reflections] .mk-show:has(.vc-product){position:relative;overflow:hidden}
+html[data-reflections] .mk-show:has(.vc-product)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 34%,#fff7 45%,#fff2 48%,transparent 60%);transform:translateX(-100%)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-texture]:not(.vc-still) :is(.cover-art,.scene-air)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 2px 1px at 9% 33%,var(--fleck,#fff3c9) 65%,transparent),
+   radial-gradient(circle at 28% 17%,var(--fleck,#fff3c9) 1px,transparent 2px),
+   radial-gradient(circle at 41% 66%,var(--fleck,#fff3c9) 1px,transparent 2px),
+   radial-gradient(ellipse 1px 2px at 63% 32%,var(--fleck,#fff3c9) 70%,transparent),
+   radial-gradient(circle at 82% 52%,var(--fleck,#fff3c9) 1px,transparent 2px);
+  animation:scene-drift 7s ease-in-out 1}
+ html[data-reflections]:not(.vc-still) :is(.cover-art,.scene-air)::after{background-size:64% 78%;animation-iteration-count:2}
+ html[data-texture]:not(.vc-still) .cover-art::after{animation-direction:reverse}
+ html[data-reflections]:not(.vc-still) .mk-show:has(.vc-product)::after{animation:scene-glint 1.1s .25s ease-in-out}
+}
+@keyframes scene-drift{
+ from{transform:translate(-4%,-26%)}25%,70%{opacity:.83}to{transform:translate(6%,27%)}}
+@keyframes scene-glint{to{transform:translateX(100%)}}

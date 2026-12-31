@@ -10,6 +10,50 @@ const still=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const off=()=>{try{return localStorage.getItem('verdict_fx')==='off'}catch{return false}};
 const on=()=>!still?.matches&&!off();
 
+/* Presentation settings are local to this device, separate from player saves. */
+const QUALITY_PRESETS={
+ low:{label:'저사양',dpr:1,particles:0,blur:0,texture:false,reflections:false},
+ medium:{label:'일반',dpr:1.5,particles:54,blur:4,texture:true,reflections:false},
+ high:{label:'고화질',dpr:2,particles:90,blur:8,texture:true,reflections:true}
+};
+const screenRoot=document.documentElement,qualityKey='verdict_quality';
+let quality='medium',clockTimer;
+function applyQuality(value){
+ quality=Object.hasOwn(QUALITY_PRESETS,value)?value:'medium';
+ const mode=QUALITY_PRESETS[quality];
+ screenRoot.dataset.quality=quality;
+ screenRoot.toggleAttribute('data-texture',mode.texture);
+ screenRoot.toggleAttribute('data-reflections',mode.reflections);
+ screenRoot.style.setProperty('--scene-blur',mode.blur+'px');
+}
+function readQuality(){
+ try{return localStorage.getItem(qualityKey)}catch{return null}
+}
+function updateLight(){
+ clearTimeout(clockTimer);
+ if(document.hidden)return;
+ const now=new Date(),h=now.getHours();
+ screenRoot.dataset.light=h<6||h>=20?'night':h<10?'morning':h<17?'day':'sunset';
+ now.setHours(h+1,0,0,0);
+ clockTimer=setTimeout(updateLight,Math.max(1000,now.getTime()-Date.now()));
+}
+applyQuality(readQuality());
+updateLight();
+document.addEventListener('visibilitychange',updateLight);
+const qualityControl=()=>`<label class="scene-quality">그래픽 품질<select aria-label="그래픽 품질" data-quality-picker>
+ ${Object.entries(QUALITY_PRESETS).map(([id,p])=>`<option value="${id}" ${id===quality?'selected':''}>${p.label}</option>`).join('')}
+ </select></label>`;
+document.addEventListener('change',e=>{
+ if(!e.target.matches?.('[data-quality-picker]'))return;
+ stopFeedback();
+ applyQuality(e.target.value);
+ try{localStorage.setItem(qualityKey,quality)}catch{}
+});
+function atmosphere(month){
+ const season=month>=3&&month<=5?'spring':month>=6&&month<=8?'summer':month>=9&&month<=11?'autumn':'winter';
+ return `<i aria-hidden="true" class="scene-air" data-season="${season}"></i>`
+}
+
 /* ---------- smooth seeded noise (value noise, -1..1) ---------- */
 const hash=n=>{let h=Math.imul(n^0x9e3779b9,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return ((h^h>>>16)>>>0)/4294967295*2-1};
 const noise=(seed,t)=>{const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return hash(seed+i)*(1-u)+hash(seed+i+1)*u};
@@ -20,6 +64,13 @@ const COLOR={red:['#b5341f','#cc4530','#8f2413'],paper:['#fffcf4','#efe5cd','#d9
 /* the thing that shakes is always moved from its own resting place, never from where the last frame left it */
 const target=()=>document.querySelector('#modal-root .modal')||(document.querySelector('.t4-sheet-veil')?null:document.querySelector('.t4-page'));
 function rest(){if(shaken){shaken.style.translate='';shaken.style.rotate='';shaken=null}}
+function stopFeedback(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=trauma=0;rest();
+ for(const p of pool)p.life=0;
+ cv?.remove();cv=g=null
+}
+still?.addEventListener?.('change',()=>{if(still.matches)stopFeedback()});
 function wake(){if(!raf){then=performance.now();raf=requestAnimationFrame(frame)}}
 function frame(now){
  raf=0;const dt=Math.min(.05,Math.max(0,(now-then)/1000));then=now;time+=dt;
@@ -38,9 +89,12 @@ function frame(now){
 }
 /* one emitter, tuned by numbers; a burst takes its scraps from the pool and never adds more than the pool holds */
 function burst(x,y,{n=20,colors='paper',speed=[80,320],spread=Math.PI*2,dir=-Math.PI/2,life=[.45,.95],gravity=520,drag=2.2,size=[3,8]}={}){
- if(!on())return;const s=Math.min(2,window.devicePixelRatio||1),r=(a,b)=>a+Math.random()*(b-a),C=COLOR[colors];
+ const mode=QUALITY_PRESETS[quality];
+ if(!on()||!mode.particles)return;
+ n=Math.min(n,mode.particles);
+ const s=Math.min(mode.dpr,window.devicePixelRatio||1),r=(a,b)=>a+Math.random()*(b-a),C=COLOR[colors];
  if(!cv){cv=document.createElement('canvas');cv.className='j-canvas';cv.setAttribute('aria-hidden','true');cv.width=innerWidth*s;cv.height=innerHeight*s;document.body.append(cv);g=cv.getContext('2d')}
- for(let k=0;k<n;k++){const p=pool[next=(next+1)%MAX],a=dir+r(-spread/2,spread/2),v=r(...speed);
+ for(let k=0;k<n;k++){const p=pool[next=(next+1)%mode.particles],a=dir+r(-spread/2,spread/2),v=r(...speed);
   Object.assign(p,{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:r(0,6),spin:r(-9,9),w:r(...size),h:r(...size),color:C[k%C.length],gravity,drag,s});p.max=p.life=r(...life)}
  wake();
 }
@@ -144,6 +198,6 @@ const click=clicker;
 clicker=function(e){
  if(e.target.closest('[data-action="soundToggle"]')){e.preventDefault();try{localStorage.setItem('verdict_sound',mute()?'on':'off')}catch{}render();play('stamp');return}
  const el=e.target.closest('[data-action="fxToggle"]');if(!el)return click(e);
- e.preventDefault();try{localStorage.setItem('verdict_fx',off()?'on':'off')}catch{}if(off()){trauma=0;rest()}render()};
-window.VerdictJuice={chip:()=>chip()+soundChip(),SOUND,wire,semis,play,muted:mute,on,burst,shake,stamp,stats:()=>({live:pool.filter(p=>p.life>0).length,max:MAX,trauma,running:!!raf})};
+ e.preventDefault();try{localStorage.setItem('verdict_fx',off()?'on':'off')}catch{}if(off())stopFeedback();render()};
+window.VerdictJuice={chip:()=>chip()+soundChip()+qualityControl(),atmosphere,SOUND,wire,semis,play,muted:mute,on,burst,shake,stamp,stats:()=>({live:pool.filter(p=>p.life>0).length,max:MAX,trauma,running:!!raf})};
 })();

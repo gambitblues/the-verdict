@@ -14,7 +14,8 @@ const F={jaeha:'m1-7',haneul:'m1-2',dad:'m2-11',mom:'f2-7',han:'l-f2',chief:'j-m
 const p=(n,a,b)=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?a:b);           // 이/가 …
 /* a half-year begins in March or in September and is told by the month it stands in (planner, 2026-12-31: "2005년 봄보다 2005년 3월 이렇게 한달씩 흐르니까").
  * into: how much of the half-year has gone, 0 to 1 */
-const term=(t,into=0)=>{const m=(t%2?9:3)+Math.min(5,Math.floor(Math.max(0,into)*6+1e-9));return `${2005+Math.floor(t/2)+(m>12?1:0)}년 ${m>12?m-12:m}월`};
+const termMonth=(t,into=0)=>(t%2?9:3)+Math.min(5,Math.floor(Math.max(0,into)*6+1e-9));
+const term=(t,into=0)=>{const m=termMonth(t,into);return `${2005+Math.floor(t/2)+(m>12?1:0)}년 ${m>12?m-12:m}월`};
 const ageAt=t=>19+Math.floor((t+1)/2);
 /* the road, from what has happened: when the training starts, when the work starts, when the robe comes. pt = the half-year of the pass */
 /* v16 (planner: "변호사인생 6개월씩 가는 것도 해제하고 시간 똑같이"): the half-years end with the training. From the first business card on, everybody
@@ -322,6 +323,6 @@ const val=(x,f)=>typeof x==='function'?x(f):x;
 /* the examination ahead, within a year: what the chance would be today, by the same rule that is thrown on the day */
 const soon=(t,done,f)=>{const s=PRE.find(s=>/^(exam|bar)/.test(s.id)&&s.a[0][3]?.odds&&!done.includes(s.id)&&atOf(s,f)>=t&&atOf(s,f)-t<=2&&(!s.when||s.when(f)));return s?{name:s.id==='bar'?'변호사시험':'사법시험',left:atOf(s,f)-t,p:Math.round(s.a[0][3].odds(f)*100)}:null};
 const next=(t,done,f)=>PRE.find(s=>!done.includes(s.id)&&t>=atOf(s,f)&&(!s.when||s.when(f)))||null;
-const api={soon,sh,JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
+const api={soon,sh,JOBS,jobNext,LINE,odds,way,lastOf,isLast,atOf,LOVE,lover,lface,term,termMonth,ageAt,phase,place,PRE,CARDS,TALKS,start,val,next};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.VerdictPrologue=api;
 })(typeof window!=='undefined'?window:globalThis);

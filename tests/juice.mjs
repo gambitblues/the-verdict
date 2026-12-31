@@ -44,7 +44,22 @@ try{
  const snd=await page.evaluate(async()=>{const J=VerdictJuice,out={};for(const n of Object.keys(J.SOUND)){const c=new OfflineAudioContext(1,44100,44100);J.SOUND[n](c,J.wire(c),0,1);out[n]=Math.max(...(await c.startRendering()).getChannelData(0).map(Math.abs))}return {out,up:J.semis(4)>J.semis(2)}});
  assert.ok(snd.up);for(const [n,v] of Object.entries(snd.out))assert.ok(v>.01&&v<.95,`${n}: level ${v.toFixed(2)}`);
  // off switch
- await page.evaluate(()=>{ui.modal=null;ui.tabletTab='settings';changeTab('tablet')});await page.locator('[data-action="soundToggle"]').click();assert.equal(await page.evaluate(()=>VerdictJuice.muted()),true,'sound has its own switch');await page.locator('[data-action="fxToggle"]').click();
+ await page.evaluate(()=>{ui.modal=null;ui.tabletTab='settings';changeTab('tablet')});const picker=page.locator('[data-quality-picker]');
+ assert.equal(await picker.inputValue(),'medium');
+ for(const [mode,count] of [['low',0],['high',90],['medium',54]]){
+  await picker.selectOption(mode);
+  assert.deepEqual(await page.evaluate(()=>{
+   const root=document.documentElement;
+   VerdictJuice.burst(100,100,{n:100});
+   return [root.dataset.quality,localStorage.getItem('verdict_quality'),root.hasAttribute('data-reflections'),VerdictJuice.stats().live]
+  }),[mode,mode,mode==='high',count]);
+  if(mode!=='high')await rested(page)
+ }
+ assert.deepEqual(await page.evaluate(()=>[3,7,11,1].map(m=>{
+  const host=document.createElement('div');host.innerHTML=VerdictJuice.atmosphere(m);
+  return host.firstElementChild.dataset.season
+ })),['spring','summer','autumn','winter']);
+ await page.locator('[data-action="soundToggle"]').click();assert.equal(await page.evaluate(()=>VerdictJuice.muted()),true,'sound has its own switch');await page.locator('[data-action="fxToggle"]').click();
  assert.equal(await page.evaluate(()=>{VerdictJuice.burst(100,100);VerdictJuice.shake(1);return VerdictJuice.on()||VerdictJuice.stats().running}),false,'off means off');
  for(const action of ['soundToggle','fxToggle']){
   const control=page.locator('[data-action="'+action+'"]');
