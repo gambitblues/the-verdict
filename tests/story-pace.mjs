@@ -16,7 +16,7 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
  await p.evaluate(({who,seed})=>{let h=seed*2654435761>>>0;window.R=()=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return ((h^h>>>16)>>>0)/4294967296};window.LOG=[];window.WRONG=[];
   S.run={n:1,xp:1,step:1,streak:1,best:1,last:['A'],count:{A:1}};S.cash=3000;VerdictMonth.home();if(who.job){VerdictDestiny.state();S.turn.f.job=who.job==='pros'?2:4;VerdictWorkPlay.begin(who.job)}if(who.love===1||who.love===.5&&R()<.5)Object.assign(S.turn.f,{lover:'yeoreum',married:1,love:9});S.turn.f.uni=seed%4;S.turn.f.gpa=3.5;ui.modal=null;render();},{who,seed});
  let last=-1,still=0;const out={beats:[],end:null};
- for(let g=0;g<400;g++){const x=await p.evaluate(who=>{const t0=performance.now(),live=(s,r=document)=>[...r.querySelectorAll(s)].filter(e=>!e.disabled);let n=0;
+ for(let g=0;g<4000;g++){const x=await p.evaluate(who=>{const t0=performance.now(),live=(s,r=document)=>[...r.querySelectorAll(s)].filter(e=>!e.disabled);let n=0;
    while(performance.now()-t0<900&&n++<80){if(S.ended||S.turn.m>=478)return {done:1,m:S.turn.m,ended:!!S.ended};
     const m=document.querySelector('#modal-root .modal');if(m){
       /* what a scene may not say in the life it is told in: read off every window, answers too */
