@@ -23,9 +23,17 @@ try{
  assert.equal(await start.innerText(),'고3 봄, 시작하기');
  assert.ok(await reset.isHidden());
  assert.ok(await p.evaluate(async()=>{
-  const img=new Image();img.src='./art/judges-study.webp';await img.decode();
-  return getComputedStyle(document.querySelector('.cover-art')).backgroundImage.includes('judges-study.webp');
+  const root=document.documentElement,was=root.dataset.light;
+  for(const [light,suffix] of [['morning',''],['day',''],['sunset',''],['night','-night']]){
+   root.dataset.light=light;
+   const img=new Image();img.src='./art/judges-study'+suffix+'.webp';await img.decode();
+   if(!getComputedStyle(document.querySelector('.cover-art')).backgroundImage.includes(img.src))return false;
+  }
+  root.dataset.light=was;
+  return true;
  }));
+ assert.ok(await p.evaluate(()=>['morning','day','sunset','night'].includes(document.documentElement.dataset.light)));
+ assert.equal(await p.locator('.cover-art').evaluate(el=>getComputedStyle(el,'::after').animationName),'none');
  if(O)await p.screenshot({path:O+'/new.png'});
  await start.click();await p.locator('#playerName').fill('한결');await p.locator('[data-action=start]').last().click();
  await p.waitForFunction(()=>S.legalWorld?.firstFour===true);
