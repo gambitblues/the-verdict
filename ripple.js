@@ -25,7 +25,9 @@ const WORLD={
  'v6-public-landslide-alert':[4,null],'v6-homicide-ridge-fire':[4,null],'v6-homicide-sea-rescue':[4,null],'v6-homicide-care-corridor':[4,null],'v6-reputation-whistleblower':[3,null],'basement-voice':[4,null],'serial-raincoat':[4,null],'butcher-line':[4,null],'acid-letter':[4,null],'night-taxi-3':[4,null],'cult-fast':[4,null],'prison-letter':[4,null],'cold-15':[3,null],'leak-link':[3,null],'night-lesson':[3,null],'temple-stay':[3,null],'camp-river':[3,null],'charity-run':[3,null],'exam-leak':[3,null],'doping-coach':[3,null],'toll-uncle':[3,null],'massage-shop':[3,null],'daycare-nap':[3,null],'fourth-dry':[3,null],'v6-public-lottery-rank':[3,null],'beta-sexual-007':[3,null],'adv-cr-019':[3,null],'adv-cr-008':[3,null],'adv-cr-001':[2,null]};
 const BASE={homicide:2,sexual:2,violence:1,financial:2,professional:2,public:2,property:1,family:1,reputation:1,civil:1};
 /* a: {id, category, kind} */
-const gradeOf=a=>WORLD[a?.id]?.[0]||(a?.kind&&a.kind!=='criminal'&&a.kind!=='c'?1:BASE[a?.category]||1),tradeOf=id=>WORLD[id]?.[1]||null,wayOf=id=>WORLD[id]?.[2]??1;
+/* v23 the planner's own cases and the firms he tied to them (case_links.js) */
+const LINK=NODE?require('./case_links.js'):root.VerdictCaseLinks||{};
+const gradeOf=a=>WORLD[a?.id]?.[0]||LINK[a?.id]?.g||(a?.kind&&a.kind!=='criminal'&&a.kind!=='c'?1:BASE[a?.category]||1),tradeOf=id=>WORLD[id]?.[1]||!WORLD[id]&&LINK[id]?.k||null,wayOf=id=>WORLD[id]?.[2]??1;
 /* step 1.. of trust: what may land on the desk, and what mostly does */
 const reach=step=>step<3?3:step<6?4:5,weight=(g,step)=>g>reach(step)?.02:Math.exp(-Math.abs(g-(1.6+Math.min(2.4,step*.2)))*.5);
 /* on the day, by grade; a yes for the one who suffered hits the trade, a no is a sigh of relief a third as large */
@@ -97,7 +99,7 @@ const idOf=c=>c?.contentPack?.archetypeId||c?.archetypeId||c?.id,arch=c=>({id:id
 const short=c=>root.VerdictCurated?.cases?.[idOf(c)]?.title||root.VerdictShort?.get?.(idOf(c))?.title||String(c?.name||'').replace(/\s*\(\d{4}[^)]*\)/,'').split(' · ')[0];
 /* the firm behind the dock: one of this life's own market, the same one every time the case is opened */
 function hold(c){const st=S.cases[c.id];if(!st)return null;return st.rp??=made(arch(c))}
-function made(a){const g=gradeOf(a),k=tradeOf(a.id);let f=null;if(k&&g>=3&&on())try{const X=Mk().EX,y=Mk().year(),L=X.list(y,mseed()).filter(z=>X.ind(z[0])===k&&X.nat(z[0])==='kr'&&['big','mid'].includes(X.sizeOf(z[0],y,mseed())));if(L.length)f=L[Math.floor(hash(seed(),'rpf',a.id)*L.length)][0]}catch(e){console.warn('ripple firm',e)}
+function made(a){const g=gradeOf(a),k=tradeOf(a.id);let f=null;if(k&&g>=3&&on())try{const X=Mk().EX,y=Mk().year(),L=X.list(y,mseed()).filter(z=>X.ind(z[0])===k&&X.nat(z[0])==='kr'&&['big','mid'].includes(X.sizeOf(z[0],y,mseed())));const own=LINK[a.id]?.f;if(own&&X.ind(own)===k&&X.list(y,mseed()).some(z=>z[0]===own))f=own;else if(L.length)f=L[Math.floor(hash(seed(),'rpf',a.id)*L.length)][0]}catch(e){console.warn('ripple firm',e)}
  return {g,k,...(f?{f}:{})}}
 const firmName=f=>f&&Mk().EX.firm(f,mseed())?.[1]||'회사',own=k=>{const w=Mk().state?.();if(!w)return 0;const y=Mk().year(),X=Mk().EX;let v=0;for(const id in w.co||{})if(X.ind(id)===k)v+=w.co[id].u*X.worth(id,y,mseed())||0;for(const id in w.pv||{})if(X.ind(id)===k)v+=root.VerdictBourse?.priv?.(id)||0;return Math.round(v)};
 /* on the first page of the trial: one line, and who waits when it is opened */
