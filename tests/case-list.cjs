@@ -19,7 +19,7 @@ let k=0;const num={};for(const [c] of CAT)for(const r of rows.filter(r=>r.cat===
 const cut=(t,m=95)=>{const s=t.match(/[^.!?”]*[.!?]”?/g)||[t];let o='';for(const x of s){if(o&&(o+x).length>m)break;o+=x}return o.trim().replace(/\|/g,'/')};
 const future=rows.filter(r=>r.y>=2027).sort((a,b)=>a.y-b.y);
 const intro=fs.readFileSync(path.join(__dirname,'lib','case-list-intro.md'),'utf8');
-let o=intro.replace(/%(\w+)%/g,(_,x)=>({all:rows.length,crim:n(r=>r.crim),civil:n(r=>!r.crim),long:n(r=>r.src==='long'),sheet:n(r=>r.src==='sheet'),short:n(r=>r.src==='short'),big,fam:n(r=>/^fam-/.test(r.id)),home:n(r=>/^home-/.test(r.id)),future:future.length,
+let o=intro.replace(/%(\w+)%/g,(_,x)=>({all:rows.length,crim:n(r=>r.crim),civil:n(r=>!r.crim),long:n(r=>r.src==='long'),sheet:n(r=>r.src==='sheet'),short:n(r=>r.src==='short'),big,fam:n(r=>/^fam-/.test(r.id)),home:n(r=>/^home-/.test(r.id)),future:future.length,new:n(r=>/^nw-/.test(r.id)),
  cats:CAT.map(([c,t])=>`| ${t} | ${n(r=>r.cat===c)} | ${n(r=>r.cat===c&&r.crim)} | ${n(r=>r.cat===c&&!r.crim)} | ${n(r=>r.cat===c&&r.g>=3)} |`).join('\n'),
  grades:[5,4,3,2,1].map(g=>`| ${G[g]} | ${n(r=>r.g===g)} |`).join('\n'),
  reps:REP.map(([t,L])=>`### ${t}\n`+L.map(id=>{const r=by(id);return `**${num[id]}. ${r.t}**${r.y>=2027?` (${r.y}년부터)`:''}\n${r.h}\n- 진실 가: ${words(r.tr[0],r.crim)}\n- 진실 나: ${words(r.tr[1],r.crim)}\n- 진실 다: ${words(r.tr[2],r.crim)}\n`}).join('\n')).join('\n'),

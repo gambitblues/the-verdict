@@ -83,7 +83,7 @@ function onVerdict(c,t,dir,skill){
  if(res.up)climbed(res.to.step-res.from.step);    // the docket answers with a big case, and one of three powers is chosen
  const w=fate({crim,side,m,z:st.sentenced||{}});if(person(w.k)&&!(w.k==='B'&&death))S.fates.push({caseId:c.id,id:c.who[w.k==='A'?0:1],text:w.s,tone:w.tone});S.fates=S.fates.slice(-120);
  {const A=root.VerdictAgain,k=A?.kindOf({crim,side,right:m});if(k&&!(TP().curOf(c)?.victimless&&['did','loose'].includes(k))){const who=crim?'A':k==='cr'?side>0?'A':'B':side>0?'B':'A',id=person(who)&&c.who[who==='A'?0:1],z=st.sentenced||{};if(id)A.keep({k,h:crim?A.harm(`${TP().curOf(c)?.charge?.name||''} ${c.tag||''}`):'',n:NPC[id].name,t:c.name,p:id,id:c.id,j:'judge',o:side>0&&crim?['life','death'].includes(z.type)?9999:z.type==='prison'?z.months||12:0:0,b:!bel||k==='free'&&bel.v!=='yes'?'':bel.h})}}
- root.VerdictRipple?.after(c,{side,right:m});
+ root.VerdictRipple?.after(c,{side,right:m});root.VerdictRest?.done({id:c.contentPack?.archetypeId||c.archetypeId,A:NPC[c.who?.[0]]?.name,B:NPC[c.who?.[1]]?.name,t:TP().curOf(c)?.title||c.name,j:'judge',tr,ok:m==='right',side});
  return {...res,truth:TP().truthText(c,t),missed,stat:root.VerdictMonth?.verdict(g)||null};
 }
 /* a judgment put right, by whatever road: retrial, an appeal, an old file opened again, the last night before retirement. The person goes home,
