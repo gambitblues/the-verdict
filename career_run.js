@@ -179,7 +179,8 @@ function apply(fx,id){
 /* the other bench's answer comes as news with the next round (game_hearings.js) */
 const elsewhere=c=>{const db=S.realtimeInbox;if(!db)return;(db.otherCourt??=[]).push({slot:'again-'+c.id+'-'+S.week,title:`${short(c)}에서 풀려났던 사람의 새 사건`,day:new Date().toISOString().slice(0,10),kind:'criminal',category:c.category,at:Date.now()-97*3600000})};
 async function pick(k,el){
- const e=due();if(!e||el?.disabled)return;const c=CASES.find(x=>x.id===e.caseId),X=TEXT[e.kind],o=X.c.find(v=>v[0]===k);if(!o)return;const f=faceOf(e,c),after=o[4]||{};
+ /* a window left open from before (the visitor has been answered, or is no longer due) closes instead of standing dead */
+ const e=due();if(el?.disabled)return;const c=e&&CASES.find(x=>x.id===e.caseId),X=e&&TEXT[e.kind],o=X?.c.find(v=>v[0]===k);if(!o){ui.modal=null;render();return}const f=faceOf(e,c),after=o[4]||{};
  if(after.take&&gone_())return;if(after.take){el.disabled=true;el.textContent='기록을 넘겨받는 중…';let n=null;try{n=await bringBack(c)}catch(err){console.warn('return case',err)}
   if(!n){elsewhere(c);e.done=true;apply(o[3],f.id);save();return result(c,'다른 재판부가 먼저 이 사건을 맡았어요. 재판이 끝나면 결과를 알려 주기로 했어요.')}
   e.done=true;apply(o[3],f.id);setFate(c,...after.fate);ui.modal=null;ui.caseId=n.id;ui.t4tab='case';save();changeTab('court');toast(`${f.name} 사건을 맡았어요`);TP()?.start?.();return}
