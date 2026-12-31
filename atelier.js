@@ -164,7 +164,7 @@ function filters(trip=false){
  <div class="vc-layout" role="group" aria-label="보기 방식">
  <button type="button" data-view="grid" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>격자</button>
  <button type="button" data-view="list" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z"/></svg>목록</button></div></div>
- ${trip?'':'<div class="vc-basket"><b>비교함</b><i class="vc-capacity" role="meter" aria-label="비교 상품 수" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">0/3</i><span>상품을 끌어 놓거나 비교를 누르세요.</span><div></div></div>'}
+ ${trip?'':'<div class="vc-basket"><b>비교함</b><i class="vc-capacity" role="meter" aria-label="비교 상품 수" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><b>0/3</b></i><span>상품을 끌어 놓거나 비교를 누르세요.</span><div></div></div>'}
  <p hidden>조건에 맞는 항목이 없어요. <button type="button">필터 지우기</button></p></div>`
 }
 function bindFilter(el) {
@@ -219,7 +219,7 @@ function bindFilter(el) {
   const sum=[...items].reduce((v,x)=>v+Number(x.dataset.cost),0);
   basket.querySelector('span').textContent=items.size?'합계 '+man(sum)+' · 결제 전':'상품을 끌어 놓거나 비교를 누르세요.';
   const ring=basket.querySelector('.vc-capacity');
-  ring.textContent=items.size+'/3';
+  ring.firstChild.textContent=items.size+'/3';
   ring.setAttribute('aria-valuenow',items.size);
   ring.style.setProperty('--filled',items.size*120+'deg');
   const chips=basket.querySelector('div');chips.replaceChildren();

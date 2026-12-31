@@ -242,3 +242,10 @@ body #verdict-entry :is(.entry-sub,.entry-info){color:var(--muted)!important}
 @media (max-width:599px) and (max-height:680px){#app .court-play .t4-tabs{padding:4px 6px!important}}
 /* the smallest phones: the whole desk stands above the menu */
 @media (max-width:400px) and (max-height:700px){#app .mo-hub{gap:4px}#app .mo-hub .mo-acts button{padding-block:2px;min-height:44px}}
+#modal-root .vc-capacity b{padding:0 2px;background:var(--vc-card);color:var(--vc-ink);font-size:var(--caption)}
+/* four plates in one row: on a phone their words stand closer, so the longest title and the largest sum stay whole (tests/home-fit.mjs) */
+@media (max-width:599px){
+ #app .mo-hub .mo-top{gap:4px}#app .mo-hub .mo-top>*{padding-inline:3px}
+ #app .mo-hub .mo-top small{letter-spacing:-.06em}#app .mo-hub .mo-top b{font-size:var(--caption)!important;letter-spacing:-.03em}
+}
+@media (max-width:389px){#app .mo-hub .mo-top small{font-size:12px!important}#app .mo-hub .mo-top>*{padding-inline:2px}}
