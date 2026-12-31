@@ -249,3 +249,7 @@ body #verdict-entry :is(.entry-sub,.entry-info){color:var(--muted)!important}
  #app .mo-hub .mo-top small{letter-spacing:-.06em}#app .mo-hub .mo-top b{font-size:var(--caption)!important;letter-spacing:-.03em}
 }
 @media (max-width:389px){#app .mo-hub .mo-top small{font-size:12px!important}#app .mo-hub .mo-top>*{padding-inline:2px}}
+/* the sign of a changed number is read on its own ground, whatever colour the number has */
+#app .mo-hub .po-d{color:#fff!important}
+/* a folded phone is wide and short: the four doors stand two by two, none is cut off */
+@media(min-width:440px) and (max-width:599px) and (max-height:800px){#app .mo-hub .mo-right{display:grid;grid-template-columns:auto auto;gap:6px;justify-items:stretch}}
