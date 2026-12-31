@@ -96,7 +96,7 @@ function turnDay(c,st,t){
  return null;
 }
 /* three looks at a short record, four at a long one, five when the case is a big one; one more in the judge's own field */
-const B_=()=>window.VerdictBench,total=(c,t)=>Math.max(2,(window.VerdictMonth?.mine(c)?1:0)+(window.VerdictTies?.home()?1:0)+(TP().curOf(c)?.short||TP().curOf(c)?.decision?3:c.special||c.importance>=5?5:4)+Math.max(-1,Math.min(2,Q().extra(c)))+(r=>r?window.VerdictBench.more(r.p,r.d):0)(Q().room?.(c)));
+const B_=()=>window.VerdictBench,total=(c,t)=>Math.max(2,(window.VerdictMonth?.mine(c)?1:0)+(window.VerdictTies?.home()?1:0)+(window.VerdictCrew?.look(c.id)||0)+(TP().curOf(c)?.short||TP().curOf(c)?.decision?3:c.special||c.importance>=5?5:4)+Math.max(-1,Math.min(2,Q().extra(c)))+(r=>r?window.VerdictBench.more(r.p,r.d):0)(Q().room?.(c)));
 
 /* ---------- screens ---------- */
 const face=(id,name,sub)=>`<div class="j-face"><span class="cv-portrait">${avatar(id)}</span><div><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
