@@ -13,7 +13,7 @@ function toCur(r){const [id,kind,category,title,hook,a,b,clues,w,o={}]=r,crim=ki
  const evidence=[],witnesses=[];for(const c of clues){if(c[0][0]==='@'){const e=c.length===3;witnesses.push({role:c[0].slice(1),q:[{q:'',a:e?strip(c[1]):three(c,strip),side:e?c[2]:undefined}],stake:''})}else evidence.push(c.length===3?{title:c[0],excerpt:c[1],side:c[2],flaw:'weak'}:{title:c[0],excerpt:three(c)})}
  return {id,short:true,title,category,since:o.y||0,profile:ages(o),logline:hook,summary:hook,sex:who(kind,o),...(crim?{charge:{...(r[10]?lawOf('c',r[10]).charge:{}),crime:r[10]?.[0]||title,name:title}}:{claim:{what:title}}),claims:[a,b],evidence,witnesses,truth:{did:w[0],didnt:w[1],reason:w[2]},partial:crim?!!o.part:true,reasonAcquits:crim&&!o.part}}
 /* what the index alone can say: enough for the docket, the news and the sentence table */
-const lawOf=(kind,law)=>kind==='c'?{charge:{name:law[0],law:law[1],min:law[2],max:law[3],life:!!law[4],fine:law[5]||0}}:{claim:{what:law[0],amount:law[1],fair:[law[2],law[3]]}};
+const lawOf=(kind,law)=>kind==='c'?{charge:{name:law[0],law:law[1],min:law[2],max:law[3],life:!!law[4],fine:law[5]||0}}:{claim:{what:law[0],amount:law[1],fair:[law[2],law[3]],...(law[4]?{deed:law[4]}:{})}};
 /* offences whose victim is nobody who could stand at the door later: an animal, a paper, an office, a child */
 /* kid: the one who was hurt is a child. Nobody of eight stands in this game with a grown-up's face: the one in the papers is who brings them up */
 const nobody=(kind,law,o)=>kind==='c'&&!!o?.kid||kind==='c'&&/동물|위조|비밀|약사법|의료법|업무방해|배임수재|개인정보|아동복지/.test(law[0]);

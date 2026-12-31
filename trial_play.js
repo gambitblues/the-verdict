@@ -376,7 +376,7 @@ function partialOption(c){if(!curOf(c)?.partial||!Array.isArray(c.verdicts)||c.v
 function decisionVerdicts(c){partialOption(c);claimNotes(c);const d=curOf(c)?.decision;if(!d)return;c.verdicts=[{id:'full',label:tell(c,null,d.yes),note:tell(c,null,d.yesNote)},{id:'dismiss',label:tell(c,null,d.no),note:tell(c,null,d.noNote)}]}
 /* v8.6.5: the civil options carry the amount the case itself claims (the generated story had its own figure) */
 function claimNotes(c){const cl=!isCriminal(c)&&claimOf(c);if(!cl||!c.verdicts)return;
- for(const o of c.verdicts){if(o.id==='partial')o.note=`증거로 확인된 만큼만 인정한다 (청구 ${won(cl.amount)})`;else if(o.id==='full')o.note=`원고의 요구를 모두 인정한다 (청구 ${won(cl.amount)})`}}
+ for(const o of c.verdicts){if(o.id==='partial')o.note=cl.deed?'증거로 확인된 만큼만 인정한다':`증거로 확인된 만큼만 인정한다 (청구 ${won(cl.amount)})`;else if(o.id==='full')o.note=`원고의 요구를 모두 인정한다 (청구 ${won(cl.amount)})`}}
 const session=(c,n)=>isCriminal(c)?`제${n}회 공판`:isDecision(c)?`제${n}회 심리기일`:`제${n}회 변론기일`;
 const clock=ms=>new Date(ms).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
 const minsLeft=t=>Math.max(1,Math.ceil((t.nextAt-now())/MIN));
@@ -1160,7 +1160,7 @@ const won=n=>{n=Math.round(Number(n)||0);const e=Math.floor(n/10000),r=n%10000;r
 function penaltyOf(ch){
  const law=String(ch.law||''),name=String(ch.name||'');
  const death=ch.death??((/형법 제250조/.test(law)&&/살인|살해/.test(name))||/형법 제338조/.test(law));
- const both=ch.both??(/특정범죄가중처벌법 제2조/.test(law)?'must':/자본시장(과 금융투자업에 관한 법률|법) 제44[3-5]조/.test(law)?'may':null);
+ const both=ch.both??(/특정범죄가중처벌법 제2조/.test(law)?'must':/자본시장(과 금융투자업에 관한 법률|법) 제443조/.test(law)?'must':/자본시장(과 금융투자업에 관한 법률|법) 제44[45]조/.test(law)?'may':null);
  return {death:!!death,life:!!(ch.life||death),both,fineMax:ch.fine||(both?100000:0)};
 }
 const lawText=sp=>{const ch=sp.ch,pen=sp.pen;return `${pen.death?'사형, ':''}${pen.life?'무기 또는 ':''}${ch.min?`징역 ${ch.min}년 이상 `:'징역 '}${ch.max}년 이하${ch.fine&&pen.both!=='must'?` 또는 벌금 ${won(ch.fine)} 이하`:''}${pen.both==='must'?'(벌금을 함께 선고)':pen.both==='may'?'(벌금을 함께 선고할 수 있음)':''}`};
@@ -1332,6 +1332,7 @@ function remedyBlock(c,v){
 }
 function sentenceOf(c,sp,v){
  if(!sp)return null;
+ if(sp.mode==='civil'&&sp.cl.deed){const t=sp.cl.deed[sp.full?0:1];return {text:sp.full?'청구대로 인정':'일부만 인정',order:sp.full?t:t+' 원고의 나머지 청구를 기각한다.',score:null}}
  if(sp.mode==='civil'){const amount=sp.full?sp.cl.amount:(v.amount||0),R=remediesOf(c),on=R.filter(r=>(v.remedies||[]).includes(r.id));
   const ex=on.find(r=>r.kind==='상환'),other=on.filter(r=>r.kind!=='상환');
   const money=amount>0?`피고는 원고${ex?`로부터 ${tell(c,null,ex.order)} 동시에 원고`:''}에게 ${won(amount)}을 지급하라.`:'';
@@ -1393,7 +1394,7 @@ function confirmVerdict(){
  const side=T.sideOf(dir);
  st.sentenced=sp?.mode==='crim'?{kind:'crim',side,type:v.type,months:v.type==='prison'||v.type==='suspend'?v.months:0,susp:v.type==='suspend'?v.susp:0,
    fine:v.type==='fine'||(v.withFine&&sp.pen.both)?v.fine||0:0,charge:sp.ch.name,addons:{...(v.addons||{})}}
-  :sp?.mode==='civil'?{kind:'civil',side,amount:sp.full?sp.cl.amount:v.amount||0,claim:sp.cl.amount,remedies:[...(v.remedies||[])]}
+  :sp?.mode==='civil'?{kind:'civil',side,amount:sp.cl.deed?0:sp.full?sp.cl.amount:v.amount||0,claim:sp.cl.amount,remedies:[...(v.remedies||[])]}
   :{kind:isDecision(c)?'decision':isCriminal(c)?'crim':'civil',side,type:'none',amount:0};
  finish(c,st,t,opt,dir,res,judgment,sent?.text||null);
 }
@@ -1455,10 +1456,10 @@ function writeJudgment(c,t,opt,dir,cites,sp,sent,fs){
   conclusion=`이상의 사정을 종합해 ${sent.text}을 선고한다.`;
  }else if(sp?.mode==='civil'&&sent){
   const ps=fs.map(f=>f[1]);
-  sentencing=[`원고는 ${won(sp.cl.amount)}(${tell(c,t,sp.cl.what)})을 청구했다.`,
-   ...(sp.full?[]:[`입증된 손해의 범위는 대략 ${won(sp.ref.lo)}~${won(sp.ref.hi)}으로 보인다.`,
+  sentencing=[sp.cl.deed?`원고는 ${tell(c,t,sp.cl.what)}을 청구했다.`:`원고는 ${won(sp.cl.amount)}(${tell(c,t,sp.cl.what)})을 청구했다.`,
+   ...(sp.full||sp.cl.deed?[]:[`입증된 손해의 범위는 대략 ${won(sp.ref.lo)}~${won(sp.ref.hi)}으로 보인다.`,
     ps.length?`${ps.map(x=>x.endsWith('이다')?x.slice(0,-2)+'이라는':x+'는').join(', ')} 점을 고려했다.`:''])].filter(Boolean);
-  conclusion=sp.full?'재판부는 청구를 모두 받아들인다.':`이상의 사정을 종합해 ${sent.text}을 인정한다.`;
+  conclusion=sp.full?'재판부는 청구를 모두 받아들인다.':sp.cl.deed?'이상의 사정을 종합해 청구의 일부만 받아들인다.':`이상의 사정을 종합해 ${sent.text}을 인정한다.`;
  }else conclusion=side<=0?`${accuser}의 주장은 합리적인 의심 없이 증명되지 않았다. 그러므로 주문과 같이 판결한다.`:'그러므로 주문과 같이 판결한다.';
  /* v11.1: the part of the judgment that tells the story — who the parties are, what each side claimed, what nobody disputes —
   * and what the court did not rely on, so the judgment reads like one a judge wrote and not only a list of exhibits */
@@ -1854,7 +1855,7 @@ function clerkLaw(c){
    '이의를 받아들여 뺀 말과 쓰지 않기로 한 증거는 판결 이유에 쓸 수 없습니다.'].filter(Boolean)}
  const cl=claimOf(c);
  return ['원고가 주장하는 일이 있었을 가능성이 그렇지 않을 가능성보다 높다고 보이면 그 사실을 인정합니다.',
-  cl?`원고가 청구한 ${won(cl.amount)}을 넘어서는 인정할 수 없습니다.`:'원고가 청구한 범위를 넘어서는 인정할 수 없습니다.',
+  cl&&!cl.deed?`원고가 청구한 ${won(cl.amount)}을 넘어서는 인정할 수 없습니다.`:'원고가 청구한 범위를 넘어서는 인정할 수 없습니다.',
   '이의를 받아들여 뺀 말과 쓰지 않기로 한 증거는 판결 이유에 쓸 수 없습니다.'];
 }
 function clerkCard(c,t){
@@ -2024,7 +2025,7 @@ function briefCard(c,t){
   claimA=cur?.claims?.[0]?clipAt(fill(cur.claims[0]),110):'';claimB=cur?.claims?.[1]?clipAt(fill(cur.claims[1]),110):'';
  }
  const ch=crim&&chargeOf(c),cl=!crim&&claimOf(c);
- const charge=ch?`<p class="t4-charge"><b>혐의</b> ${esc(ch.name)} <small>(${esc(ch.law)})</small></p>`:cl?`<p class="t4-charge"><b>청구</b> ${esc(won(cl.amount))} <small>(${esc(tell(c,t,cl.what||''))})</small></p>`:'';
+ const charge=ch?`<p class="t4-charge"><b>혐의</b> ${esc(ch.name)} <small>(${esc(ch.law)})</small></p>`:cl?`<p class="t4-charge"><b>청구</b> ${cl.deed?'':esc(won(cl.amount))} <small>(${esc(tell(c,t,cl.what||''))})</small></p>`:'';
  const sides=claimA||claimB?`<div class="t4-sides"><div class="a"><b>${roleA} 주장</b><span>${esc(claimA)}</span></div><div class="d"><b>${roleB} 주장</b><span>${esc(claimB)}</span></div></div>`:'';
  if(!rows.length&&!sides)return '';
  return `<div class="t4-brief"><h4>한눈에 보기</h4><dl class="t4-6w">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${charge}${sides}</div>`;

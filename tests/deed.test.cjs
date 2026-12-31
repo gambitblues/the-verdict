@@ -1,0 +1,4 @@
+/* v1.0.1 a claim that is not about money is not answered with money (found by Codex: whoever asked whose ring it is got five million won). Run: node tests/deed.test.cjs */
+const A=require('node:assert/strict'),fs=require('fs'),S=require('../short.js'),{CIVIL}=require('../shorts/law/charges.js'),L=JSON.parse(fs.readFileSync('case-data/short.json','utf8')),by=Object.fromEntries(L.map(r=>[r[0],r]));let n=0;
+for(const [id,law] of Object.entries(CIVIL)){const about=/확인$|소유권 이전$|명도$|인도$|금지$/.test(law[0]);if(about)A.ok(law[4],id+' '+law[0]+' is not money');if(law[4]){n++;A.equal(law[4].length,2);for(const t of law[4])A.ok(/(확인한다|하라)\.$/.test(t)&&!/만 원/.test(t),t);const c=S.toTrial(by[id]);A.deepEqual(c.claim.deed,law[4])}}
+A.ok(n>=6);const T=fs.readFileSync('trial_play.js','utf8');A.ok(/sp\.cl\.deed\?0:/.test(T),'nobody grows rich by it');console.log('deed tests passed · '+n+' claims that are not money');

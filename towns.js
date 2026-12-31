@@ -13,7 +13,7 @@ for(const [k,n,p,tag,out,from] of SEOUL)T[k]={a:S,n,p:[p,r(14000+p*.12),r(18000+
 for(const [k,n,p,tag,out,from] of GYEONG)T[k]={a:G,n,p:[p,r(8500+p*.17),r(9500+p*.18)],g:.025+(p>=130000?.004:p<60000?-.005:0),s:.18+(tag==='재건축'?.03:0),e:p>=130000?1.08:p<60000?.85:1,tag,out,from};
 /* elsewhere: how dear, how far. The middle of town is walked; the edge is an hour */
 const REST={gangwon:['강원',[24000,10500,9500],.014,.12],chungbuk:['충북',[23000,9500,9000],.015,.13],chungnam:['충남',[22500,10000,9000],.016,.15],jeonbuk:['전북',[20000,9000,8000],.012,.12],jeonnam:['전남',[19500,8500,7500],.011,.12],gyeongbuk:['경북',[18500,8500,7500],.01,.16],gyeongnam:['경남',[27000,11500,9500],.014,.18],jeju:['제주',[31000,14000,15000],.018,.24]};
-const GRADE=[['1급지','시내 한복판, 법원까지 걸어서',1.65,'역세권',.004],['2급지','새로 생긴 동네, 차로 20분',.98,'신도시',0],['3급지','논이 보이는 끝 동네, 차로 한 시간',.52,'숲',-.006]];
+const GRADE=[['1급지','법원까지 걸어서 가는 시내 한복판',1.65,'역세권',.004],['2급지','새로 생긴 동네, 차로 20분',.98,'신도시',0],['3급지','논이 보이는 끝 동네, 차로 한 시간',.52,'숲',-.006]];
 for(const [a,[n,p,g,s]] of Object.entries(REST))GRADE.forEach(([gn,sub,m,tag,dg],i)=>{T[a+(i+1)]={a,n:`${n} ${gn}`,sub,grade:i+1,p:p.map((x,j)=>r(x*(j?1+(m-1)*.7:m))),g:g+dg,s,e:1,tag,out:i}});
 /* homes of an older save: the average of a place */
 for(const [a,n,p,g,s] of [[S,'서울',[125000,29000,38000],.031,.17],[G,'경기',[56000,20000,21000],.026,.18],...Object.entries(REST).map(([a,v])=>[a,...v])])T[a]={a,n,p,g,s,e:1,out:0,hide:1};

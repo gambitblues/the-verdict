@@ -118,7 +118,7 @@ function record(c,t){
  const dm=TP.quick?.asked?.(c)??cur?.demand,demand=crim&&dm!=null?(typeof dm==='object'?`벌금 ${dm.fine}만 원`:(()=>{const mo=Math.round(dm*12),y=Math.floor(mo/12),r=mo%12;return `징역 ${y?y+'년':''}${y&&r?' ':''}${r?r+'개월':''}`})()):'';
  const says=x=>b?tell(x):'';
  return {name:compactCaseName(c),kind:cur?.decision?'decision':c.kind,accused:person(c.who?.[0])||'피고인',plaintiff:person(c.who?.[0])||'원고',
-  charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim?(n=>`${n>=1e4?Math.floor(n/1e4)+'억 ':''}${n%1e4||n<1e4?(n%1e4).toLocaleString('ko-KR')+'만 ':''}원`)(Number(cur.claim.amount)):'',
+  charge:crim?cur?.charge?.name||'':'',claim:!crim&&cur?.claim&&!cur.claim.deed?(n=>`${n>=1e4?Math.floor(n/1e4)+'억 ':''}${n%1e4||n<1e4?(n%1e4).toLocaleString('ko-KR')+'만 ':''}원`)(Number(cur.claim.amount)):'',
   claimA:b?says(b.claimA):cur?.claims?.[0]?tell(cur.claims[0]):'',claimB:b?says(b.claimB):cur?.claims?.[1]?tell(cur.claims[1]):'',
   startedAt:st.pressAt??=t?.startedAt||Date.now(),session:n=>TP.session(c,n),log:[...(t?.log||[])].reverse(),
   heard:(t?.heard||[]).filter(h=>!h.struck&&!h.tainted&&typeof h.w==='number').map(h=>({day:h.day,who:NPC[t.witnesses[h.w]?.id]?.name||'증인',role:tell(cur?.witnesses?.[h.w]?.role||t.witnesses[h.w]?.role||'증인'),text:h.ai||TP.heardText(c,t,h)})),

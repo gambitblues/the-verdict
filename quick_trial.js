@@ -158,6 +158,7 @@ function sentences(c,id){
   if(sp.ref.kind==='fine'){const r=n=>Math.max(10,Math.round(n/10)*10);add('가볍게',v=>{v.fine=r(sp.ref.lo*.6)});add('법대로',()=>{});add('무겁게',v=>{v.fine=Math.min(sp.pen.fineMax||sp.ch.fine,r(sp.ref.hi*1.5))})}
   else{if(min<=36)add('기회를 준다',v=>{v.type='suspend';v.months=six(Math.min(36,sp.ref.lo));v.susp=3});else add('가볍게',v=>{v.months=min});
    add('법대로',()=>{});if(sp.ref.hi>=180&&sp.pen.life)add('평생 가둔다',v=>{v.type='life'});else add('무겁게',v=>{v.months=six(sp.ref.hi*1.4)})}}
+ else if(sp.cl.deed)add(sp.full?'모두 인정':'맞는 만큼',()=>{});
  else if(!sp.full){const cap=Math.max(10,Math.floor(sp.cl.amount*.9/10)*10),   // a part is never the whole
   r=n=>Math.max(10,Math.min(cap,Math.round(n/10)*10)),mid=(sp.ref.lo+sp.ref.hi)/2;add('적게',v=>{v.amount=r(mid*.5)});add('맞는 만큼',()=>{});add('넉넉히',v=>{v.amount=r(Math.max(sp.ref.hi,Math.min(cap,mid*1.5)))})}
  else add('모두 인정',v=>{v.remedies=q.remedies(c).map(x=>x.id)});
