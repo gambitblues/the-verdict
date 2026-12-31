@@ -119,6 +119,7 @@ node tests/mates.test.cjs            # 고3 친구의 앞날·학원비·첫사�
 node tests/loose-ends.test.cjs       # 아무도 안 받는 버튼·없는 파일·선언 안 된 이름·안 쓰는 파일
 node tests/parents.test.cjs          # 부모님 이벤트·아빠의 수명·가게는 돈벌이가 아닌지
 node tests/build-short.cjs --check   # case-data/short.json·short_index.js가 shorts/와 같은지
+node tests/case-list.cjs --check     # docs/CASES.md(기획자가 보는 전체 사건 목록)가 사건 데이터와 같은지. 사건을 고치면 --check 없이 돌린다
 node tests/more.test.cjs             # 매달 장면: 계절·나이에 맞는지, 다 읽기 전에 되풀이되지 않는지
 node tests/letters.test.cjs         # 편지·자서전 글: 조사·겪은 날만·되풀이
 node tests/folk.test.cjs            # 새 사람·자리·은혜·기록 속 한 줄·사진첩
