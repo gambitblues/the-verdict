@@ -57,6 +57,7 @@ const SCENE={
   [5,'두 사람의 강연','제가 잘못 판단해 피해를 본 {N|이} 먼저 함께 강연하자고 제안했습니다. 무대에는 저희가 앉을 의자 두 개가 놓여 있고, 청중은 삼백 명입니다.‖두 사람의 강연을 어떻게 시작할까요?',['{N}에게 먼저 마이크를 건넨다‖ask','{N|이} 마이크를 받아 말했습니다. “이분이 제 사건을 다시 살펴봐 주셨어요. 그런데 왜 처음엔 제대로 안 보셨을까요?” 제가 대답하는 데 40분이 걸렸습니다.',{heart:9,fame:5,stress:4}],['먼저 미안하다고 말한다‖frank','제가 먼저 사과하자 {N|이} 웃으며 말했습니다. “그건 저번에 했잖아요. 오늘은 다른 거 해요.”',{heart:8,fame:4,stress:-5}],['그때 믿었던 자료를 보여 준다‖check','화면에 ‘{B}’를 띄우고 삼백 명에게 어떻게 판단할지 물었습니다. 그중 이백열 명이 저와 같은 오답을 골랐습니다.',{insight:7,fame:5}]]]};
 /* what kind of harm the charge names: v somebody hurt and alive · d somebody died · '' money, papers and the rest */
 const harm=t=>/살인미수/.test(t)?'v':/살인|치사|사망|살해/.test(t)?'d':/강간|추행|간음|촬영|상해|폭행|감금|스토킹|학대|강도|협박|성폭력/.test(t)?'v':'';
+const sexual=t=>/추행|강간|성폭력|성희롱|촬영|허위영상|성매매|성착취|간음|성적/.test(t||'');
 const KINDS=Object.keys(SCENE);
 /* which story a finished case becomes. side: 1 유죄·원고 / 0·-1 무죄·피고 / .5 · right: right|part|wrong */
 const kindOf=({crim,side,right})=>right==='part'?null:crim?side>0?right==='right'?'did':'jail':right==='right'?'free':'loose':right==='right'?'cr':'cw';
@@ -70,15 +71,15 @@ const gap=(seed,n,m=0)=>(m>300?8:14)+Math.floor(hash(seed,'rg',n)*(m>300?6:9));
 const jong=w=>{const c=String(w).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28>0};
 const P2={이:['이','가'],은:['은','는'],을:['을','를'],과:['과','와']};
 const say=(s,x,y)=>String(s).replace(/\{N(?:\|(.))?\}/g,(_,p)=>x.n+(p?P2[p][jong(x.n)?0:1]:'')).replace(/\{T\} 사건/g,/사건$/.test(x.t)?x.t:`‘${x.t}’ 사건`).replace(/\{T\}/g,`‘${x.t}’`).replace(/\{Y\}/g,y).replace(/\{B\}/g,x.b||'기록 한 줄');
-const api={harm,SCENE,KINDS,kindOf,add,pick,gap,say,KEEP};
+const api={harm,sexual,SCENE,KINDS,kindOf,add,pick,gap,say,KEEP};
 if(NODE){module.exports=api;return}
 const T=()=>S.turn,Ds=()=>root.VerdictDestiny,Mo=()=>root.VerdictMonth,R=()=>T().rc??={L:[],s:[],at:0,n:0},seed=()=>Ds().state().seed,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),J=k=>`<i data-juice="${k}" hidden></i>`;
 const on=()=>!!T()&&!T().pre&&!S.ended;
 /* called when a case of mine ends: {k, n name, t title, f face html id or picture, id case, b believed} */
-function keep(x){if(!on()||!x.k||!x.n)return;const r=R();r.c=(r.c||0)+1;add(r.L,{i:r.c,k:x.k,n:x.n,t:String(x.t||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'').slice(0,24),f:x.f||'',m:T().m,o:T().m+(x.o||0),j:x.j||'judge',...(x.h?{h:x.h}:{}),...(x.id?{id:x.id}:{}),...(x.b?{b:String(x.b).slice(0,24)}:{}),...(x.p?{p:x.p}:{})})}
+function keep(x){if(!on()||!x.k||!x.n)return;const r=R();r.c=(r.c||0)+1;add(r.L,{i:r.c,k:x.k,n:x.n,t:String(x.t||'').replace(/\s*\(\d{4}\.\d{1,2}\.\d{1,2}\)\s*$/,'').replace(/ · [^·]+$/,'').slice(0,24),f:x.f||'',m:T().m,o:T().m+(x.o||0),j:x.j||'judge',...(x.h?{h:x.h}:{}),...(x.sx?{sx:1}:{}),...(x.id?{id:x.id}:{}),...(x.b?{b:String(x.b).slice(0,24)}:{}),...(x.p?{p:x.p}:{})})}
 /* the month turns: about once in a year and a half, sooner when nothing else has happened for a while */
 const wrong=x=>(x.k==='jail'||x.k==='cw')&&x.x!==2&&!x.dead,fixed=x=>x.id&&(x.k==='jail'||x.k==='cw')&&!!S.cases[x.id]?.corrected,alive=x=>!x.p||NPC[x.p]?.alive!==false;
-function month(m){if(!on())return;const r=R(),q=Ds().state().q;for(const x of r.L)if(x.x!==2&&fixed(x))Object.assign(x,{m1:x.m1??x.m,x:2,m,o:0});if(q.some(x=>/^rt/.test(x[1])))return;r.at||=m+gap(seed(),0);const quiet=q.length===0&&m-(r.busy??m)>=4;if(q.length)r.busy=m;if(m<r.at-(quiet?6:0))return;const v=pick(r.L.filter(alive),r.s,m,seed(),r.n);if(!v)return;r.n++;r.at=m+gap(seed(),r.n,m-(T().m0||0));r.busy=m;r.s.push(v.id);v.x.last=m;q.push(['c','rtmeet',v.k,v.i,v.x.i,Math.max(1,Math.floor(((v.k==='mend'&&!v.i&&v.x.w1?v.x.w1:m)-(v.x.m1??v.x.m))/12))])}
+function month(m){if(!on())return;const r=R(),q=Ds().state().q;for(const x of r.L)if(x.x!==2&&fixed(x))Object.assign(x,{m1:x.m1??x.m,x:2,m,o:0});if(q.some(x=>/^rt/.test(x[1])))return;r.at||=m+gap(seed(),0);const quiet=q.length===0&&m-(r.busy??m)>=4;if(q.length)r.busy=m;if(m<r.at-(quiet?6:0))return;const v=pick(r.L.filter(x=>alive(x)&&!root.VerdictOpen?.taken?.(x.i)),r.s,m,seed(),r.n);if(!v)return;r.n++;r.at=m+gap(seed(),r.n,m-(T().m0||0));r.busy=m;r.s.push(v.id);v.x.last=m;q.push(['c','rtmeet',v.k,v.i,v.x.i,Math.max(1,Math.floor(((v.k==='mend'&&!v.i&&v.x.w1?v.x.w1:m)-(v.x.m1??v.x.m))/12))])}
 const of=q=>({s:SCENE[q[2]]?.[q[3]],x:R().L.find(x=>x.i===q[4]),y:q[5]});
 const face=(x,y)=>x.id&&NPC[x.p]?`<div class="j-face mo-talk"><span class="cv-portrait">${avatar(x.p)}</span><div><b>${esc(x.n)}</b><small>${y}년 전 · ${esc(x.t)}</small></div></div>`:`<div class="j-face mo-talk"><span class="cv-portrait"><img src="./art/people/${/^[mfl][\w-]+$/.test(x.f)?x.f:'m2-3'}.webp" alt=""></span><div><b>${esc(x.n)}</b><small>${y}년 전 · ${esc(x.t)}</small></div></div>`;
 const FX=fx=>{const d=Mo().change(T().st,fx);return Object.keys(d).length?`<p class="mo-fx">${Mo().FXhtml(d)}</p>`:''},go=()=>`<button class="btn primary full" data-action="dsNext">${Ds().pending()?'계속 ▶':'돌아가기 ▶'}</button>`;
