@@ -77,7 +77,7 @@ function plot(box){
   if(!v.prev)prior=false;
   compare.disabled=!v.prev;
   compare.setAttribute('aria-pressed',String(prior));
-  compare.title=v.prev?'앞선 같은 기간과 비교':'더 짧은 기간을 선택하면 비교할 수 있어요.';
+  compare.title=v.prev?'앞선 같은 기간과 비교':source.length>13?'더 짧은 기간을 선택하면 비교할 수 있어요.':'아직 비교할 만큼 시세가 쌓이지 않았어요.';
   const vals=[...v.main,...(prior?v.prev:[])].map(a=>a[1]);
   min=Math.min(...vals);max=Math.max(...vals);if(min===max){min-=1;max+=1}
   const path=pathOf(v.main,min,max);

@@ -169,20 +169,20 @@ const sgn=n=>`<em class="${n>0?'up':n<0?'dn':''}">${n>0?'+':n<0?'−':''}${won(M
 const rows=(o,g)=>Object.keys(CAT).filter(k=>CAT[k][1]===g&&Math.abs(o[k]||0)>=.5).sort((a,b)=>Math.abs(o[b])-Math.abs(o[a])).map(k=>`<li><span>${CAT[k][0]}</span>${sgn(Math.round(o[k]))}</li>`).join('');
 const bars=h=>{const mx=Math.max(1,...h.flat());return `<div class="bk-bars" role="img" aria-label="지난 ${h.length}달 들어온 돈과 나간 돈">${h.map(([a,z])=>`<i><u style="transform:scaleY(${Math.max(0,a)/mx})"></u><s style="transform:scaleY(${Math.max(0,z)/mx})"></s></i>`).join('')}</div>`};
 /* what will leave next month even if nobody lifts a finger */
-function still(){const b=B(),o=b.last?.c||{},y=Mk().year(),pr=n=>Mk().price('day',n,y);let a=0;for(const k in o)if(CAT[k]?.[1]==='fix'&&!['live','mom','body','date'].includes(k)&&o[k]<0)a-=o[k];for(const h of Mk().port.W().homes||[])if(h.d==='buy'&&h.l>0)a+=Math.min(h.l,Math.max(1,Math.round(h.l/360)));/* what is paid off the house every month */return Math.round(a+Mk().living(y)*live()+['mom','body','date'].reduce((x,k)=>x+pr(SET[k].L[setNow()[k]][1]),0))}
+function still(){const b=B(),o=b.last?.c||{},y=Mk().year(),pr=n=>Mk().price('day',n,y);let a=0;for(const k in o)if(CAT[k]?.[1]==='fix'&&!['live','mom','body','date','crew'].includes(k)&&o[k]<0)a-=o[k];a+=root.VerdictCrew?.pays?.()||0;for(const h of Mk().port.W().homes||[])if(h.d==='buy'&&h.l>0)a+=Math.min(h.l,Math.max(1,Math.round(h.l/360)));/* what is paid off the house every month */return Math.round(a+Mk().living(y)*live()+['mom','body','date'].reduce((x,k)=>x+pr(SET[k].L[setNow()[k]][1]),0))}
 function open(){if(!on())return;const b=B();sync(b,purse());const L=b.last,o=L?L.c:b.now,s=sums(o),f=still(),sal=S.salary??340,run=s.net<-1&&L?Math.floor((Math.max(0,S.cash)+(b.pot||0))/-s.net):Infinity,r=sal?Math.round(f/sal*100):100,l=mate(),y=Mk().year();
  const sect=(g,n)=>{const h=rows(o,g);return h?`<h4>${n} ${g==='move'?'':sgn(Math.round(s[g]))}</h4><ul class="bk-list">${h}</ul>`:''};
  const cost=(k,v)=>k==='live'?won(Mk().living(y)*v):v?won(price(v)):'안 들어요',fold=(k,n,v,body)=>`<details class="bk-set" name="bkset" data-bk="${k}" ${ui.bkOpen===k?'open':''}><summary><b>${n}</b><span>${v}</span></summary>${body}</details>`;
  const set=k=>fold(k,SET[k].n,`${esc((t=>root.VerdictNature?.plain(t)??t)(SET[k].L[setNow()[k]][0]))} · <b>${cost(k,SET[k].L[setNow()[k]][1])}</b>`,`<p>${SET[k].L.map(([n,v],i)=>`<button type="button" data-action="bkSet" data-k="${k}" data-i="${i}" aria-pressed="${setNow()[k]===i}" ${b.shut?'disabled':''}><b>${n}</b><small>${cost(k,v)}</small></button>`).join('')}</p>${SET[k].L[setNow()[k]][2]?`<small>${esc(SET[k].L[setNow()[k]][2])}</small>`:''}`);
  modal('가계부',`${J('echo')}<div class="bk-top"><div><small>${L?`${Mo().label(L.m)} · 쓰고 남은 돈`:'이번 달 · 아직 쓰는 중'}</small><b class="${s.net<0?'dn':''}">${s.net<0?'−':'+'}${won(Math.abs(Math.round(s.net)))}</b></div>${b.h.length>1?`<div class="bk-lg">${bars(b.h)}<small><i></i>들어온 돈 <i></i>나간 돈</small></div>`:''}</div>
  ${assets()}${historyTable(b)}
- <div class="bk-still"><span><small>매달 자동으로 나가는 돈</small><b>${won(f)}</b></span><span><small>월급 ${won(sal)}의</small><b class="${r>90?'dn':''}">${r}%</b></span><i><u class="${r>90?'hot':''}" style="transform:scaleX(${Math.min(1,f/sal)})"></u></i></div>
+ <div class="bk-still"><span><small>매달 자동으로 나가는 돈</small><b>${won(f)}</b></span>${sal?`<span><small>월급 ${won(sal)}의</small><b class="${r>90?'dn':''}">${r}%</b></span><i><u class="${r>90?'hot':''}" style="transform:scaleX(${Math.min(1,f/sal)})"></u></i>`:'<span><small>이번 달은</small><b>월급이 없어요</b></span>'}</div>
  ${run<Infinity?`<p class="wg-hint">이대로면 <b>${run<1?'이번 달':run+'달 뒤'}</b>에 통장이 비어요.</p>`:''}${(x=>x?`<h4>${Mo().label(L.m)}, 돈이 간 곳</h4>${x}`:'')(L?Vz().fall(FALL(o),eok):'')}<h4>매달 정해 두는 돈</h4>${b.shut?'<p class="wg-hint">카드를 쓸 수 없어요. 빚이 월급 두 달치 아래로 줄 때까지는 도시락을 먹어요.</p>':''}${set('live')}${K().momGone?'':set('mom')}${set('body')}${l?set('date'):''}${fold('pot','비상금 떼어 두기',`월급의 ${(b.sv||0)*10}% · <b>${won(b.pot||0)}</b> 모음`,`<p>${['안 한다','10%','20%','30%'].map((n,i)=>`<button type="button" data-action="bkSave" data-i="${i}" aria-pressed="${(b.sv||0)===i}" ${b.shut?'disabled':''}><b>${n}</b><small>${won(Math.floor(sal*i*.1))}</small></button>`).join('')}</p>${b.pot>=1?`<button type="button" class="qk-close" data-action="bkPot">비상금을 통장으로 옮긴다</button>`:''}<small>통장에 돈이 없으면 비상금부터 써요.</small>`)}
  ${whatif(Math.max(10,Math.min(300,Math.round(sal*(b.sv||1)*.1/10)*10)))}
  ${sect('in','들어온 돈')}${sect('fix','나간 돈')}${sect('pick','골라서 쓴 돈')}${sect('move','옮긴 돈')}${rows(o,'move')?'':''}
  <p class="mk-purse"><small>통장</small><b>${won(S.cash)}</b></p>${K().debt>0?`<p class="small ci-warn">빚 ${won(K().debt)}</p>`:''}`,`<div class="t4-stack"><button class="btn outline full" data-action="hubGo">닫기</button>${quiet('mkGo','은행 가기','data-k="bank"')}</div>`)}
 /* where last month's money went, step by step; and what a little less would become */
-const Vz=()=>root.VerdictViz,FALL=o=>{const s=sums(o),out=Object.keys(CAT).filter(k=>['fix','pick'].includes(CAT[k][1])&&o[k]<0).map(k=>[CAT[k][0],o[k]]).sort((a,b)=>a[1]-b[1]),few=out.slice(0,5),rest=out.slice(5).reduce((a,x)=>a+x[1],0);return [['들어온 돈',s.in],...few,...(rest?[['나머지',rest]]:[])]};
+const Vz=()=>root.VerdictViz,FALL=o=>{const s=sums(o),out=Object.keys(CAT).filter(k=>['fix','pick'].includes(CAT[k][1])&&o[k]<0).map(k=>[CAT[k][0],o[k]]).sort((a,b)=>a[1]-b[1]),few=out.slice(0,5),rest=out.slice(5).reduce((a,x)=>a+x[1],0),back=Object.keys(CAT).filter(k=>['fix','pick'].includes(CAT[k][1])&&o[k]>0).reduce((a,k)=>a+o[k],0);return [['들어온 돈',s.in],...(back?[['돌려받은 돈',back]]:[]),...few,...(rest?[['나머지',rest]]:[])]};
 const IFS=n=>{const r=Mk().RATES(Mk().year(),seed()).dep*.85;return `10년 뒤 <b>${eok(Vz().grow(n,r,10))}</b> · 20년 뒤 <b>${eok(Vz().grow(n,r,20))}</b>`};
 const whatif=n=>`<h4>달마다 이만큼 떼어 두면</h4><div class="vz-if"><output id="vz-n">${won(n)}</output><input type="range" min="0" max="300" step="10" value="${n}" data-viz="if" aria-label="달마다 떼어 둘 돈, 만 원"><p id="vz-o">${IFS(n)}</p><small>지금 예금 금리가 유지되고 받은 이자도 다시 저축할 때의 금액이에요.</small></div>`;
 document.addEventListener('input',e=>{if(e.target?.dataset?.viz!=='if'||!on())return;const n=+e.target.value;document.querySelector('#vz-n').textContent=won(n);document.querySelector('#vz-o').innerHTML=IFS(n)});
@@ -191,17 +191,18 @@ const eok=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=9950?(m=>`${Math.flo
 function assets(){const d=Mk().debts(),n=Mk().net(),a=n+d;return `<div class="bk-sheet"><span><small>현금</small><b>${eok(S.cash)}</b></span><span><small>자산</small><b>${eok(a)}</b></span><span><small>빚</small><b class="${d>0?'dn':''}">${eok(d)}</b></span><span><small>순자산</small><b class="${n<0?'dn':'up'}">${eok(n)}</b></span></div>${Vz().stack(Mk().parts(),eok)}${B().w?.length>2?`<div class="vz-line"><span><small>순자산, 지난 ${B().w.length}달</small><b>${(d=>`${d>=0?'▲':'▼'} ${eok(Math.abs(d))}`)(B().w.at(-1)-B().w[0])}</b></span>${Vz().spark(B().w)}</div>`:''}${a>0&&d>0?`<p class="small">자산 가운데 빚이 ${Math.round(d/a*100)}%예요.</p>`:''}`}
 function pot(){const b=B();if(!on()||!(b.pot>=1))return;S.cash+=b.pot;log(b,'inv',b.pot);b.pot=0;save();open()}
 /* Compare closed months only. The current month is still accruing expenses. */
+const exact=n=>won(n).replace(/ 원$/,'');
 function historyTable(b){
  if(!b.last||b.h.length<2)return '<p class="small">두 달이 지나면 수입과 지출을 비교할 수 있어요.</p>';
  // Both columns share a scale so equal lengths always mean equal amounts.
  const peak=Math.max(1,...b.h.flat().map(Math.abs));
- const bar=n=>`<td class="bk-bar">${eok(n)}<i aria-hidden="true" style="--share:${100*Math.abs(n)/peak}%"></i></td>`;
+ const bar=n=>`<td class="bk-bar">${exact(n)}<i aria-hidden="true" style="--share:${100*Math.abs(n)/peak}%"></i></td>`;
  const rows=b.h.map(([income,expense],i)=>{
   const net=income-expense,prev=b.h[i-1];
   const diff=prev?net-(prev[0]-prev[1]):null;
   return `<tr><th scope="row">${Mo().label(b.last.m+i-b.h.length+1)}</th>
-   ${bar(income)}${bar(expense)}<td>${eok(net)}</td>
-   <td class="${diff<0?'loss':''}">${diff===null?'—':(diff>0?'+':'')+eok(diff)}</td></tr>`;
+   ${bar(income)}${bar(expense)}<td>${exact(net)}</td>
+   <td class="${diff<0?'loss':''}">${diff===null?'—':(diff>0?'+':'')+exact(diff)}</td></tr>`;
  }).reverse();
  return `<details class="history"><summary>지난 ${rows.length}개월 비교</summary>
  <div tabindex="0" role="region" aria-label="월별 돈의 흐름"><table><thead><tr><th>월</th><th>수입</th><th>지출</th><th>남은 돈</th><th>전월 대비</th></tr></thead>
