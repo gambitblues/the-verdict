@@ -37,7 +37,7 @@ function quote(rows) {
  <div class="vc-x"><span></span><span></span></div>
  <div class="vc-tools"><button type="button" data-vc="prior" aria-pressed="false">직전 기간 비교</button><button type="button" data-vc="zoom">구간 확대</button><button type="button" data-vc="reset" hidden>원래대로</button></div>
  <small data-vc="explain"></small>
- <details><summary>처음에 투자했다면</summary><label class="vc-sim">가정 금액 <b>100만 원</b><input type="range" min="10" max="1000" step="10" value="100"></label><output></output><small>선택 기간의 지수 기준 · 비용 제외 · 실제 잔액은 그대로예요.</small></details>
+ <details><summary>처음에 투자했다면</summary><label class="vc-sim">가정 금액 <b>100만 원</b><input type="range" min="10" max="1000" step="10" value="100"></label><output></output><small>고른 기간에 넣어 뒀다면 이렇게 됐어요. 수수료는 계산하지 않았어요.</small></details>
  </section>`
 }
 function plot(box){
@@ -132,7 +132,7 @@ function allocation(parts,won){
  return `<details class="vc-allocation" open><summary>보유 자산 비중</summary>
  <div><div class="vc-ring" style="background:conic-gradient(${ring})" aria-hidden="true"><b>${assets.length}종</b></div>
  <div>${assets.map(([k,v,c])=>`<p><i style="background:${c}"></i>${esc(k)}<b>${esc(won(v))}</b><span>${num(v/total*100)}%</span></p>`).join('')}</div></div>
- <small>양수인 항목만 합산해요. 집은 담보 대출을 뺀 값이에요.</small></details>`
+ <small>집은 대출을 뺀 값이에요.</small></details>`
 }
 function calendar(days,names){
  const runs=[];
