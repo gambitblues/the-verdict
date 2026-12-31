@@ -9,7 +9,7 @@ const open=async way=>{const p=await b.newPage({viewport:{width:390,height:844},
 const shot=async(p,n)=>{if(O){await p.waitForTimeout(400);await p.screenshot({path:`${O}/bo-${n}.png`})}};
 const born=async(p,k)=>{await p.evaluate(k=>{S.turn.ho=null;delete S.turn.ho;const B=VerdictBirth;for(let s=1;s<9999;s++)if(B.pickHome(s)===k){S.turn.pre.seed=s;S.turn.pre.hs.seed=s;break}S.turn.pre.hs.s=Object.fromEntries(Object.entries(S.turn.pre.hs.s));B.born()},k)};
 try{const p=await open('high');await p.waitForFunction(()=>!!S.turn?.pre?.hs);assert.ok(await p.evaluate(()=>!!S.turn.ho?.id&&/킬로|담장|창문|지하상가|언덕|학원|아스팔트|신호등|한 반|기와|탄광|법원|편의점|뱃고동|섬/.test(txt())),'the first page says where');await shot(p,'0-first');
- await p.locator('#modal-root [data-action="hsGo"]').click();await p.locator('#modal-root [data-action="hsPick"]').first().waitFor();   // straight on to the first scene
+ await p.evaluate(()=>{/* the first day has a test of its own (firstday.mjs) */S.turn.pre.hs.fd={i:9,a:[],said:'',done:1,back:1};const b=document.querySelector('#modal-root [data-action="fdGo"]');if(b)b.dataset.action='hsGo'});await p.locator('#modal-root [data-action="hsGo"]').click();await p.locator('#modal-root [data-action="hsPick"]').first().waitFor();   // straight on to the first scene
 
  const ids=await p.evaluate(()=>VerdictBirth.IDS);for(const k of ids){await born(p,k);const t=await p.evaluate(()=>[sick(txt()),txt()]);assert.equal(t[0],'');const H=await p.evaluate(k=>VerdictBirth.HOME[k],k);assert.ok(t[1].includes(H[0])&&t[1].includes(H[10]),t[1]);assert.equal(await p.locator('.bo-pin').count(),1);if(['sea','drug','farm'].includes(k))await shot(p,'1-'+k);
   /* the whole family story in the words of this house: no snack bar and no taxi where there is none */

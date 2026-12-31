@@ -870,3 +870,4 @@ details.start-cards>summary{display:flex;align-items:center;gap:10px;min-height:
 @media (prefers-reduced-motion:no-preference){.lc-lines.done .lc-line.moved{animation:lcSlide .6s var(--ease-out,ease-out) both}.lc-found .lc-beat{animation:j-rise .4s var(--ease-out,ease-out) 1.1s both}}
 @keyframes lcSlide{from{transform:translateX(18px)}}
 @media (max-width:380px){.lc-board.judge{grid-template-columns:1fr}.lc-line{grid-template-columns:64px 84px 1fr}}
+.lc-echo{margin:0 0 8px;padding:8px 12px;border-left:3px solid #b98a37;font-size:14px;line-height:1.5;color:#4a3f30;background:#f6efdc;border-radius:0 10px 10px 0}

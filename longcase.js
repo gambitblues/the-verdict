@@ -38,7 +38,7 @@ const head=(d,c)=>`<p class="qk-tag lc-tag">${c.y||d.year[0]}년 ${esc(d.place)}
 /* ---- a card */
 function card(id){const d=DATA()[id],c=R()[id];if(!d||!c)return skip();if(c.out)return c.eve===1?evening(id):ending(id);if(c.pz)return table(id);
  const k=d.CARDS[c.role][c.i],first=c.i===0&&!c.last;ui.lc=id;
- let body=`${J(first?'witness':'evidence')}${head(d,c)}${first?`<p class="fi-lead lc-intro">${esc(d.INTRO)} ${esc(d.OPEN[c.role])}</p>`:said(c)}${board(d,c)}${papers(d,c)}<p class="lc-who">${esc(k.who)}</p><p class="fi-lead">“${esc(k.say)}”‖${esc(k.ask)}</p>`;
+ let body=`${J(first?'witness':'evidence')}${head(d,c)}${first?`<p class="fi-lead lc-intro">${esc(d.INTRO)} ${esc(d.OPEN[c.role])}</p>`:said(c)}${board(d,c)}${papers(d,c)}<p class="lc-who">${esc(k.who)}</p><p class="fi-lead">“${esc(k.say)}”‖${esc(k.ask)}</p>${(e=>e?`<p class="lc-echo">${esc(e)}</p>`:'')(c.i===1&&!k.team&&(c.echo??=root.VerdictFirstDay?.echo?.()||''))}`;if(c.echo)root.VerdictFirstDay?.told?.();
  if(k.team){const sel=ui.lcTeam??=[null,null];body+=`<div class="lc-team">${k.team.map((g,n)=>`<div role="group" aria-label="${n?'둘째 팀':'첫째 팀'}"><small>${n?'둘째 팀':'첫째 팀'}</small>${g.map(v=>`<button type="button" data-action="lcTeam" data-g="${n}" data-k="${v[0]}" aria-pressed="${sel[n]===v[0]}">${esc(v[1])}</button>`).join('')}</div>`).join('')}</div>`;
   return modal(d.title,body,`<button class="btn primary full" data-action="lcSend" ${sel[0]&&sel[1]?'':'disabled data-why="두 팀이 갈 곳을 하나씩 골라 주세요."'}>두 팀을 보낸다 ▶</button>`)}
  body+=`<div class="qk-opts">${k.o.map((o,i)=>{const l=o[0]||d.showLabel(c)||'따님이 허락한 자료만 낸다‖care',ok=d.open(c,c.role,k.id,i);return opt('lcPick',i,l,!ok,o[4]?d.why[o[4]]:'따님이 허락한 자료가 없어요.')}).join('')}</div>`;
