@@ -194,3 +194,7 @@ body #verdict-entry :is(.entry-sub,.entry-info){color:var(--muted)!important}
 #app .mo-stats>div:last-child{--c:#ff9c8a!important}
 #app :is(.t4-bt small,.t4-bs em,.t4-bn small,.t4-bcols,.t4-board-head b){color:#d8d8d8!important}
 #app .bottom-nav button.active{background:var(--color-accent)!important;color:#393a3b!important}
+/* the side menu of a wide screen stands on the same dark ground as the bottom one */
+#app .sidebar :is(.logo,.logo *,.side-label,.nav-btn){color:#f3f3f3!important}
+#app .sidebar :is(.tagline,.side-label){color:#d8d8d8!important;font-size:var(--caption)!important}
+#app .sidebar .nav-btn.active{background:var(--color-accent)!important;color:#393a3b!important}
