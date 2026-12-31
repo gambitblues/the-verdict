@@ -16,7 +16,7 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
  await p.evaluate(({who,seed})=>{let h=seed*2654435761>>>0;window.R=()=>{h=Math.imul(h^h>>>15,2246822507)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;return ((h^h>>>16)>>>0)/4294967296};window.LOG=[];window.WRONG=[];
   S.run={n:1,xp:1,step:1,streak:1,best:1,last:['A'],count:{A:1}};S.cash=3000;VerdictMonth.home();if(who.job){VerdictDestiny.state();S.turn.f.job=who.job==='pros'?2:4;VerdictWorkPlay.begin(who.job)}if(who.love===1||who.love===.5&&R()<.5)Object.assign(S.turn.f,{lover:'yeoreum',married:1,love:9});S.turn.f.uni=seed%4;S.turn.f.gpa=3.5;ui.modal=null;render();},{who,seed});
  let last=-1,still=0;const out={beats:[],end:null};
- for(let g=0;g<400;g++){const x=await p.evaluate(who=>{const t0=performance.now(),live=(s,r=document)=>[...r.querySelectorAll(s)].filter(e=>!e.disabled);let n=0;
+ for(let g=0;g<4000;g++){const x=await p.evaluate(who=>{const t0=performance.now(),live=(s,r=document)=>[...r.querySelectorAll(s)].filter(e=>!e.disabled);let n=0;
    while(performance.now()-t0<900&&n++<80){if(S.ended||S.turn.m>=478)return {done:1,m:S.turn.m,ended:!!S.ended};
     const m=document.querySelector('#modal-root .modal');if(m){
       /* what a scene may not say in the life it is told in: read off every window, answers too */
@@ -27,13 +27,13 @@ async function life(name,who,seed){const p=await b.newPage({viewport:{width:390,
       if(o.length&&lead&&!(LOG.at(-1)?.[0]===S.turn.m&&LOG.at(-1)[3]===lead.slice(0,60)))LOG.push([S.turn.m,a,m.querySelector('h2')?.innerText||'',lead.slice(0,60),m.querySelectorAll('.qk-opt,.wg-odds button').length]);
       /* v20 the long case: the clock table and the two teams are not answered by pressing the first button */if(m.querySelector('.lc-line:not(:disabled)')){m.querySelector('[data-k="b"]').click();document.querySelector('#modal-root [data-k="d"]')?.click();continue}if(m.querySelector('.lc-team')&&!live('[data-action="lcSend"]',m).length){m.querySelectorAll('.lc-team button')[0].click();document.querySelectorAll('#modal-root .lc-team button')[2].click();continue}
       let e;if(o.length){e=a==='lvEndYes'?o.at(-1):o[Math.floor(R()*o.length)];if(a==='dsPick'&&who.yes===0){e=o.find(q=>!/사표|법복을 벗/.test(q.innerText))||e}if(/lvIntro|lvAsk/.test(a)&&!who.love)e=o.at(-1)}
-      else e=live('.btn.primary',m)[0]||live('.btn,.qk-close,button',m)[0];if(!e)return {stuck:m.innerText.slice(0,160)};e.click();continue}
+      else e=live('.btn.primary',m)[0]||live('.qk-close',m).at(-1)||live('.btn,button[data-action]',m)[0];if(!e)return {stuck:m.innerText.slice(0,160)};e.click();continue}
     const s=S.turn;s.st.stress=Math.min(s.st.stress,60);if(s.hp!==undefined)s.hp=Math.max(60,s.hp);S.cash=Math.max(S.cash,500);
     /* a verdict a season, the ordinary hit rate; a married one keeps an evening */
     if(s.m%3===0&&window.LASTM!==s.m){window.LASTM=s.m;S.run.n++;S.run.xp=(S.run.xp||0)+2;for(const k of ['insight','law','heart','fame'])s.st[k]=Math.min(72,s.st[k]+(s.m%12?0:1));window.VerdictLove?.touch?.();const w=R(),k=w<.35?'did':w<.55?'free':w<.68?'jail':w<.8?'loose':w<.92?'cr':'cw';window.VerdictAgain?.keep({k,h:R()<.5?'v':'',n:'김이박최정강조윤장임한오서신권황안송류홍'[(window.NN=(window.NN||0)+1)%20]+['도현','서연','민재','유진','하늘','지후','예린'][NN%7],t:['돌아온 한 사람','열린 창문','사라진 장부'][Math.floor(R()*3)],j:S.turn.d?.out?.k||'judge',o:['jail','did'].includes(k)?Math.floor(R()*90):0,b:'가게 영수증'})}
     if(ui.tab!=='courtList'){changeTab('courtList')}const q=live('[data-action="taleOpen"],[data-action="dsNext"]')[0]||live('[data-action="monthNext"],[data-action="dsYear"]')[0];if(!q)return {stuck:'no way on: '+document.querySelector('#app,main,body').innerText.slice(0,200)};q.click()}
-   return {m:S.turn.m}},who);
-  if(x.stuck){errs.push(name+': '+x.stuck);break}if(x.done){out.end=x;break}if(x.m===last){if(++still>12){errs.push(name+' stands still at '+x.m+': '+await p.evaluate(()=>document.querySelector('#modal-root')?.innerText.slice(0,200)));break}}else{still=0;last=x.m}}
+   return {m:S.turn.m,n}},who);
+  if(x.stuck){errs.push(name+': '+x.stuck);break}if(x.done){out.end=x;break}if(x.m===last){if((still+=x.n)>1200){errs.push(name+' stands still at '+x.m+': '+await p.evaluate(()=>document.querySelector('#modal-root')?.innerText.slice(0,200)));break}}else{still=0;last=x.m}}
  out.beats=await p.evaluate(()=>LOG);out.wrong=await p.evaluate(()=>WRONG);out.out=await p.evaluate(()=>S.turn.d?.out?.k||null);out.bad=await p.evaluate(()=>LOG.filter(x=>S.turn.d?.out&&!S.turn.d.left&&/판사님|집무실|법복/.test(x[3])).map(x=>x[3]));await p.close();return out}
 const kind=a=>/^cs/.test(a)?'위기':/^ts/.test(a)?'출신과 선배':/^gr/.test(a)?'성장':a==='ciPhoto'||a==='mkQuarters'?'해마다 하는 일':a==='talePick'?'큰 줄거리':/^ds/.test(a)?'유혹과 자리':/^lv/.test(a)?'사랑과 집':/^wg/.test(a)?'시대 내기':/^(kn|bd|fk)/.test(a)?'내 사람들':/^bk/.test(a)?'계산서':/^mk/.test(a)?'거리와 돈':/^ci(Child|Name|Baby|Mom|Pet)/.test(a)?'가족':/^ci/.test(a)?'사람들':/^(fork|se)/.test(a)?'결산 갈림길':'그 밖('+a+')';
 try{const L=await Promise.all(Object.entries(WHO).map(async([n,w],i)=>[n,await life(n,w,i+3)]));
