@@ -141,7 +141,7 @@ const R=()=>{const m=T().hm??={v:{},s:{},x:{},seen:{},lent:[],f:{r:{}},debt:0};r
 const other=()=>S.judgeAvatar?.gender==='feminine'?'m':'f',imgOf=id=>id==='seoha'?`h-seoha-${other()}`:MATE[id][1],nameOf=id=>MATE[id][0],have=()=>new Set(root.VERDICT_ART||[]);
 const FACE={duchan:'m1-3',haerin:'f1-1',junseo:'m1-9',yuri:'f1-7',taeung:'m1-16',daeun:'f1-3',gipyo:'m1-5',saebom:'f1-2'},/* a school face while we are young, a grown one after that */
 faceId=id=>[imgOf(id)+(T()?.pre?'':'-a')].find(x=>have().has('people/'+x))||FACE[id]||(other()==='f'?'f1-5':'m1-14'),pic=id=>`./art/people/${faceId(id)}.webp`;
-const jong=w=>{const c=String(w).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28>0},P2={이:['이','가'],은:['은','는'],을:['을','를'],과:['과','와']},won=n=>root.VerdictMarket?.won?.(n)||`${n.toLocaleString()}만 원`;
+const jong=w=>{const c=String(w).slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<11172&&c%28>0},P2={이:['이','가'],은:['은','는'],을:['을','를'],과:['과','와']},won=n=>root.VerdictMarket?.won?.(n)||`${Math.round(n).toLocaleString()}만 원`;
 const say=(t,id,d)=>String(t).replace(/\{J(?:\|(.))?\}/g,(_,p)=>{const j=NOW(id);return j+(p?P2[p][jong(j)?0:1]:'')}).replace(/\{N(?:\|(.))?\}/g,(_,p)=>nameOf(id)+(p?P2[p][jong(nameOf(id))?0:1]:'')).replace(/\{D\}/g,d!=null?won(d):'');
 const RN=root.VerdictReal,NOW=(id)=>{const m=R();return m.seen[id]!=null?MATE[id][3][m.seen[id]]:T()?.pre?RN.goesTo(id):'고등학교 친구'};
 /* who stayed close goes on into the years of work as one of my people (circle.js): calls, evenings, favours, and drifting apart. The heart is kept there from then on */

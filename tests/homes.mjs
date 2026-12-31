@@ -29,4 +29,12 @@ await p.evaluate(()=>press('ofBuild',{k:'gyeonggi'}));await clean('buildings');a
 assert.equal(await p.evaluate(()=>S.turn.w.bld.length),8);await p.evaluate(()=>press('ofBuild',{k:'seoul'}));assert.ok(!/물류창고/.test((await txt()).split('서울').at(-1)));
 /* three years pass with all of it */
 assert.ok(await p.evaluate(()=>{for(let i=1;i<=36;i++){VerdictMarket.month(S.turn.m+i);VerdictOffices.month(S.turn.m+i)}return Number.isFinite(S.cash)&&Number.isFinite(S.turn.st.stress)}));
+/* money is said in whole 만 원 on every page, also when the account holds a fraction (planner, 2026-12-31: "통화는 만원단위만 표기하자"); and nobody checks in for a bus */
+await p.evaluate(()=>{VerdictDestiny.state().q=[];S.cash=1399.45;S.turn.w.homes=[];S.turn.w.bld=[]});
+const whole=async(n,sel='#modal-root .modal')=>{const t=await p.locator(sel).first().innerText(),h=t.match(/.{0,20}\d\.\d+\s*(만|억|원)(?!\s*명).{0,10}/);assert.ok(!h,n+' says a fraction of money: '+h?.[0])};
+for(const [a,d] of [['mkGo',{k:'shop'}],['mkGo',{k:'car'}],['mkGo',{k:'bar'}],['mkGo',{k:'estate'}],['mkGo',{k:'bank'}],['mkGo',{k:'give'}],['mkGo',{k:'days'}],['mkGo',{k:'flea'}],['mkTown',{k:'apgu'}],['ofBuild',{k:'seoul'}],['gdOpen',{}],['bookOpen',{}],['bookMoney',{}],['ivOpen',{}],['bkBoard',{}]]){await p.evaluate(([a,d])=>{ui.modal=null;press(a,d)},[a,d]);if(await p.locator('#modal-root .modal').count())await whole(a+' '+(d.k||''))}
+for(const t of ['courtList','shop','people','invest','tablet']){await p.evaluate(t=>{ui.modal=null;changeTab(t)},t);await whole(t,'#app')}
+await p.evaluate(()=>{S.cash=1399.45;VerdictBourse.open()});await p.locator('#modal-root [data-action="ivFirm"]').first().click();if(await p.locator('[data-ivamt]').count()){await p.locator('[data-ivamt]').fill('99999');await whole('over the limit');await p.locator('[data-action="ivPart"][data-i="100"]').click();await whole('all of it')}
+for(const [k,say] of [['home',/떠나기|날짜 부족|돈 부족|다녀옴/],['slow',/표 끊기|날짜 부족|돈 부족|다녀옴/]]){await p.evaluate(k=>{S.cash=5000.55;S.turn.ap=9;ui.modal=null;press('bkBoard');press('bkTab',{k})},k);const t=await txt();assert.match(t,say);assert.ok(!/탑승/.test(t),k+' is no flight');await whole('trips '+k);await shot('trips-'+k)}
+await p.evaluate(()=>press('bkTab',{k:'city'}));assert.match(await txt(),/탑승 수속/);
 assert.deepEqual(errs,[]);await b.close();srv.close();console.log('homes browser passed');
