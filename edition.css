@@ -265,3 +265,91 @@ body #verdict-entry :is(.entry-sub,.entry-info){color:var(--muted)!important}
 /* the date plate stood twice behind itself on the map of the last school year */
 #app .hs-town .mo-date{padding:0;background:none}
 @media (max-width:400px) and (max-height:700px){#app .mo-hub.tight .hs-bars>button{min-height:31px}#app .mo-hub.tight .hs-bars .do{min-height:26px}#app .mo-hub.tight .hs-goal>small,#app .mo-hub.tight .hs-goal>span:last-child{line-height:1.2}}
+
+/* Title screen. The account controls are appended by auth_gate after launch. */
+body #verdict-entry{--seal:#b54432;overflow:auto;isolation:isolate}
+body #verdict-entry .entry-card.cover{
+ --edge:clamp(16px,6vw,40px);
+ display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+ width:min(100%,760px)!important;height:100dvh;min-height:0;
+ padding:calc(16px + env(safe-area-inset-top)) var(--edge) calc(8px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(165deg,#fcfbf8,transparent 48%),var(--color-bg)!important;
+ color:#28292b!important;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.cover>*{flex:none}
+.cover-top,.cover-save,.cover .vl-out{display:flex;align-items:center;gap:8px;font-size:var(--caption)}
+.cover-top{font-weight:800;letter-spacing:.08em;border-bottom:1px solid #545556;padding-bottom:8px}
+.cover-top svg{width:24px;height:24px}
+.cover-top span{font-size:var(--caption);font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:auto}
+.cover-heading{position:relative;flex:0.55 0 auto;display:flex;flex-direction:column;justify-content:center;margin-block:clamp(16px,4dvh,40px) 16px}
+.cover-heading h1{position:relative;color:#303132;margin:0;padding:0;width:100%;border:0}
+.cover-heading h1 svg{display:block;width:100%;height:auto;overflow:visible}
+.cover-heading p{margin:16px 0 0;color:var(--color-primary);font-size:var(--caption);font-weight:600;letter-spacing:-.035em;line-height:1.5;word-break:keep-all;text-wrap:balance}
+.cover-stamp{position:absolute;right:3%;top:-5%;width:19%;aspect-ratio:1;transform:rotate(-13deg);color:var(--seal);
+ display:grid;place-items:center;border:3px solid;border-radius:50%;box-shadow:inset 0 0 0 3px #faf9f6,inset 0 0 0 4px currentColor}
+.cover-stamp span{font-size:var(--heading);font-weight:900;letter-spacing:-.04em}
+.cover-stamp::before,.cover-stamp::after{position:absolute;content:"";width:24%;height:1px;background:currentColor;top:20%}
+.cover-stamp::after{top:80%}
+.cover-art{flex:3 0 128px;max-height:min(78vw,600px);min-height:0;margin:0 calc(-1 * var(--edge));position:relative;
+ background:url(./art/judges-study.webp) center 54%/cover no-repeat;
+ mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent);
+ -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent)}
+.cover-actions{padding-block:16px;flex:.45 0 auto;display:flex;flex-direction:column;justify-content:center}
+#verdict-entry .cover-actions>.entry-btn{margin:0;width:100%;padding:8px 24px;font-size:var(--body)!important;text-decoration:none!important}
+#verdict-entry .cover-actions>.entry-btn[hidden]{display:none!important}
+#verdict-entry .cover-actions>#profile-continue{
+ position:relative;background:var(--color-accent)!important;color:#303132!important;min-height:56px!important;
+ border:1px solid #b8ac92!important;border-radius:16px!important;font-size:var(--lead)!important;
+ box-shadow:inset 0 1px 0 #fff8,0 2px 0 #a99d84,0 8px 20px #332a1912!important}
+#profile-continue svg{position:absolute;width:24px;right:16px;top:50%;transform:translateY(-50%)}
+#verdict-entry .cover-actions>#profile-reset{min-height:48px!important;margin-top:8px;background:none!important;color:var(--color-primary)!important;border:none!important;box-shadow:none!important}
+body #verdict-entry .cover .entry-info{justify-content:center;margin:0;font-size:var(--caption)!important;line-height:1.5;text-wrap:balance}
+.cover-save{padding:8px 0;border-top:1px solid #d8d6d0}
+.cover-save svg{width:16px;flex:none}
+.cover .vl-out{flex-wrap:wrap;gap:0 8px;overflow-wrap:anywhere}
+body #verdict-entry .cover .vl-link{min-height:44px;padding:0;color:var(--color-primary)!important;font-size:var(--caption);text-underline-offset:4px}
+#verdict-entry .cover .entry-reset-dialog{max-height:100dvh;overflow:auto;background:var(--color-bg)}
+@media(min-width:480px){
+ .cover-heading p{font-size:var(--body)}
+ .cover-stamp span{font-size:var(--display)}
+}
+@media(max-width:359px){
+ .cover-stamp span{font-size:var(--lead)}
+ .cover-top{letter-spacing:0;gap:4px}
+}
+@media(max-height:720px){
+ .cover-heading{margin-block:16px 8px}
+ .cover-heading h1{width:min(100%,78dvh)}
+ .cover-heading p{margin-top:8px}
+ .cover-actions{padding-block:8px}
+ .cover-art{flex-basis:96px}
+}
+@media(min-width:600px) and (orientation:landscape){
+ body #verdict-entry .entry-card.cover{
+  display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto 1fr auto auto 1fr auto auto;
+  width:min(100%,1440px)!important;column-gap:var(--edge);padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))!important}
+ .cover-top{grid-column:1/-1}
+ .cover-heading{grid-column:1;grid-row:3;align-self:end;margin-block:16px 24px}
+ .cover-art{max-height:none;grid-column:2;grid-row:2/8;margin:16px calc(-1 * var(--edge)) 0 0;
+  mask-image:linear-gradient(90deg,transparent,#000 18%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%)}
+ .cover-actions{grid-column:1;grid-row:4}
+ .cover-save{grid-column:1;grid-row:6}
+ .cover .vl-out{grid-column:1;grid-row:7}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body #verdict-entry .entry-card.cover{--edge:24px;padding-block:8px!important}
+ .cover-heading{margin:8px 0}
+ .cover-heading h1{width:min(100%,66dvh)}
+ .cover-heading p{font-size:var(--caption);margin-top:8px}
+ .cover-actions{padding:0}
+ .cover-stamp span{font-size:var(--lead)}
+ #verdict-entry .cover-actions>#profile-continue{min-height:48px!important}
+ #verdict-entry .cover-actions>#profile-reset{margin:0;min-height:44px!important}
+ .cover-save{padding-block:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.vc-still) .cover-stamp{animation:cover-press .46s .16s both}
+ html:not(.vc-still) #profile-continue svg{transition:translate .18s ease}
+ html:not(.vc-still) #profile-continue:hover svg{translate:4px}
+}
+@keyframes cover-press{from{opacity:0;transform:rotate(-20deg) scale(1.3)}65%{opacity:1;transform:rotate(-13deg) scale(.96)}}

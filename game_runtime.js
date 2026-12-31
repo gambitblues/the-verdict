@@ -945,9 +945,44 @@ if(authenticated&&newCareerUid===window.VerdictAuth.user.id){
  if(!has){setup();return}
 }
 const box=document.createElement('div');box.id='verdict-entry';
-box.innerHTML='<div class="entry-card"><div class="entry-mark" style="font-size:0">⚖️</div><div class="entry-title">법정 시뮬레이션</div><div class="entry-seal" aria-hidden="true">판결</div><div class="entry-hero" role="img" aria-label="THE VERDICT"><span>THE</span><span>VERDICT<i>.</i></span></div><div class="entry-sub">열여덟 살부터, 누군가의 인생을 판결하는 날까지</div>'+(has?'<div class="entry-ver">v'+(window.VERDICT_VERSION||'')+' · '+(window.VERDICT_RELEASED||'')+'</div>':'')+'<button class="entry-btn primary" id="profile-continue">'+(has?'이어하기':'고3 봄, 시작하기')+'</button><button class="entry-btn" id="profile-reset" '+(has?'':'hidden')+'>새로하기</button><div class="entry-info">'+(!has&&!authenticated?'이 기기에 자동 저장돼요.':authenticated?'로그인한 판사의 경력이 자동 저장됩니다.':(window.VERDICT_CONFIG?.supabaseUrl&&window.VERDICT_CONFIG?.supabaseAnonKey?'로그인하지 않아 이 기기에만 저장되고, AI 문장은 쓰지 않아요.':'현재는 서버 연결이 없어 로그인·AI 없이 이 기기에만 저장됩니다.'))+'</div></div>';
+const saveNote=!has&&!authenticated?'이 기기에 자동 저장돼요.':authenticated?'로그인한 판사의 경력이 자동 저장됩니다.':
+ window.VERDICT_CONFIG?.supabaseUrl&&window.VERDICT_CONFIG?.supabaseAnonKey?'로그인하지 않아 이 기기에만 저장되고, AI 문장은 쓰지 않아요.':'현재는 서버 연결이 없어 로그인·AI 없이 이 기기에만 저장됩니다.';
+box.innerHTML=`<main class="entry-card cover">
+ <header class="cover-top">
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M16 3v24M9 28h14M4 9l12-3 12 3M6 9l-5 11h10L6 9zm20 0-5 11h10L26 9zM1 20q5 7 10 0m10 0q5 7 10 0"/>
+  </svg>법정 시뮬레이션
+  <span>v${window.VERDICT_VERSION} · ${window.VERDICT_RELEASED}</span>
+ </header>
+ <div class="cover-heading">
+  <h1 aria-label="THE VERDICT">
+   <svg aria-hidden="true" viewBox="0 0 396 142" fill="currentColor">
+    <defs>
+     <path id="cover-t" d="M0 0h56v15H37v50H19V15H0z"/>
+     <path id="cover-e" d="M0 0h47v14H17v11h27v14H17v12h31v14H0z"/>
+    </defs>
+    <use href="#cover-t"/><path d="M60 0h18v24h21V0h18v65H99V39H78v26H60z"/><use href="#cover-e" x="124"/>
+    <g transform="translate(0 76)">
+     <path d="M0 0h19l13 46L45 0h18L42 65H21z"/><use href="#cover-e" x="65"/>
+     <path fill-rule="evenodd" d="M118 0h29q26 0 26 22 0 14-12 19l15 24h-20l-12-21h-8v21h-18zm18 14v16h10q9 0 9-8t-9-8z"/>
+     <path fill-rule="evenodd" d="M179 0h25q33 0 33 32 0 33-33 33h-25zm18 15v35h6q16 0 16-18 0-17-16-17z"/>
+     <path d="M242 0h18v65h-18zM326 24h-18q-2-10-12-10-14 0-14 18 0 19 14 19 10 0 12-11h18q-3 26-30 26-32 0-32-34 0-33 32-33 26 0 30 25z"/>
+     <use href="#cover-t" x="328"/>
+     <circle cx="386" cy="57" r="9" fill="var(--seal)"/>
+    </g>
+   </svg>
+   <span class="cover-stamp" aria-hidden="true"><span>판결</span></span>
+  </h1>
+  <p>열여덟 살부터, 누군가의 인생을 판결하는 날까지</p>
+ </div>
+ <div class="cover-art" aria-hidden="true"></div>
+ <div class="cover-actions">
+  <button class="entry-btn primary" id="profile-continue">${has?'이어하기':'고3 봄, 시작하기'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+  <button class="entry-btn" id="profile-reset" ${has?'':'hidden'}>새로하기</button>
+ </div>
+ <div class="entry-info cover-save"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="m6 10 3 3 5-6"/></svg>${saveNote}</div>
+</main>`;
 document.body.appendChild(box);
-const scene=document.createElement('div');scene.className='verdict-brand-scene';scene.setAttribute('aria-hidden','true');scene.innerHTML='<span class="scene-flag">🇰🇷</span><span class="scene-seal">⚖</span><span class="scene-judge">👨🏻‍⚖️</span><span class="scene-bench"></span><span class="scene-caption">THE VERDICT · JUDICIAL LIFE</span>';const subtitle=box.querySelector('.entry-sub');if(subtitle)subtitle.insertAdjacentElement('afterend',scene);
 box.querySelector('#profile-continue').onclick=()=>{box.remove();if(!has&&typeof setup==='function')setup()};
 // no confirm(): some in-app browsers block it silently, which made this button do nothing. Ask with a second tap instead.
 const resetBtn=box.querySelector('#profile-reset');
