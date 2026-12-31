@@ -1203,7 +1203,7 @@ function setOption(c,optId){
  if(sp?.mode==='crim'){
   if(sp.ref.kind==='fine'){v.type='fine';v.fine=Math.round((sp.ref.lo+sp.ref.hi)/2/10)*10}
   else{v.type='prison';v.months=Math.max(6,Math.round((sp.ref.lo+sp.ref.hi)/2/6)*6);v.susp=2}
-  v.withFine=sp.pen.both==='must';if(v.withFine)v.fine=v.fine||fineUnit(sp.pen.fineMax)*10;
+  v.withFine=sp.pen.both==='must';if(v.withFine)v.fine=sp.ch.due?.[T.sideOf(T.direction(opt,c.kind))===.5?1:0]||v.fine||fineUnit(sp.pen.fineMax)*10;   // due: a fine the law counts from what was gained
   const fm=sp.pen.fineMax||sp.ch.fine;if(v.fine&&fm)v.fine=Math.min(v.fine,fm);   // v8.7.4: never start above the statutory maximum
  }else if(sp?.mode==='civil'){const u=amountUnit(sp);v.amount=sp.full?sp.cl.amount:Math.min(sp.cl.amount,Math.round((sp.ref.lo+sp.ref.hi)/2/u)*u)}
 }

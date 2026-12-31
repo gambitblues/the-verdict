@@ -89,14 +89,14 @@ const uniRate=()=>root.VerdictTerm?.univ()?root.VerdictUni.RATE.card:1;
 /* what the work gives and takes each month (work.js LIFE): four works, none of them best at most things */
 const jobNow=()=>root.VerdictWorkPlay?.job()||'judge',lifeNow=t=>pre()||!root.VerdictWork||S.ended?{turn:0,hp:0,stress:0,close:1}:root.VerdictWork.lifeOf(jobNow(),(t.m+2)%12+1);
 const up=(st,fx,r)=>{fx=root.VerdictGear?.help(fx)??fx;fx=root.VerdictNature?.help(fx)??fx;if(root.VerdictPerks)fx=root.VerdictPerks.help(fx,root.VerdictPerks.now());if(!pre()&&root.VerdictWork)fx=root.VerdictWork.teach(jobNow(),fx);const t=turn(),o=D().grow(st,(t.acc??={}),fx||{},r??(pre()?D().RATE.card*uniRate():D().RATE.judge),ageNow(),topOf(t));if(fx?.hp){const w=hpOf(t);t.hp=Math.max(0,Math.min(maxOf(t),w+fx.hp));if(t.hp!==w)o.hp=Math.round(t.hp-w)}return o};
-const DOING={study:'공부',tutor:'과외',trial:'재판',field:'현장',news:'신문',map:'나들이',meet:'만남',talk:'대화',date:'데이트',street:'거리',body:'운동',work:'일',rest:'휴식',home:'집',trip:'여행',sick:'아픈 날',road:'출퇴근'};
+const DOING={study:'공부',tutor:'과외',trial:'재판',field:'현장',news:'신문',map:'나들이',meet:'만남',talk:'대화',date:'데이트',street:'거리',body:'운동',work:'일',rest:'휴식',home:'집',trip:'여행',sick:'아픈 날',road:'출퇴근',ask:'경력 확인'};
 const spent=c=>{const n={};for(const k of c)if(k)n[k]=(n[k]||0)+1;return Object.entries(n).map(([k,v])=>`, ${DOING[k]||'다른 일'} ${v}일`).join('')};
 const sleepBtn=t=>`<button type="button" data-action="sleepSet" aria-label="잠자는 시간 바꾸기"><small>${sleepOf(t)===2?'건강이 깎여요':sleepOf(t)?'보통':'건강이 차요'}</small><b>${D().SLEEP[sleepOf(t)][0]}</b></button>`;
 /* half a term is a row of evenings, not a month of days */
 const weeks=t=>{const c=(t.cal||[]).map(x=>x[0]),n=c.length+t.ap,q=pre();return `<div class="mo-days wk"><div><small>${root.VerdictTerm.univ()?`${root.VerdictUni.MON(q.t,q.plan!=null)} · ${q.plan!=null?'기말고사까지':'중간고사까지'}`:q.t%2?'9월부터 2월까지':'3월부터 8월까지'}</small><span role="img" aria-label="${n}번 가운데 ${c.length}번 지남">${Array.from({length:n},(_,i)=>`<i class="${c[i]||''}"></i>`).join('')}</span><b>${t.ap}번 남음</b></div>${sleepBtn(t)}</div>`};
 /* The simulation uses thirty days per work month, independent of civil weekdays. */
 function monthLog(){
- const t=turn(),days=(t.cal||[]).flatMap(([k,n])=>Array(n).fill(k)).slice(0,30);
+ const t=turn(),all=(t.cal||[]).flatMap(([k,n])=>Array(n).fill(k)),days=all.slice(0,30),over=[...new Set(all.slice(30))];
  const rows=[];
  days.forEach((k,i)=>{
   if(rows.at(-1)?.k===k)rows.at(-1).end=i+1;
@@ -106,9 +106,9 @@ function monthLog(){
   const what=days[i],today=i===days.length;
   return `<li ${today?'aria-current="date"':''} class="${what?'past':''}">${i+1}<small>${today?'오늘':what?DOING[what]||'기타':''}</small></li>`;
  });
- modal(label(t.m)+' 일정',`<p class="small">이번 달에 ${t.ap}번 더 움직일 수 있어요.</p>
+ modal(label(t.m)+' 일정',`<p class="small">이번 달에 ${t.ap||0}번 더 움직일 수 있어요.</p>
  <ol class="month-grid">${cells.join('')}</ol>
- <ul class="bk-list">${rows.map(r=>`<li><b>${r.start}${r.start===r.end?'':'–'+r.end}일</b>${DOING[r.k]||'다른 일'}</li>`).join('')}</ul>
+ <ul class="bk-list">${rows.map(r=>`<li><b>${r.start}${r.start===r.end?'':'–'+r.end}일</b>${DOING[r.k]||'다른 일'}</li>`).join('')}${over.length?`<li><b>틈틈이</b>${over.map(k=>DOING[k]||'다른 일').join(', ')}</li>`:''}</ul>
  ${days.length?'':'<p class="small">첫 일정을 마치면 여기에 기록돼요.</p>'}`,
  '<button type="button" class="btn primary full" data-action="hubGo">돌아가기</button>');
 }
