@@ -12,7 +12,7 @@ const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):
 const NODE=typeof module!=='undefined'&&module.exports,hash=(NODE?require('./people_facts.js'):root.VerdictFacts).hash,cap=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PLACE={home:['우리 집',21,30],school:['학교',80,14],read:['독서실',80,34],aca:['학원',80,53],snack:['분\u2060식집',21,53],gym:['체육관',50,40],pc:['PC방',22,76],park:['공원',57,78]};
 /* [name, what it is, price a time (만원), how much quicker, times a page of the calendar, whom it teaches: pick · low · two] */
-const LESSON={net:['인터넷 강의','집에서 봐요. 원하는 과목을 골라요',4,1.21,8,'pick'],one:['단과 학원','제일 약한 과목 하나를 봐줘요',20,1.45,3,'low'],all:['종합 학원','약한 과목 둘을 한 번에 봐줘요',45,.9,2,'two'],tutor:['대학생 과외','집에서 혼자 할 때의 두 배쯤 올라요',50,1.75,2,'pick'],pro:['전문 과외','세 배 가까이 올라요. 한 달 월급만큼 비싸요',120,2.5,1,'pick']};
+const LESSON={net:['인터넷 강의','집에서 봐요. 원하는 과목을 골라요',4,1.22,8,'pick'],one:['단과 학원','제일 약한 과목 하나를 봐줘요',20,1.45,3,'low'],all:['종합 학원','약한 과목 둘을 한 번에 봐줘요',45,.9,2,'two'],tutor:['대학생 과외','집에서 혼자 할 때의 두 배쯤 올라요',50,1.75,2,'pick'],pro:['전문 과외','세 배 가까이 올라요. 한 달 월급만큼 비싸요',120,2.65,1,'pick']};
 /* what each kind of home can pay in one page of the calendar without borrowing */
 const FREE=[15,35,90],owed=(use,home)=>Math.max(0,Math.round(use-FREE[home]));
 const MATE={duchan:['강두찬','h-duchan','snack',['고깃집 체인 대표','동네 고깃집 사장','빚을 갚는 중']],haerin:['윤해린','h-haerin','read',['줄 서는 빵집 주인','서울대병원 의사','잠시 쉬는 중']],junseo:['마준서','h-junseo','pc',['게임 회사 대표','국민은행 전산실 직원','새 일을 찾는 중']],yuri:['안유리','h-yuri','park',['유명 가수','보컬 학원 원장','기획사와 다투는 중']],
