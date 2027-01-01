@@ -27,10 +27,25 @@
  const meta=doc.querySelector('meta[name="viewport"]'),touch=!!root.matchMedia?.('(pointer:coarse)').matches;let base=1,wide=0;
  /* width times scale is the same however far it is zoomed, so folding and unfolding are seen and a pinch is not */
  function larger(){
-  if(!meta||!touch||!vv)return;const w=Math.round(vv.width*vv.scale);if(Math.abs(w-wide)<3)return;wide=w;   // only folding, turning or splitting changes the width; an address bar or a keyboard must not make the page jump
+  const f=inFrame();if(f){base=+f.dataset.z||1;return}if(!meta||!touch||!vv)return;const w=Math.round(vv.width*vv.scale);if(Math.abs(w-wide)<3)return;wide=w;   // only folding, turning or splitting changes the width; an address bar or a keyboard must not make the page jump
   const z=zoomOf(w,vv.height*vv.scale,Math.min(root.screen.width,root.screen.height));if(z===base)return;base=z;
-  meta.content=z===1?'width=device-width,initial-scale=1,viewport-fit=cover':`initial-scale=${z},minimum-scale=${z},viewport-fit=cover`;
+  meta.content=z===1?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${Math.floor(w/z)},initial-scale=${z},minimum-scale=${z},viewport-fit=cover`;
  }
+ /* a browser set to "desktop site" (many folding phones come that way) does not listen to the page: it lays everything out 980 wide and shrinks it, and every letter with it
+  * (planner's picture, 2027-01-01). Then the game is put in a frame as wide as the phone really is, and the frame is enlarged to fill the page. This page keeps only the frame */
+ const inFrame=()=>{try{return root.frameElement?.dataset.verdict?root.frameElement:null}catch{return null}};
+ const phoneWide=()=>{const w=vv.width*vv.scale,near=[w,root.screen.width,root.outerWidth].filter(x=>x>=280);return /Mac|iP/.test(root.navigator.platform||'')?w:Math.min(...near)};   // an iPad gives the width it has upright, whichever way it is held
+ const ignored=()=>touch&&vv&&!inFrame()&&root.innerWidth>=900&&root.innerWidth>phoneWide()/base*1.15&&root.screen.width<=1100;
+ function frame(){
+  root.stop();const f=doc.createElement('iframe');f.dataset.verdict='1';f.title='THE VERDICT';f.allow='clipboard-write; web-share';
+  const size=()=>{const w=phoneWide(),k0=root.innerWidth/w,h=root.innerHeight/k0,z=zoomOf(w,h,Math.min(root.screen.width,root.screen.height)),k=k0*z,W=Math.round(root.innerWidth/k);f.dataset.z=z;
+   f.style.cssText=`position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0;width:${W}px;height:${Math.ceil(root.innerHeight/(root.innerWidth/W))}px;transform:scale(${root.innerWidth/W})`};
+  size();html.style.cssText='height:100%;overflow:hidden;background:#F3F3F3';doc.body.innerHTML='';doc.body.style.cssText='margin:0;height:100%;overflow:hidden';f.src=root.location.href;doc.body.append(f);
+  if(root.location.hash)root.history.replaceState(null,'',root.location.pathname+root.location.search);   // a link from a letter is used once, inside
+  /* while something is being written the keyboard covers the page, it does not make it smaller */
+  let was=root.innerWidth+'x'+root.innerHeight;const again=()=>{const now=root.innerWidth+'x'+root.innerHeight;if(now!==was){was=now;size()}};root.addEventListener('resize',again);root.addEventListener('orientationchange',()=>setTimeout(()=>{was='';again()},250));
+ }
+ larger();if(ignored()){frame();return}
  const editing=()=>{const a=doc.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
  let last='';
  function fix(){
@@ -60,5 +75,5 @@
  root.addEventListener('resize',soon);root.addEventListener('orientationchange',()=>setTimeout(()=>{larger();fix();home()},250));
  doc.addEventListener('focusin',()=>setTimeout(fix,300));doc.addEventListener('focusout',()=>setTimeout(fix,300));
  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)fix()});
- root.VerdictViewport={...api,fix,home};larger();fix();home();
+ root.VerdictViewport={...api,fix,home};fix();home();
 })(typeof window!=='undefined'?window:globalThis);

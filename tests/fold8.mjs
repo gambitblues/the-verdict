@@ -47,5 +47,12 @@ const run=async([name,w,h])=>{const W=w,H=h;
   assert.deepEqual(await page.evaluate(()=>[S.name,ui.caseId,ui.t4tab]),was,'folding keeps the trial')}
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.recapSeen=true;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});await fits('verdict');await inView('.t4-sheet-foot .btn','verdict');
  assert.deepEqual(errs,[],name);await page.close();return `${name} ${W}×${H} ×${z}`};
-try{const out=[];for(let i=0;i<VIEWS.length;i+=3)out.push(...await Promise.all(VIEWS.slice(i,i+3).map(run)));console.log('PASS: fold8 · '+out.join(' · '))}
+/* 2027-01-01 a browser set to "desktop site" does not listen to the page's viewport and lays it out 980 wide (the planner's picture): the game must still be as large as on a phone */
+const desktopSite=async()=>{for(const [w,h] of [[475,709],[933,662],[704,891],[412,840]]){const c=await browser.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.route(/\/(index\.html)?(\?.*)?$|viewport_fix\.js/,async r=>{const x=await r.fetch();await r.fulfill({response:x,body:(await x.text()).replace('<meta name="viewport"','<meta name="ignored"').replace('meta[name="viewport"]','meta[name="ignored"]')})});
+ await p.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});assert.ok(await p.evaluate(()=>innerWidth)>=900,'the browser is not listening');assert.equal(p.frames().length,2,`${w}: the game stands in a frame`);assert.equal(await p.evaluate(()=>typeof S),'undefined','one game, not two');
+ let f=p.frames()[1];await f.locator('#profile-continue').click();await f.locator('#playerName').fill('폴드');await f.locator('[data-action="start"]').last().click();await f.waitForFunction(()=>typeof S!=='undefined'&&S.name==='폴드');
+ for(const [a,b] of [[w,h],[704,891],[475,709],[w,h]]){await p.setViewportSize({width:a,height:b});await p.waitForTimeout(350);const i=await f.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth,S.name]),o=await p.evaluate(()=>{const r=document.querySelector('iframe').getBoundingClientRect();return [r.width/innerWidth,r.height/innerHeight]});assert.ok(i[0]<=a+1&&i[0]>=a/1.32,`${a}: drawn ${i[0]} wide`);assert.ok(i[2]<=i[0]+1);assert.equal(i[3],'폴드');assert.ok(o.every(x=>Math.abs(x-1)<.01),`${a}: the frame fills the page ${o}`)}
+ assert.deepEqual(errs,[]);await c.close()}};
+try{const out=[];for(let i=0;i<VIEWS.length;i+=3)out.push(...await Promise.all(VIEWS.slice(i,i+3).map(run)));await desktopSite();console.log('PASS: fold8 · '+out.join(' · ')+' · desktop site')}
 finally{await browser.close();server.close()}
