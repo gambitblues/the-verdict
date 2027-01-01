@@ -248,21 +248,16 @@ document.addEventListener('DOMContentLoaded',()=>{if(S.name){snapshot().catch(()
 (()=>{
 const oldAvatar=avatar,oldClick=clicker,oldShell=shell;
 const choices={
- ink:[['0','신임'],['1','중견'],['2','원로'],['vector','직접 꾸미기']],
- gender:[['masculine','남성형'],['feminine','여성형'],['neutral','중성형']],
- face:[['oval','계란형'],['round','둥근형'],['square','각진형']],
- skin:[['fair','밝음'],['medium','중간'],['deep','어두움']],
- hair:[['part','가르마'],['crop','숏컷'],['bob','단발'],['ponytail','묶음'],['wave','웨이브'],['slick','올백']],
- glasses:[['no','안경 없음'],['yes','안경']],
- outfit:[['robe','법복'],['suit','정장']]
+ gender:[['masculine','남자'],['feminine','여자']]
 };
 const skinMap={fair:'#f1c9a9',medium:'#d6a07c',deep:'#9d644d'};
 const darkMap={fair:'#ca9279',medium:'#ad7054',deep:'#7e4b39'};
 const hairMap={part:'#302b30',crop:'#28292d',bob:'#3f2d2d',ponytail:'#332b31',wave:'#453338',slick:'#242b31'};
 function avatarState(){
  if(!S.judgeAvatar){S.judgeAvatar={ink:'0',gender:S.style===4?'feminine':'masculine',face:'oval',skin:'medium',hair:['crop','part','slick','wave','bob'][Math.max(0,Math.min(4,S.style||0))],glasses:false,outfit:'robe'};}
- S.judgeAvatar.ink??='vector'; // keep customized portraits in existing careers
- return S.judgeAvatar;
+ /* v1.7.2 (planner: "초상화는 다 똑같던데 의미없으니 지우자"): one face that grows older by itself. The drawn one below is only for a picture that will not load */
+ const a=S.judgeAvatar;if(a.gender==='neutral')a.gender='masculine';const y=S.name&&!S.turn?.pre&&typeof age==='function'?age():26;a.ink=y<45?'0':y<57?'1':'2';
+ return a;
 }
 function portrait(settings,klass){
  const art=window.VerdictPeopleArt,file=art?.judgeSrc(settings);
@@ -297,14 +292,14 @@ window.VerdictJudgePortrait={get:avatarState,picture:portrait,choices};
 avatar=function(id,style){return id==='self'||id===undefined?portrait(avatarState(),'judge-avatar'):oldAvatar(id,style)};
 shell=function(content){let html=oldShell(content);return html.replace('class="sidebar-user">','class="sidebar-user"><button class="judge-edit" data-action="judgeEdit" title="판사 얼굴 수정">프로필 수정</button>')};
 function controls(group,label){
- return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].filter(p=>group!=='gender'||p[0]!=='neutral'||avatarState().ink==='vector').map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+((group==='glasses'?(avatarState().glasses?'yes':'no'):avatarState()[group])===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
+ return '<div class="judge-control"><b>'+label+'</b><div class="judge-control-items">'+choices[group].map(p=>'<button type="button" class="judge-option" data-action="judgeOption" data-key="'+group+'" data-value="'+p[0]+'" aria-pressed="'+(avatarState()[group]===p[0])+'">'+p[1]+'</button>').join('')+'</div></div>';
 }
 /* before the first day nobody wears a robe */
-function preview(editing){const a=avatarState();return !editing&&a.ink!=='vector'?'<span class="judge-id-portrait pa-photo young judge-preview-image" role="img" aria-label="내 얼굴"><img src="./art/judge/'+(a.gender==='feminine'?'f':'m')+'-u.webp" alt=""></span>':portrait(a,'judge-preview-image')}
+function preview(editing){const a=avatarState();return !editing?'<span class="judge-id-portrait pa-photo young judge-preview-image" role="img" aria-label="내 얼굴"><img src="./art/judge/'+(a.gender==='feminine'?'f':'m')+'-u.webp" alt=""></span>':portrait(a,'judge-preview-image')}
 function drawEditor(editing){
  const body='<div class="judge-creator">'+(editing?'':(window.VerdictFinale?.note?.()||''))+'<div class="judge-preview">'+preview(editing)+'<div><b>'+(editing?'나':'열여덟 살의 나')+'</b></div></div>'+
- '<div class="judge-name-field"><label for="playerName">이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+(editing?'':(window.VerdictTraits?.cardsHtml?.(S)||''))+
- controls('ink','초상화')+controls('gender','외모 유형')+(avatarState().ink==='vector'?controls('face','얼굴형')+controls('skin','피부톤')+controls('hair','헤어스타일')+controls('glasses','안경')+controls('outfit','복장'):'')+'</div>';
+ '<div class="judge-name-field"><label for="playerName">이름</label><input class="control" id="playerName" maxlength="16" value="'+h(S.name||'')+'" placeholder="이름을 입력하세요" autocomplete="off"></div>'+
+ /* who one is born as is not changed halfway */(editing?'':controls('gender','성별')+(window.VerdictTraits?.cardsHtml?.(S)||''))+'</div>';
  modal(editing?'프로필 변경':'나는 누구인가요?',body,'<button class="btn primary full" data-action="'+(editing?'judgeSaveEdit':'start')+'">'+(editing?'프로필 저장':'2004년 3월로 ▶')+'</button>');
 }
 setup=function(){drawEditor(false)};
@@ -312,14 +307,7 @@ clicker=function(e){
  const el=e.target.closest('[data-action]');if(!el)return oldClick(e);
  if(el.dataset.action==='judgeOption'){
   const k=el.dataset.key,v=el.dataset.value;if(!(k in choices)||!choices[k].some(x=>x[0]===v))return;
-  avatarState()[k]=k==='glasses'?v==='yes':v;
-  if(k==='ink'){
-   if(v!=='vector'&&avatarState().gender==='neutral')avatarState().gender='masculine';
-   const name=document.querySelector('#playerName').value;
-   drawEditor(!!document.querySelector('[data-action="judgeSaveEdit"]'));
-   document.querySelector('#playerName').value=name;
-   save();return;
-  }
+  avatarState()[k]=v;
   const view=document.querySelector('.judge-preview-image');if(view)view.outerHTML=preview(!!document.querySelector('[data-action="judgeSaveEdit"]'));
   document.querySelectorAll('.judge-option[data-key="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.value===v)));
   save();return;
@@ -327,6 +315,7 @@ clicker=function(e){
  if(el.dataset.action==='temperPick'){
   if(window.VerdictTraits?.temperPick(S,el.dataset.id)){
    document.querySelectorAll('.temper-card').forEach(x=>{const on=x.dataset.id===el.dataset.id;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+   const n=document.querySelector('.start-cards summary small');if(n)n.textContent=window.VerdictTraits.temperById(el.dataset.id).title;
    save();
   }
   return;
