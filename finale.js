@@ -7,51 +7,51 @@
 'use strict';
 const modal=(...a)=>root.modal(...(root.VerdictBirth?a.map(root.VerdictBirth.h):a));   // our house has its own words (birth.js)
 const MIN=8;
-/* what the world calls this judge — from what was actually done, the most telling thing first */
+/* what the world calls this judge — from what was actually done, the most telling thing first. The line under the name is the record it rests on (v1.7: nothing in it that was not done) */
 const LAWS=['law','solo','pub','corp'];
 const NAMES=[
- ['pres','대통령이 된 판사','법조인 출신으로는 다섯 번째 대통령이었다.',x=>x.peak==='pres'],
- ['fell','피고인석에 앉아 본 판사','피고인석에 앉아 재판받는 기분을 직접 겪어 본 유일한 재판장이었다.',x=>!!x.fell],
- ['chief','대법원장이 된 판사','대법원장이 된 뒤에도 재판에 나온 사람들의 말을 끝까지 들었다.',x=>x.peak==='chief'],
- ['supreme','대법관이 된 판사','전국에 열두 명뿐인 대법관 중 한 명이 됐다.',x=>x.peak==='supreme'],
+ ['pres','대통령이 된 판사',x=>`${x.years}년을 일한 끝에 대통령까지 지냈다.`,x=>x.peak==='pres'],
+ ['fell','피고인석에 앉아 본 판사',x=>x.fell>1900?`${x.fell}년에는 피고인석에 앉아 재판을 받았다.`:'피고인석에 앉아 재판을 받은 적이 있다.',x=>!!x.fell],
+ ['chief','대법원장이 된 판사',()=>'대법원장을 지냈다.',x=>x.peak==='chief'],
+ ['supreme','대법관이 된 판사',()=>'대법관을 지냈다.',x=>x.peak==='supreme'],
  /* v16 the ones who never sat on a bench, and the two seats beside it */
- ['min','법을 고친 장관','내가 고친 법 조문이 그 뒤로 오래 법정에서 읽혔다.',x=>/법무부/.test(x.top||'')],
- ['pg','검찰총장까지 간 검사','내 결정에 따라 전국 검찰이 움직였기에 신중하게 결재했다.',x=>x.top==='검찰총장'],
- ['cons','헌법을 지킨 재판관','다수의 결정에 반대하며 쓴 의견을 사람들이 더 오래 읽었다.',x=>x.left==='cons'||/^헌법재판/.test(x.top||'')],
+ ['min','법무부를 이끈 장관',()=>'법무부 장관을 지냈다.',x=>/법무부/.test(x.top||'')],
+ ['pg','검찰총장까지 간 검사',()=>'검찰총장을 지냈다.',x=>x.top==='검찰총장'],
+ ['cons','헌법을 지킨 재판관',()=>'헌법재판소에서 일했다.',x=>x.left==='cons'||/^헌법재판/.test(x.top||'')],
  /* v18 as many names for the other two trades as for the bench */
- ['l_head','변호사들이 뽑은 변호사','전국의 변호사들이 투표로 고른 대표였다. 취임식에는 헌 구두를 신고 갔다.',x=>x.never&&/변호사협회장/.test(x.top||'')],
- ['l_tower','맨 꼭대기 층의 변호사','로펌 대표실 창문으로 법원 지붕이 내려다보였다.',x=>x.never&&LAWS.includes(x.left)&&/로펌 대표/.test(x.top||'')],
- ['l_never','의뢰인을 잃지 않은 변호사','사건이 끝난 뒤에도 의뢰인들이 해마다 전화했다.',x=>x.never&&LAWS.includes(x.left)&&x.n>=60&&x.wrong/x.n<=.18],
- ['l_run','질 줄 모르던 변호사','연달아 이긴 사건이 하도 많아 상대편이 숫자를 세 줬다.',x=>x.never&&LAWS.includes(x.left)&&x.best>=14],
- ['l_sorry','지고도 찾아간 변호사','이긴 사건보다 진 사건 의뢰인의 전화번호를 더 오래 갖고 있었다.',x=>x.never&&LAWS.includes(x.left)&&x.wrong/x.n>=.55],
- ['l_free','돈 없는 사람의 변호사','변호사 비용으로 받은 것들을 적어 뒀다. 배추, 감, 87만 원이었다.',x=>x.never&&x.left==='pub'],
- ['l_win','지는 게 드물던 변호사','법정 복도에서 나를 마주친 상대편은 재판이 시작되기도 전에 한숨을 쉬었다.',x=>x.never&&LAWS.includes(x.left)&&x.right/x.n>=.65],
- ['l_corp','안 된다고 말하던 변호사','회의에서 내가 가장 자주 한 말은 “안 됩니다”였다.',x=>x.never&&x.left==='corp'],
- ['l_street','법원 앞 골목의 변호사','사무실 불이 꺼지면 맞은편 국수 가게도 문을 닫았다.',x=>x.never&&x.left==='solo'&&x.right/x.n<.7],
- ['l_stay','끝까지 편이 되어 준 변호사','다들 등을 돌린 사람도 끝까지 변호했다.',x=>x.never&&LAWS.includes(x.left)],
- ['s_never','틀리지 않은 검사','하지 않은 일로 재판에 넘긴 사람이 한 명도 없었다.',x=>x.never&&x.left==='pros'&&x.wrong===0&&x.right/x.n>=.5],
- ['s_regret','끝내 후회한 검사','잘못 재판에 넘긴 사람들의 이름을 적은 수첩을 버리지 못했다.',x=>x.never&&x.left==='pros'&&x.wrong/x.n>=.3],
- ['s_top','후배들이 문 앞에 줄 서던 검사','검사장실 문을 늘 반쯤 열어 뒀다. 후배들은 노크 대신 기침을 했다.',x=>x.never&&x.left==='pros'&&/^검사장$/.test(x.top||'')],
- ['s_pal','형사들이 먼저 찾던 검사','퇴임하는 날 여러 경찰서에서 형사들이 왔다. 다들 사건 얘기만 했다.',x=>x.never&&x.left==='pros'&&x.pals>=3],
- ['s_run','한 번 잡으면 놓지 않던 검사','아무도 안 보는 기록 상자를 끝까지 뒤졌다.',x=>x.never&&x.left==='pros'&&x.best>=12],
- ['s_clean','밥값을 따로 내던 검사','누가 사는 밥이든 내 몫은 내가 냈다. 지갑에 영수증이 가득했다.',x=>x.never&&x.left==='pros'&&x.clean&&x.years>=20&&x.right/x.n<.72],
- ['s_sharp','신중하게 결정한 검사','사건 기록을 살피고 결재를 거부한 덕분에 여러 사람이 집으로 돌아갔다.',x=>x.never&&x.left==='pros'&&x.right/x.n>=.6],
- ['s_read','기록을 끝까지 읽던 검사','“24쪽은 읽어 봤나요?”라는 질문을 평생 기억했다.',x=>x.never&&x.left==='pros'],
- ['f_teach','칠판 앞의 사람','내 제자들이 법정에서 서로 다른 편을 맡아 다투는 모습이 자랑스러웠다.',x=>x.never&&x.left==='prof'],
- ['member','법을 만들러 간 판사','판결만으로 해결할 수 없었던 문제를 법을 만들어 고치려 했다.',x=>x.peak==='member'],
- ['mended','자기 잘못을 바로잡은 판사','잘못된 판결을 바로잡으려고 그 사건의 기록을 다시 살폈다.',x=>x.fixed>0&&x.wrong/x.n<=.5],
- ['never','틀리지 않은 판사','단 한 번도 진실과 반대로 판결하지 않았다.',x=>x.wrong===0&&x.right/x.n>=.6],
- ['regret','끝내 후회한 판사','판결문은 빈틈없이 썼지만 정작 그날 벌어진 일을 잘못 판단했다.',x=>x.wrong/x.n>=.4],
- ['gift','선물을 거절하지 못한 판사','책상 위에는 늘 누군가 두고 간 상자가 있었다.',x=>x.gifts>=3],
- ['sharp','진실을 놓치지 않은 판사','내가 맡은 재판에서는 거짓말을 들키지 않기가 가장 어려웠다.',x=>x.best>=8||x.right/x.n>=.75],
- ['iron','용서가 없던 판사','내가 재판한 피고인은 거의 모두 감옥에 갔다.',x=>x.crim>=5&&x.freed/x.crim<=.15],
- ['doubt','의심할 줄 아는 판사','죄를 입증할 증거가 부족하면 누구에게나 무죄를 선고했다.',x=>x.crim>=5&&x.freed/x.crim>=.6],
- ['door','법복을 벗고 다른 길로 간 판사','판사석에서 내려와 법정 반대편에서 사람들을 다시 만났다.',x=>!!x.left],
- ['quiet','묵묵히 자리를 지킨 판사','사람들에게 이름이 자주 알려지지는 않았지만 매일 재판을 맡았다.',()=>true]
+ ['l_head','변호사들이 뽑은 변호사',()=>'변호사협회장을 지냈다.',x=>x.never&&/변호사협회장/.test(x.top||'')],
+ ['l_tower','맨 꼭대기 층의 변호사',()=>'로펌 대표까지 올랐다.',x=>x.never&&LAWS.includes(x.left)&&/로펌 대표/.test(x.top||'')],
+ ['l_never','거의 지지 않은 변호사',x=>`맡은 사건 ${x.n}건 가운데 진 것은 ${x.wrong}건이다.`,x=>x.never&&LAWS.includes(x.left)&&x.n>=60&&x.wrong/x.n<=.18],
+ ['l_run','연달아 이기던 변호사',x=>`많게는 ${x.best}건을 연달아 이겼다.`,x=>x.never&&LAWS.includes(x.left)&&x.best>=14],
+ ['l_sorry','진 사건이 더 많았던 변호사',x=>`맡은 사건 ${x.n}건 가운데 ${x.wrong}건을 졌다.`,x=>x.never&&LAWS.includes(x.left)&&x.wrong/x.n>=.55],
+ ['l_free','돈 없는 사람의 변호사',x=>`국선과 공익 사건을 맡는 자리에서 일을 마쳤다. 모두 ${x.n}건이다.`,x=>x.never&&x.left==='pub'],
+ ['l_win','이긴 날이 많은 변호사',x=>`맡은 사건 ${x.n}건 가운데 ${x.right}건을 이겼다.`,x=>x.never&&LAWS.includes(x.left)&&x.right/x.n>=.65],
+ ['l_corp','회사 안의 변호사',()=>'회사 법무팀에서 일을 마쳤다.',x=>x.never&&x.left==='corp'],
+ ['l_street','법원 앞 골목의 변호사',()=>'내 사무실에서 일을 마쳤다.',x=>x.never&&x.left==='solo'&&x.right/x.n<.7],
+ ['l_stay','끝까지 법정에 선 변호사',x=>`${x.years}년 동안 사건 ${x.n}건을 맡았다.`,x=>x.never&&LAWS.includes(x.left)],
+ ['s_never','틀리지 않은 검사',x=>`사건 ${x.n}건을 맡는 동안 잘못 판단한 일이 한 번도 없었다.`,x=>x.never&&x.left==='pros'&&x.wrong===0&&x.right/x.n>=.5],
+ ['s_regret','틀린 결정을 남긴 검사',x=>`사건 ${x.n}건 가운데 ${x.wrong}건을 잘못 판단했다.`,x=>x.never&&x.left==='pros'&&x.wrong/x.n>=.3],
+ ['s_top','검사장까지 오른 검사',()=>'검사장을 지냈다.',x=>x.never&&x.left==='pros'&&/^검사장$/.test(x.top||'')],
+ ['s_pal','형사들이 믿은 검사',x=>`세 사건 넘게 같이 하며 믿게 된 형사가 ${x.pals}명이다.`,x=>x.never&&x.left==='pros'&&x.pals>=3],
+ ['s_run','연달아 맞힌 검사',x=>`많게는 ${x.best}건을 연달아 맞게 판단했다.`,x=>x.never&&x.left==='pros'&&x.best>=12],
+ ['s_clean','받지 않은 검사',x=>`${x.years}년 동안 받으면 안 될 것을 받은 적이 없다.`,x=>x.never&&x.left==='pros'&&x.clean&&x.years>=20&&x.right/x.n<.72],
+ ['s_sharp','신중하게 결정한 검사',x=>`사건 ${x.n}건 가운데 ${x.right}건을 맞게 판단했다.`,x=>x.never&&x.left==='pros'&&x.right/x.n>=.6],
+ ['s_read','자리를 지킨 검사',x=>`${x.years}년 동안 사건 ${x.n}건을 맡았다.`,x=>x.never&&x.left==='pros'],
+ ['f_teach','칠판 앞의 사람',()=>'로스쿨에서 학생을 가르치며 일을 마쳤다.',x=>x.never&&x.left==='prof'],
+ ['member','법을 만들러 간 판사',()=>'국회의원을 지냈다.',x=>x.peak==='member'],
+ ['mended','자기 잘못을 바로잡은 판사',x=>`잘못 끝난 사건 ${x.fixed}건을 바로잡았다.`,x=>x.fixed>0&&x.wrong/x.n<=.5],
+ ['never','틀리지 않은 판사',()=>'진실과 반대로 판결한 일이 한 번도 없었다.',x=>x.wrong===0&&x.right/x.n>=.6],
+ ['regret','틀린 판결을 남긴 판사',x=>`판결 ${x.n}번 가운데 ${x.wrong}번이 진실과 달랐다.`,x=>x.wrong/x.n>=.4],
+ ['gift','선물을 거절하지 못한 판사',x=>`찾아온 사람이 두고 간 것을 ${x.gifts}번 받았다.`,x=>x.gifts>=3],
+ ['sharp','진실을 놓치지 않은 판사',x=>x.right/x.n>=.75?`판결 ${x.n}번 가운데 ${x.right}번 진실을 가려냈다.`:`많게는 ${x.best}번을 연달아 맞게 판결했다.`,x=>x.best>=8||x.right/x.n>=.75],
+ ['iron','벌을 피하기 어려웠던 판사',x=>`형사 재판 ${x.crim}건 가운데 무죄는 ${x.freed}건이었다.`,x=>x.crim>=5&&x.freed/x.crim<=.15],
+ ['doubt','의심할 줄 아는 판사',x=>`형사 재판 ${x.crim}건 가운데 ${x.freed}건에 무죄를 선고했다.`,x=>x.crim>=5&&x.freed/x.crim>=.6],
+ ['door','법복을 벗고 다른 길로 간 판사',()=>'판사를 그만두고 다른 일을 했다.',x=>!!x.left],
+ ['quiet','묵묵히 자리를 지킨 판사',x=>`${x.years}년 동안 판결을 ${x.n}번 내렸다.`,()=>true]
 ];
 /* who never sat on a bench is not called a judge, whatever chair came last */
 const nounOf=x=>!x.never?'판사':x.home==='pros'?'검사':x.home==='prof'?'법학자':'변호사';
-const nameFor=x=>{const [id,name,line]=NAMES.find(v=>v[3](x)),n=nounOf(x);return {id,name:n==='판사'?name:name.replace(/판사$/,n),line:n==='판사'?line:line.replace('유일한 재판장이었다',`유일한 ${n}였다`)}};
+const nameFor=x=>{const [id,name,why]=NAMES.find(v=>v[3](x)),n=nounOf(x);return {id,name:n==='판사'?name:name.replace(/판사$/,n),line:why(x)}};
 const WORDS=['한 번 더 물어볼걸.','판결문보다 법정에서 만난 사람들의 얼굴이 더 오래 기억에 남는다.','억울하다는 말을 흘려듣지 마세요.','모르겠으면 모르겠다고 썼어야 했다.','그래도 끝까지 들었다.','사람들이 피해를 본 뒤에야 법이 바뀌곤 했다.','내가 잘못 판결한 사건은 그때 재판받은 사람들의 이름까지 다 기억한다.','집에 가서 자고 싶다. 40년째 그랬다.'];
 const words=(x,unit)=>{const L=WORDS.filter(w=>!(x.wrong===0&&/잘못 판결/.test(w))&&!(x.years<35&&/40년/.test(w))),o=[];for(let i=0;i<3;i++)o.push(L.splice(Math.floor(unit(i)*L.length),1)[0]);return o};
 /* a wrong verdict that can still be put right: someone paying for what they did not do, or not believed */
@@ -108,7 +108,7 @@ const tile=(n,l,x='')=>`<div class="${x}"><b data-count="${n}">${n}</b><small>${
 const byJob=()=>{const c=S.run?.count||{},J=root.VerdictWork?.JOB||{},L=[...(S.run?.n?[['재판장',S.run.n,(c.S||0)+(c.A||0),'맞게 봤다']]:[]),...Object.entries(S.turn?.wk?.by||{}).filter(([k,b])=>k!=='judge'&&b.n&&J[k]).map(([k,b])=>[J[k][1],b.n,b.ok,['law','solo','pub','corp'].includes(k)?'이겼다':'맞게 봤다'])];return L.length<2?'':`<ul class="fi-jobs">${L.map(([n,a,b,w])=>`<li><b>${esc(n)}</b><span>${a}건 가운데 ${b}건 ${w}</span></li>`).join('')}</ul>`};
 function farewell(){
  const x=facts();try{root.VerdictLetter?.prepare()}catch(e){console.warn('book',e)}
- modal(off()?'일을 그만두는 날':'법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>${whole(x)}.</p><div class="se-tiles">${tile(x.right,x.never&&LAWS.includes(x.left)?'이긴 사건':'가려낸 진실','good')}${tile(x.wrong,x.never&&LAWS.includes(x.left)?'진 사건':'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div>${S.finale?.chair?`<blockquote class="t4-excerpt">${esc(S.finale.chair)}</blockquote>`:''}${byJob()}${root.VerdictGrowth?.grown()||''}<p class="se-sum">${x.top?`가장 높은 직책 · ${esc(x.top)}<br>`:''}${x.never?'':`${esc(R().stepName(S.run.step||1))} · `}${x.age}세</p>${(L=>L.length?`<h4>사진첩에서</h4><ol class="mo-past">${L.slice(-6).map(([y,t])=>`<li><small>${y}년</small><b>${esc(t)}</b></li>`).join('')}</ol>`:'')(root.VerdictCircle?.photos()||[])}`,next('finalePeople','그 사람들은 지금 ▶'))}
+ modal(off()?'일을 그만두는 날':'법복을 벗는 날',`<i data-juice="season" hidden></i><img class="fi-art" src="./art/courtroom.jpg" alt="" width="640" height="400"><p class="se-head">${x.years}년.<br>${whole(x)}.</p><div class="se-tiles">${tile(x.right,x.never&&LAWS.includes(x.left)?'이긴 사건':'가려낸 진실','good')}${tile(x.wrong,x.never&&LAWS.includes(x.left)?'진 사건':'오판',x.wrong?'bad':'')}${tile(x.best,'최고 연속')}</div>${S.finale?.chair?`<blockquote class="t4-excerpt">${esc(S.finale.chair)}</blockquote>`:''}${byJob()}${root.VerdictGrowth?.grown()||''}<p class="se-sum">${x.top?`가장 높은 직책 · ${esc(x.top)}<br>`:''}${x.never?'':`${esc(R().stepName(S.run.step||1))} · `}${x.age}세</p>${(L=>L.length?`<h4>사진첩에서</h4><ol class="mo-past">${L.slice(-6).map(([y,t])=>`<li><small>${y}년</small><b>${esc(t)}</b></li>`).join('')}</ol>`:'')(root.VerdictCircle?.photos()||[])}`,root.VerdictEnd?next('oeLast','마지막 퇴근 ▶'):next('finalePeople','그 사람들은 지금 ▶'))}
 function people(){
  const L=lives(),fx=L.find(f=>f.caseId===S.finale.fixed),bad=L.filter(f=>f.tone==='bad'&&f!==fx).slice(-3),good=L.filter(f=>f.tone!=='bad'&&f!==fx).slice(-3-(3-bad.length)-(fx?0:1)),show=[fx,...good,...bad].filter(Boolean).slice(0,6);
  modal('그 사람들은 지금',`<i data-juice="echo" hidden></i><div class="cr-lives fi-people">${(l=>l?`<div class="good"><img class="avatar" src="./art/people/${l.img}.webp" alt=""><span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictSaga?.later?.())}${(root.VerdictOpen?.later?.()||[]).map(l=>`<div class="good"><img class="avatar" src="./art/people/${l.img}.webp" alt=""><span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`).join('')}${!root.VerdictSaga?.other?.()&&!S.turn?.sg?.end&&root.VerdictStory&&S.turn?.tale?.length&&root.VerdictStory.childNow(S.turn.f,S.turn.tale)?`<div class="good"><img class="avatar" src="./art/people/f1-4.webp" alt=""><span><b>서은결</b><small>${esc(root.VerdictStory.childNow(S.turn.f,S.turn.tale))}</small></span></div>`:''}${(c=>c?`<div class="good"><i class="ci-kid">${esc(c.name[0])}</i><span><b>${esc(c.name)}</b><small>${esc(c.text)}</small></span></div>`:'')(root.VerdictCircle?.family())}${(l=>l?`<div class="${l.good?'good':'bad'}">${l.img?`<img class="avatar" src="./art/people/${l.img}.webp" alt="">`:`<i class="ci-kid">${esc(l.name[0])}</i>`}<span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictLove?.last())}${(l=>l?`<div class="good"><img class="avatar" src="./art/people/${l.img}.webp" alt=""><span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictLongcase?.later?.())}${(l=>l?`<div class="good"><img class="avatar" src="./art/people/${l.img}.webp" alt=""><span><b>${esc(l.name)}</b><small>${esc(l.text)}</small></span></div>`:'')(root.VerdictCrew?.later?.())}${show.map(f=>row(f)).join('')}</div>${L.length>show.length?`<p class="se-note">그리고 ${L.length-show.length}명이 더 있어요</p>`:''}`,next('finaleName','세상은 이렇게 기억해요 ▶'))}
@@ -126,7 +126,7 @@ const mine=()=>{const x=facts(),s=S.finale;return {name:S.name,title:s.name,word
 function card(){
  const pw=Object.keys(S.powers||{});
  modal('한 판사의 기록',`<i data-juice="verdict" hidden></i>${quote(mine())}`,
-  `<div class="t4-stack">${root.VerdictLetter&&S.turn?.k?'<button class="btn outline full" data-action="leRead">책상 위의 원고를 읽는다</button>':''}<button class="btn primary full" data-action="${pw.length?'heirAsk':'heirGo'}">다음 판사로 시작하기 ▶</button><button class="btn outline full" data-action="finaleSave">카드 저장하기</button><button class="qk-close" data-action="hallOpen">지난 판사들</button></div>`)}
+  `<div class="t4-stack">${root.VerdictLetter&&S.turn?.k?'<button class="btn outline full" data-action="leRead">책상 위의 원고를 읽는다</button>':''}${root.VerdictEnd?'<button class="btn outline full" data-action="oeRoad">지나온 길을 다시 본다</button>':''}<button class="btn primary full" data-action="${pw.length?'heirAsk':'heirGo'}">다음 판사로 시작하기 ▶</button><button class="btn outline full" data-action="finaleSave">카드 저장하기</button><button class="qk-close" data-action="hallOpen">지난 판사들</button></div>`)}
 function heirAsk(){const pw=Object.keys(S.powers||{}).slice(0,6);
  modal('무엇을 물려줄까요?',`<p class="fi-lead">책상 서랍에 물건을 하나만 남길 수 있어요. 다음 판사가 첫 재판부터 쓸 수 있어요.</p><div class="cr-powers">${pw.map((k,i)=>`<button type="button" data-action="heirGo" data-k="${k}" style="--i:${i}"><b>${R().POWERS[k].name}</b><span>${R().POWERS[k].line}</span></button>`).join('')}</div>`,'<button class="qk-close" data-action="finaleOpen">돌아가기</button>')}
 function heirGo(k){const on=root.VerdictAuth?.user;
@@ -156,6 +156,6 @@ clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.act
  const out=before(e);
  if(a==='start'&&S.name&&!S.run){const h=hall(),n=h.next;if(n){S.heir=n;if(n.k)S.powers={...(S.powers||{}),[n.k]:1};delete h.next;keep(h);save()}}
  return out};
-root.VerdictFinale={may,...api,retire,leave,open,endedCard,facts,hall,note,keep};
+root.VerdictFinale={may,...api,retire,leave,open,people,endedCard,facts,hall,note,keep};
 if(!S.name&&hall().next&&/judge-creator/.test(ui.modal||''))setup();   // the maker was drawn before this file arrived
 })(typeof window!=='undefined'?window:globalThis);
