@@ -36,3 +36,6 @@
 #app .mo-scene>.mo-left>button{overflow:visible;border-radius:50%}
 #app .mo-scene>.mo-left>button img{display:block;border-radius:50%}
 #app .mo-hub:not(.pre)>.mo-scene.short>.mo-left{grid-template-columns:none;grid-auto-flow:column}#app .mo-hub:not(.pre)>.mo-scene.short>.mo-left>button:nth-child(n+4){display:none}
+/* v1.7 the last look back (open_end.js) */
+.oe-who{display:flex;gap:14px;justify-content:center;margin:4px 0 12px}.oe-who span{display:grid;justify-items:center;gap:6px;font-size:14px}.oe-who :is(img,.avatar){width:84px!important;height:84px!important;border-radius:50%!important;object-fit:cover;object-position:top}
+.oe-road{display:grid;gap:18px}.oe-road h4{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid #54555633;font-size:16px}.oe-road ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.oe-road li{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:baseline;font-size:15px;line-height:1.5;word-break:keep-all}.oe-road small{color:#5c5d5f;font-size:13px;font-variant-numeric:tabular-nums}
