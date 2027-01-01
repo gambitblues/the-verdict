@@ -15,8 +15,8 @@ const TOTAL=51742;
 const BENCH=[{n:'지방법원 판사',s:'judge'},{n:'지방법원 부장판사',s:'judge',need:12,base:40,w:1,top:90},{n:'고등법원 판사',s:'judge',need:4,base:8,w:.5,top:42},{n:'법원장',s:'head',need:5,base:0,w:.36,top:19},{n:'대법관',s:'supreme',need:3,base:-2,w:.27,top:11,hear:1},{n:'대법원장',s:'chief',need:3,base:-1,w:.25,top:10,hear:1}];
 /* v16 every road a life in law can take. The key is what S.turn.d.out.k holds; a judge has no out */
 const OUT={pros:[{n:'검사',s:'pros'},{n:'부장검사',s:'pros',need:12,base:38,w:1,top:88},{n:'차장검사',s:'pros',need:4,base:14,w:.6,top:45},{n:'검사장',s:'pros',need:4,base:-3,w:.33,top:9},{n:'검찰총장',s:'pros',need:3,base:-2,w:.3,top:10,hear:1}],
- law:[{n:'로펌 변호사',s:'law'},{n:'로펌 시니어 변호사',s:'law',need:4,base:50,w:.9,top:92},{n:'파트너 변호사',s:'law',need:4,base:26,w:.9,top:80},{n:'지분 파트너 변호사',s:'law',need:4,base:14,w:.6,top:50},{n:'로펌 대표변호사',s:'law',need:4,base:0,w:.45,top:13}],
- solo:[{n:'개업 변호사',s:'law'},{n:'이름난 변호사',s:'law',need:3,base:16,w:1,top:80},{n:'작은 로펌 대표',s:'law',need:4,base:12,w:.7,top:55},{n:'변호사협회장',s:'law',need:5,base:0,w:.36,top:11}],
+ law:[{n:'로펌 변호사',s:'law'},{n:'로펌 시니어 변호사',s:'law',need:4,base:50,w:.9,top:92},{n:'파트너 변호사',s:'law',need:4,base:26,w:.9,top:80},{n:'지분 파트너 변호사',s:'law',need:4,base:14,w:.6,top:50},{n:'로펌 대표변호사',s:'law',need:4,base:-1,w:.42,top:11}],
+ solo:[{n:'개업 변호사',s:'law'},{n:'이름난 변호사',s:'law',need:3,base:16,w:1,top:80},{n:'작은 로펌 대표',s:'law',need:4,base:12,w:.7,top:55},{n:'변호사협회장',s:'law',need:5,base:-1,w:.34,top:9}],
  pub:[{n:'국선전담변호사',s:'law'},{n:'공익법률센터장',s:'law',need:6,base:22,w:.8,top:70}],
  corp:[{n:'사내변호사',s:'law'},{n:'법무팀장',s:'law',need:4,base:28,w:.8,top:80},{n:'법무실장',s:'law',need:5,base:10,w:.6,top:45},{n:'최고법률책임자',s:'law',need:4,base:2,w:.4,top:22}],
  prof:[{n:'로스쿨 교수',s:'etc'},{n:'로스쿨 원장',s:'etc',need:4,base:12,w:.6,top:50}],
