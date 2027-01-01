@@ -231,6 +231,7 @@ function yearbook(y){
 }
 function bookHtml(b){return b.n?`<div class="v6-book"><b>📘 ${b.y}년 나의 판결</b><p>선고 ${b.n}건 · 판결 실력 평균 ${b.avg}</p><p>가장 잘 판단한 사건 <b>${esc(b.best)}</b> (${b.bestSkill})</p><p>여론과 가장 크게 엇갈린 사건 <b>${esc(b.hard)}</b></p></div>`:`<div class="v6-book"><b>📘 ${b.y}년 나의 판결</b><p>지난해 선고한 사건이 없어요.</p></div>`}
 function seasonTick(){
+ /* the yearly move of the bench is for judges, and not in the first months of one who came late to it */{const t=S.turn;if(t&&(t.pre||(window.VerdictWorkPlay?.job?.()||'judge')!=='judge'||t.m0>0&&t.m-t.m0<11))return}
  const y=seasonDue();if(!y||typeof modal!=='function'||ui.modal)return;
  const s=SEASON(),b=yearbook(y);s.books[b.y]=b;s.pending=y;
  modal(`${y}년 법원 정기 인사`,`${bookHtml(b)}<p class="small">올해 일하고 싶은 재판부를 고르세요. 그 분야 사건을 더 자주 맡아요.</p>
