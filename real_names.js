@@ -47,10 +47,28 @@ const firmName=i=>FIRM[i]?.[0]||'대형 로펌',firmShort=i=>firmName(i).replace
 const PRESS=['한겨레','경향신문','조선일보','중앙일보','동아일보','한국일보','서울신문','국민일보','세계일보','매일경제','한국경제','연합뉴스','KBS','MBC','SBS','JTBC','YTN','CBS','부산일보','법률신문'];
 /* where somebody of the law studied: fixed for each person. The hard schools send more to the bar, as they do */
 const schoolFor=(id,woman)=>{const L=openTo(woman).filter(i=>UNI[i][5]),w=i=>[1,2,3,9][UNI[i][4]],sum=L.reduce((a,i)=>a+w(i),0);let u=hash('school',id)*sum;for(const i of L){u-=w(i);if(u<=0)return i}return L[0]};
-/* friends of the last year at school: where each goes in the spring (planner: "인간관계도 거기서 이어져야하고") */
-const GOES={duchan:[-1,'고깃집에서 일을 배워요'],haerin:[2,'의예과'],junseo:[14,'컴퓨터공학과'],yuri:[-1,'기획사 연습생이 됐어요'],taeung:[-1,'용인대 유도학과에 갔어요'],daeun:[-1,'홍익대 미대에 갔어요'],gipyo:[1,'정치외교학과'],saebom:[7,'간호학과'],seoha:[11,'수의예과']};
-const goesTo=id=>{const g=GOES[id];return !g?'':g[0]<0?g[1]:`${UNI[g[0]][0]} ${g[1]}`};
-const api={schoolFor,GOES,goesTo,UNI,AREA,uni,openTo,schoolOf,lawSchool,FIRM,firmName,firmShort,PRESS,josa,hash};
+/* friends of the last year at school (planner, 2027-01: "고3 학기이고 친구인데 구다은이 홍대 미대에 진학했다고 나와 시기 늦추고 랜덤하게 해줘"): nobody knows before the spring after, and it is drawn anew in every game.
+ * What they love stays theirs; the school, and whether it takes a second try, does not. [weight, number in UNI or -1, department or the whole line] · OLD is what every game had before v1.10.1 */
+const many=(L,d)=>L.map(([w,u])=>[w,u,d]);
+const GOES={
+ duchan:[[3,-1,'고깃집에서 일을 배워요'],[2,-1,'낮에는 전문대 조리과, 밤에는 고깃집이에요'],[1,-1,'새벽에는 정육점, 저녁에는 고깃집이에요']],
+ haerin:many([[2,2],[2,1],[2,3],[2,4],[2,7],[2,8],[1,13],[1,15],[1,16],[1,17],[1,25]],'의예과'),
+ junseo:[...many([[1,3],[1,4],[1,8],[1,11],[1,12],[2,13],[2,14],[1,16]],'컴퓨터공학과'),[2,-1,'숭실대 컴퓨터학부에 갔어요'],[2,-1,'게임 회사에서 아르바이트를 해요'],[1,-1,'전문대 게임학과에 갔어요']],
+ yuri:[[3,-1,'기획사 연습생이 됐어요'],[2,-1,'서울예대 실용음악과에 갔어요'],[1,-1,'카페에서 일하면서 오디션을 봐요']],
+ taeung:[[2,-1,'용인대 유도학과에 갔어요'],[2,-1,'한국체대에 갔어요'],[1,-1,'경기대 체육학과에 갔어요'],[1,-1,'실업팀에 들어갔어요']],
+ daeun:[[2,-1,'홍익대 미대에 갔어요'],[2,-1,'국민대 시각디자인과에 갔어요'],[2,-1,'상명대 만화과에 갔어요'],[1,-1,'공주대 만화과에 갔어요'],[1,6,'서양화과'],[1,7,'한국화과'],[1,11,'회화과'],[2,-1,'만화가 선생님 밑에서 일을 배워요']],
+ gipyo:many([[1,1],[1,2],[1,3],[1,5],[2,7],[2,8],[2,9],[2,11],[2,12],[1,15],[1,16]],'정치외교학과'),
+ saebom:many([[1,1],[1,4],[2,7],[2,8],[1,13],[2,14],[1,17],[1,18],[2,19],[1,20]],'간호학과'),
+ seoha:many([[1,0],[3,11],[2,16],[2,17],[2,18],[2,19],[2,20],[1,23],[1,24]],'수의예과')};
+const OLD={duchan:[-1,'고깃집에서 일을 배워요'],haerin:[2,'의예과'],junseo:[14,'컴퓨터공학과'],yuri:[-1,'기획사 연습생이 됐어요'],taeung:[-1,'용인대 유도학과에 갔어요'],daeun:[-1,'홍익대 미대에 갔어요'],gipyo:[1,'정치외교학과'],saebom:[7,'간호학과'],seoha:[11,'수의예과']};
+/* who tries once more: only where there is an exam to sit again */
+const TWICE={haerin:.34,junseo:.16,daeun:.3,gipyo:.24,saebom:.16,seoha:.3};
+/* year: how many springs since school ended. Returns {u, d, again} or null while nobody knows */
+function goes(seed,id,year,old){if(!GOES[id]||year<0)return null;if(old)return {u:OLD[id][0],d:OLD[id][1],again:false};
+ const L=GOES[id],sum=L.reduce((a,x)=>a+x[0],0);let t=hash('goes',seed,id)*sum,x=L[0];for(const y of L){t-=y[0];if(t<0){x=y;break}}
+ const exam=!/일해요|배워요|고깃집|오디션|아르바이트|실업팀/.test(x[2]);return year<1&&exam&&hash('twice',seed,id)<(TWICE[id]||0)?{u:-1,d:id==='daeun'?'미술 학원에서 재수해요':'재수하고 있어요',again:true}:{u:x[1],d:x[2],again:false}}
+const goesTo=(...a)=>{const g=goes(...a);return !g?'우리 반':g.u<0?g.d:`${UNI[g.u][0]} ${g.d}`};
+const api={schoolFor,GOES,OLD,goes,goesTo,UNI,AREA,uni,openTo,schoolOf,lawSchool,FIRM,firmName,firmShort,PRESS,josa,hash};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 root.VerdictReal=api;
 })(typeof window!=='undefined'?window:globalThis);

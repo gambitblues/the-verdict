@@ -20,3 +20,7 @@ const mid=(plan,home=1)=>{const L=Array.from({length:200},(_,i)=>live(i,plan,hom
 const none=mid([]),net=mid(['net']),one=mid(['one']),pro=mid(['pro','tutor','all','one']),rich=mid(['pro','tutor','all','one'],2);console.log(`  score / debt: 혼자 ${none.map(Math.round)} · 인강 ${net.map(Math.round)} · 단과 ${one.map(Math.round)} · 전부 ${pro.map(Math.round)} (넉넉한 집 ${rich.map(Math.round)})`);
 A.equal(none[1],0);A.equal(net[1],0,'a lecture on the net is within anybody\'s means');A.ok(net[0]>none[0]+1&&one[0]>none[0]+1&&pro[0]>one[0]+3);A.ok(pro[1]>700&&pro[1]<3000);A.ok(rich[1]<pro[1]);A.ok(none[0]>66,'nobody needs lessons to get in somewhere');A.ok(pro[0]<94);
 console.log(`mates tests passed · ${n} scenes`);
+
+/* v1.10.1 nobody knows in the last year where a friend will go; afterwards every game has its own answer, and who sits it again is there a year later */
+{const R=require('../real_names.js');for(const id of G.MATES){A.ok(R.GOES[id],id);const all=new Set();let twice=0;for(let s=1;s<=800;s++){A.equal(R.goes(s,id,-1),null);A.equal(R.goesTo(s,id,-1),'우리 반');const a=R.goes(s,id,0),b=R.goes(s,id,1),c=R.goes(s,id,3);A.deepEqual(b,c);A.ok(!b.again);if(a.again)twice++;else A.deepEqual(a,b);const t=R.goesTo(s,id,1);A.ok(t&&!/undefined/.test(t));all.add(t)}A.ok(all.size>=3,id+' '+all.size);A.ok(twice<800*.4);for(const [,u] of R.GOES[id])A.ok(u<0||R.UNI[u],id+u);for(const [,u] of R.GOES[id])if(u>=0&&R.UNI[u][6])A.equal(G.SEX[id],'f')}A.equal(R.goesTo(5,'daeun',2,true),'홍익대 미대에 갔어요')}
+console.log('where they go: tests passed');

@@ -43,7 +43,7 @@ const loveId=()=>pre()?T().f?.lover||null:T().l?.id||null,loveFace=id=>PR().LOVE
 function people(){const t=T(),L=[],put=(...x)=>{if(!L.some(y=>y[0]===x[0]))L.push(x)};if(!t)return L;const lo=loveId();
  if(lo&&loveName())put(lo,loveName(),loveFace(lo),'l','연인');
  const F=Pa()?.faces?.()||[],mom=F.find(f=>/^f/.test(f[0]))?.[0]||'f2-7',dad=F.find(f=>/^m/.test(f[0]))?.[0]||'m2-11';if(Pa()?.momHere())put('mom','엄마',mom,'m','부모님');if(Pa()?.dadHere())put('dad','아빠',dad,'d','부모님');
- const M=Mt();if(M&&t.hm&&pre())for(const id of M.MATES)if((t.hm.v?.[id]||0)>=10)put(id,M.nameOf(id),M.faceId(id),'f',high()?'우리 반':M.now(id));
+ const M=Mt();if(M&&t.hm&&pre())for(const id of M.MATES)if((t.hm.v?.[id]||0)>=10)put(id,M.nameOf(id),M.faceId(id),'f',M.now(id));
  if(pre()&&!high()){const f=t.f||{};for(const id of CAMP)if((f[id]||0)>0||t.met?.[id]){const c=Ci().PEOPLE[id];put(id,c[0],c[2],'f','대학 친구')}for(const id of Object.keys(t.met||{})){const c=CA()?.PEOPLE[id];if(c&&(t.aff?.[id]||0)>=1)put(id,c[0],c[2],'f',c[1])}}
  if(!pre()&&t.k)for(const id of Object.keys(t.k.met).filter(id=>!t.k.gone[id]&&!t.k.bye?.[id]&&(t.k.v[id]||0)>=25).sort((a,b)=>t.k.v[b]-t.k.v[a])){const c=Ci().PEOPLE[id];if(c)put(id,c[0],Mt()?.MATE[id]?Mt().faceId(id):c[2],Mt()?.MATE[id]||CAMP.includes(id)||CA()?.PEOPLE[id]?'f':'p',Ci().job(id))}
  return L}
