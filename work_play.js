@@ -14,7 +14,7 @@ const cut=(x,n)=>{x=String(x||'').replace(/\s+/g,' ').trim();if(x.length<=n)retu
 const FX=fx=>{const d=Mo().change(T().st,fx);return Object.keys(d).length?`<p class="mo-fx">${Mo().FXhtml(d)}</p>`:''};
 
 /* ---------- pay ---------- */
-const wage=()=>{if(!T()||T().pre)return S.salary;const w=K(),on=w.cut&&w.cut.until>T().m?w.cut.v:0;return S.salary=Math.round(W.payOf(job(),rung(),yrs(),yr(),on)*firmPay()*(T().d?.out?.up||1))};
+const wage=()=>{if(!T()||T().pre)return S.salary;const w=K(),on=w.cut&&w.cut.until>T().m?w.cut.v:0;S.salary=Math.round(W.payOf(job(),rung(),yrs(),yr(),on)*firmPay()*(T().d?.out?.up||1));return root.VerdictBorn?S.salary=root.VerdictBorn.pay(S.salary,yr()):S.salary};
 /* which tower: real names, and what each pays against the middle of them (real_names.js) */
 const RN=()=>root.VerdictReal,firmPay=()=>{const o=T()?.d?.out;return o?.k==='law'&&RN().FIRM[o.firm]?RN().FIRM[o.firm][2]:1},firmP=(p,i)=>Math.max(2,Math.min(94,p+RN().FIRM[i][1]));
 function firms(p,r,back){modal('어느 로펌에 지원할까요?',`${J('order')}<p class="fi-lead">이름난 로펌일수록 들어가기 어렵습니다. 이번에는 한 곳에만 지원할 수 있습니다.</p><p class="qk-q">어디에 지원서를 낼까요?</p><div class="qk-opts">${RN().FIRM.map(([n,,m],i)=>opt('wkFirm',i,n,`월급 ${won(Math.round(W.payOf('law',r,T().pre?0:yrs(),T().pre?year0():yr())*m))}`)).join('')}</div>`,back)}
@@ -56,7 +56,7 @@ const voices=(f,own)=>[0,1].map(k=>{const s=k?'d':'p',x=f.voice(k);return x?`<di
 const itemOf=(f,x,fresh)=>`<div class="wk-item ${fresh?'new':''}"><b>${esc(f.say(x.title))}</b>${x.q?`<small>${esc(cut(f.say(x.q),70))}</small>`:''}<p>${x.kind==='say'?`“${esc(cut(f.say(x.text),110))}”`:esc(cut(f.say(x.text).split(/\s+\/\s+/).slice(0,2).join(' / '),130))}</p></div>`;
 const opt=(a,i,l,sub='',x='')=>`<button class="qk-opt" style="--i:${i}" data-action="${a}" data-i="${i}" ${x}><span><span>${esc(l)}</span>${sub?`<b>${sub}</b>`:''}</span></button>`;
 const waiting=()=>{modal('기록을 가져오는 중','<div class="wk-wait" role="status"><i></i><i></i><i></i></div>','<button class="qk-close" data-action="hubGo">돌아가기</button>');return ui.modal};
-async function start(){const w=K(),t=T(),k=job();if(t.pre||S.ended||k==='judge'&&w.cut?.v!==1)return;
+async function start(){const w=K(),t=T(),k=job();{const n=root.VerdictBorn?.off()||0;if(n&&!t.pre)return modal('집에 있는 달',`${J('echo')}<p class="fi-lead">아이를 돌보느라 쉬고 있습니다. ${n}달 뒤에 다시 일합니다.</p>`,btn('hubGo','돌아가기 ▶'))}if(t.pre||S.ended||k==='judge'&&w.cut?.v!==1)return;
  if(Sh()&&!Sh().ids().length){const m=waiting();try{await Sh().load();if(ui.modal!==m)return;ui.modal=null}catch{if(ui.modal===m){ui.modal=null;render()}if(w.cur&&!caseOf(w.cur.id))return toast('사건 기록을 받지 못했어요. 인터넷 연결을 확인해 주세요.')}}
  if(w.cut?.v===1)return modal(k==='solo'?'닫힌 사무실':'일을 쉬는 날',`${J('echo')}<p class="fi-lead">${w.cut.until-t.m}달 뒤에 다시 일할 수 있어요.</p>`,btn('hubGo','돌아가기 ▶'));
  if(!w.cur){if(t.ap<cost())return toast('이번 달에는 시간이 모자라요.');const P=pool();if(!P.length)return;w.cur={id:W.pickFile(P,seenAll().filter(id=>P.includes(id)),t.d.seed,w.n+w.seen.length,drawOf),n:w.sn=(w.sn??w.n+w.seen.length)+1,nt:1};if(w.ref&&(k==='solo'||k==='law')){w.cur.rf=w.ref;delete w.ref}w.seen=[...w.seen,w.cur.id].slice(-260);save()}
@@ -197,7 +197,7 @@ function deskPick(n){const t=T(),w=K(),k=job(),i=+String(ui.act||'').split(':')[
  modal(o[0],`${J('echo')}${quote(o[1])}${h}`,btn('hubGo','돌아가기 ▶'))}
 
 /* ---------- the first door ---------- */
-const year0=()=>2005+Math.floor(PR().way(T().f).end/2),waitFor=y=>{let k=0;while(k<Math.max(W.needYears(y+k),T().f.way===2?3:0))k++;return k},SHUT=()=>T().f.way===2||W.needYears(year0())>0&&year0()!==2013;
+/* three years as a law officer count as years at the law (open_born.js) */const served=()=>T().f.mil?.done?3:0,year0=()=>2005+Math.floor(PR().way(T().f).end/2)+(root.VerdictBorn?.shift()||0)/2,waitFor=y=>{let k=0;while(k+served()<Math.max(W.needYears(y+k),T().f.way===2?3:0))k++;return k},SHUT=()=>served()?W.needYears(year0())>3:T().f.way===2||W.needYears(year0())>0&&year0()!==2013;
 const YESDOOR={judge:'서류 심사에 합격했다는 전화가 왔습니다. 면접만 남았답니다.',pros:'검사 합격자 명단 가운데쯤에 내 이름이 있었습니다. 엄마가 “그럼 이제 사람 잡으러 다니는 거야?” 하고 물어 책상에 앉아 일할 거라고 했습니다.',law:'로펌 대표가 악수하며 손목시계를 봤습니다. “월요일 일곱 시에 봅시다.” 월요일 아침 일곱 시에 출근해 저녁 일곱 시에도 일하고 있었습니다.',pub:'법원에서 여섯 명이 같이 쓰는 사무실 열쇠를 받았습니다. 첫날부터 책상에 사건 기록 스물네 권이 놓여 있었습니다.',solo:'지하철역에서 7분 거리인 건물 3층에 사무실을 열었는데 엘리베이터가 없습니다. 엄마가 계단으로 들고 올라온 간판은 글씨가 조금 비뚤었지만 그대로 달았습니다.'};
 const NODOOR=['합격자 명단을 두 번 읽었지만 내 이름은 없었습니다. 재하가 전화했는데 아무 말도 하지 않아 숨소리만 들렸습니다.','‘아쉽게도’로 시작하는 불합격 문자가 왔습니다.','합격을 알리는 전화가 오지 않았습니다. 저녁 여섯 시가 돼서야 구두를 벗었습니다.'];
 /* nobody may be left without a door: once the three offices have all said no, one of them still takes a trainee */
@@ -209,11 +209,11 @@ function door(){const t=T(),f=t.f,no=f.nodoor??={},shut=SHUT(),y=year0(),st=t.st
 /* a law I wrote as a minister weighs on every file after it (seats.js) */
 const demandOf=f=>{const d=f.c.demand,t=root.VerdictSeats?.times(f.c.charge?.crime||f.c.charge?.name||'')||1;return typeof d==='number'&&t!==1?Math.max(f.c.charge.min||0,Math.min(f.c.charge.max,Math.round(d*t*2)/2)):d};
 const openFirst=()=>doorPick(W.FIRST.findIndex(f=>f[0]==='solo')),openDoor=()=>move('solo');
-function doorPick(i,firm){const t=T(),f=t.f,k=W.FIRST[i]?.[0];if(!t.pre||f.door||!k||f.nodoor?.[k]||k==='judge'&&SHUT()||k==='solo'&&f.way===2&&!trained()||!PR().isLast(t.pre.t,f))return;if(k==='solo'&&root.VerdictOffices&&!ui.ofN){if(root.VerdictOffices.can())return root.VerdictOffices.courts('first');if(!alone())return door()}if(k==='solo')root.VerdictOffices?.settle();let p=Math.min(95,W.firstP(k,t.st,f)+(k==='solo'?0:root.VerdictMoot?.bonus(k)||0));if(k==='law'){if(firm==null)return firms(p,0,`<button class="qk-close" data-action="wkDoors0">다른 직업을 고른다</button>`);p=firmP(p,firm);}const ok=W.hash(t.pre.seed||1,'door',k)*100<p;
+function doorPick(i,firm){const t=T(),f=t.f,k=W.FIRST[i]?.[0];if(!t.pre||f.door||!k||f.nodoor?.[k]||k==='judge'&&SHUT()||k==='solo'&&f.way===2&&!trained()||!PR().isLast(t.pre.t,f))return;if(k==='solo'&&root.VerdictOffices&&!ui.ofN){if(root.VerdictOffices.can())return root.VerdictOffices.courts('first');if(!alone())return door()}if(k==='solo')root.VerdictOffices?.settle();let p=Math.min(95,W.firstP(k,t.st,f)+(k==='solo'?0:root.VerdictMoot?.bonus(k)||0));if(k==='law'){if(firm==null)return firms(p,0,`<button class="qk-close" data-action="wkDoors0">다른 직업을 고른다</button>`);p=firmP(p,firm);}if(k==='solo')p=101;/* nobody turns one away from one's own office */const ok=W.hash(t.pre.seed||1,'door',k)*100<p;
  if(!ok){(f.nodoor??={})[k]=1;const h=FX({stress:6});save();return modal('이번에는 떨어졌습니다',`${J('flip')}<p class="qk-tag bad">불합격</p>${quote(NODOOR[i%3])}${h}`,btn('wkDoors0','다른 직업을 고른다 ▶'))}
  f.door=k;if(k==='law')f.firm=firm;f.job={pub:1,pros:2,law:3,solo:4}[k]||0;save();modal({judge:'서류 합격',pros:'최종 합격',law:'첫 악수',pub:'열쇠 하나',solo:'3층, 엘리베이터 없음'}[k],`${J('verdict')}${k==='law'?`<p class="qk-tag">${esc(RN().firmName(firm))}</p>`:''}${quote(YESDOOR[k])}`,k==='judge'?btn('hubGo','면접을 보러 간다 ▶'):btn('robe',`${year0()}년 ${root.VerdictMonth.startMonth()}월, 첫 출근 ▶`))}
 /* ---------- the other doors, once a year ---------- */
-const xD=()=>({...Ds().x(),job:job(),yrs:yrs(),green:T().f.way===2&&T().m-(T().m0||0)<6,need:Math.max(W.needYears(yr()),T().f.way===2?3:0),rate:(()=>{const b=tally();return b?.n>=4?b.right/b.n-.4:0})(),rank:rung()});
+const xD=()=>({...Ds().x(),job:job(),yrs:yrs()+served(),green:T().f.way===2&&T().m-(T().m0||0)<6,need:Math.max(W.needYears(yr()),T().f.way===2?3:0),rate:(()=>{const b=tally();return b?.n>=4?b.right/b.n-.4:0})(),rank:rung()});
 const nextYear=()=>K().knock===yr();
 const poor=k=>k==='solo'&&!!root.VerdictOffices&&!root.VerdictOffices.can();
 function doors(){const L=Ds().doors(xD()),used=nextYear();
