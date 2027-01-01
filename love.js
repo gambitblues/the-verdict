@@ -94,7 +94,7 @@ const T=()=>S.turn,Mo=()=>root.VerdictMonth,Ci=()=>root.VerdictCircle,Mk=()=>roo
 const seed=()=>T().lseed??=Math.floor(Math.random()*1e9),mon=()=>T().m;
 const nameOf=id=>PR.LOVE[id][0],img=id=>PR.lface(id),job=id=>{if(root.VerdictMates?.MATE[id])return root.VerdictMates.state().seen[id]!=null?root.VerdictMates.now(id):T().pre?'대학생':'고등학교 때 그 사람';const F=root.VerdictFacts,b=WHO[id]?.[3]||{yeoreum:'응급의학과 의사',doyun:'변호사',ideun:'소방관'}[id]||root.VerdictCircle.PEOPLE[id]?.[1]||'';return F&&!T().pre?F.castJob(id,F.ageAt(id,T().m),b):b};
 /* somebody from the young years comes along as they are */
-function L(){const t=T();if(!on())return null;if(!t.l&&t.f.lover)t.l={id:t.f.lover,v:t.f.married?72:Math.min(66,40+(t.f.love||0)*4),m0:t.m-40,last:t.m,s:[0,1,2],sure:1,g:[],...(t.f.married?{wed:t.m-14}:{})};return t.l||null}
+function L(){const t=T();if(!on())return null;if(!t.l&&t.f.lover)t.l={id:t.f.lover,v:t.f.married?cap(72+(t.f.mil?.lv||0)*1.5,40,95):Math.min(66,40+(t.f.love||0)*4),m0:t.m-40,last:t.m,s:[0,1,2],sure:1,g:[],...(t.f.married?{/* three of those years in uniform (service.js) */wed:t.m-14-(root.VerdictBorn?.served()?24:0),...(root.VerdictBorn?.served()?{ev:2}:{})}:{})};return t.l||null}
 const nat=(l=L())=>natOf(seed(),l.id),wed=(l=L())=>l?.wed!=null;
 const fill=(x,id)=>Ci().fill(x,nameOf(id));
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`,FX=d=>`<p class="mo-fx">${Mo().FXhtml(d)}</p>`,won=n=>Mk().won(n);

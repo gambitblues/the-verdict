@@ -11,7 +11,7 @@ const MONTHS=36,LOOKS=2,mix=(L,seed,tag)=>L.map((x,i)=>[hash(seed,tag,x.id||i),x
 const SEASON={post:1,hillfire:4,weight:3,cucumber:7,collision:5},monthOf=c=>{if(SEASON[c.id])return SEASON[c.id];const m=[c.h,c.c[0][1],c.c[0][0]].join(' ').replace(/(작년|재작년|지난해|년 전)[^.]*?\d+월/g,'').match(/(\d+)월/g);return m?Math.max(...m.map(x=>parseInt(x))):0};
 /* thirty-six of a hundred, no case twice; where one serves decides what comes. Neighbours do not share a charge */
 function deck(seed,w){const own=mix(D.CASE.filter(c=>c.w===(w===1?2:w===2?1:0)),seed,'own'),L=w===1?own.slice(0,MONTHS):mix([...own.slice(0,24),...mix(D.CASE.filter(c=>c.w===(w===2?0:1)),seed,'oth').slice(0,12)],seed,'all');
- /* what happened in July comes to the desk in July or soon after */const R=[...L],O=[];for(let q=0;q<MONTHS;q++){const n=(q+3)%12+1,near=c=>{const m=monthOf(c);return !m||(n-m+12)%12<=3},last=O.at(-1)?.law;/* a case of this very season goes first, one of no season fills in */const fit=R.filter(c=>c.law!==last&&near(c)),of=fit.filter(monthOf);const c=(of.length&&(of.length>R.filter(monthOf).length*.12||hash(seed,'mo',q)<.6)?of:fit)[0]||R.filter(near)[0]||R.find(c=>c.law!==last)||R[0];O.push(c);R.splice(R.indexOf(c),1)}return O}
+ /* what happened in July comes to the desk in July or soon after */const R=[...L],O=[];for(let q=0;q<MONTHS;q++){const n=(q+2)%12+1,near=c=>{const m=monthOf(c);return !m||(n-m+12)%12<=3},last=O.at(-1)?.law;/* a case of this very season goes first, one of no season fills in */const fit=R.filter(c=>c.law!==last&&near(c)),of=fit.filter(monthOf);const c=(of.length&&(of.length>R.filter(monthOf).length*.12||hash(seed,'mo',q)<.6)?of:fit)[0]||R.filter(near)[0]||R.find(c=>c.law!==last)||R[0];O.push(c);R.splice(R.indexOf(c),1)}return O}
 /* half the envelopes say one thing and half the other, year by year */
 const truth=(seed,q)=>{const y=Math.floor(q/12);return mix([1,1,1,1,1,1,0,0,0,0,0,0].map((g,i)=>({id:'t'+y+i,g})),seed,'tr')[q%12].g};
 const role=(seed,w,q)=>w===1?'c':q<12?'p':q<24?'d':(hash(seed,'r0')<.5?q:q+1)%2?'p':'d';
@@ -47,7 +47,7 @@ const sexOf=(c,i)=>{const v=c.s[i];return v==='?'?hash(seed(),'sx',c.id,i)<.5?'�
 const AGE=[[20,3],[29,16],[42,14],[68,12]],old=(c,i)=>{const a=AGE[i?c.w===2?2:c.a===0&&c.s[1]==='남'?0:1:c.a];return a[0]+Math.floor(hash(seed(),'ag',c.id,i)*a[1])};
 const names=c=>{const y=M().y+Math.floor(M().q/12),mk=(k,i)=>VerdictNames.make({gender:sexOf(c,i),bornYear:y-old(c,i),seed:`${seed()}:mil:${c.id}:${k}`});return {A:mk('A',0),B:mk('B',1)}};
 const face=c=>{const g=sexOf(c,0)==='여'?'f':'m',b=c.a===0?1:c.a===3?3:old(c,0)<36?1:2;return `${g}${b}-${Math.floor(hash(seed(),'fc',c.id)*18)}`};
-const say=(c,x)=>root.VerdictCurated.fill(x,names(c)),when=q=>{const y=M().y+Math.floor((q+3)/12),n=(q+3)%12+1;return `${y}년 ${n}월`};
+const say=(c,x)=>root.VerdictCurated.fill(x,names(c)),when=q=>{const y=M().y+Math.floor((q+2)/12),n=(q+2)%12+1;return `${y}년 ${n}월`};
 const item=(h,x,cls='')=>`<div class="mc-item ${cls}"><b>${esc(h)}</b><p>${esc(x)}</p></div>`,txt=(k,i,g)=>i===1||i===3?k.c[i][g?1:2]:k.c[i][1];
 let at=0;
 function page(){const {m,q,s,k,g,r}=now(),c=m.c??={seen:[]};if(c.say!=null)return shut();const left=LOOKS-c.seen.length,N=names(k),w=WAY[r],V=(img,who,t)=>`<div class="qk-voice"><span class="qk-face"><img src="./art/people/${img}.webp" alt=""></span><p><small>${esc(who)}</small>“${esc(say(k,t))}”</p></div>`;
@@ -62,7 +62,7 @@ function decide(v){const {m,g,r,k}=now(),c=m.c;if(!on()||!c||c.say!=null||c.seen
 function shut(){const {m,q,s,k,g,r}=now(),c=m.c,bad=!c.ok;
  root.modal(say(k,k.t),`${J(bad?'flip':'verdict')}<p class="cr-result">${esc(say(k,endOf(s,q,r,c.say,g)))}</p><h4 class="cr-day">실제로 있었던 일</h4><blockquote class="t4-excerpt t4-reveal-a cr-truth">${esc(say(k,g?k.g:k.n))}</blockquote><h4>갈린 곳</h4><div class="mc-two">${[0,1].map(i=>`<div class="${!i||c.seen.includes(i)?'':'no'}"><b>${esc(say(k,k.c[i][0]))}</b><p>${esc(say(k,txt(k,i,g)))}</p>${!i||c.seen.includes(i)?'':'<small>보지 않은 기록</small>'}</div>`).join('')}</div>`,btn('svNext',q+1>=MONTHS?'마지막 달을 마친다 ▶':'다음 달 ▶'))}
 function pass(){const m=M();if(!on()||!m.c||m.c.seen.length)return;(m.r??=[]).push('-');step()}
-function step(){const m=M();delete m.c;m.q++;save();root.VerdictBorn.serve()}
+function step(){const m=M();delete m.c;m.q++;save();/* and the world outside goes on by a month */root.VerdictOpen?.pass();root.VerdictBorn.serve()}
 const next=()=>{if(on()&&M().c?.say!=null)step()};
 /* a year of it */
 const due=()=>{const m=M();return Math.floor(m.q/12)>(m.sm||0)};
@@ -74,5 +74,7 @@ const on=()=>!!root.VerdictBorn?.wanted()&&!!M();
 /* what is to be shown now; false when the three years hold nothing more of this */
 function serve(){const m=M();m.q??=0;if(due()){sum();return true}if(m.q>=MONTHS)return false;page();return true}
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action||'';if(!/^sv[A-Z]/.test(a)||el.disabled||!T()?.pre)return before(e);e.preventDefault();const i=+(el.dataset.i??0);({svLook:()=>look(i),svSay:()=>decide(i),svNext:next,svPass:pass,svYear:year})[a]?.()};
-root.VerdictService={...api,serve,due,busy:()=>on()&&(M().q||0)<MONTHS,bonusNow:k=>bonus(M()?.r,k)};
+/* the calendar on the wall while I am in uniform */
+const duty=()=>on()&&M().i>0&&(M().q||0)<MONTHS;
+root.VerdictService={...api,serve,due,when,duty,today:()=>duty()?when(M().q||0):'',left:()=>MONTHS-(M()?.q||0),busy:()=>on()&&(M().q||0)<MONTHS,bonusNow:k=>bonus(M()?.r,k)};
 })(typeof window!=='undefined'?window:globalThis);

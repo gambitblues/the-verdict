@@ -10,7 +10,7 @@ for(const c of L){A.equal(c.c.length,4,c.id);A.deepEqual(c.c.map(x=>x.length),[2
 for(let s=1;s<=400;s++)for(const w of [0,1,2]){const D=V.deck(s,w);A.equal(D.length,36);A.equal(new Set(D.map(c=>c.id)).size,36);A.ok(w===1?D.every(c=>c.w===2):D.every(c=>c.w<2)&&D.filter(c=>c.w===(w===2?1:0)).length===24);const g=D.map((_,q)=>V.truth(s,q));A.equal(g.reduce((a,b)=>a+b),18);const r=D.map((_,q)=>V.role(s,w,q)).join('');A.match(r,w===1?/^c{36}$/:/^p{12}d{12}(pd|dp){6}$/);
  let near=0;for(let i=1;i<36;i++)if(D[i].law===D[i-1].law)near++;A.ok(near<=2,'the same charge running '+near)}
 /* the season on the page and the season of the case */
-{let off=0,n=0;for(let s=1;s<=300;s++)for(const w of [0,1,2])V.deck(s,w).forEach((c,q)=>{const m=V.monthOf(c);if(!m)return;n++;if(((q+3)%12+1-m+12)%12>3)off++});console.log('철이 안 맞는 사건',(off/n*100).toFixed(1)+'%');A.ok(off/n<.06,off/n)}
+{let off=0,n=0;for(let s=1;s<=300;s++)for(const w of [0,1,2])V.deck(s,w).forEach((c,q)=>{const m=V.monthOf(c);if(!m)return;n++;if(((q+2)%12+1-m+12)%12>3)off++});console.log('철이 안 맞는 사건',(off/n*100).toFixed(1)+'%');A.ok(off/n<.06,off/n)}
 /* who does what: opens the paper that fits and reads · opens anything and reads only the loud one · guesses */
 const run=f=>{let ok=0,n=0;for(let s=1;s<=300;s++)for(let q=0;q<36;q++){const w=s%3,r=V.role(s,w,q),g=V.truth(s,q),O=V.order(s,q);n++;ok+=V.right(r,g,f(r,g,O,V.hash(s,q,'z')))}return ok/n},hard=(r,guilty)=>r==='p'?+guilty:+!guilty;
 const reads=run((r,g,O)=>O.slice(0,2).some(i=>i!==2)?hard(r,g):0),loud=run(r=>hard(r,1)),guess=run((r,g,O,u)=>u<.5?1:0);A.ok(reads>.95);A.ok(Math.abs(loud-.5)<.02&&Math.abs(guess-.5)<.03);
