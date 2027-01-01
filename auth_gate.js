@@ -49,6 +49,8 @@ function boot(){
  let remaining=GAME.length;
  const done=()=>{if(--remaining!==0)return;try{delete document.readyState}catch{}
   document.dispatchEvent(new Event('DOMContentLoaded'))};
+ /* the browser's own signal may come in the middle of this, when half of the files have run: the game would begin without the rest and their buttons would be dead (tests/early-start.mjs) */
+ addEventListener('DOMContentLoaded',e=>{if(e.isTrusted&&remaining>0)e.stopImmediatePropagation()},true);
  for(const path of GAME){
   const s=document.createElement('script');s.async=false;s.src=path;
   s.onload=done;s.onerror=()=>{console.warn('script failed',s.src);done()};
