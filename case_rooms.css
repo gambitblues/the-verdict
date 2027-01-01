@@ -41,3 +41,7 @@
 .oe-road{display:grid;gap:18px}.oe-road h4{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid #54555633;font-size:16px}.oe-road ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.oe-road li{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:baseline;font-size:15px;line-height:1.5;word-break:keep-all}.oe-road small{color:#5c5d5f;font-size:13px;font-variant-numeric:tabular-nums}
 /* v1.7.1 the decision of the practice trial is marked, then said (moot.js) */
 .mc-n{margin-left:6px;font-variant-numeric:tabular-nums}.qk-verdicts .qk-opt.on[data-action=mcSay]{outline:3px solid #545556;outline-offset:-3px}
+/* v1.7.2 who am I: the word at the end of the line stands straight, and the one chosen can be seen */
+#modal-root details.start-cards>summary::after,#modal-root details.start-cards[open]>summary::after{transform:none!important;rotate:none!important}
+#modal-root .temper-card.selected{background:#f3ecd9!important;border-color:#545556!important;box-shadow:inset 0 0 0 2px #545556!important}
+#modal-root .judge-option{min-height:44px;min-width:72px;font-size:15px}
