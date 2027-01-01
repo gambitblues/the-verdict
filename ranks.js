@@ -67,7 +67,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const RK=()=>Ds().state().rk??={y:[]},job=()=>WP()?.job()||'judge',now=()=>{const x=Ds().x();return {n:x.n||0,right:x.right||0,wrong:x.wrong||0,j:job()}},yrs=()=>Math.floor((T().m-(T().m0||0))/12);
 /* once a year, in January, for the year that ended */
 function year(y){const r=RK(),k=job(),c=now(),a=r.at&&r.at.j===k?r.at:{n:0,right:0,wrong:0,j:k};r.at=c;if(!has(k)||!root.VerdictRun.on()||yrs()<1)return null;
- const d=Ds().state(),main=T().st[LOOK[k][0]],s=score({n:c.n-a.n,right:c.right-a.right,wrong:c.wrong-a.wrong,main,disc:(d.discAt??-99)>T().m-12}),m=mark(s,k),b=bonus(k,m,S.salary||0);
+ /* months at home with a child are not months of idleness: the rest of the year is measured as a year, and a year mostly away is not marked */const away=root.VerdictBorn?.months(y-1)||0;if(away>7)return null;const up=12/(12-away);const d=Ds().state(),main=T().st[LOOK[k][0]],s=score({n:Math.round((c.n-a.n)*up),right:Math.round((c.right-a.right)*up),wrong:Math.round((c.wrong-a.wrong)*up),main,disc:(d.discAt??-99)>T().m-12}),m=mark(s,k),b=bonus(k,m,S.salary||0);
  r.y.push([y-1,m,b,k,c.n-a.n,c.right-a.right]);r.y=r.y.slice(-12);if(b){S.cash+=b;root.VerdictBook?.line('pay',b)}if(left(r)&&!(d.frozen>y)&&y-(r.warn||0)>=2){d.frozen=y+1;r.warn=y}
  const was=r.y.at(-2)?.[1];/* a page of its own only when there is something to say */
  if(m===3||m===0||was===undefined||Math.abs(was-m)>1){d.q.push(['c','rkrev',y-1]);return m}root.VerdictCircle?.note(`${y-1}년 평가 ${MARK[m]}`);if(typeof toast==='function')toast(`${y-1}년 평가 ${MARK[m]}${b?` · ${k==='solo'?'남은 돈':'성과급'} ${won(b)}`:''}`);return m}

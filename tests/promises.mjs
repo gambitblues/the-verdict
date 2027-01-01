@@ -14,7 +14,7 @@ try{await Promise.all([(async()=>{
   /* what I spent on a friend is not a loan; what I lent is */
   const mt=VerdictMates.state();mt.lent=[];mt.v.duchan=50;t.won=900;
   /* savings go along to the first job */
-  t.won=640;t.f.pt=5;t.f.door='pub';const c0=S.cash;t.pre.t=VerdictPrologue.way(t.f).end-1;t.pre.reg=t.pre.t;t.tale=VerdictPrologue.PRE.map(c=>c.id);ui.modal=null;for(let i=0;i<4&&t.pre;i++){ui.modal=null;press('monthNext')}o.say=txt().slice(0,200);o.pre=!!t.pre;o.cash=S.cash-c0;o.won=t.won;return o});
+  S.judgeAvatar.gender='feminine';t.won=640;t.f.pt=5;t.f.door='pub';const c0=S.cash;t.pre.t=VerdictPrologue.way(t.f).end-1;t.pre.reg=t.pre.t;t.tale=VerdictPrologue.PRE.map(c=>c.id);ui.modal=null;for(let i=0;i<4&&t.pre;i++){ui.modal=null;press('monthNext')}o.say=txt().slice(0,200);o.pre=!!t.pre;o.cash=S.cash-c0;o.won=t.won;return o});
  assert.equal(r.pre,false,r.say);assert.equal(r.cash,640,'what was saved goes along');assert.equal(r.won,0);await p.close()})(),
 (async()=>{const p=await open('judge');await p.evaluate(()=>{S.run=VerdictRun.fresh();S.run.n=9;S.run.count={A:6,F:3};VerdictMonth.turn();VerdictDestiny.state();S.cash=90000;S.turn.m=150;VerdictMonth.home()});
  const r=await p.evaluate(()=>{const t=S.turn,o={},Q=()=>t.d.q,st=()=>t.st.stress,W=VerdictMarket.port.W();

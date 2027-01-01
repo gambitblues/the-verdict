@@ -445,7 +445,7 @@ function reasons(x,rung,k=x.d.out?.k){const {st,f={},d}=x,o=[],add=(l,v)=>{v=Mat
  if(k==='cons'){add('법리 실력',(st.law-60)*.4);add('이름값',(st.fame-40)*.3)}
  if(k==='prof'){add('법리 실력',(st.law-50)*.4);add('학생들이 따름',(st.heart-45)*.25)}
  if(k==='pol'){add('이름이 알려진 정도',(st.fame-40)*.6);add(st.heart>=45?'사람들 말을 들음':'차갑다는 평',(st.heart-45)*.25);if(f.job===1&&rung===1)add('국선변호인 시절',6);if(f.job===2&&rung===2)add('검사 시절',8);if((f.jaeha||0)>=2)add('재하가 밀어 줌',4);if(m.alone)add('당에 맞선 적 있음',rung===4?8:-5);if(f.won)add('오병수의 무죄를 받아 냄',8);if(d.out?.lost)add('낙선해도 다시 출마함',d.out.lost*4)}
- for(const [l,v] of Ti()?.pull(x,rung,k)||[])add(l,v);
+ for(const [l,v] of Ti()?.pull(x,rung,k)||[])add(l,v);if(x.born)for(const [l,v] of x.born(rung,k)||[])add(l,v);
  if(Rk().has(k||'judge')){const v=Rk().word(d.rk);add(v>0?'해마다 좋은 평가를 받음':'평가가 아쉬웠던 해',v)}
  if(x.close)add('밀어 주는 사람들',Math.min(9,x.close*2));if(x.known6)add('몸에 밴 버릇',x.known6);if(x.debt>3000)add('빚이 많다는 소문',-6);if(x.homes>=3)add('집이 여러 채',-7);if(x.spouse==='proud')add('가족의 도움',4);if(x.toast&&rung<=3)add('윗사람과 술자리',x.toast);
  if(x.old)add('새 도구를 안 쓴다는 소문',-4);add('예전에 한 좋은 일',Math.min(14,kind(d)*6));if(m.warn)add('경고받은 기록',-8*m.warn);if(m.disc)add('징계 기록',-20*m.disc);if(st.stress>=70)add('지쳐 보임',-5);
@@ -487,7 +487,7 @@ const yr=()=>2012+Math.floor(((T()?.m||0)+2)/12);
 /* v17.2 a tower has five floors now: an older save stands on the same one as before */
 const state=()=>{const d=T().d??=blank(Math.floor(Math.random()*1e9),yr());if(!d.lv){if(d.out?.k==='law')d.out.r=[0,2,4][d.out.r]??d.out.r;d.lv=1}return d};
 const out=()=>T()?.d?.out||null;
-const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictTies?.forX()||{}),...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,old:root.VerdictWave?.is()==='o',known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('rise')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
+const xNow=()=>{const t=T(),d=state(),c=S.run?.count||{};return {d,born:root.VerdictBorn?.reasons,y0:2012+Math.floor(((t.m0||0)+2)/12),st:t.st,f:t.f,...(root.VerdictTies?.forX()||{}),...(root.VerdictWorkPlay?.tally()||{n:S.run?.n||0,right:(c.S||0)+(c.A||0),wrong:c.F||0}),step:S.run?.step||1,close:root.VerdictCircle?.close()||0,old:root.VerdictWave?.is()==='o',known6:((root.VerdictCircle?.hab('text')?6:0)+(root.VerdictCircle?.hab('face')?6:0)+(root.VerdictMonth?.node?.('rise')?5:0)),debt:(root.VerdictCircle?.debt?.()||0)+(root.VerdictMarket?.loans?.()||0),homes:root.VerdictMarket?.homes()||0,toast:root.VerdictMarket?.toast()||0,spouse:root.VerdictLove?.nature()||null,year:yr(),age:age(),last:2012+40-(Number(S.ageShift)||0)}};
 const u=(...a)=>hash(state().seed,...a);
 const btn=(a,l,x='')=>`<button class="btn primary full" data-action="${a}" ${x}>${l}</button>`,go=(l='계속 ▶')=>btn('dsNext',l);
 const J=k=>`<i data-juice="${k}" hidden></i>`,quote=t=>`<blockquote class="t4-excerpt t4-reveal-a">${esc(t)}</blockquote>`;
