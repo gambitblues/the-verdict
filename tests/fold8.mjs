@@ -14,12 +14,14 @@ await new Promise(o=>server.listen(0,'127.0.0.1',o));
 const browser=deep(await chromium.launch({headless:true}));
 const VIEWS=[['cover',475,751],['cover-browser',475,640],['cover-large-text',416,657],['main',933,704],['main-browser',933,610],['main-large-text',816,616],['main-portrait',704,933],['iphone',390,844],['iphone-side',844,390]];
 const box=(page,sel)=>page.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height}},sel);
-const run=async([name,w,h])=>{
+const run=async([name,w,h])=>{const W=w,H=h;
  const page=await browser.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true});page.setDefaultTimeout(20000);const errs=[];page.on('pageerror',e=>errs.push(e.message));
  const side=w/h>=1.2;
  const fits=async where=>{const o=await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);assert.ok(o[0]<=o[1]+1,`${name}/${where}: sideways scroll ${o}`)};
  const inView=async(sel,where)=>{const b=await box(page,sel);assert.ok(b&&b.y>=0&&b.b<=h+1&&b.x>=0&&b.r<=w+1,`${name}/${where}: ${sel} in view ${JSON.stringify(b)}`);return b};
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});
+ /* 2027-01-01 the whole page is drawn larger on the folding phone (viewport_fix.js zoomOf); everything below is measured in the page's own pixels */
+ const z=await page.evaluate(()=>visualViewport.scale);assert.ok(/^iphone/.test(name)?z===1:/^main-portrait|^main$/.test(name)?z>=1.2:name==='cover'?z>=1.1:z>=1,`${name}: drawn at ${z}`);[w,h]=await page.evaluate(()=>[innerWidth,innerHeight]);
  await inView('#profile-continue','entry');await fits('entry');
  await page.locator('#profile-continue').click();await page.locator('#playerName').fill('폴드');await inView('#modal-root [data-action="start"]','create');
  await page.locator('[data-action="start"]').last().click();await page.waitForFunction(()=>typeof S!=='undefined'&&S.legalWorld?.firstFour===true);
@@ -41,9 +43,9 @@ const run=async([name,w,h])=>{
  if(side){await page.evaluate(()=>{ui.t4tab='case';render();scrollTo({top:600,behavior:'instant'})});await page.waitForTimeout(100);await inView('.t4-tab[data-tab="verdict"]','scrolled: tabs stay')}
  // fold ↔ unfold on the same trial
  if(name==='cover'){const was=await page.evaluate(()=>[S.name,ui.caseId,ui.t4tab]);
-  for(const [a,b] of [[933,704],[704,933],[475,751]]){await page.setViewportSize({width:a,height:b});await page.waitForTimeout(250);await fits(`${a}×${b}`);const n=await box(page,'.bottom-nav');assert.equal(n.h>=b-1,a>b,`menu side at ${a}×${b}`)}
+  for(const [a,b] of [[933,704],[704,933],[475,751]]){await page.setViewportSize({width:a,height:b});await page.waitForTimeout(250);await fits(`${a}×${b}`);const n=await box(page,'.bottom-nav');assert.equal(n.h>=await page.evaluate(()=>innerHeight)-1,a>b,`menu side at ${a}×${b}`)}
   assert.deepEqual(await page.evaluate(()=>[S.name,ui.caseId,ui.t4tab]),was,'folding keeps the trial')}
  await page.evaluate(()=>{const t=S.cases[ui.caseId].trial4;t.recapSeen=true;t.daysDone=t.minDays;t.evidence.forEach(e=>e.decision='use');ui.t4tab='verdict';ui.vsheet=ui.caseId;ui.vstep=0;render()});await fits('verdict');await inView('.t4-sheet-foot .btn','verdict');
- assert.deepEqual(errs,[],name);await page.close();return `${name} ${w}×${h}`};
+ assert.deepEqual(errs,[],name);await page.close();return `${name} ${W}×${H} ×${z}`};
 try{const out=[];for(let i=0;i<VIEWS.length;i+=3)out.push(...await Promise.all(VIEWS.slice(i,i+3).map(run)));console.log('PASS: fold8 · '+out.join(' · '))}
 finally{await browser.close();server.close()}
