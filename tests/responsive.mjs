@@ -22,6 +22,7 @@ assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:900}),{gap:0,kb:false});
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:852}),{gap:48,kb:false},'hidden strip under the visible screen is lifted');
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:520,editing:true}),{gap:0,kb:true},'keyboard: no lift, bar hides');
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:600}),{gap:0,kb:false},'a large gap without typing is not a browser bar');
+assert.deepEqual([[390,844,390],[844,390,390],[475,751,475],[475,640,475],[933,704,704],[704,933,704],[1280,800,800]].map(x=>V.zoomOf(...x)),[1,1,1.12,1,1.2,1.3,1],'a folding phone is drawn larger, a phone and a desk are not');
 assert.deepEqual(V.gapOf({innerHeight:900,vvHeight:700,scale:2}),{gap:0,kb:false},'pinch zoom does not move the bar');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer(async(q,r)=>{const f=path.resolve(base,'.'+decodeURI(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(base)){r.writeHead(403);return r.end()}try{const c=await readFile(f);r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});r.end(c)}catch{r.writeHead(404);r.end('')}});
@@ -32,13 +33,14 @@ const VIEWS=[['iphone',390,844],['android',360,780],['fold-folded',412,915],['fo
 const browser=deep(await chromium.launch({headless:true}));
 const report=[];let docksLifted=0;
 try{
- for(const [name,w,h] of VIEWS){
+ for(let [name,w,h] of VIEWS){
   const page=await browser.newPage({viewport:{width:w,height:h},isMobile:w<=1100,hasTouch:w<=1100});
   await page.addInitScript(()=>{try{localStorage.setItem('verdict_match_off','1')}catch{}});   // this test covers the scripted trial; match trials: tests/match-play.mjs
   const errs=[];page.on('pageerror',e=>errs.push(e.message));
   const answer=()=>courtUI(page).settle();   // popups by kind, waiting on state (tests/lib/court-ui.mjs)
   const noSideways=async where=>{const o=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));assert.ok(o.sw<=o.cw+1,`${name}/${where}: sideways scroll ${o.sw}>${o.cw}`)};
   await page.goto(url,{waitUntil:'networkidle'});
+  [w,h]=await page.evaluate(()=>[innerWidth,innerHeight]);   // a folding phone is drawn larger: measured in the page's own pixels
   // first screen
   const card=await page.locator('#verdict-entry .entry-card').boundingBox();assert.ok(card.y>=0&&card.y+card.height<=h+1,`${name}: first screen card fits the screen`);
   await page.locator('#profile-continue').scrollIntoViewIfNeeded();const pc=await page.locator('#profile-continue').boundingBox();assert.ok(pc&&pc.y+pc.height<=h,`${name}: start button reachable`);
@@ -87,9 +89,9 @@ try{
   // Android home-screen launch: a 48px hidden strip lifts the bar and the dock by exactly that much
   if(w<=1100){const before=await page.evaluate(()=>[document.querySelector('.bottom-nav').getBoundingClientRect().bottom,document.querySelector('.t4-dock')?.getBoundingClientRect().bottom,document.querySelector('.bottom-nav').getBoundingClientRect().top]);
    await page.evaluate(()=>document.documentElement.style.setProperty('--vv-gap','48px'));   // wait until the bar has moved and the sticky dock has settled (CI runners are slow)
-   await page.waitForFunction(b=>Math.round(b-document.querySelector('.bottom-nav').getBoundingClientRect().bottom)===48,before[0],{timeout:5000}).catch(()=>{});await page.waitForTimeout(600);
+   await page.waitForFunction(b=>Math.round(b-document.querySelector('.bottom-nav').getBoundingClientRect().bottom)>=47,before[0],{timeout:5000}).catch(()=>{});await page.waitForTimeout(600);
    const after=await page.evaluate(()=>[document.querySelector('.bottom-nav').getBoundingClientRect().bottom,document.querySelector('.t4-dock')?.getBoundingClientRect().bottom,document.querySelector('.bottom-nav').getBoundingClientRect().top]);
-   assert.equal(Math.round(before[0]-after[0]),48,`${name}: bar lifted by the hidden strip`);if(before[1]&&after[1]&&Math.abs(before[1]-before[2])<=3){   // a dock resting on the bar rides up with it; one that only happened to sit there (not stuck) may stay, but never under the bar
+   assert.ok(Math.abs(before[0]-after[0]-48)<=1.01,`${name}: bar lifted by the hidden strip`);if(before[1]&&after[1]&&Math.abs(before[1]-before[2])<=3){   // a dock resting on the bar rides up with it; one that only happened to sit there (not stuck) may stay, but never under the bar
     if(Math.round(before[1]-after[1])===48)docksLifted++;else assert.ok(after[1]<=after[2]+1,`${name}: dock lifted with it (not hidden under the bar)`)}   // the dock is sticky: it only rides the bar while it is stuck above it (short pages leave it in place)
    await page.evaluate(()=>{document.documentElement.classList.add('kb-open')});assert.ok(!(await page.locator('.bottom-nav').isVisible()),`${name}: bar hides while typing`);
    await page.evaluate(()=>{document.documentElement.classList.remove('kb-open');document.documentElement.style.setProperty('--vv-gap','0px')})}

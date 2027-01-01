@@ -16,13 +16,25 @@
   if(kb)return {gap:0,kb:true};
   return {gap:hidden>140?0:hidden,kb:false};
  }
- const api={gapOf};
+ /* a folding phone is held as far away as any phone but reports the width of a small tablet, so letters made for 390 look tiny and the rows are stretched
+  * (planner, 2027-01-01: "폴드8에 확대를 해서 봐야할정도로 작거든?"). The whole page is drawn larger, not the letters alone: every box keeps its shape.
+  * w, h = the window in the phone's own pixels, short = the shorter side of the screen (a phone on its side stays as it is) */
+ /* as large as the home still fits: it needs about 670 upright and 575 on its side */
+ const zoomOf=(w,h,short)=>{if(short<450||w<450||w>1100)return 1;const side=w/h>=1.2,most=side?1.2:w<600?1.12:1.3;return Math.max(1,Math.min(most,Math.floor(h/(side?575:670)*100)/100))};
+ const api={gapOf,zoomOf};
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
  const doc=root.document,html=doc.documentElement,vv=root.visualViewport;
+ const meta=doc.querySelector('meta[name="viewport"]'),touch=!!root.matchMedia?.('(pointer:coarse)').matches;let base=1,wide=0;
+ /* width times scale is the same however far it is zoomed, so folding and unfolding are seen and a pinch is not */
+ function larger(){
+  if(!meta||!touch||!vv)return;const w=Math.round(vv.width*vv.scale);if(Math.abs(w-wide)<3)return;wide=w;   // only folding, turning or splitting changes the width; an address bar or a keyboard must not make the page jump
+  const z=zoomOf(w,vv.height*vv.scale,Math.min(root.screen.width,root.screen.height));if(z===base)return;base=z;
+  meta.content=z===1?'width=device-width,initial-scale=1,viewport-fit=cover':`initial-scale=${z},minimum-scale=${z},viewport-fit=cover`;
+ }
  const editing=()=>{const a=doc.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
  let last='';
  function fix(){
-  const r=gapOf({innerHeight:root.innerHeight,vvHeight:vv?vv.height:root.innerHeight,vvTop:vv?vv.offsetTop:0,scale:vv?vv.scale:1,editing:editing()});
+  const r=gapOf({innerHeight:root.innerHeight,vvHeight:vv?vv.height:root.innerHeight,vvTop:vv?vv.offsetTop:0,scale:vv?vv.scale/base:1,editing:editing()});
   const key=r.gap+'|'+r.kb;if(key!==last){last=key;html.style.setProperty('--vv-gap',r.gap+'px');html.classList.toggle('kb-open',r.kb)}
   const mm=q=>root.matchMedia&&root.matchMedia(q).matches;
   html.classList.toggle('app-mode',mm('(display-mode: standalone)')||mm('(display-mode: minimal-ui)')||mm('(display-mode: fullscreen)')||root.navigator.standalone===true);
@@ -31,20 +43,22 @@
   * the goal card or a second row of buttons, so the picture gives up what is missing, and if that is not enough the plates move closer (.tight in edition.css) */
   /* the four doors on the picture need 196; the pins of the town the same, on the smallest phone they may stand closer */
  function home(){const h=doc.querySelector('.t4-landing>.mo-hub');if(!h)return;h.classList.add('sizing');try{fit(h);const p=h.querySelector(':scope>.mo-scene');p?.classList.toggle('low',p.offsetHeight<156);p?.classList.toggle('short',p.offsetHeight<206)}finally{void h.offsetHeight;h.classList.remove('sizing')}}   // nothing may be on its way to another size while it is measured
+ /* on the folding phone what is left over goes to the picture, so the doors and the faces on it do not stand on each other */
+ const grow=(pic,left)=>{if(base>1&&left>14)pic.style.setProperty('height',Math.min(300,pic.offsetHeight+left-10)+'px','important')};
  function fit(hub){
   const nav=doc.querySelector('.bottom-nav');if(!nav)return;
   const pic=hub.querySelector(':scope>.mo-scene,:scope>.hs-town');if(!pic)return;pic.style.removeProperty('height');hub.classList.remove('tight');
   const n=nav.getBoundingClientRect(),side=n.height>n.width||!n.height;if(side||hub.previousElementSibling?.offsetHeight)return;
   const y=root.scrollY||0,over=()=>Math.ceil(hub.getBoundingClientRect().bottom+y+1-n.top),town=pic.classList.contains('hs-town');let least=town||!hub.matches('.pre')?196:132;
   const give=()=>{const o=over();if(o>0)pic.style.setProperty('height',Math.max(least,pic.offsetHeight-o)+'px','important')};
-  if(over()<=0)return;give();if(over()>0){hub.classList.add('tight');pic.style.removeProperty('height');give();if(over()>0){least=town?168:140;pic.style.removeProperty('height');give()}}
+  if(over()<=0)return grow(pic,-over());give();if(over()>0){hub.classList.add('tight');pic.style.removeProperty('height');give();if(over()>0){least=town?(root.innerWidth>400?156:168):140;pic.style.removeProperty('height');give()}grow(pic,-over())}
  }
  const app=doc.getElementById('app');if(app&&root.MutationObserver)new MutationObserver(home).observe(app,{childList:true});
  doc.addEventListener('load',e=>{if(e.target.matches?.('.mo-hub img'))home()},true);doc.fonts?.ready?.then(home);
- let raf=0;const soon=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;fix();home()})};
+ let raf=0;const soon=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;larger();fix();home()})};
  if(vv){vv.addEventListener('resize',soon);vv.addEventListener('scroll',soon)}
- root.addEventListener('resize',soon);root.addEventListener('orientationchange',()=>setTimeout(()=>{fix();home()},250));
+ root.addEventListener('resize',soon);root.addEventListener('orientationchange',()=>setTimeout(()=>{larger();fix();home()},250));
  doc.addEventListener('focusin',()=>setTimeout(fix,300));doc.addEventListener('focusout',()=>setTimeout(fix,300));
  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)fix()});
- root.VerdictViewport={...api,fix,home};fix();home();
+ root.VerdictViewport={...api,fix,home};larger();fix();home();
 })(typeof window!=='undefined'?window:globalThis);

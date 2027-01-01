@@ -47,3 +47,8 @@
 #modal-root .judge-option{min-height:44px;min-width:72px;font-size:15px}
 /* v1.9 a case a month in the three years of service (service.js) */
 .sv-page{display:grid;gap:12px}.sv-page>*{margin:0!important}#modal-root .sv-line{margin:14px 0 8px!important}.sv-foot{display:flex;gap:8px;justify-content:center}.sv-foot .qk-close{flex:1}
+
+/* the folded phone is wide and short: the last school year closes up so that the button under it stays on the page */
+@media(min-width:401px) and (max-width:599px) and (max-height:730px){#app .mo-hub.high.tight .hs-bars>button{min-height:30px;padding-block:0}#app .mo-hub.high.tight .hs-bars .do{min-height:26px}#app .mo-hub.high.tight .mo-top>*{min-height:40px;padding-block:1px}#app .mo-hub.high.tight .hs-goal{padding-block:4px}#app .mo-hub.high.tight .hs-goal>*{line-height:1.25}#app .mo-hub.high.tight{gap:3px}#app .mo-hub.high.tight .mo-go button,#app .mo-hub.high.tight>.next{min-height:46px!important;padding-block:4px}
+ #app .mo-hub .hs-town>button:is([data-k=home],[data-k=snack]){margin-top:20px}#app .mo-hub .mo-right{display:grid;grid-template-columns:auto auto;gap:6px;justify-items:stretch}}
+@media(min-width:401px) and (max-width:439px) and (max-height:730px){#app .mo-hub:not(.high) .mo-right{gap:4px}#app .mo-hub:not(.high) .mo-right>*{min-width:0;padding-inline:8px}#app .mo-hub:not(.pre) .mo-scene>:is(.mo-me,.mo-judge){margin-left:-22px}}
