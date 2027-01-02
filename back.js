@@ -5,6 +5,7 @@
  *   later   a piece of work in several steps (a mock trial, the courses of a term, the forms) → the front page, and it goes on from there
  *   wait    a question of the story (planner: "바로 결정안하고 확인할때도 있어서") → the front page, to look around first; it is not lost: nobody gets to the next month past it
  *   none    the clock is running (ten o'clock, the courses) or the life is over → stay
+ *  A window pulled to the side goes back too (planner, 2027-01-02: "뭘 하다가 왼쪽 스와이프하면 전단계로 돌아가면 좋지않을까?"); on the pages behind the menu a pull to the left does (nav.js). Only the front page keeps its own two.
  *  The phone's back button, the swipe from the edge and Esc do the same as the ‹ on the window. At the front page a second press closes the game.
  *  Nothing is saved. Run: node tests/back.mjs */
 (root=>{
@@ -56,7 +57,7 @@ function back(){clearTimeout(due);if(due)settle();const [w,x]=way();
 /* the ‹ on a window: where there is a place to go back to, or a quiet button further down that closes it */
 function mark(){const m=win(),h=m?.querySelector('h2');if(!h)return;m.querySelector('.vb-back')?.remove();const [w,x]=way(),yes=w==='exact'||w==='wait'&&m.querySelectorAll('[data-action]').length>1||/leave|later/.test(w)&&(w==='leave'&&!x.matches('.primary')||m.querySelectorAll('[data-action]').length>1);m.classList.toggle('has-back',yes);if(!yes)return;
  const b=doc.createElement('button');b.type='button';b.className='vb-back';b.innerHTML='<i aria-hidden="true">‹</i>뒤로';h.before(b)}
-addEventListener('click',e=>{const t=e.target.closest?.('.vb-back')||null;if(t){e.preventDefault();e.stopImmediatePropagation();back();return}
+addEventListener('click',e=>{const t=e.target.closest?.('.vb-back')||null;if(t){e.preventDefault();e.stopImmediatePropagation();back();try{if('ontouchstart' in root&&!localStorage.getItem('court_swipe_back')){localStorage.setItem('court_swipe_back','1');setTimeout(()=>toast('창을 옆으로 밀어도 뒤로 가요'),400)}}catch{}return}
  const act=e.target.closest?.('[data-action]')?.dataset.action||'';
  if(parked&&on()){if(ui.modal&&key()===parked.key)parked=null;   // it was opened again from the page, and now it is being answered
   else if(!ui.modal&&NEXT.test(act)){e.preventDefault();e.stopImmediatePropagation();const x=parked;parked=null;show(x,true);soon();return}}
@@ -69,6 +70,17 @@ function guard(){while(depth<3){depth++;try{root.history.pushState({verdict:dept
 addEventListener('popstate',e=>{const d=e.state?.verdict||0;depth=d;if(skip){skip--;return}if(!on())return;
  if(way()[0]==='front'){toast('한 번 더 누르면 게임이 닫혀요. 지금까지 한 것은 저장돼 있어요.');if(d>0){skip++;root.history.go(-d)}return}
  back()});
+/* a window under the finger: it follows a little, far enough and it goes, otherwise it falls back. What is itself dragged sideways (a chart, a slider, a row that scrolls) is left alone */
+const calm=()=>root.VerdictPolish?.still?.()??root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const held=el=>{for(let n=el;n&&n!==doc.body;n=n.parentElement){if(n.matches?.('input,textarea,select,canvas,.plot,.vc-canvas,.t4-pager,[contenteditable]'))return true;if(n.scrollWidth>n.clientWidth+8&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true}return false};
+let g=null;const put=(m,x)=>{if(!calm())x?m.style.setProperty('transform',`translateX(${x.toFixed(1)}px)`,'important'):m.style.removeProperty('transform')};
+const fall=()=>{const m=g?.m,x=g?.x||0;g=null;if(!m)return;put(m,0);if(x&&!calm())m.animate([{transform:`translateX(${x}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.34,1.2,.64,1)'})};
+addEventListener('touchstart',e=>{fall();const inCourt=on()&&!ui.modal&&ui.tab==='court'&&!$('.t4-sheet-veil'),m=win()||(inCourt?$('.main'):null),t=e.touches[0];if(!m||!on()||e.touches.length!==1||!m.contains(e.target)||t.clientX<22||t.clientX>root.innerWidth-22||held(e.target))return;g={m,left:inCourt,sx:t.clientX,sy:t.clientY,at:performance.now(),x:0}},{passive:true});
+addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length>1)return fall();const t=e.touches[0],dx=t.clientX-g.sx,dy=t.clientY-g.sy;if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.7)return;g.on=1;g.w=way()[0]}
+ if(g.left&&dx>0)return fall();g.dx=dx;const far=g.w==='none'?26:150;g.x=Math.sign(dx)*far*(1-Math.exp(-Math.max(0,Math.abs(dx)-14)/far));put(g.m,g.x)},{passive:true});
+addEventListener('touchcancel',fall,{passive:true});
+addEventListener('touchend',()=>{const a=g;if(!a?.on)return g=null;const quick=performance.now()-a.at<700&&Math.abs(a.dx)>=64,far=Math.abs(a.dx)>root.innerWidth*.34;if(!(quick||far)||!a.m.isConnected)return fall();if(a.w==='none'){fall();back();return}
+ g=null;const go=()=>{put(a.m,0);back()};if(calm()||!a.m.animate)return go();a.m.animate([{transform:`translateX(${a.x}px)`,opacity:1},{transform:`translateX(${a.x+Math.sign(a.dx)*90}px)`,opacity:0}],{duration:120,easing:'ease-in',fill:'forwards'}).finished.then(go,go)},{passive:true});
 const prior=render;render=function(){const r=prior.apply(this,arguments);soon();return r};
 root.VerdictBack={...api,back,way:()=>way()[0],levels:()=>stack.length};
 })(typeof window!=='undefined'?window:globalThis);

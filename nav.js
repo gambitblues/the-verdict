@@ -1,6 +1,7 @@
 /* THE VERDICT v16.4 — the menu that never moves (planner: "아래 메뉴는 고정하자 … 메뉴 찾기가 매우 힘든데 … 법정을 중앙에 둔채, 위로 스와이프하면 인맥, 아래로 태블릿, 왼쪽 투자, 오른쪽 쇼핑").
  *  shop · people · COURT · tablet · invest. The bar is there from the first day at school to the last day at work.
  *  A swipe goes from the court to each of the four, and the opposite swipe comes back. The bar is laid out the way the finger moves the page: pull to the left and what stands on the right comes in.
+ *  On the four pages a pull to the left that leads to no other page goes one step back.
  *  Up and down only when the page has nothing more to scroll that way; never over a window, inside a trial, or on something that scrolls sideways itself.
  * Nothing is saved but the "seen" mark of the hint (localStorage court_swipe). */
 (root=>{
@@ -53,7 +54,7 @@ let s=null;
 addEventListener('touchstart',e=>{s=null;drop();if(e.touches.length!==1||!free())return;const t=e.touches[0],d=document.documentElement;if(t.clientX<22||t.clientX>innerWidth-22)return;s={x:t.clientX,y:t.clientY,at:performance.now(),side:!sideways(e.target),top:scrollY<=2&&!inner(e.target),end:scrollY+innerHeight>=d.scrollHeight-4&&!inner(e.target)}},{passive:true});
 addEventListener('touchmove',e=>{if(e.touches.length>1){s=null;return flat()}if(!s?.side)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,x=Math.abs(dx),dir=dx<0?'left':'right';if(!s.on){if(Math.abs(dy)>12&&Math.abs(dy)>x)return s.side=false;if(x<14||x<Math.abs(dy)*1.7||!free()||!goes(ui.tab,dir))return;s.on=dir}if(dir===s.on)lift(dir,x-14);else flat()},{passive:true});
 addEventListener('touchcancel',()=>{s=null;flat()},{passive:true});
-addEventListener('touchend',e=>{const a=s,k=held;s=null;if(!a||!free())return flat();const t=e.changedTouches[0],dx=t.clientX-a.x,dir=dirOf(dx,t.clientY-a.y,performance.now()-a.at)||(k&&Math.abs(dx)>innerWidth*.34?k.dir:null);if(!dir||(dir==='left'||dir==='right')&&!a.side||dir==='up'&&!a.end||dir==='down'&&!a.top)return flat();const to=goes(ui.tab,dir);if(to)go(to,dir);else flat()},{passive:true});
+addEventListener('touchend',e=>{const a=s,k=held;s=null;if(!a||!free())return flat();const t=e.changedTouches[0],dx=t.clientX-a.x,dir=dirOf(dx,t.clientY-a.y,performance.now()-a.at)||(k&&Math.abs(dx)>innerWidth*.34?k.dir:null);if(!dir||(dir==='left'||dir==='right')&&!a.side||dir==='up'&&!a.end||dir==='down'&&!a.top)return flat();const to=goes(ui.tab,dir);if(to)go(to,dir);else{flat();/* anywhere but the court a pull to the left goes one step back (back.js) */if(dir==='left'&&!/^(courtList|home)$/.test(ui.tab))root.VerdictBack?.back()}},{passive:true});
 const hint=()=>{try{if(!('ontouchstart' in root)||localStorage.getItem('court_swipe'))return;localStorage.setItem('court_swipe','1');setTimeout(()=>toast('화면을 옆이나 위아래로 밀어도 메뉴를 옮길 수 있어요'),500)}catch{}};
 const before=clicker;clicker=function(e){const el=e.target.closest('[data-action]'),a=el?.dataset.action;
  if(a==='tab'&&el.closest('.bottom-nav'))hint();
