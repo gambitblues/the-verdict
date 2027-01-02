@@ -105,8 +105,7 @@ root.VerdictCrew={...api,month,show,board,now,
  /* what the ones here cost me from now on, and how many need a desk */
  pays:()=>own()&&T()?.cw?(T().cw.p||[]).reduce((a,p)=>a+payOf(p),0):0,desks:()=>own()?(T()?.cw?.p||[]).length:0,
  turn:()=>{const v=now().turn;/* nobody here, or no calendar yet */if(!v)return 0;const w=Math.floor(v);return w+(hash(seed(),'cwT',T().m)<v-w?1:0)},look:id=>{const v=now().look;return v&&hash(seed(),'cwL',id)<v?1:0},mult:()=>1+now().pull,
- /* a face at home: the one I have worked with longest, or the empty chair */
- chip:()=>{if(!T()||T().pre||!has()&&!C().p.length)return '';const p=C().p[0],v=room();return p?`<button data-action="cwOpen" aria-label="함께 일하는 사람 ${esc(p.nm)}"><img src="./art/people/${p.f}.webp" alt="">${v?'<em>+</em>':''}</button>`:`<button class="cw-add" data-action="cwOpen">직원</button>`},
+ /* whoever works with me, and the empty chair, are found among my people and at the other doors; no faces on the front page (planner, 2027-01-02) */
  row:()=>!T()||T().pre||!has()&&!C().p.length?'':`<button type="button" class="bk-open" data-action="cwOpen"><small>함께 일하는 사람</small><b>${C().p.length?C().p.map(p=>esc(p.nm)).join(', '):'빈자리가 있어요'} ›</b></button>`,
  later:()=>{const c=T()?.cw;if(!c)return null;const p=[...c.p].sort((a,b)=>b.v-a.v||a.m-b.m)[0],g=[...c.g].reverse(),x=g.find(z=>z.how==='grow')||(p?null:g.find(z=>z.how==='good')||g[0]);if(x){const L=LATER[x.how]||LATER.good;return {name:x.nm,img:x.f,text:L[Math.floor(hash(seed(),'cwz',x.nm)*L.length)]}}return p?{name:p.nm,img:p.f,text:LATER.good[Math.floor(hash(seed(),'cwz',p.nm)*3)]}:null},
  title:q=>q[1]==='cwpick'?'빈 책상':q[1]==='cwbye'?BYE[0]:q[1]==='cwback'?(b=>b?fill(b.t,{nm:q[3]}):'')(BACK.find(b=>b.id===q[2])):(p=>{const x=sceneOf(q[2]);return x?fill(x[0],p||{nm:'직원'}):'직원'})(C().p.find(p=>p.id===q[3])),sub:q=>q[1]==='cwback'?'예전에 함께 일한 사람':'함께 일하는 사람'};
