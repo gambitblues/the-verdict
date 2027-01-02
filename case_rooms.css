@@ -52,3 +52,9 @@
 @media(min-width:401px) and (max-width:599px) and (max-height:730px){#app .mo-hub.high.tight .hs-bars>button{min-height:30px;padding-block:0}#app .mo-hub.high.tight .hs-bars .do{min-height:26px}#app .mo-hub.high.tight .mo-top>*{min-height:40px;padding-block:1px}#app .mo-hub.high.tight .hs-goal{padding-block:4px}#app .mo-hub.high.tight .hs-goal>*{line-height:1.25}#app .mo-hub.high.tight{gap:3px}#app .mo-hub.high.tight .mo-go button,#app .mo-hub.high.tight>.next{min-height:46px!important;padding-block:4px}
  #app .mo-hub .hs-town>button:is([data-k=home],[data-k=snack]){margin-top:20px}#app .mo-hub .mo-right{display:grid;grid-template-columns:auto auto;gap:6px;justify-items:stretch}}
 @media(min-width:401px) and (max-width:439px) and (max-height:730px){#app .mo-hub:not(.high) .mo-right{gap:4px}#app .mo-hub:not(.high) .mo-right>*{min-width:0;padding-inline:8px}#app .mo-hub:not(.pre) .mo-scene>:is(.mo-me,.mo-judge){margin-left:-22px}}
+
+/* the way back on a window (back.js): quiet, in the corner the thumb can reach, never over the title */
+#modal-root .modal .vb-back{position:relative;float:right;display:inline-flex;align-items:center;gap:4px;min-height:34px;margin:-3px 0 0 10px;padding:0 13px 0 9px;border:1px solid #cfc6b4;border-radius:10px;background:#fff;color:#3d3e3f;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
+#modal-root .modal .vb-back::after{content:"";position:absolute;inset:-7px -6px}
+#modal-root .modal .vb-back i{font-style:normal;font-size:18px;line-height:1;margin-top:-3px}
+#modal-root .modal .vb-back:active{transform:scale(.97)}#modal-root .modal .vb-back:focus-visible{outline:2px solid #2c5db8;outline-offset:2px}

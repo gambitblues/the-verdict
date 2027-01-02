@@ -208,7 +208,9 @@ const lerp=(H,y)=>{const K=Object.keys(H).map(Number).sort((a,b)=>a-b);if(y<=K[0
 const EX=EC.make(PAST,NEXT,hash,(y,s)=>baseRate(y,s)),{worth,list,soon,quality,says}=EX,OLD=EX.OLD,firmOf=EX.firm;
 const hears=(insight,corp)=>1+(insight>=42)+(insight>=56)+(insight>=70||corp?1:0);
 /* one firm takes no more than this; the line moves with prices, and with what one is worth: money makes money, but never all of it in one place */
-const CAP=(y,robe=true,rich=0,id='')=>round(Math.max((robe?1500:60)*Math.pow(1.025,y-2026),robe?rich*(id==='goldbar'?.3:EX.ind(id)==='coin'?.08:.12):0)),SLOTS=10,DIV=.02;
+/* at school as at work the first million may go where one likes (planner, 2027-01-02: 200 in hand and only 36 allowed); only a coin keeps a student to pocket money, for it may be worth hundreds of times as much */
+/* after school what fits into a company goes by what the company is worth (planner: "졸업하면 리밋을 종목별 시가총액을 따라 가게끔"): a thousandth of it. size in 억, the answer in 만. A coin and gold have no such size and go by what one owns */
+const CAP=(y,robe=true,rich=0,id='',size=0)=>robe&&size>0?round(Math.max(300,size*10)):round(Math.max((robe||EX.ind(id)!=='coin'?1500:60)*Math.pow(1.025,y-2026),robe?rich*(id==='goldbar'?.3:EX.ind(id)==='coin'?.08:.12):0)),SLOTS=10,DIV=.02;
 /* ---- homes: ten places on the map (where a judge is posted), and towns in them (towns.js), three kinds, three ways. id = town-kind */
 const AREA={seoul:['서울',32,22],gyeonggi:['경기',40,33],gangwon:['강원',54,21],chungbuk:['충북',46,41],chungnam:['충남',34,45],jeonbuk:['전북',35,58],jeonnam:['전남',31,70],gyeongbuk:['경북',59,48],gyeongnam:['경남',57,64],jeju:['제주',28,91]};
 const TOWN=TW.TOWN,town=id=>TOWN[id?.split('-')[0]],areaOf=id=>town(id)?.a,towns=(a,y=2026)=>TW.list(a),HOMES=Object.keys(TOWN).filter(k=>!TOWN[k].hide).flatMap(k=>HM.kindsIn(TOWN[k],k).map(x=>k+'-'+x));
@@ -358,7 +360,7 @@ const SMELL={stock:[['식당 창문마다 ‘직원 구함’이 붙었어요','
 const homeAll=t=>['gongdeok','sadang','suji','ilsan','gyeongnam2'].reduce((a,k)=>a+homeWorth(k+'-apt',t,seed()),0);
 function signs(){const y=year(),i=T().st.insight,n=Math.floor(y*2),F=EX.flow(y,seed(),homeAll),N={stock:.12,home:.06,coin:.6,dollar:.07,gold:.09},L=Object.keys(F).filter(k=>k!=='coin'||y>=2012.5).sort((a,b)=>F[b]/N[b]-F[a]/N[a]),h=x=>hash(seed(),'sm',n,x),right=cap(.34+i*.0068,.4,.9),pick=(top,x)=>h('r'+x)<right?top:L[Math.floor(h('w'+x)*L.length)],line=(k,d,x)=>SMELL[k][d][Math.floor(h('t'+x)*SMELL[k][d].length)],a=pick(L[0],1),b=pick(L.at(-1),2);return [line(a,0,1),...(i>=50?[line(b===a?L.at(-2):b,1,2)]:[]),...(i>=68?[line(pick(L[1],3),0,3)]:[])].filter((x,j,A)=>A.indexOf(x)===j)}
 const moodCard=()=>{const i=T().st.insight,L=signs();return `<div class="mk-sea"><small>요즘 거리에서 본 것</small>${L.map(x=>`<b>${root.VerdictCircle?.athome(x)??x}</b>`).join('')}<p>${i>=68?'시장 흐름을 짐작할 단서가 더 많이 보여요. 그래도 예상이 틀릴 때가 있어요.':'통찰이 높을수록 시장 흐름을 짐작할 단서가 많아지고 예상도 더 잘 맞아요.'}</p></div>`};
-const rich=()=>Math.max(0,net()),capOf=id=>CAP(year(),!pre(),pre()?0:rich(),id);
+const rich=()=>Math.max(0,net()),capOf=id=>CAP(year(),!pre(),pre()?0:rich(),id,id&&!EX.isCoin(id)&&id!=='goldbar'&&EX.ind(id)!=='gold'&&EX.ind(id)!=='cash'?EX.worthOf(id,year(),seed()):0);
 const pct=r=>`<em class="${r>=0?'up':'dn'}">${r>=0?'▲':'▼'}${Math.abs(r)>=10?Math.round(Math.abs(r)).toLocaleString()+'배':(Math.abs(r)*100).toFixed(1)+'%'}</em>`;
 const capText=v=>v>=1e4?`${v>=1e5?Math.round(v/1e4).toLocaleString():(v/1e4).toFixed(1).replace('.0','')}조`:`${Math.max(1,Math.round(v)).toLocaleString()}억`;
 const badge=(id,y=year())=>{const z=sizeNow(id,y),t=EX.state(id,y,seed());return `<i class="mk-tag z ${z}">${FI.SIZE[z]}</i>${t?`<i class="mk-tag z ${t}">${FI.SIZE[t]}</i>`:''}`};
